@@ -19,6 +19,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { AttestatoCard } from "./Attestato";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -296,6 +297,10 @@ export function StudenteConsole({
         </div>
       )}
       {errore && <p style={{ color: "#E74C6F", fontSize: 14, margin: 0 }}>{errore}</p>}
+
+      {/* ══ L'attestato ══ In cima: da qui alla fine del percorso e la cosa che
+          resta da fare (le lezioni mancanti) o da scaricare. */}
+      {sezione === "tutto" && dati?.attestato && <AttestatoCard attestato={dati.attestato} />}
 
       {/* Il cambio di regola delle squadre, finche e una novita. */}
       {sezione === "tutto" && <NovitaSquadre registro="tu" />}

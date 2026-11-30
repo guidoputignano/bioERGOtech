@@ -274,8 +274,9 @@ export function ChiusuraPanel() {
               accettazioni delle istruzioni, le riflessioni delle lezioni degli studenti con le
               loro scelte di condivisione, le iscrizioni di studenti e docenti ai talk con gli
               esperti, inviti e risposte del questionario di fine percorso e gli account creati solo
-              per il percorso. Non si può annullare: prima esporta classifica, progetti, elenchi e
-              risposte ai questionari (scheda «Questionari») che servono ancora.
+              per il percorso. Non si può annullare: prima esporta classifica, progetti, elenchi,
+              risposte ai questionari (scheda «Questionari») e l&apos;elenco degli attestati (scheda
+              «Attestati») che servono ancora. Dopo, gli attestati non si scaricano più.
             </li>
           </ol>
           <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: "10px 0 0" }}>

@@ -17,12 +17,14 @@ import { ProgettiPanel } from "./ProgettiPanel";
 import { CommissariPanel } from "./CommissariPanel";
 import { ChiusuraPanel } from "./ChiusuraPanel";
 import { QuestionariPanel } from "./QuestionariPanel";
+import { AttestatiPanel } from "./AttestatiPanel";
 
 const SCHERMATE = [
   { id: "adesioni", label: "Adesioni e iscrizioni" },
   { id: "progetti", label: "Squadre e progetti" },
   { id: "commissione", label: "Commissione" },
   { id: "questionari", label: "Questionari" },
+  { id: "attestati", label: "Attestati" },
   { id: "chiusura", label: "Chiusura" },
 ] as const;
 
@@ -62,6 +64,7 @@ export function LiceiAdminTabs() {
       {attiva === "progetti" && <ProgettiPanel />}
       {attiva === "commissione" && <CommissariPanel />}
       {attiva === "questionari" && <QuestionariPanel />}
+      {attiva === "attestati" && <AttestatiPanel />}
       {attiva === "chiusura" && <ChiusuraPanel />}
     </div>
   );

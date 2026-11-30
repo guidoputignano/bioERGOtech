@@ -47,6 +47,11 @@ import {
   QUESTIONARIO_CHIUDE_LABEL,
   quanteDomande,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/questionario/domande";
+import {
+  ATTESTATO_DAL_LABEL,
+  LEZIONI_ENTRO_LABEL,
+  ORE_ATTESTATO,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
 
 /* ── Pezzi comuni ─────────────────────────────────────────────────────── */
 
@@ -534,6 +539,68 @@ export function questionarioHtml(i: InvitoQuestionario): string {
       ${bottone(i.url, "Rispondi al questionario")}
       ${p(`${i.promemoria ? "" : `Puoi rispondere fino a ${QUESTIONARIO_CHIUDE_LABEL}. `}Il link è personale: non inoltrare questa email.`)}
       ${i.promemoria ? "" : p("Le tue risposte ci aiutano a migliorare il percorso per chi verrà dopo di te.")}
+      ${firma}`);
+}
+
+/* ── L'attestato di partecipazione: annuncio e rilascio ─────────────── */
+
+const ORE = `${ORE_ATTESTATO}\u00a0ore`;
+
+export const attestatoAnnuncioStudenteSubject = (completo: boolean) =>
+  completo
+    ? `Il tuo attestato di ${ORE}: lo potrai scaricare l'11 dicembre`
+    : `Completa le lezioni entro il 10 dicembre per ricevere l'attestato di ${ORE}`;
+
+/**
+ * L'annuncio agli studenti della cui squadra c'e il progetto consegnato:
+ * chi ha gia tutte le lezioni sa che l'attestato arriva, chi no sa quante
+ * gliene mancano e che e ancora in tempo.
+ */
+export function attestatoAnnuncioStudenteHtml(i: { nome: string; mancanti: number }): string {
+  const completo = i.mancanti <= 0;
+  const corpo = completo
+    ? `${p(`la tua squadra ha consegnato il progetto e hai completato tutte le lezioni del percorso: hai i requisiti per l'<strong>attestato di partecipazione di ${ORE}</strong>, rilasciato dalla Fondazione bioERGOtech con SafesPro, che potrai consegnare alla tua scuola.`)}
+      ${p(`Lo potrai scaricare da <strong>${esc(ATTESTATO_DAL_LABEL)}</strong>: quel giorno ti scriveremo con il link, e lo troverai anche nella tua area.`)}`
+    : `${p(`al termine del percorso la Fondazione bioERGOtech, con SafesPro, rilascia un <strong>attestato di partecipazione di ${ORE}</strong> a chi ha completato le lezioni del percorso e fa parte di una squadra che ha consegnato il progetto. La tua squadra l'ha consegnato: per l'attestato ti ${i.mancanti === 1 ? "manca una lezione" : `mancano ${i.mancanti} lezioni`}.`)}
+      ${p(`Le lezioni sono ancora aperte: completale entro <strong>${esc(LEZIONI_ENTRO_LABEL)}</strong>, con la riflessione che chiude ognuna. Nella tua area vedi quali mancano.`)}`;
+  return cornice(`
+      ${titolo(saluto(i.nome, true))}
+      ${corpo}
+      ${bottone(AREA_STUDENTE, completo ? "Apri la tua area" : "Vedi le lezioni che mancano")}
+      ${firma}`);
+}
+
+export const attestatoAnnuncioDocenteSubject = () => `L'attestato di ${ORE} per gli studenti del percorso`;
+
+export function attestatoAnnuncioDocenteHtml(i: { nome: string }): string {
+  return cornice(`
+      ${titolo(saluto(i.nome, false))}
+      ${p(`al termine del percorso la Fondazione bioERGOtech, con SafesPro, rilascia agli studenti un <strong>attestato di partecipazione di ${ORE}</strong>, ai fini dell'eventuale riconoscimento delle ore da parte della scuola. Lo riceve chi ha completato le lezioni del percorso e fa parte di una squadra che ha consegnato il progetto.`)}
+      ${p(`Da <strong>${esc(ATTESTATO_DAL_LABEL)}</strong> gli studenti lo scaricano dalla loro area, e nella sua area docenti trova l'elenco degli studenti del suo istituto con l'attestato, con il PDF di ciascuno.`)}
+      ${p(`Le lezioni sono ancora aperte: gli studenti a cui ne manca qualcuna possono completarle entro ${esc(LEZIONI_ENTRO_LABEL)}.`)}
+      ${bottone(AREA_DOCENTE, "Apra l'area docenti")}
+      ${firma}`);
+}
+
+export const attestatoProntoStudenteSubject = () => "Il tuo attestato di partecipazione è pronto";
+
+export function attestatoProntoStudenteHtml(i: { nome: string; url: string }): string {
+  return cornice(`
+      ${titolo(saluto(i.nome, true))}
+      ${p(`il tuo attestato di partecipazione al percorso «${esc(LICEI.titolo)}», per ${ORE}, è pronto. Puoi scaricarlo in PDF dal pulsante qui sotto e consegnarlo alla tua scuola.`)}
+      ${bottone(i.url, "Scarica l'attestato")}
+      ${p("Lo trovi anche nella tua area. Scaricalo e conservalo: dopo la chiusura del percorso, a gennaio, non sarà più disponibile sul sito. Il link è personale: non inoltrare questa email.")}
+      ${firma}`);
+}
+
+export const attestatoProntoDocenteSubject = () => "Gli attestati degli studenti sono disponibili";
+
+export function attestatoProntoDocenteHtml(i: { nome: string }): string {
+  return cornice(`
+      ${titolo(saluto(i.nome, false))}
+      ${p(`da oggi gli studenti del percorso che hanno i requisiti possono scaricare il loro attestato di partecipazione di ${ORE}.`)}
+      ${p("Nella sua area docenti trova l'elenco degli studenti del suo istituto con l'attestato, e può scaricare il PDF di ciascuno per gli atti della scuola. Resterà disponibile fino alla chiusura del percorso, a gennaio.")}
+      ${bottone(AREA_DOCENTE, "Apra l'area docenti")}
       ${firma}`);
 }
 

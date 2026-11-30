@@ -104,6 +104,18 @@ const ANTEPRIME: Record<string, { subject: string | (() => string); html: () => 
     subject: E.questionarioSubject(true, false),
     html: () => E.questionarioHtml({ nome: "Maria Rossi", url: ANTEPRIMA_DOCENTI, docente: true, promemoria: false }),
   },
+  attestato_annuncio_completo: {
+    subject: E.attestatoAnnuncioStudenteSubject(true),
+    html: () => E.attestatoAnnuncioStudenteHtml({ nome: "Giulia", mancanti: 0 }),
+  },
+  attestato_annuncio_incompleto: {
+    subject: E.attestatoAnnuncioStudenteSubject(false),
+    html: () => E.attestatoAnnuncioStudenteHtml({ nome: "Giulia", mancanti: 2 }),
+  },
+  attestato_annuncio_docenti: {
+    subject: E.attestatoAnnuncioDocenteSubject(),
+    html: () => E.attestatoAnnuncioDocenteHtml({ nome: "Maria Rossi" }),
+  },
   giudice_tolti: { subject: E.giudiceTolteSubject(), html: () => E.giudiceTolteHtml({ nome: "Mario Bianchi", n: 20 }) },
   questionario_promemoria_studenti: {
     subject: E.questionarioSubject(false, true),
@@ -115,6 +127,15 @@ const ANTEPRIME: Record<string, { subject: string | (() => string); html: () => 
   },
   giudice_nuovi: { subject: E.giudiceNuoviSubject(), html: () => E.giudiceNuoviHtml({ nome: "Mario Bianchi", n: 3, entro: E.ENTRO_RISERVA }) },
   giudice_ultimo: { subject: E.giudiceUltimoGiornoSubject(), html: () => E.giudiceUltimoGiornoHtml({ nome: "Mario Bianchi", mancano: 4, assegnati: 20 }) },
+  // Il link della prova porta all'anteprima dello staff, non a un attestato vero.
+  attestato_pronto_studenti: {
+    subject: E.attestatoProntoStudenteSubject(),
+    html: () => E.attestatoProntoStudenteHtml({ nome: "Giulia", url: `${SITE_URL}/api/eventi/licei/admin/attestati?anteprima=1` }),
+  },
+  attestato_pronto_docenti: {
+    subject: E.attestatoProntoDocenteSubject(),
+    html: () => E.attestatoProntoDocenteHtml({ nome: "Maria Rossi" }),
+  },
 };
 
 const oggettoDi = (a: { subject: string | (() => string) }) => (typeof a.subject === "function" ? a.subject() : a.subject);

@@ -20,6 +20,7 @@ import {
   QUESTIONARIO_PROMEMORIA,
   QUESTIONARIO_PROMEMORIA_FINO,
 } from "./questionario/domande";
+import { ATTESTATO_DAL, ORE_ATTESTATO } from "./attestato/regole";
 
 /* ── Temi ─────────────────────────────────────────────────────────────── */
 
@@ -166,10 +167,12 @@ export type IdPasso =
   | "smistamento"
   | "giudici_meta"
   | "questionario"
+  | "attestato_annuncio"
   | "ridistribuzione"
   | "questionario_promemoria"
   | "giudici_ultimo_giorno"
-  | "copertura";
+  | "copertura"
+  | "attestati";
 
 export type Passo = {
   id: IdPasso;
@@ -284,6 +287,14 @@ export const PASSI_AUTOMATICI: readonly Passo[] = [
     descrizione: `A studenti confermati e docenti, ognuno con il suo link: poche domande anonime sul percorso e, agli studenti, su che cosa si aspettano dall'evento. Si risponde fino a ${QUESTIONARIO_CHIUDE_LABEL}. I risultati sono nella scheda Questionari; allo staff un riepilogo con i numeri.`,
   },
   {
+    id: "attestato_annuncio",
+    da: "2026-12-01T08:00:00+01:00",
+    fino: "2026-12-05T23:59:59+01:00",
+    quando: "Martedì 1 dicembre, ore 8",
+    titolo: "Annuncio dell'attestato",
+    descrizione: `Agli studenti delle squadre che hanno consegnato il progetto: chi ha completato le lezioni sa che l'attestato di ${ORE_ATTESTATO} ore arriva l'11 dicembre, agli altri quante lezioni mancano. Ai docenti delle stesse scuole, come funziona. Allo staff i numeri.`,
+  },
+  {
     id: "ridistribuzione",
     da: "2026-12-02T08:00:00+01:00",
     fino: SCADENZA_GIUDICI,
@@ -315,6 +326,14 @@ export const PASSI_AUTOMATICI: readonly Passo[] = [
     quando: "Venerdì 4 dicembre, ore 8",
     titolo: "Copertura con la riserva",
     descrizione: `I progetti con meno di ${SCHEDE_MINIME} schede chiuse vanno alla riserva interna, da chiudere entro le 18. Poi l'annuncio dei finalisti, dal pannello Progetti.`,
+  },
+  {
+    id: "attestati",
+    da: ATTESTATO_DAL,
+    fino: "2026-12-14T23:59:59+01:00",
+    quando: "Venerdì 11 dicembre, ore 8",
+    titolo: "Rilascio degli attestati",
+    descrizione: `A chi ha i requisiti, il link personale per scaricare l'attestato di ${ORE_ATTESTATO} ore in PDF; ai docenti delle loro scuole, l'avviso che l'elenco e i PDF sono nella loro area. Allo staff i numeri.`,
   },
 ];
 

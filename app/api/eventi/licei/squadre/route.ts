@@ -17,6 +17,25 @@ import {
   consegnaScaduta,
   consegneAperte,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { attestatoDi } from "@/lib/eventi/licei-attestato";
+import { attestatoAperto } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
+
+/**
+ * Lo stato dell'attestato per la scheda «Il tuo attestato». Se qualcosa non
+ * si legge la scheda semplicemente non compare: l'area resta usabile.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function statoAttestatoStudente(client: any, iscrizioneId: string) {
+  try {
+    const r = await attestatoDi(client, iscrizioneId);
+    if (!r) return null;
+    const aperto = attestatoAperto();
+    return { ...r.stato, aperto, url: aperto && r.stato.idoneo ? "/api/eventi/licei/studente/attestato" : null };
+  } catch (err) {
+    console.error("Licei squadre: stato dell'attestato non letto:", err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
 
 /** Le colonne dei compagni di squadra. Niente email: fra loro si conoscono. */
 const CAMPI_MEMBRO = "id, nome, cognome, classe, anno_corso, squadra_ruolo";
@@ -65,8 +84,9 @@ export async function GET() {
   }
   const { client, ctx } = guard;
 
-  const config = await leggiConfigLicei();
+  const [config, attestato] = await Promise.all([leggiConfigLicei(), statoAttestatoStudente(client, ctx.iscrizione.id)]);
   const base = {
+    attestato,
     iscrizione: ctx.iscrizione,
     istituto: ctx.istituto,
     fasi: {

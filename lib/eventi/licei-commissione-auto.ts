@@ -72,6 +72,7 @@ import {
   TABELLA_INVITI,
   linkQuestionario,
 } from "@/lib/eventi/licei-questionario";
+import { attestatiStudenti, linkAttestato, type RigaAttestato } from "@/lib/eventi/licei-attestato";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Db = SupabaseClient<any, "public", any>;
@@ -1163,6 +1164,86 @@ async function passoQuestionarioPromemoria(db: Db, resend: Invio, adesso: Date):
   return { fatto: st.ok && dc.ok && sf.ok, dettagli: righe };
 }
 
+/* ── L'attestato di partecipazione ────────────────────────────────────── */
+
+/** Quante lezioni mancano per completare il percorso: le comuni, piu l'indirizzo se manca. */
+const lezioniMancanti = (r: RigaAttestato) => r.stato.lezioni_mancanti.length + (r.stato.indirizzo ? 0 : 1);
+
+/** I docenti delle sole scuole indicate (e che partecipano), una riga per indirizzo. */
+async function docentiDelleScuole(db: Db, adesioni: Set<string>): Promise<Destinatario[]> {
+  const s = await leggiScuole(db);
+  return destinatariUnici(
+    [...s.adesioni.keys()].filter((id) => adesioni.has(id)).flatMap((id) => s.docentiDi(id)),
+    null,
+  ).destinatari;
+}
+
+/**
+ * L'annuncio dell'attestato: agli studenti la cui squadra ha consegnato il
+ * progetto (gli unici che possono ancora averlo), in due versioni, e ai
+ * docenti delle loro scuole. Con le lezioni non lette non parte niente: un
+ * errore non deve diventare "ti mancano 21 lezioni".
+ */
+async function passoAttestatoAnnuncio(db: Db, resend: Invio): Promise<RisultatoPasso> {
+  const { lezioni_lette, righe } = await attestatiStudenti(db);
+  if (!lezioni_lette) return { fatto: false, dettagli: ["Lezioni non lette: l'annuncio riprova domani."] };
+  const candidati = righe.filter((r) => r.stato.iscrizione_ok && r.stato.progetto_ok && r.email);
+  const mancanti = new Map<string, number>();
+  const completi: Destinatario[] = [];
+  const incompleti: Destinatario[] = [];
+  for (const r of candidati) {
+    const d = { rif: `iscrizione ${r.iscrizione_id}`, nome: r.nome, email: r.email };
+    if (r.stato.lezioni_ok) completi.push(d);
+    else {
+      mancanti.set(d.rif, Math.max(1, lezioniMancanti(r)));
+      incompleti.push(d);
+    }
+  }
+  const a = await invia(db, resend, "auto_attestato_annuncio_completi", "Studenti con i requisiti", completi,
+    E.attestatoAnnuncioStudenteSubject(true), (d) => E.attestatoAnnuncioStudenteHtml({ nome: d.nome, mancanti: 0 }));
+  const b = await invia(db, resend, "auto_attestato_annuncio_incompleti", "Studenti con lezioni da completare", incompleti,
+    E.attestatoAnnuncioStudenteSubject(false), (d) => E.attestatoAnnuncioStudenteHtml({ nome: d.nome, mancanti: mancanti.get(d.rif) ?? 1 }));
+  const c = await invia(db, resend, "auto_attestato_annuncio_docenti", "Docenti",
+    await docentiDelleScuole(db, new Set(candidati.map((r) => r.adesione_id))),
+    E.attestatoAnnuncioDocenteSubject(), (d) => E.attestatoAnnuncioDocenteHtml({ nome: d.nome }));
+  const righeEsito = [a.testo, b.testo, c.testo];
+  const cosa = "Annuncio dell'attestato";
+  const sf = await invia(db, resend, "auto_attestato_annuncio_staff", "Staff", STAFF, E.staffRiepilogoSubject(cosa),
+    () => E.staffRiepilogoHtml(cosa, [...righeEsito, `Oggi hanno i requisiti ${completi.length} studenti; ad altri ${incompleti.length} mancano lezioni.`], "Attestati"));
+  return { fatto: a.ok && b.ok && c.ok && sf.ok, dettagli: righeEsito };
+}
+
+/**
+ * 11 dicembre: a chi ha i requisiti, il link personale per scaricare il PDF
+ * (funziona senza accesso e anche dopo la chiusura del percorso, finche i
+ * dati non si cancellano); ai docenti delle loro scuole, l'avviso.
+ */
+async function passoAttestati(db: Db, resend: Invio): Promise<RisultatoPasso> {
+  const { lezioni_lette, righe } = await attestatiStudenti(db);
+  if (!lezioni_lette) return { fatto: false, dettagli: ["Lezioni non lette: il rilascio riprova domani."] };
+  const idonei = righe.filter((r) => r.stato.idoneo === true && r.email);
+  const link = new Map<string, string>();
+  const studenti: Destinatario[] = [];
+  for (const r of idonei) {
+    const url = linkAttestato(r.iscrizione_id);
+    if (!url) continue;
+    const rif = `iscrizione ${r.iscrizione_id}`;
+    link.set(rif, url);
+    studenti.push({ rif, nome: r.nome, email: r.email });
+  }
+  if (idonei.length > 0 && studenti.length === 0) return { fatto: false, dettagli: [SENZA_FIRMA] };
+  const a = await invia(db, resend, "auto_attestati_studenti", "Studenti", studenti,
+    E.attestatoProntoStudenteSubject(), (d) => E.attestatoProntoStudenteHtml({ nome: d.nome, url: link.get(d.rif)! }));
+  const b = await invia(db, resend, "auto_attestati_docenti", "Docenti",
+    await docentiDelleScuole(db, new Set(idonei.map((r) => r.adesione_id))),
+    E.attestatoProntoDocenteSubject(), (d) => E.attestatoProntoDocenteHtml({ nome: d.nome }));
+  const righeEsito = [a.testo, b.testo];
+  const cosa = "Attestati rilasciati";
+  const sf = await invia(db, resend, "auto_attestati_staff", "Staff", STAFF, E.staffRiepilogoSubject(cosa),
+    () => E.staffRiepilogoHtml(cosa, [...righeEsito, `Attestati: ${idonei.length}. L'elenco in CSV è nella scheda Attestati: esportarlo prima della cancellazione dei dati del percorso.`], "Attestati"));
+  return { fatto: a.ok && b.ok && sf.ok, dettagli: righeEsito };
+}
+
 const ESEGUI: Record<IdPasso, (db: Db, resend: Invio, adesso: Date) => Promise<RisultatoPasso>> = {
   aggiornamento: passoAggiornamento,
   invito_mentor: (db, r) => passoInvitoMentor(db, r, false),
@@ -1175,10 +1256,12 @@ const ESEGUI: Record<IdPasso, (db: Db, resend: Invio, adesso: Date) => Promise<R
   smistamento: passoSmistamento,
   giudici_meta: passoGiudiciMeta,
   questionario: passoQuestionario,
+  attestato_annuncio: passoAttestatoAnnuncio,
   ridistribuzione: passoRidistribuzione,
   questionario_promemoria: passoQuestionarioPromemoria,
   giudici_ultimo_giorno: passoGiudiciUltimoGiorno,
   copertura: passoCopertura,
+  attestati: passoAttestati,
 };
 
 /* ── Il giro del cron ─────────────────────────────────────────────────── */

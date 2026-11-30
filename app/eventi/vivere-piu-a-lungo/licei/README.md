@@ -1214,10 +1214,12 @@ Italia) esegue i passi di `PASSI_AUTOMATICI`, ognuno una volta sola:
 | giovedi 26 novembre | smistamento, apertura delle schede, email a giudici, riserva, scuole, studenti, staff |
 | lunedi 30 novembre | promemoria ai giudici indietro; chi non ha iniziato e avvisato |
 | lunedi 30 novembre | questionario di fine percorso a studenti confermati e docenti, ognuno con il suo link; allo staff i numeri |
+| martedi 1 dicembre | annuncio dell'attestato di 80 ore agli studenti delle squadre che hanno consegnato (con le lezioni che mancano) e ai loro docenti |
 | mercoledi 2 dicembre | i progetti di chi non ha salvato nemmeno una scheda passano alla riserva |
 | mercoledi 2 dicembre | promemoria del questionario a chi non ha risposto (almeno 20 ore dopo l'invito) |
 | giovedi 3 dicembre | ultimo giorno per i giudici |
 | venerdi 4 dicembre | i progetti con meno di due schede chiuse alla riserva; allo staff l'8°-13° posto da rivedere |
+| venerdi 11 dicembre | rilascio degli attestati: a chi ha i requisiti il link personale al PDF, ai docenti l'avviso |
 
 Ogni invio ha la sua prenotazione in `licei_config`, quindi un giro in piu
 non manda email doppie; un passo mancato si recupera il giorno dopo, se e
@@ -1327,6 +1329,40 @@ Serve la migrazione `20261231500000_licei_questionario.sql`: senza, il
 passo non parte (riprova ogni mattina fino al 1 dicembre) e il pannello lo
 dice. Gli inviti e le risposte si cancellano con la chiusura del percorso:
 prima, esportare il CSV.
+
+## Attestato di partecipazione
+
+Un attestato di 80 ore (`ORE_ATTESTATO`) in PDF, A4 orizzontale, a chi ha i
+due requisiti (regola in `lib/eventi/licei-attestato.ts`, `statoAttestato`):
+le lezioni del percorso completate, cioe le 18 comuni e almeno una delle
+tre di indirizzo, come chiede il corso (`lessonProgress().complete`), e una
+squadra con il progetto consegnato; iscrizione confermata in una scuola che
+partecipa. Ai finalisti una riga in piu. Deciso dalla Fondazione il 26
+novembre 2026. Le lezioni si contano per slug fra quelle del corso, e una
+lettura non riuscita da "non disponibile", mai "non idoneo".
+
+Si scarica da venerdi 11 dicembre alle 8 (`ATTESTATO_DAL`): dall'area dello
+studente (scheda «Il tuo attestato», che prima mostra i requisiti), dal
+link personale dell'email del rilascio (firmato, senza accesso, funziona
+anche a percorso chiuso finche i dati non si cancellano), dalla console dei
+docenti (sezione «Attestati», un PDF per studente del proprio istituto) e
+dalla scheda «Attestati» dello staff (numeri, elenco CSV, anteprima).
+
+Il calendario manda l'annuncio martedi 1 dicembre (`attestato_annuncio`:
+agli studenti delle squadre che hanno consegnato, in due versioni, e ai loro
+docenti) e il rilascio venerdi 11 dicembre (`attestati`, con il link).
+
+Il PDF (`lib/eventi/attestato/pdf.ts`, jsPDF sul server) si genera a ogni
+richiesta e non si conserva. Font e loghi sono moduli base64
+(`lib/eventi/attestato/asset.ts`, rigenerato da
+`scripts/genera-asset-attestato.mjs`). Senza firme scansionate, per scelta:
+le firme non vanno nel repository, che e pubblico. Il codice
+`BIA-2026-XXXXXX` e un HMAC dell'iscrizione: sempre lo stesso, non
+indovinabile, nessuna tabella. Nessuna verifica pubblica, per non tenere i
+nomi dei minori oltre la cancellazione dei dati.
+
+Con la cancellazione dei dati del percorso gli attestati non si generano
+piu: prima va esportato l'elenco dalla scheda «Attestati».
 
 ## Finalisti: designare e iscrivere sono due comandi
 
