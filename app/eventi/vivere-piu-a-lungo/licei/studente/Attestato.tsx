@@ -1,10 +1,13 @@
 "use client";
 
 /**
- * «Il tuo attestato» nell'area dello studente: i due requisiti con lo stato
- * di ognuno e, dall'apertura, il pulsante per scaricare il PDF. I dati
- * arrivano dalla rotta della squadra (`attestato`), calcolati sul server con
- * la stessa regola delle email e della console dei docenti.
+ * «Il tuo attestato» nell'area dello studente: a che punto sono i requisiti
+ * e, dall'apertura, il pulsante per scaricare il PDF. I dati arrivano dalla
+ * rotta della squadra (`attestato`), calcolati sul server con la stessa
+ * regola delle email e della console dei docenti.
+ *
+ * Chi non puo piu averlo (scuola che non partecipa, progetto non
+ * consegnato) legge una frase sola, senza un elenco di requisiti mancati.
  */
 
 import Link from "next/link";
@@ -12,35 +15,87 @@ import {
   ATTESTATO_DAL_LABEL,
   LEZIONI_ENTRO_LABEL,
   ORE_ATTESTATO,
-  REQUISITI_ATTESTATO,
   type StatoAttestato,
 } from "../attestato/regole";
 
 export type AttestatoStudente = StatoAttestato & { aperto: boolean; url: string | null };
 
-const OK = "#0A7A66";
-const NO = "#8A6100";
+/** "★" e la lezione di chiusura del corso: a parole. */
+const nomeLezione = (n: string) => (n === "★" ? "la lezione di chiusura" : n);
 
-function Requisito({ ok, titolo, children }: { ok: boolean | null; titolo: string; children?: React.ReactNode }) {
-  const colore = ok ? OK : NO;
-  return (
-    <li style={{ display: "flex", gap: 10, padding: "10px 0", borderTop: "1px solid var(--border-color)", fontSize: 14, lineHeight: 1.55 }}>
-      <i
-        className={`fas ${ok === null ? "fa-circle-question" : ok ? "fa-circle-check" : "fa-circle-xmark"}`}
-        aria-hidden="true"
-        style={{ color: ok === null ? "var(--text-light)" : colore, marginTop: 3 }}
-      />
-      <div>
-        <span style={{ color: "var(--text-dark)", fontWeight: 600 }}>{titolo}</span>
-        <span className="sr-only">{ok === null ? ": non disponibile" : ok ? ": fatto" : ": da completare"}</span>
-        {children && <div style={{ color: "var(--text-mid)", fontSize: 13.5 }}>{children}</div>}
-      </div>
-    </li>
-  );
-}
+const BOX = { marginTop: 14, borderRadius: 10, padding: "12px 16px", fontSize: 14, lineHeight: 1.6 } as const;
+const VERDE = { ...BOX, background: "#ECFAF6", border: "1px solid #B4E3D8", color: "#08594A" } as const;
+const NEUTRO = { ...BOX, background: "var(--bg-light)", border: "1px solid var(--border-color)", color: "var(--text-mid)" } as const;
 
 export function AttestatoCard({ attestato: a }: { attestato: AttestatoStudente }) {
   const mancanti = a.lezioni_mancanti.length + (a.indirizzo === false ? 1 : 0);
+
+  let corpo: React.ReactNode;
+  if (!a.iscrizione_ok) {
+    corpo = (
+      <p role="status" style={NEUTRO}>
+        Il tuo istituto non risulta più fra le scuole che partecipano al percorso, quindi l&apos;attestato non si può
+        rilasciare. Per chiarimenti parlane con il tuo docente referente o scrivi a info@bioergotech.org.
+      </p>
+    );
+  } else if (!a.progetto_ok) {
+    corpo = (
+      <p role="status" style={NEUTRO}>
+        Per la tua squadra non risulta un progetto consegnato entro il 25 novembre, quindi l&apos;attestato del percorso
+        non è previsto. Se pensi che sia un errore, parlane con il tuo docente referente o scrivi a info@bioergotech.org.
+      </p>
+    );
+  } else if (a.aperto && a.idoneo && a.url) {
+    corpo = (
+      <div style={{ marginTop: 14 }}>
+        <a href={a.url} className="btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+          <i className="fas fa-file-arrow-down" aria-hidden="true" />
+          Scarica l&apos;attestato (PDF)
+        </a>
+        <p className="text-sm text-gray-600" style={{ margin: "10px 0 0", lineHeight: 1.6 }}>
+          Puoi consegnarlo alla tua scuola per il riconoscimento delle ore. Scaricalo e conservalo: dopo la chiusura del
+          percorso non sarà più disponibile sul sito.
+        </p>
+      </div>
+    );
+  } else if (a.idoneo) {
+    corpo = (
+      <p role="status" style={VERDE}>
+        Hai tutti i requisiti: l&apos;attestato si scarica da qui da <strong>{ATTESTATO_DAL_LABEL}</strong>, e potrai
+        consegnarlo alla tua scuola per il riconoscimento delle ore.
+      </p>
+    );
+  } else if (a.lezioni_ok === null) {
+    corpo = (
+      <p role="status" style={NEUTRO}>
+        Non riusciamo a leggere le tue lezioni in questo momento: riprova più tardi. Se il problema resta, scrivi a
+        info@bioergotech.org.
+      </p>
+    );
+  } else {
+    corpo = (
+      <div style={{ marginTop: 14, fontSize: 14, lineHeight: 1.6, color: "var(--text-mid)" }}>
+        <p style={{ margin: 0 }}>
+          <i className="fas fa-circle-check" aria-hidden="true" style={{ color: "#0A7A66", marginRight: 8 }} />
+          La tua squadra ha consegnato il progetto.
+        </p>
+        <p style={{ margin: "6px 0 0" }}>
+          <i className="fas fa-circle-xmark" aria-hidden="true" style={{ color: "#8A6100", marginRight: 8 }} />
+          <strong style={{ color: "var(--text-dark)" }}>
+            {mancanti === 1 ? "Ti manca una lezione" : `Ti mancano ${mancanti} lezioni`}
+          </strong>
+          {!a.aperto && <>: {mancanti === 1 ? "completala" : "completale"} entro {LEZIONI_ENTRO_LABEL}</>}.{" "}
+          {a.lezioni_mancanti.length > 0 && <>Da completare: {a.lezioni_mancanti.map(nomeLezione).join(", ")}. </>}
+          {a.indirizzo === false && (
+            <>{a.lezioni_mancanti.length > 0 ? "Serve anche" : "Serve"} una delle lezioni di indirizzo (4.1, 4.2 o 4.3). </>
+          )}
+          <Link href="/courses/agentic-ai" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+            Vai alle lezioni
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="card" style={{ padding: 22, borderLeft: "4px solid var(--primary)" }}>
@@ -50,63 +105,10 @@ export function AttestatoCard({ attestato: a }: { attestato: AttestatoStudente }
       </h2>
       <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: 0 }}>
         La Fondazione bioERGOtech, con SafesPro, rilascia un attestato di partecipazione di {ORE_ATTESTATO} ore a chi ha
-        completato le lezioni del percorso e fa parte di una squadra che ha consegnato il progetto. Puoi consegnarlo alla
-        tua scuola per il riconoscimento delle ore.
+        completato le lezioni del percorso (le 18 comuni e almeno una di indirizzo) e fa parte di una squadra che ha
+        consegnato il progetto.
       </p>
-
-      {a.aperto && a.idoneo && a.url ? (
-        <div style={{ marginTop: 14 }}>
-          <a href={a.url} className="btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14 }}>
-            <i className="fas fa-file-arrow-down" aria-hidden="true" />
-            Scarica l&apos;attestato (PDF)
-          </a>
-          <p className="text-sm text-gray-600" style={{ margin: "10px 0 0", lineHeight: 1.6 }}>
-            Scaricalo e conservalo: dopo la chiusura del percorso, a gennaio, non sarà più disponibile sul sito.
-          </p>
-        </div>
-      ) : a.idoneo ? (
-        <div
-          role="status"
-          style={{ marginTop: 14, background: "#ECFAF6", border: "1px solid #B4E3D8", borderRadius: 10, padding: "12px 16px", fontSize: 14, color: "#08594A", lineHeight: 1.6 }}
-        >
-          Hai tutti i requisiti: l&apos;attestato si scarica da qui da <strong>{ATTESTATO_DAL_LABEL}</strong>.
-        </div>
-      ) : (
-        <ul style={{ listStyle: "none", margin: "14px 0 0", padding: 0 }}>
-          <Requisito
-            ok={a.lezioni_ok}
-            titolo={
-              a.lezioni_fatte === null
-                ? "Lezioni del percorso"
-                : `Lezioni del percorso: ${a.lezioni_fatte} su ${a.lezioni_totali}`
-            }
-          >
-            {a.lezioni_ok === null ? (
-              "Non riusciamo a leggere le tue lezioni in questo momento: riprova più tardi."
-            ) : a.lezioni_ok ? (
-              "Fatto."
-            ) : (
-              <>
-                {REQUISITI_ATTESTATO.lezioni}.{" "}
-                {a.lezioni_mancanti.length > 0 && <>Mancano: {a.lezioni_mancanti.join(", ")}. </>}
-                {a.indirizzo === false && <>Manca anche una delle lezioni di indirizzo. </>}
-                {!a.aperto && a.progetto_ok && (
-                  <>
-                    {mancanti === 1 ? "Ti manca una lezione" : `Ti mancano ${mancanti} lezioni`}: completale entro{" "}
-                    {LEZIONI_ENTRO_LABEL}.{" "}
-                  </>
-                )}
-                <Link href="/courses/agentic-ai" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
-                  Vai alle lezioni
-                </Link>
-              </>
-            )}
-          </Requisito>
-          <Requisito ok={a.progetto_ok} titolo={REQUISITI_ATTESTATO.progetto}>
-            {a.progetto_ok ? "Fatto." : "Il progetto si consegnava entro il 25 novembre: senza, l'attestato non si può rilasciare."}
-          </Requisito>
-        </ul>
-      )}
+      {corpo}
     </div>
   );
 }

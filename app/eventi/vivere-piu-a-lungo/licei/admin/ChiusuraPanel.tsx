@@ -265,8 +265,9 @@ export function ChiusuraPanel() {
               <strong>Disattiva gli accessi.</strong>{" "}Docenti referenti e docenti del progetto,
               studenti e commissari non entrano più nelle loro aree e vedono il messaggio
               &laquo;Il percorso si è concluso e l&apos;accesso è stato disattivato.&raquo; Le
-              pagine pubbliche restano come sono. Si può annullare finché i dati non sono stati
-              cancellati.
+              pagine pubbliche restano come sono. Da quel momento i docenti non scaricano più gli
+              attestati; gli studenti li scaricano ancora dal link dell&apos;email. Si può annullare
+              finché i dati non sono stati cancellati.
             </li>
             <li>
               <strong>Cancella i dati del percorso.</strong> Si cancellano adesioni, iscrizioni,
@@ -274,9 +275,9 @@ export function ChiusuraPanel() {
               accettazioni delle istruzioni, le riflessioni delle lezioni degli studenti con le
               loro scelte di condivisione, le iscrizioni di studenti e docenti ai talk con gli
               esperti, inviti e risposte del questionario di fine percorso e gli account creati solo
-              per il percorso. Non si può annullare: prima esporta classifica, progetti, elenchi,
-              risposte ai questionari (scheda «Questionari») e l&apos;elenco degli attestati (scheda
-              «Attestati») che servono ancora. Dopo, gli attestati non si scaricano più.
+              per il percorso. Non si può annullare: prima esporta classifica, progetti, elenchi e
+              risposte ai questionari (scheda «Questionari») che servono ancora. Dopo, gli attestati
+              non si scaricano più, nemmeno dal link dell&apos;email.
             </li>
           </ol>
           <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: "10px 0 0" }}>

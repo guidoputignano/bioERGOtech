@@ -34,7 +34,7 @@ export type DatiAttestato = {
   /** Le lezioni del corso con riflessione (da 19 a 21). */
   lezioni: number;
   codice: string;
-  /** Le firme scansionate (PNG, data URL). Senza, restano le righe per firmare. */
+  /** Le firme scansionate (PNG, data URL). Senza, niente righe per firmare: la nota dice che e rilasciato in formato elettronico. */
   firme?: { putignano?: string | null; leone?: string | null };
 };
 
@@ -82,14 +82,33 @@ function nuovoDocumento(): jsPDF {
   return doc;
 }
 
-/** Toglie gli accenti ai soli caratteri che il font non ha (altrimenti sparirebbero). */
-function sicuro(doc: jsPDF, s: string): string {
+/** Il nome non si puo stampare con il carattere dell'attestato (per esempio un alfabeto non latino). */
+export class ErroreStampaAttestato extends Error {}
+
+/**
+ * Toglie gli accenti ai soli caratteri che il font non ha (altrimenti
+ * sparirebbero). Con `rigido`, se resta un carattere che non si stampa
+ * (cirillico, greco, emoji) solleva: un nome mancante su un attestato e
+ * peggio di nessun attestato. Senza, quei caratteri si tolgono.
+ */
+function sicuro(doc: jsPDF, s: string, rigido = false): string {
   const meta = (doc.getFont() as unknown as { metadata?: { characterToGlyph?: (c: number) => number } }).metadata;
-  const haGlifo = (ch: string) => !meta?.characterToGlyph || meta.characterToGlyph(ch.charCodeAt(0)) > 0;
-  return [...s.normalize("NFC")]
-    .map((ch) => (ch === " " || haGlifo(ch) ? ch : ch.normalize("NFD").replace(/\p{M}/gu, "")))
+  const haGlifo = (ch: string) => !meta?.characterToGlyph || (ch.length === 1 && meta.characterToGlyph(ch.charCodeAt(0)) > 0);
+  const fuori: string[] = [];
+  const t = [...s.normalize("NFC")]
+    .map((ch) => {
+      if (/\s/.test(ch) || haGlifo(ch)) return ch;
+      const base = ch.normalize("NFD").replace(/\p{M}/gu, "");
+      if (base && [...base].every(haGlifo)) return base;
+      fuori.push(ch);
+      return "";
+    })
     .join("")
-    .replace(/'/g, "’");
+    .replace(/'/g, "’")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (rigido && (fuori.length > 0 || !t)) throw new ErroreStampaAttestato("Caratteri non stampabili nel nome.");
+  return t;
 }
 
 function stile(doc: jsPDF, peso: "normal" | "medium" | "semibold", pt: number, colore: RGB) {
@@ -277,20 +296,30 @@ export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
   stile(doc, "semibold", 24, SCURO);
   doc.text("Attestato di partecipazione", CX, 57.6, { align: "center" });
 
-  // La persona
-  stile(doc, "normal", 10.5, MEDIO);
-  doc.text("Si attesta che", CX, 70.6, { align: "center" });
+  // La persona. Il nome si impagina prima, perche su due righe sale verso
+  // l'alto e porta con se «Si attesta che»: il tratto teal resta sotto il nome.
   stile(doc, "semibold", 34, SCURO);
-  const nome = sicuro(doc, d.nome);
-  const ptNome = adatta(doc, nome, 190, 34, 22);
-  if (doc.getTextWidth(nome) <= 190) {
-    doc.text(nome, CX, 84.2, { align: "center" });
-  } else {
-    // Oltre i 22 punti, su due righe: si guadagna spazio stringendo l'interlinea.
-    const righe = doc.splitTextToSize(nome, 190) as string[];
+  const nome = sicuro(doc, d.nome, true);
+  let ptNome = adatta(doc, nome, 190, 34, 22);
+  // Un margine sull'arrotondamento: un nome che entra per un soffio resta su una riga.
+  let righe = doc.getTextWidth(nome) <= 190.5 ? [nome] : (doc.splitTextToSize(nome, 190) as string[]);
+  while (righe.length > 2 && ptNome > 18) {
+    ptNome -= 1;
     doc.setFontSize(ptNome);
-    doc.text(righe.slice(0, 2), CX, 80, { align: "center", lineHeightFactor: 1.1 });
+    righe = doc.splitTextToSize(nome, 190) as string[];
   }
+  if (righe.length > 2) throw new ErroreStampaAttestato("Nome troppo lungo per l'attestato.");
+  // L'ultima riga sulla stessa linea di base della riga singola.
+  const interlinea = ptNome * 1.1 * PT;
+  const primaBase = 84.2 - interlinea * (righe.length - 1);
+  // Fra «Si attesta che» e la cima delle maiuscole del nome, lo stesso spazio della riga singola.
+  const cimaNome = primaBase - ptNome * 0.75 * PT;
+  const yAttesta = Math.min(70.6, cimaNome - (84.2 - 34 * 0.75 * PT - 70.6));
+
+  stile(doc, "normal", 10.5, MEDIO);
+  doc.text("Si attesta che", CX, yAttesta, { align: "center" });
+  stile(doc, "semibold", ptNome, SCURO);
+  doc.text(righe, CX, primaBase, { align: "center", lineHeightFactor: 1.1 });
   doc.setFillColor(...TEAL);
   doc.roundedRect(CX - 17, 88.4, 34, 0.8, 0.4, 0.4, "F");
 

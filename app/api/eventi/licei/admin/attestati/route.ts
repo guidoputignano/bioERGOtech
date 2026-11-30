@@ -10,7 +10,7 @@ import {
   nomeFileAttestato,
   rispostaPdf,
 } from "@/lib/eventi/licei-attestato";
-import { generaAttestatoPdf } from "@/lib/eventi/attestato/pdf";
+import { ErroreStampaAttestato, generaAttestatoPdf } from "@/lib/eventi/attestato/pdf";
 import { chiavePasso } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
 import {
   ATTESTATO_DAL,
@@ -77,6 +77,13 @@ export async function GET(request: Request) {
     const { lezioni_lette, righe } = await attestatiStudenti(client);
 
     if (q.get("csv") === "1") {
+      // Senza lezioni lette l'elenco sarebbe vuoto, e sembrerebbe vero.
+      if (!lezioni_lette) {
+        return NextResponse.json(
+          { error: "Le lezioni non si sono potute leggere: l'elenco non è affidabile. Riprova tra qualche minuto." },
+          { status: 503, headers: NO_CACHE },
+        );
+      }
       const intestazione = ["Istituto", "Classe", "Cognome", "Nome", "Ore", "Lezioni completate", "Progetto", "Finalista", "Codice attestato"];
       const corpo = righe
         .filter((r) => r.stato.idoneo === true)
@@ -126,6 +133,9 @@ export async function GET(request: Request) {
       { headers: NO_CACHE },
     );
   } catch (err) {
+    if (err instanceof ErroreStampaAttestato) {
+      return NextResponse.json({ error: "Il nome contiene caratteri che il carattere dell'attestato non stampa: va preparato a mano." }, { status: 409, headers: NO_CACHE });
+    }
     console.error("Attestati licei admin:", err instanceof Error ? err.message : String(err));
     return NextResponse.json({ error: "Lettura degli attestati non riuscita." }, { status: 500, headers: NO_CACHE });
   }

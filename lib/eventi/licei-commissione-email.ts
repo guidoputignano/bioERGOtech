@@ -633,7 +633,7 @@ export function attestatoProntoStudenteHtml(i: { nome: string; url: string }): s
       ${titolo(saluto(i.nome, true))}
       ${p(`il tuo attestato di partecipazione al percorso «${esc(LICEI.titolo)}», per ${ORE}, è pronto. Puoi scaricarlo in PDF dal pulsante qui sotto e consegnarlo alla tua scuola.`)}
       ${bottone(i.url, "Scarica l'attestato")}
-      ${p("Lo trovi anche nella tua area. Scaricalo e conservalo: dopo la chiusura del percorso, a gennaio, non sarà più disponibile sul sito. Il link è personale: non inoltrare questa email.")}
+      ${p("Lo trovi anche nella tua area. Scaricalo e conservalo: dopo la chiusura del percorso non sarà più disponibile sul sito. Il link è personale: non inoltrare questa email.")}
       ${firma}`);
 }
 
@@ -643,7 +643,7 @@ export function attestatoProntoDocenteHtml(i: { nome: string }): string {
   return cornice(`
       ${titolo(saluto(i.nome, false))}
       ${p(`da oggi gli studenti del percorso che hanno i requisiti possono scaricare il loro attestato di partecipazione di ${ORE}.`)}
-      ${p("Nella sua area docenti trova l'elenco degli studenti del suo istituto con l'attestato, e può scaricare il PDF di ciascuno per gli atti della scuola. Resterà disponibile fino alla chiusura del percorso, a gennaio.")}
+      ${p("Nella sua area docenti trova l'elenco degli studenti del suo istituto con l'attestato, e può scaricare il PDF di ciascuno per gli atti della scuola. Le consigliamo di scaricare per tempo quelli che servono: con la chiusura del percorso l'area docenti non sarà più accessibile.")}
       ${bottone(AREA_DOCENTE, "Apra l'area docenti")}
       ${firma}`);
 }

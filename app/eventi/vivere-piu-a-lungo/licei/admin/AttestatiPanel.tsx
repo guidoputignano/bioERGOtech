@@ -68,7 +68,8 @@ export function AttestatiPanel() {
           <p className="text-sm text-gray-600">
             {ORE_ATTESTATO} ore a chi ha i due requisiti: {REQUISITI_ATTESTATO.lezioni.toLowerCase()}; {REQUISITI_ATTESTATO.progetto.toLowerCase()}.
             Si scaricano da {ATTESTATO_DAL_LABEL}. Il PDF si genera a ogni richiesta e non si conserva: con la cancellazione
-            dei dati del percorso non si genera più, quindi l&apos;elenco va esportato prima.
+            dei dati del percorso non si genera più, e l&apos;email del rilascio chiede di scaricarlo per tempo. L&apos;elenco
+            serve alle verifiche durante il percorso e non va conservato dopo la cancellazione, come promette l&apos;informativa.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

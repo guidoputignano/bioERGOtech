@@ -29,12 +29,16 @@ type Riga = {
 
 export type AttestatiDocente = { aperto: boolean; lezioni_lette: boolean } | null;
 
+/** I badge: colore pieno per chi ha o puo ancora avere l'attestato, grigio leggibile per gli altri. */
 const COLORI = {
-  pronto: { c: "#0A7A66", t: "Ha i requisiti" },
-  lezioni: { c: "#8A6100", t: "Lezioni da completare" },
-  progetto: { c: "#8896A6", t: "Progetto non consegnato" },
-  ignoto: { c: "#8896A6", t: "Non disponibile" },
+  pronto: { t: "Ha i requisiti", s: { background: "#0A7A661A", color: "#0A7A66" } },
+  lezioni: { t: "Lezioni da completare", s: { background: "#8A61001A", color: "#8A6100" } },
+  progetto: { t: "Progetto non consegnato", s: { background: "#F1F5F9", color: "var(--text-mid)" } },
+  ignoto: { t: "Non disponibile", s: { background: "#F1F5F9", color: "var(--text-mid)" } },
 } as const;
+
+/** Quante lezioni mancano: le comuni e, se non ne ha fatta nessuna, una di indirizzo. */
+const quanteMancano = (a: StatoAttestato) => a.lezioni_mancanti.length + (a.indirizzo === false ? 1 : 0);
 
 function stato(a: StatoAttestato | null | undefined): keyof typeof COLORI {
   if (!a || a.idoneo === null) return "ignoto";
@@ -90,7 +94,6 @@ export function AttestatiReferente({
         <strong>{pronti}</strong> {pronti === 1 ? "studente ha" : "studenti hanno"} i requisiti
         {daCompletare > 0 && (
           <>
-            {" "}
             . <strong>{daCompletare}</strong> con il progetto consegnato {daCompletare === 1 ? "deve" : "devono"} ancora
             completare delle lezioni
           </>
@@ -114,12 +117,12 @@ export function AttestatiReferente({
                   <span className="text-gray-600"> . {r.classe}</span>
                 </span>
                 <span className="flex flex-wrap items-center gap-2">
-                  {s === "lezioni" && a?.lezioni_fatte != null && (
+                  {s === "lezioni" && a && quanteMancano(a) > 0 && (
                     <span className="text-sm text-gray-600">
-                      {a.lezioni_fatte} / {a.lezioni_totali} lezioni
+                      {quanteMancano(a) === 1 ? "manca 1 lezione" : `mancano ${quanteMancano(a)} lezioni`}
                     </span>
                   )}
-                  <span className="badge" style={{ background: `${COLORI[s].c}1A`, color: COLORI[s].c }}>
+                  <span className="badge" style={COLORI[s].s}>
                     {COLORI[s].t}
                   </span>
                   {s === "pronto" && attestati.aperto && (

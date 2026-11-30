@@ -23,6 +23,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { SUBMITTABLE_LESSONS } from "@/app/courses/course-data";
 import { lessonProgress } from "@/lib/course/requirements";
 import { normalizzaClasse } from "@/lib/eventi/licei-iscrizioni";
+import { accountAltrui } from "@/lib/eventi/licei-correggi-email";
 import { erroreSchemaMancante } from "@/lib/eventi/licei-server";
 import { SITE_URL, STATI_ADESIONE_CHE_ACCETTANO } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import type { StatoAttestato } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
@@ -192,6 +193,30 @@ function riga(i: IscrizioneLetta, progetto: ProgettoLetto | null, lezioni: strin
 }
 
 /**
+ * Le iscrizioni legate all'account di un altro (di un docente dell'istituto,
+ * o con un'altra email): le lezioni di quell'account non sono dello
+ * studente, quindi per l'attestato non si contano (stato "non disponibile",
+ * come nella console dei docenti). Se il controllo non riesce, non si
+ * rilascia niente a nessuno della scuola: meglio un "riprova" che un
+ * attestato sulle lezioni di un altro.
+ */
+async function iscrizioniAltrui(db: Db, iscrizioni: IscrizioneLetta[]): Promise<Set<string> | null> {
+  const perScuola = new Map<string, IscrizioneLetta[]>();
+  for (const i of iscrizioni) if (i.user_id) perScuola.set(i.adesione_id, [...(perScuola.get(i.adesione_id) ?? []), i]);
+  const altrui = new Set<string>();
+  try {
+    for (const [adesioneId, righe] of perScuola) {
+      const m = await accountAltrui(db, adesioneId, righe.map((r) => ({ id: r.id, email: r.email ?? "", user_id: r.user_id })), "");
+      for (const id of m.keys()) altrui.add(id);
+    }
+  } catch (err) {
+    console.error("Attestato licei: account delle iscrizioni non verificati:", err instanceof Error ? err.message : String(err));
+    return null;
+  }
+  return altrui;
+}
+
+/**
  * Gli studenti confermati (di tutte le scuole, o di una sola) con lo stato
  * del loro attestato. `lezioni_lette: false` se le lezioni non si sono
  * potute leggere: lo stato di tutti ha allora `idoneo` null dove conta.
@@ -215,14 +240,18 @@ export async function attestatiStudenti(
     if (error) throw new Error(`licei_progetti: ${error.message}`);
     for (const p of (data ?? []) as ProgettoLetto[]) progetti.set(p.squadra_id, p);
   }
-  const lezioni = await lezioniPerUtenti(db, iscrizioni.map((i) => i.user_id));
+  const [lezioni, altrui] = await Promise.all([
+    lezioniPerUtenti(db, iscrizioni.map((i) => i.user_id)),
+    iscrizioniAltrui(db, iscrizioni),
+  ]);
+  const lette = lezioni.letto && altrui !== null;
   return {
-    lezioni_lette: lezioni.letto,
+    lezioni_lette: lette,
     righe: iscrizioni.map((i) =>
       riga(
         i,
         i.squadra_id ? (progetti.get(i.squadra_id) ?? null) : null,
-        !lezioni.letto ? null : i.user_id ? (lezioni.perUtente.get(i.user_id) ?? []) : [],
+        !lette || altrui.has(i.id) ? null : i.user_id ? (lezioni.perUtente.get(i.user_id) ?? []) : [],
       ),
     ),
   };
@@ -253,8 +282,12 @@ export async function attestatoDi(
     if (r.error) throw new Error(`licei_progetti: ${r.error.message}`);
     progetto = (r.data as ProgettoLetto | null) ?? null;
   }
-  const lezioni = i.user_id ? await lezioniPerUtenti(db, [i.user_id]) : { letto: true, perUtente: new Map<string, string[]>() };
-  return riga(i, progetto, !lezioni.letto ? null : i.user_id ? (lezioni.perUtente.get(i.user_id) ?? []) : []);
+  const [lezioni, altrui] = await Promise.all([
+    i.user_id ? lezioniPerUtenti(db, [i.user_id]) : Promise.resolve({ letto: true, perUtente: new Map<string, string[]>() }),
+    iscrizioniAltrui(db, [i]),
+  ]);
+  const lette = lezioni.letto && altrui !== null && !altrui.has(i.id);
+  return riga(i, progetto, !lette ? null : i.user_id ? (lezioni.perUtente.get(i.user_id) ?? []) : []);
 }
 
 /* ── Il PDF ───────────────────────────────────────────────────────────── */

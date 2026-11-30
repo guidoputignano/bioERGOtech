@@ -1,7 +1,6 @@
-import { NextResponse } from "next/server";
 import { liceiAdminClient } from "@/lib/eventi/licei-server";
 import { attestatoDi, datiPdf, leggiLinkAttestato, nomeFileAttestato, rispostaPdf } from "@/lib/eventi/licei-attestato";
-import { generaAttestatoPdf } from "@/lib/eventi/attestato/pdf";
+import { ErroreStampaAttestato, generaAttestatoPdf } from "@/lib/eventi/attestato/pdf";
 import { ATTESTATO_DAL_LABEL, attestatoAperto } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
 
 /**
@@ -15,12 +14,13 @@ import { ATTESTATO_DAL_LABEL, attestatoAperto } from "@/app/eventi/vivere-piu-a-
 
 export const runtime = "nodejs";
 
-const NO_CACHE = { "Cache-Control": "private, no-store" };
-const errore = (status: number, error: string) => NextResponse.json({ error }, { status, headers: NO_CACHE });
+// Il link si apre nel browser: un errore in testo semplice, non in JSON.
+const errore = (status: number, testo: string) =>
+  new Response(testo, { status, headers: { "Cache-Control": "private, no-store", "Content-Type": "text/plain; charset=utf-8" } });
 
 export async function GET(request: Request) {
   const id = leggiLinkAttestato(new URL(request.url).searchParams.get("t"));
-  if (!id) return errore(404, "Il link non è valido. L'attestato si scarica dal pulsante dell'email.");
+  if (!id) return errore(404, "Il link non è valido o è incompleto. Puoi scaricare l'attestato anche dalla tua area sul sito, oppure scrivere a info@bioergotech.org.");
   if (!attestatoAperto()) return errore(403, `L'attestato si può scaricare da ${ATTESTATO_DAL_LABEL}.`);
   const db = liceiAdminClient();
   if (!db) return errore(500, "Configurazione server mancante.");
@@ -32,6 +32,9 @@ export async function GET(request: Request) {
     if (!dati) return errore(403, "Per questa iscrizione non risulta un attestato.");
     return rispostaPdf(generaAttestatoPdf(dati), nomeFileAttestato(r));
   } catch (err) {
+    if (err instanceof ErroreStampaAttestato) {
+      return errore(409, "Il tuo nome contiene caratteri che l'attestato non riesce a stampare: scrivi a info@bioergotech.org e lo prepariamo noi.");
+    }
     console.error("Attestato licei (link):", err instanceof Error ? err.message : String(err));
     return errore(500, "Non riusciamo a generare l'attestato in questo momento: riprova tra qualche minuto.");
   }

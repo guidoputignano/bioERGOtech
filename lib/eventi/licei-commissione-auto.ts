@@ -1362,6 +1362,8 @@ async function passoAttestatoAnnuncio(db: Db, resend: Invio): Promise<RisultatoP
   const completi: Destinatario[] = [];
   const incompleti: Destinatario[] = [];
   for (const r of candidati) {
+    // Lezioni non attribuibili (account legato a qualcun altro): niente annuncio.
+    if (r.stato.lezioni_ok === null) continue;
     const d = { rif: `iscrizione ${r.iscrizione_id}`, nome: r.nome, email: r.email };
     if (r.stato.lezioni_ok) completi.push(d);
     else {
@@ -1404,13 +1406,17 @@ async function passoAttestati(db: Db, resend: Invio): Promise<RisultatoPasso> {
   if (idonei.length > 0 && studenti.length === 0) return { fatto: false, dettagli: [SENZA_FIRMA] };
   const a = await invia(db, resend, "auto_attestati_studenti", "Studenti", studenti,
     E.attestatoProntoStudenteSubject(), (d) => E.attestatoProntoStudenteHtml({ nome: d.nome, url: link.get(d.rif)! }));
-  const b = await invia(db, resend, "auto_attestati_docenti", "Docenti",
-    await docentiDelleScuole(db, new Set(idonei.map((r) => r.adesione_id))),
-    E.attestatoProntoDocenteSubject(), (d) => E.attestatoProntoDocenteHtml({ nome: d.nome }));
+  // A percorso chiuso l'area docenti non si apre piu: l'avviso non avrebbe senso.
+  const chiuso = !!(await leggiChiusuraPercorso(db)).chiusoAt;
+  const b = chiuso
+    ? { ok: true, testo: "Docenti: non avvisati, il percorso è chiuso" }
+    : await invia(db, resend, "auto_attestati_docenti", "Docenti",
+      await docentiDelleScuole(db, new Set(idonei.map((r) => r.adesione_id))),
+      E.attestatoProntoDocenteSubject(), (d) => E.attestatoProntoDocenteHtml({ nome: d.nome }));
   const righeEsito = [a.testo, b.testo];
   const cosa = "Attestati rilasciati";
   const sf = await invia(db, resend, "auto_attestati_staff", "Staff", STAFF, E.staffRiepilogoSubject(cosa),
-    () => E.staffRiepilogoHtml(cosa, [...righeEsito, `Attestati: ${idonei.length}. L'elenco in CSV è nella scheda Attestati: esportarlo prima della cancellazione dei dati del percorso.`], "Attestati"));
+    () => E.staffRiepilogoHtml(cosa, [...righeEsito, `Attestati: ${idonei.length}. Il numero per scuola e l'elenco sono nella scheda Attestati.`], "Attestati"));
   return { fatto: a.ok && b.ok && sf.ok, dettagli: righeEsito };
 }
 

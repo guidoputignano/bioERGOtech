@@ -1374,8 +1374,13 @@ le firme non vanno nel repository, che e pubblico. Il codice
 indovinabile, nessuna tabella. Nessuna verifica pubblica, per non tenere i
 nomi dei minori oltre la cancellazione dei dati.
 
-Con la cancellazione dei dati del percorso gli attestati non si generano
-piu: prima va esportato l'elenco dalla scheda «Attestati».
+Con la disattivazione degli accessi i docenti non scaricano piu gli
+attestati; gli studenti si, dal link dell'email. Con la cancellazione dei
+dati del percorso non si generano piu, per nessuno: l'email del rilascio
+chiede di scaricarli per tempo. L'elenco CSV della scheda «Attestati» serve
+alle verifiche durante il percorso e non va conservato dopo la
+cancellazione: l'informativa promette che i dati del corso si cancellano
+entro un mese dalla conclusione.
 
 ## Finalisti: designare e iscrivere sono due comandi
 

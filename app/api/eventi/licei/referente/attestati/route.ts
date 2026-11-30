@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireDocente } from "@/lib/eventi/licei-server";
 import { attestatoDi, datiPdf, nomeFileAttestato, rispostaPdf } from "@/lib/eventi/licei-attestato";
-import { generaAttestatoPdf } from "@/lib/eventi/attestato/pdf";
+import { ErroreStampaAttestato, generaAttestatoPdf } from "@/lib/eventi/attestato/pdf";
 import { ATTESTATO_DAL_LABEL, attestatoAperto } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
 
 /**
@@ -32,6 +32,9 @@ export async function GET(request: Request) {
     if (!dati) return errore(409, "Per questo studente non risultano tutti i requisiti dell'attestato.");
     return rispostaPdf(generaAttestatoPdf(dati), nomeFileAttestato(r));
   } catch (err) {
+    if (err instanceof ErroreStampaAttestato) {
+      return errore(409, "Il nome di questo studente contiene caratteri che l'attestato non riesce a stampare: scriva a info@bioergotech.org e lo prepariamo noi.");
+    }
     console.error("Attestato licei (docente):", err instanceof Error ? err.message : String(err));
     return errore(500, "Non riusciamo a generare l'attestato in questo momento: riprovi tra qualche minuto.");
   }
