@@ -355,11 +355,16 @@ export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
     { img: d.firme?.putignano, cx: 129 + 29, chi: "Dott. Guido Putignano", ruolo: ["Presidente", "Fondazione bioERGOtech ETS"] },
     { img: d.firme?.leone, cx: 201 + 29, chi: "Avv. Domenica Leone", ruolo: ["Direttore", "SafesPro, Scuola di Alta Formazione"] },
   ];
+  // Senza firme scansionate niente righe vuote, che sembrerebbero una bozza
+  // non firmata: i nomi e i ruoli dei responsabili, e la nota lo dice.
+  const conFirme = firme.some((f) => !!f.img);
   for (const f of firme) {
-    firma(doc, f.img, f.cx, yRiga);
-    doc.setDrawColor(...RIGA_FIRMA);
-    doc.setLineWidth(0.3);
-    doc.line(f.cx - 29, yRiga, f.cx + 29, yRiga);
+    if (conFirme) {
+      firma(doc, f.img, f.cx, yRiga);
+      doc.setDrawColor(...RIGA_FIRMA);
+      doc.setLineWidth(0.3);
+      doc.line(f.cx - 29, yRiga, f.cx + 29, yRiga);
+    }
     stile(doc, "semibold", 9, SCURO);
     doc.text(f.chi, f.cx, yRiga + 5.0, { align: "center" });
     stile(doc, "normal", 8, CHIARO);
@@ -370,7 +375,9 @@ export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
   doc.text(LUOGO_DATA_ATTESTATO, SX, yRiga + 5.0);
   stile(doc, "normal", 7, CHIARO);
   const nota = doc.splitTextToSize(
-    "Attestato rilasciato ai fini dell’eventuale riconoscimento delle ore da parte dell’istituto scolastico di appartenenza.",
+    conFirme
+      ? "Attestato rilasciato ai fini dell’eventuale riconoscimento delle ore da parte dell’istituto scolastico di appartenenza."
+      : "Rilasciato in formato elettronico, ai fini dell’eventuale riconoscimento delle ore da parte dell’istituto scolastico.",
     84,
   ) as string[];
   doc.text(nota, SX, yRiga + 10.4, { lineHeightFactor: 1.45 });
