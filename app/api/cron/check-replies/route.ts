@@ -104,7 +104,7 @@ async function classifyReply(emailBody: string, institutionName: string): Promis
     return { classification: cls, reason: "Keyword classification (no API key)", suggestedReply: "" };
   }
 
-  const prompt = `You are the outreach assistant for bioERGOtech Foundation, a non-profit in Taranto, Italy focused on ergonomics, AI health tools, and Mediterranean research partnerships.
+  const prompt = `You are the outreach assistant for bioERGOtech Foundation, a non-profit in Taranto, Italy working on biotechnology and AI for health: it trains students to build digital scientists (AI agents) and builds research partnerships across the Mediterranean. The name reads bio, ergo, tech: biology, therefore technology.
 
 We sent a partnership outreach email to ${institutionName}. They replied. Classify the reply and draft a follow-up.
 

@@ -21,7 +21,7 @@ export function SiteFooter() {
               <span style={{ fontWeight: 700, fontSize: "1.1rem", color: "#fff" }}>bioERGOtech</span>
             </Link>
             <p style={{ color: "rgba(255,255,255,0.65)", fontSize: "0.875rem", lineHeight: 1.7 }}>
-              We train students to build digital scientists: AI agents for health, sport and longevity.
+              Biotechnology and AI for health: we train students to build digital scientists.
             </p>
             <div style={{ marginTop: "16px", display: "flex", gap: "10px" }}>
               {[

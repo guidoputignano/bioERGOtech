@@ -23,6 +23,8 @@ import {
 import { accountAltrui, correggiEmailIscrizione } from "@/lib/eventi/licei-correggi-email";
 import { talkPerStudentiIstituto } from "@/lib/eventi/talk-server";
 import { TALKS, etichettaTalk } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
+import { attestatiStudenti } from "@/lib/eventi/licei-attestato";
+import { attestatoAperto } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
 
 const STATI_VALIDI = new Set<string>(STATI_ISCRIZIONE.map((s) => s.value));
 
@@ -144,7 +146,7 @@ export async function GET() {
   // Con, in parallelo, le iscrizioni legate all'account di un altro: di
   // chi guarda, di un altro docente, o con un'altra email. Succedeva a chi
   // si iscriveva da un computer su cui era collegato il docente.
-  const [progresso, altriIstituti, altrui] = await Promise.all([
+  const [progresso, altriIstituti, altrui, attestati] = await Promise.all([
     progressoPerUtenti(
       client,
       (data ?? []).map((r) => r.user_id).filter((id): id is string => !!id),
@@ -159,7 +161,14 @@ export async function GET() {
       console.error("Licei referente: account delle iscrizioni non verificati:", err);
       return new Map<string, "mio" | "docente" | "altro">();
     }),
+    // Lo stato dell'attestato di ognuno, con la regola dell'area dello
+    // studente. Se non si legge, la sezione semplicemente non compare.
+    attestatiStudenti(client, { adesioneId: ctx.adesione.id }).catch((err) => {
+      console.error("Licei referente: attestati non letti:", err instanceof Error ? err.message : String(err));
+      return null;
+    }),
   ]);
+  const attestatoPer = new Map((attestati?.righe ?? []).map((r) => [r.iscrizione_id, r.stato]));
 
   // Chi sta guardando, con il nome: per il referente quello dell'adesione,
   // per un docente del progetto quello della sua riga.
@@ -215,8 +224,13 @@ export async function GET() {
         // Gli slug dei talk a cui si e iscritto. Vuoto anche se i talk non si
         // sono potuti leggere: per quello c'e `talk_non_letti`.
         talk: perTalk ? (talk.perUtente.get(perTalk) ?? []) : [],
+        // Come per le lezioni: un'iscrizione legata all'account di un altro
+        // non porta l'attestato di quell'account.
+        attestato: altro ? null : (attestatoPer.get(r.id) ?? null),
       };
     }),
+    // Null se gli stati degli attestati non si sono potuti leggere.
+    attestati: attestati ? { aperto: attestatoAperto(), lezioni_lette: attestati.lezioni_lette } : null,
     // I talk della serie, dal primo, con il nome breve dei badge.
     talk_elenco: [...TALKS]
       .sort((a, b) => new Date(a.inizio).getTime() - new Date(b.inizio).getTime())

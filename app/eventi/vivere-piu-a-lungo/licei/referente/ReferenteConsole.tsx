@@ -65,6 +65,7 @@ import { NovitaSquadre } from "../NovitaSquadre";
 import { SeguiInstagram } from "../SeguiInstagram";
 import { FiltroClasse } from "./FiltroClasse";
 import { QuadroSquadre } from "./QuadroSquadre";
+import { AttestatiReferente, type AttestatiDocente } from "./AttestatiReferente";
 import { LinkRiflessioniStudenti, RiflessioniPerLezione, RiflessioniStudente } from "./RiflessioniReferente";
 import { MentorElenco } from "../../mentor/MentorElenco";
 import type { IscrizioneQuadroInput, SquadraQuadroInput } from "@/lib/eventi/licei-squadre";
@@ -172,6 +173,7 @@ export function ReferenteConsole({
   // qui: le lezioni del corso possono cambiare, e un numero copiato a mano
   // diventerebbe falso senza che nessuno se ne accorga.
   const [totaleLezioni, setTotaleLezioni] = useState(0);
+  const [attestati, setAttestati] = useState<AttestatiDocente>(null);
   const [ruolo, setRuolo] = useState<Ruolo>("referente");
   const [io, setIo] = useState<Io>({ id: null, nome: "", cognome: "", classi: [] });
   const [docentiProgetto, setDocentiProgetto] = useState<DocentiRisposta | null>(null);
@@ -231,6 +233,7 @@ export function ReferenteConsole({
       setFasi(data.fasi ?? null);
       setValoreFiltro((v) => v ?? filtroIniziale(ioNuovo.classi));
       setTotaleLezioni(data.totale_lezioni ?? 0);
+      setAttestati(data.attestati ?? null);
       setRighe(data.iscrizioni ?? []);
       setAccessiNonLetti(data.accessi_non_letti === true);
       setTalkElenco(data.talk_elenco ?? []);
@@ -1337,6 +1340,25 @@ export function ReferenteConsole({
           aggiornando={aggiornando}
           onAggiorna={() => carica({ silenzioso: true })}
           accessiNonLetti={accessiNonLetti}
+        />
+      )}
+
+      {/* ── Attestati ──
+          Dopo il quadro delle squadre: dipende da lezioni e progetto. Solo
+          con almeno un confermato, con lo stesso filtro per classe. */}
+      {righe.some((r) => r.stato === "confermata") && (
+        <AttestatiReferente
+          iscrizioni={righe}
+          attestati={attestati}
+          filtro={filtroClassi}
+          selettoreClasse={
+            <FiltroClasse
+              valore={valoreFiltro ?? TUTTE_LE_CLASSI}
+              onCambia={setValoreFiltro}
+              opzioni={opzioni}
+              classiDocente={io.classi}
+            />
+          }
         />
       )}
 

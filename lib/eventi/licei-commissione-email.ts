@@ -34,7 +34,8 @@ import {
   VIDEO_GIUDICI_ANCORA,
   MINUTI_PER_PROGETTO,
   durata,
-  PROGETTI_EXTRA,
+  ALTRI_FINO_LABEL,
+  SCELTE_ALTRI,
   PROGETTI_MAX_PER_GIUDICE,
   SCADENZA_GIUDICI_BREVE,
   SCADENZA_GIUDICI_LABEL,
@@ -47,6 +48,11 @@ import {
   QUESTIONARIO_CHIUDE_LABEL,
   quanteDomande,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/questionario/domande";
+import {
+  ATTESTATO_DAL_LABEL,
+  LEZIONI_ENTRO_LABEL,
+  ORE_ATTESTATO,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
 
 /* ── Pezzi comuni ─────────────────────────────────────────────────────── */
 
@@ -328,7 +334,7 @@ export function giudiceSmistamentoHtml(i: GiudiceSmistamento): string {
           `<strong>Ogni progetto si legge in pochi minuti:</strong> sei risposte brevi, circa ${MINUTI_PER_PROGETTO} minuti con la scheda. Il link ai materiali lo apra solo se le serve per decidere.`,
           "<strong>Le schede sono aperte:</strong> una scheda conta quando la chiude, con tutti e sei i punteggi.",
           "<strong>Se riconosce una squadra</strong>, usi «Conosco questa squadra»: il progetto passa a un collega.",
-          `<strong>Se finisce prima e ha tempo</strong>, «Ho tempo, me ne dia altri» le affida, se ce ne sono, fino a ${PROGETTI_EXTRA} progetti che hanno ancora una lettura sola. È facoltativo.`,
+          "<strong>Se finisce prima e ha tempo</strong>, «Ho tempo, me ne dia altri» le affida, se ce ne sono, da 5 a 20 progetti che hanno ancora bisogno di una lettura: sceglie lei quanti, non quali. È facoltativo.",
         ]),
       )}
       ${bottone(AREA_GIUDICE, "Apri i miei progetti")}
@@ -436,13 +442,13 @@ export function giudiceMetaHtml(i: GiudiceMeta): string {
       ${firma}`);
 }
 
-export const giudiceTolteSubject = () => "Commissione: i suoi progetti affidati alla riserva";
+export const giudiceTolteSubject = () => "Commissione: i suoi progetti affidati ad altri giudici";
 
 export function giudiceTolteHtml({ nome, n }: { nome: string; n: number }): string {
   return cornice(`
       ${titolo(saluto(nome, false))}
-      ${p(`come anticipato lunedì, per rispettare i tempi abbiamo affidato i suoi ${plurale(n, "progetto", "progetti")} alla riserva interna. Grazie comunque per la disponibilità.`)}
-      ${p(`Se nei prossimi giorni ha tempo, dalla sua area può ancora chiedere progetti con «Ho tempo, me ne dia altri»: ogni scheda in più rende la valutazione più solida.`)}
+      ${p(`come anticipato lunedì, per rispettare i tempi abbiamo affidato i suoi ${plurale(n, "progetto", "progetti")} ad altri giudici. Grazie comunque per la disponibilità.`)}
+      ${p("Se dovessero servire altre letture, la avvisiamo.")}
       ${bottone(AREA_GIUDICE, "Apri la mia area")}
       ${firma}`);
 }
@@ -473,6 +479,49 @@ export function giudiceUltimoGiornoHtml({ nome, mancano, assegnati }: { nome: st
       ${p(`oggi è l'ultimo giorno per le schede: le mancano <strong>${plurale(mancano, "scheda", "schede")} su ${assegnati}</strong>, da chiudere entro le 23:59.`)}
       ${p(`Domani mattina i progetti con meno di ${SCHEDE_MINIME} schede chiuse passano alla riserva interna. Una scheda salvata ma non chiusa non conta: per chiuderla servono tutti e sei i punteggi.`)}
       ${bottone(AREA_GIUDICE, "Apri i miei progetti")}
+      ${firma}`);
+}
+
+/* ── Dal 30 novembre: l'offerta di altri progetti a chi ha finito ────── */
+
+/** Le quattro scelte, come pulsanti affiancati: ognuno apre l'area con il numero gia scelto. */
+const scelte = (voci: { url: string; testo: string; nota: string }[]) => `
+      <div style="margin:4px 0 22px;">${voci
+        .map(
+          (v) =>
+            `<a href="${v.url}" style="display:inline-block;min-width:120px;margin:0 8px 10px 0;background:#00C896;color:#0A1628;text-decoration:none;padding:11px 14px;border-radius:8px;text-align:center;"><span style="display:block;font-weight:700;font-size:15px;">${v.testo}</span><span style="display:block;font-size:12px;">${v.nota}</span></a>`,
+        )
+        .join("")}</div>`;
+
+export const giudiceAltriSubject = () => "Commissione: ha tempo per qualche progetto in più?";
+
+export function giudiceAltriHtml(i: { nome: string; chiusi: number }): string {
+  const grazie =
+    i.chiusi === 1
+      ? "ha chiuso la sua scheda: grazie, è un aiuto prezioso per le squadre e per la Commissione."
+      : `ha chiuso tutte le sue ${i.chiusi} schede: grazie, è un aiuto prezioso per le squadre e per la Commissione.`;
+  return cornice(`
+      ${titolo(saluto(i.nome, false))}
+      ${p(grazie)}
+      ${p("Alcuni progetti hanno ancora bisogno di una lettura, perché un collega non ha ancora potuto iniziare. Se ha tempo prima della scadenza, possiamo affidargliene altri. Scelga quanti al massimo:")}
+      ${scelte(
+        SCELTE_ALTRI.map((n) => ({
+          url: `${AREA_GIUDICE}?altri=${n}#altri`,
+          testo: `${n} progetti`,
+          nota: `circa ${durata(n * MINUTI_PER_PROGETTO)}`,
+        })),
+      )}
+      ${riquadro(
+        "Come funziona",
+        elenco([
+          "Il pulsante apre la sua area, dove conferma la scelta: nessun progetto le viene affidato finché non conferma.",
+          "Riceve fino al numero scelto, fra i progetti che hanno più bisogno di una lettura. Se in quel momento ce ne sono meno, le affidiamo quelli disponibili e lo vede subito.",
+          "I progetti li assegna la regola dello smistamento, non si scelgono a mano: così nessuno sceglie le squadre. Non saranno tutti sui suoi temi.",
+          "Se riconosce una squadra, usi «Conosco questa squadra»: il progetto passa a un collega.",
+          `Si possono chiedere progetti fino a ${ALTRI_FINO_LABEL}. Le schede vanno chiuse entro ${SCADENZA_GIUDICI_LABEL}, come le altre.`,
+        ]),
+      )}
+      ${p("È facoltativo: se non ha tempo, non deve fare nulla. Per qualsiasi dubbio può rispondere a questa email.")}
       ${firma}`);
 }
 
@@ -534,6 +583,68 @@ export function questionarioHtml(i: InvitoQuestionario): string {
       ${bottone(i.url, "Rispondi al questionario")}
       ${p(`${i.promemoria ? "" : `Puoi rispondere fino a ${QUESTIONARIO_CHIUDE_LABEL}. `}Il link è personale: non inoltrare questa email.`)}
       ${i.promemoria ? "" : p("Le tue risposte ci aiutano a migliorare il percorso per chi verrà dopo di te.")}
+      ${firma}`);
+}
+
+/* ── L'attestato di partecipazione: annuncio e rilascio ─────────────── */
+
+const ORE = `${ORE_ATTESTATO}\u00a0ore`;
+
+export const attestatoAnnuncioStudenteSubject = (completo: boolean) =>
+  completo
+    ? `Il tuo attestato di ${ORE}: lo potrai scaricare l'11 dicembre`
+    : `Completa le lezioni entro il 10 dicembre per ricevere l'attestato di ${ORE}`;
+
+/**
+ * L'annuncio agli studenti della cui squadra c'e il progetto consegnato:
+ * chi ha gia tutte le lezioni sa che l'attestato arriva, chi no sa quante
+ * gliene mancano e che e ancora in tempo.
+ */
+export function attestatoAnnuncioStudenteHtml(i: { nome: string; mancanti: number }): string {
+  const completo = i.mancanti <= 0;
+  const corpo = completo
+    ? `${p(`la tua squadra ha consegnato il progetto e hai completato tutte le lezioni del percorso: hai i requisiti per l'<strong>attestato di partecipazione di ${ORE}</strong>, rilasciato dalla Fondazione bioERGOtech con SafesPro, che potrai consegnare alla tua scuola.`)}
+      ${p(`Lo potrai scaricare da <strong>${esc(ATTESTATO_DAL_LABEL)}</strong>: quel giorno ti scriveremo con il link, e lo troverai anche nella tua area.`)}`
+    : `${p(`al termine del percorso la Fondazione bioERGOtech, con SafesPro, rilascia un <strong>attestato di partecipazione di ${ORE}</strong> a chi ha completato le lezioni del percorso e fa parte di una squadra che ha consegnato il progetto. La tua squadra l'ha consegnato: per l'attestato ti ${i.mancanti === 1 ? "manca una lezione" : `mancano ${i.mancanti} lezioni`}.`)}
+      ${p(`Le lezioni sono ancora aperte: completale entro <strong>${esc(LEZIONI_ENTRO_LABEL)}</strong>, con la riflessione che chiude ognuna. Nella tua area vedi quali mancano.`)}`;
+  return cornice(`
+      ${titolo(saluto(i.nome, true))}
+      ${corpo}
+      ${bottone(AREA_STUDENTE, completo ? "Apri la tua area" : "Vedi le lezioni che mancano")}
+      ${firma}`);
+}
+
+export const attestatoAnnuncioDocenteSubject = () => `L'attestato di ${ORE} per gli studenti del percorso`;
+
+export function attestatoAnnuncioDocenteHtml(i: { nome: string }): string {
+  return cornice(`
+      ${titolo(saluto(i.nome, false))}
+      ${p(`al termine del percorso la Fondazione bioERGOtech, con SafesPro, rilascia agli studenti un <strong>attestato di partecipazione di ${ORE}</strong>, ai fini dell'eventuale riconoscimento delle ore da parte della scuola. Lo riceve chi ha completato le lezioni del percorso e fa parte di una squadra che ha consegnato il progetto.`)}
+      ${p(`Da <strong>${esc(ATTESTATO_DAL_LABEL)}</strong> gli studenti lo scaricano dalla loro area, e nella sua area docenti trova l'elenco degli studenti del suo istituto con l'attestato, con il PDF di ciascuno.`)}
+      ${p(`Le lezioni sono ancora aperte: gli studenti a cui ne manca qualcuna possono completarle entro ${esc(LEZIONI_ENTRO_LABEL)}.`)}
+      ${bottone(AREA_DOCENTE, "Apra l'area docenti")}
+      ${firma}`);
+}
+
+export const attestatoProntoStudenteSubject = () => "Il tuo attestato di partecipazione è pronto";
+
+export function attestatoProntoStudenteHtml(i: { nome: string; url: string }): string {
+  return cornice(`
+      ${titolo(saluto(i.nome, true))}
+      ${p(`il tuo attestato di partecipazione al percorso «${esc(LICEI.titolo)}», per ${ORE}, è pronto. Puoi scaricarlo in PDF dal pulsante qui sotto e consegnarlo alla tua scuola.`)}
+      ${bottone(i.url, "Scarica l'attestato")}
+      ${p("Lo trovi anche nella tua area. Scaricalo e conservalo: dopo la chiusura del percorso non sarà più disponibile sul sito. Il link è personale: non inoltrare questa email.")}
+      ${firma}`);
+}
+
+export const attestatoProntoDocenteSubject = () => "Gli attestati degli studenti sono disponibili";
+
+export function attestatoProntoDocenteHtml(i: { nome: string }): string {
+  return cornice(`
+      ${titolo(saluto(i.nome, false))}
+      ${p(`da oggi gli studenti del percorso che hanno i requisiti possono scaricare il loro attestato di partecipazione di ${ORE}.`)}
+      ${p("Nella sua area docenti trova l'elenco degli studenti del suo istituto con l'attestato, e può scaricare il PDF di ciascuno per gli atti della scuola. Le consigliamo di scaricare per tempo quelli che servono: con la chiusura del percorso l'area docenti non sarà più accessibile.")}
+      ${bottone(AREA_DOCENTE, "Apra l'area docenti")}
       ${firma}`);
 }
 

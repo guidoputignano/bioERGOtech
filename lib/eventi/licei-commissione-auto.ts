@@ -27,8 +27,12 @@ import {
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import {
   GIUDICI_PER_PROGETTO,
+  APERTI_PER_CHIEDERE_ALTRI,
+  OFFERTA_ALTRI_FINO,
   PASSI_AUTOMATICI,
-  PROGETTI_EXTRA,
+  TESTI_SMISTAMENTO,
+  altriAperti,
+  type SceltaAltri,
   PROGETTI_MAX_PER_GIUDICE,
   SCADENZA_GIUDICI,
   SCHEDE_MINIME,
@@ -72,6 +76,7 @@ import {
   TABELLA_INVITI,
   linkQuestionario,
 } from "@/lib/eventi/licei-questionario";
+import { attestatiStudenti, linkAttestato, type RigaAttestato } from "@/lib/eventi/licei-attestato";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Db = SupabaseClient<any, "public", any>;
@@ -450,21 +455,190 @@ export async function segnaConflitto(
   return { ok: true, sostituto };
 }
 
-/** "Ho tempo, me ne dia altri": `PROGETTI_EXTRA` progetti mai avuti, scelti dalla regola. */
-export async function assegnaAltri(db: Db, giudice: Pick<Giudice, "id" | "temi" | "ruolo">): Promise<number> {
-  const q = await leggiQuadro(db);
-  const a = analizza(q);
-  const ids = progettiExtra(
-    q.progetti,
-    { id: giudice.id, temi: giudice.temi, ruolo: giudice.ruolo },
-    q.assegnazioni.righe,
+/* ── "Ho tempo, me ne dia altri" ──────────────────────────────────────── */
+
+type Analisi = ReturnType<typeof analizza>;
+
+/**
+ * I giudici "fermi": votano, hanno progetti dallo smistamento (non chiesti
+ * da loro con "Ho tempo, me ne dia altri") e non hanno salvato nemmeno una
+ * scheda. La stessa regola della ridistribuzione del 2 dicembre.
+ */
+export const giudiciFermi = (a: Analisi): Giudice[] => {
+  const nonChiesti = new Map<string, number>();
+  for (const r of a.attive) {
+    if (r.origine !== "richiesta") nonChiesti.set(r.commissario_id, (nonChiesti.get(r.commissario_id) ?? 0) + 1);
+  }
+  return a.votanti.filter((g) => (nonChiesti.get(g.id) ?? 0) > 0 && a.perGiudice.get(g.id)!.schede === 0);
+};
+
+async function ridistribuzioneFatta(db: Db): Promise<boolean> {
+  const { data } = await db.from("licei_config").select("valore").eq("chiave", chiavePasso("ridistribuzione")).maybeSingle();
+  return !!String(data?.valore ?? "").trim();
+}
+
+/**
+ * Le assegnazioni come le vede la scelta dei progetti in piu: finche la
+ * ridistribuzione del 2 dicembre non e fatta, la lettura di un giudice fermo
+ * non conta (solo in memoria: nessuno perde i suoi progetti prima di
+ * mercoledi, come promette il promemoria del 30 novembre). Cosi chi ha
+ * finito prende i progetti che mercoledi andrebbero alla riserva. Se il
+ * giudice fermo riprende prima di mercoledi, quel progetto avra una terza
+ * lettura: un parere in piu, indipendente, che la media assorbe.
+ */
+function righePerAltri(q: Quadro, a: Analisi, fatta: boolean): AssegnazioneLetta[] {
+  if (fatta) return q.assegnazioni.righe;
+  const fermi = new Set(giudiciFermi(a).map((g) => g.id));
+  return q.assegnazioni.righe.map((r) =>
+    fermi.has(r.commissario_id) && r.origine !== "richiesta" && assegnazioneAttiva(r) ? { ...r, rimossa_at: "fermo" } : r,
+  );
+}
+
+export type StatoAltriGiudice = {
+  /** Progetti in piu gia ricevuti (attivi). */
+  ricevuti: number;
+  /** Schede ancora da chiudere fra i progetti affidati dallo smistamento. */
+  aperti_propri: number;
+  /** Progetti che gli si potrebbero affidare adesso. */
+  disponibili: number;
+  aperto: boolean;
+};
+
+function calcolaAltri(q: Quadro, a: Analisi, g: Giudice, fatta: boolean): StatoAltriGiudice & { candidati: string[] } {
+  const mie = a.attive.filter((r) => r.commissario_id === g.id);
+  const ricevuti = mie.filter((r) => r.origine === "richiesta").length;
+  const aperti_propri = mie.filter((r) => r.origine !== "richiesta" && !a.chiusa.has(`${r.progetto_id}:${g.id}`)).length;
+  const candidati = progettiExtra(
+    q.progetti.filter((p) => (a.chiusePerProgetto.get(p.id) ?? 0) < SCHEDE_MINIME),
+    { id: g.id, temi: g.temi, ruolo: g.ruolo },
+    righePerAltri(q, a, fatta),
     a.chiusePerProgetto,
-    PROGETTI_EXTRA,
-    // Mai una terza lettura: solo progetti che ne hanno ancora una sola.
+    Infinity,
+    // Mai una terza lettura attiva.
     GIUDICI_PER_PROGETTO,
   );
-  await inserisci(db, ids.map((progetto_id) => ({ progetto_id, commissario_id: giudice.id })), "richiesta");
-  return ids.length;
+  return { ricevuti, aperti_propri, disponibili: candidati.length, candidati, aperto: altriAperti() };
+}
+
+/** Lo stato per l'area del giudice; null per la riserva, per chi non vota e dopo la scadenza dei giudici. */
+export async function statoAltri(db: Db, commissarioId: string): Promise<StatoAltriGiudice | null> {
+  if (Date.now() > Date.parse(SCADENZA_GIUDICI)) return null;
+  const q = await leggiQuadro(db);
+  if (!q.assegnazioni.presente || q.assegnazioni.righe.length === 0) return null;
+  const a = analizza(q);
+  const g = a.ordinari.find((x) => x.id === commissarioId);
+  if (!g) return null;
+  const s = calcolaAltri(q, a, g, await ridistribuzioneFatta(db));
+  return { ricevuti: s.ricevuti, aperti_propri: s.aperti_propri, disponibili: s.disponibili, aperto: s.aperto };
+}
+
+export type EsitoAltri =
+  | { stato: "fatto"; aggiunti: number; ricevuti: number; disponibili: number; chiesti: number }
+  | { stato: "occupato"; da: "calendario" | "collega" }
+  | { stato: "rifiutato"; errore: string };
+
+const LOCK_ALTRI = "altri_in_corso";
+
+/**
+ * Affida progetti in piu a chi li chiede, fino al totale scelto (5, 10, 15 o
+ * 20): due clic sullo stesso numero ne danno uno solo, "10" poi "20" ne da
+ * 20 in tutto. Uno alla volta, con un blocco suo (quello del calendario,
+ * preso qui, farebbe saltare il giro del mattino), e mai mentre il
+ * calendario sta girando.
+ */
+export async function assegnaAltri(db: Db, commissarioId: string, quanti: SceltaAltri): Promise<EsitoAltri> {
+  if (!altriAperti()) return { stato: "rifiutato", errore: TESTI_SMISTAMENTO.altriChiuso };
+
+  // Prima il blocco nostro, poi lo sguardo al calendario: il calendario, a
+  // sua volta, aspetta che questo blocco sia libero (eseguiCalendario).
+  const marca = new Date().toISOString();
+  let preso = false;
+  for (let i = 0; i < 5 && !preso; i++) {
+    preso = await prendiLock(db, marca, LOCK_ALTRI, 60_000);
+    if (!preso) await new Promise((r) => setTimeout(r, 400));
+  }
+  if (!preso) return { stato: "occupato", da: "collega" };
+  try {
+    const { data: giro } = await db.from("licei_config").select("valore").eq("chiave", LOCK).maybeSingle();
+    if (giro?.valore && Date.now() - Date.parse(String(giro.valore)) < LOCK_MS) return { stato: "occupato", da: "calendario" };
+    const q = await leggiQuadro(db);
+    if (!q.assegnazioni.presente || q.assegnazioni.righe.length === 0) {
+      return { stato: "rifiutato", errore: "I progetti non sono ancora stati smistati." };
+    }
+    const a = analizza(q);
+    const g = a.ordinari.find((x) => x.id === commissarioId);
+    if (!g) return { stato: "rifiutato", errore: "I progetti in più si affidano ai giudici della Commissione, non alla riserva." };
+    if (giudiciFermi(a).some((x) => x.id === g.id)) {
+      return { stato: "rifiutato", errore: "Prima di chiederne altri, cominci dai progetti che ha già: ne trova l'elenco qui sopra." };
+    }
+    const s = calcolaAltri(q, a, g, await ridistribuzioneFatta(db));
+    if (s.aperti_propri > APERTI_PER_CHIEDERE_ALTRI) return { stato: "rifiutato", errore: TESTI_SMISTAMENTO.altriNonAncora };
+    const manca = Math.max(0, quanti - s.ricevuti);
+    const ids = s.candidati.slice(0, manca);
+    await inserisci(db, ids.map((progetto_id) => ({ progetto_id, commissario_id: g.id })), "richiesta");
+    return { stato: "fatto", aggiunti: ids.length, ricevuti: s.ricevuti + ids.length, disponibili: s.disponibili - ids.length, chiesti: quanti };
+  } finally {
+    await lasciaLock(db, marca, LOCK_ALTRI);
+  }
+}
+
+/** La scelta piu piccola: con meno progetti da offrire, l'email non parte. */
+const SCELTA_MINIMA = 5;
+
+/**
+ * L'offerta per email a chi ha chiuso tutte le schede, una volta per
+ * giudice (chiave `giudice_altri_<id>`), solo se ci sono almeno 5 progetti
+ * da affidargli: offrire 5 e darne 2 sarebbe una promessa mancata. Chi
+ * finisce dopo la trova comunque nella sua area. Nei dettagli solo numeri.
+ */
+async function offriAltri(db: Db, resend: Invio, marca: string): Promise<string[]> {
+  const q = await leggiQuadro(db);
+  if (!q.assegnazioni.presente || q.assegnazioni.righe.length === 0) return ["Nessuna assegnazione."];
+  const a = analizza(q);
+  const fatta = await ridistribuzioneFatta(db);
+  const { data: inviati } = await db.from("licei_config").select("chiave").like("chiave", "giudice_altri_%");
+  const gia = new Set(((inviati ?? []) as { chiave: string }[]).map((r) => r.chiave));
+  const finiti = a.ordinari.filter((g) => {
+    const c = a.perGiudice.get(g.id)!;
+    return c.assegnati > 0 && c.chiusi === c.assegnati;
+  });
+  let mandate = 0;
+  let pochi = 0;
+  const nomi: string[] = [];
+  // Il bacino e uno solo per tutti: si offre finche ci sono almeno 5
+  // progetti per ogni offerta, cosi chi riceve l'email trova davvero
+  // qualcosa. Chi resta fuori si riconsidera al giro dopo.
+  const bacino = new Set<string>();
+  for (const g of finiti) for (const id of calcolaAltri(q, a, g, fatta).candidati) bacino.add(id);
+  let restano = bacino.size;
+  for (const g of finiti) {
+    const chiave = `giudice_altri_${g.id}`;
+    if (gia.has(chiave)) continue;
+    const s = calcolaAltri(q, a, g, fatta);
+    // Chi ha gia chiesto progetti in piu conosce gia la scelta: niente email.
+    if (s.ricevuti > 0) continue;
+    if (s.disponibili < SCELTA_MINIMA || restano < SCELTA_MINIMA) {
+      pochi += 1;
+      continue;
+    }
+    const r = await invia(db, resend, chiave, "Offerta", [destGiudice(g)], E.giudiceAltriSubject(),
+      () => E.giudiceAltriHtml({ nome: nomeGiudice(g), chiusi: a.perGiudice.get(g.id)!.chiusi }));
+    if (r.ok) {
+      mandate += 1;
+      restano -= SCELTA_MINIMA;
+      nomi.push(`${nomeGiudice(g)}: offerta inviata`);
+    }
+  }
+  const dettagli = [
+    `${finiti.length} giudici hanno finito: ${mandate} offerte inviate${pochi ? `, ${pochi} senza abbastanza progetti da offrire` : ""}.`,
+  ];
+  if (mandate > 0) {
+    const cosa = "Offerta di altri progetti ai giudici";
+    // Una chiave per giro: un secondo giro nello stesso giorno ha il suo riepilogo.
+    await invia(db, resend, `auto_offerta_altri_staff_${marca}`, "Staff", STAFF, E.staffRiepilogoSubject(cosa),
+      () => E.staffRiepilogoHtml(cosa, [...dettagli, ...nomi]));
+  }
+  return dettagli;
 }
 
 /* ── Destinatari ──────────────────────────────────────────────────────── */
@@ -923,10 +1097,7 @@ async function passoRidistribuzione(db: Db, resend: Invio): Promise<RisultatoPas
     return { fatto: false, dettagli: ["Nessuna assegnazione: lo smistamento non è ancora stato fatto."] };
   }
   const a = analizza(q);
-  const fermi = a.votanti.filter((g) => {
-    const c = a.perGiudice.get(g.id)!;
-    return c.assegnati > 0 && c.schede === 0;
-  });
+  const fermi = giudiciFermi(a);
   if (fermi.length === 0) {
     return { fatto: true, dettagli: ["Tutti i giudici hanno iniziato: nessuna ridistribuzione."] };
   }
@@ -1163,6 +1334,92 @@ async function passoQuestionarioPromemoria(db: Db, resend: Invio, adesso: Date):
   return { fatto: st.ok && dc.ok && sf.ok, dettagli: righe };
 }
 
+/* ── L'attestato di partecipazione ────────────────────────────────────── */
+
+/** Quante lezioni mancano per completare il percorso: le comuni, piu l'indirizzo se manca. */
+const lezioniMancanti = (r: RigaAttestato) => r.stato.lezioni_mancanti.length + (r.stato.indirizzo ? 0 : 1);
+
+/** I docenti delle sole scuole indicate (e che partecipano), una riga per indirizzo. */
+async function docentiDelleScuole(db: Db, adesioni: Set<string>): Promise<Destinatario[]> {
+  const s = await leggiScuole(db);
+  return destinatariUnici(
+    [...s.adesioni.keys()].filter((id) => adesioni.has(id)).flatMap((id) => s.docentiDi(id)),
+    null,
+  ).destinatari;
+}
+
+/**
+ * L'annuncio dell'attestato: agli studenti la cui squadra ha consegnato il
+ * progetto (gli unici che possono ancora averlo), in due versioni, e ai
+ * docenti delle loro scuole. Con le lezioni non lette non parte niente: un
+ * errore non deve diventare "ti mancano 21 lezioni".
+ */
+async function passoAttestatoAnnuncio(db: Db, resend: Invio): Promise<RisultatoPasso> {
+  const { lezioni_lette, righe } = await attestatiStudenti(db);
+  if (!lezioni_lette) return { fatto: false, dettagli: ["Lezioni non lette: l'annuncio riprova domani."] };
+  const candidati = righe.filter((r) => r.stato.iscrizione_ok && r.stato.progetto_ok && r.email);
+  const mancanti = new Map<string, number>();
+  const completi: Destinatario[] = [];
+  const incompleti: Destinatario[] = [];
+  for (const r of candidati) {
+    // Lezioni non attribuibili (account legato a qualcun altro): niente annuncio.
+    if (r.stato.lezioni_ok === null) continue;
+    const d = { rif: `iscrizione ${r.iscrizione_id}`, nome: r.nome, email: r.email };
+    if (r.stato.lezioni_ok) completi.push(d);
+    else {
+      mancanti.set(d.rif, Math.max(1, lezioniMancanti(r)));
+      incompleti.push(d);
+    }
+  }
+  const a = await invia(db, resend, "auto_attestato_annuncio_completi", "Studenti con i requisiti", completi,
+    E.attestatoAnnuncioStudenteSubject(true), (d) => E.attestatoAnnuncioStudenteHtml({ nome: d.nome, mancanti: 0 }));
+  const b = await invia(db, resend, "auto_attestato_annuncio_incompleti", "Studenti con lezioni da completare", incompleti,
+    E.attestatoAnnuncioStudenteSubject(false), (d) => E.attestatoAnnuncioStudenteHtml({ nome: d.nome, mancanti: mancanti.get(d.rif) ?? 1 }));
+  const c = await invia(db, resend, "auto_attestato_annuncio_docenti", "Docenti",
+    await docentiDelleScuole(db, new Set(candidati.map((r) => r.adesione_id))),
+    E.attestatoAnnuncioDocenteSubject(), (d) => E.attestatoAnnuncioDocenteHtml({ nome: d.nome }));
+  const righeEsito = [a.testo, b.testo, c.testo];
+  const cosa = "Annuncio dell'attestato";
+  const sf = await invia(db, resend, "auto_attestato_annuncio_staff", "Staff", STAFF, E.staffRiepilogoSubject(cosa),
+    () => E.staffRiepilogoHtml(cosa, [...righeEsito, `Oggi hanno i requisiti ${completi.length} studenti; ad altri ${incompleti.length} mancano lezioni.`], "Attestati"));
+  return { fatto: a.ok && b.ok && c.ok && sf.ok, dettagli: righeEsito };
+}
+
+/**
+ * 11 dicembre: a chi ha i requisiti, il link personale per scaricare il PDF
+ * (funziona senza accesso e anche dopo la chiusura del percorso, finche i
+ * dati non si cancellano); ai docenti delle loro scuole, l'avviso.
+ */
+async function passoAttestati(db: Db, resend: Invio): Promise<RisultatoPasso> {
+  const { lezioni_lette, righe } = await attestatiStudenti(db);
+  if (!lezioni_lette) return { fatto: false, dettagli: ["Lezioni non lette: il rilascio riprova domani."] };
+  const idonei = righe.filter((r) => r.stato.idoneo === true && r.email);
+  const link = new Map<string, string>();
+  const studenti: Destinatario[] = [];
+  for (const r of idonei) {
+    const url = linkAttestato(r.iscrizione_id);
+    if (!url) continue;
+    const rif = `iscrizione ${r.iscrizione_id}`;
+    link.set(rif, url);
+    studenti.push({ rif, nome: r.nome, email: r.email });
+  }
+  if (idonei.length > 0 && studenti.length === 0) return { fatto: false, dettagli: [SENZA_FIRMA] };
+  const a = await invia(db, resend, "auto_attestati_studenti", "Studenti", studenti,
+    E.attestatoProntoStudenteSubject(), (d) => E.attestatoProntoStudenteHtml({ nome: d.nome, url: link.get(d.rif)! }));
+  // A percorso chiuso l'area docenti non si apre piu: l'avviso non avrebbe senso.
+  const chiuso = !!(await leggiChiusuraPercorso(db)).chiusoAt;
+  const b = chiuso
+    ? { ok: true, testo: "Docenti: non avvisati, il percorso è chiuso" }
+    : await invia(db, resend, "auto_attestati_docenti", "Docenti",
+      await docentiDelleScuole(db, new Set(idonei.map((r) => r.adesione_id))),
+      E.attestatoProntoDocenteSubject(), (d) => E.attestatoProntoDocenteHtml({ nome: d.nome }));
+  const righeEsito = [a.testo, b.testo];
+  const cosa = "Attestati rilasciati";
+  const sf = await invia(db, resend, "auto_attestati_staff", "Staff", STAFF, E.staffRiepilogoSubject(cosa),
+    () => E.staffRiepilogoHtml(cosa, [...righeEsito, `Attestati: ${idonei.length}. Il numero per scuola e l'elenco sono nella scheda Attestati.`], "Attestati"));
+  return { fatto: a.ok && b.ok && sf.ok, dettagli: righeEsito };
+}
+
 const ESEGUI: Record<IdPasso, (db: Db, resend: Invio, adesso: Date) => Promise<RisultatoPasso>> = {
   aggiornamento: passoAggiornamento,
   invito_mentor: (db, r) => passoInvitoMentor(db, r, false),
@@ -1175,16 +1432,18 @@ const ESEGUI: Record<IdPasso, (db: Db, resend: Invio, adesso: Date) => Promise<R
   smistamento: passoSmistamento,
   giudici_meta: passoGiudiciMeta,
   questionario: passoQuestionario,
+  attestato_annuncio: passoAttestatoAnnuncio,
   ridistribuzione: passoRidistribuzione,
   questionario_promemoria: passoQuestionarioPromemoria,
   giudici_ultimo_giorno: passoGiudiciUltimoGiorno,
   copertura: passoCopertura,
+  attestati: passoAttestati,
 };
 
 /* ── Il giro del cron ─────────────────────────────────────────────────── */
 
 export type EsitoPasso = {
-  id: IdPasso | "manutenzione" | "promemoria_accesso";
+  id: IdPasso | "manutenzione" | "promemoria_accesso" | "offerta_altri";
   stato: "eseguito" | "da_rifare" | "gia_fatto" | "futuro" | "scaduto";
   dettagli: string[];
 };
@@ -1193,20 +1452,21 @@ const LOCK = "auto_in_corso";
 const LOCK_MS = 15 * 60 * 1000;
 
 /** Un giro alla volta: cron e pannello insieme non smistano due volte. */
-async function prendiLock(db: Db, adesso: string): Promise<boolean> {
-  const riga = { chiave: LOCK, valore: adesso, aggiornato_at: adesso, aggiornato_by: null };
+async function prendiLock(db: Db, adesso: string, chiave: string = LOCK, durataMs: number = LOCK_MS): Promise<boolean> {
+  const riga = { chiave, valore: adesso, aggiornato_at: adesso, aggiornato_by: null };
   const { error } = await db.from("licei_config").insert(riga);
   if (!error) return true;
   if (error.code !== "23505") throw new Error(`licei_config: ${error.message}`);
-  const { data } = await db.from("licei_config").select("valore").eq("chiave", LOCK).maybeSingle();
+  const { data } = await db.from("licei_config").select("valore").eq("chiave", chiave).maybeSingle();
   const prima = data?.valore ?? "";
-  if (prima && Date.now() - Date.parse(prima) < LOCK_MS) return false;
-  const { data: preso } = await db.from("licei_config").update(riga).eq("chiave", LOCK).eq("valore", prima).select("chiave");
+  if (prima && Date.now() - Date.parse(prima) < durataMs) return false;
+  const { data: preso } = await db.from("licei_config").update(riga).eq("chiave", chiave).eq("valore", prima).select("chiave");
   return (preso ?? []).length > 0;
 }
 
-async function lasciaLock(db: Db, adesso: string) {
-  await db.from("licei_config").delete().eq("chiave", LOCK).eq("valore", adesso);
+/** Il blocco dei progetti in piu usa una chiave sua (`altri_in_corso`). */
+async function lasciaLock(db: Db, adesso: string, chiave: string = LOCK) {
+  await db.from("licei_config").delete().eq("chiave", chiave).eq("valore", adesso);
 }
 
 /**
@@ -1253,6 +1513,13 @@ export async function eseguiCalendario(
   const t = adesso.getTime();
   const marca = adesso.toISOString();
   if (!(await prendiLock(db, marca))) return { occupato: true, esiti: [] };
+  // Se un giudice sta ricevendo progetti in piu proprio ora, si aspetta che
+  // finisca (al massimo qualche secondo): mai saltare il giro del mattino.
+  for (let i = 0; i < 15; i++) {
+    const { data: altri } = await db.from("licei_config").select("valore").eq("chiave", LOCK_ALTRI).maybeSingle();
+    if (!altri?.valore || Date.now() - Date.parse(String(altri.valore)) >= 60_000) break;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
 
   const esiti: EsitoPasso[] = [];
   try {
@@ -1317,6 +1584,18 @@ export async function eseguiCalendario(
         const msg = err instanceof Error ? err.message : String(err);
         console.error("Licei calendario: manutenzione non riuscita:", msg);
         esiti.push({ id: "manutenzione", stato: "da_rifare", dettagli: [`Errore: ${msg}`] });
+      }
+    }
+
+    // L'offerta di altri progetti a chi ha finito, fino al 2 dicembre: dopo
+    // la ridistribuzione non c'e piu niente da offrire.
+    if (!soli && smistamentoGiaFatto && t <= Date.parse(OFFERTA_ALTRI_FINO)) {
+      try {
+        esiti.push({ id: "offerta_altri", stato: "eseguito", dettagli: await offriAltri(db, resend, marca) });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error("Licei calendario: offerta di altri progetti non riuscita:", msg);
+        esiti.push({ id: "offerta_altri", stato: "da_rifare", dettagli: [`Errore: ${msg}`] });
       }
     }
   } finally {

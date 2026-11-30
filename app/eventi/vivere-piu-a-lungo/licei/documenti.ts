@@ -103,7 +103,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
   titolo: "Informativa privacy per studenti",
   intro:
     "Percorso online «Biotecnologie e Intelligenza Artificiale». Questa informativa spiega in modo semplice come Fondazione bioERGOtech ETS usa i dati degli studenti che partecipano al corso.",
-  aggiornato: "2026-11-26",
+  aggiornato: "2026-11-30",
   sezioni: [
     {
       h: "Chi usa i dati",
@@ -136,7 +136,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
     {
       h: "Perché li usiamo e su quale base",
       p: [
-        "Per creare il tuo account, farti seguire le 21 lezioni del corso, gestire squadre e progetti, far valutare i progetti dalla Commissione e selezionare i finalisti, rispondere alle tue domande, darti assistenza e mantenere sicura la piattaforma.",
+        "Per creare il tuo account, farti seguire le 21 lezioni del corso, gestire squadre e progetti, far valutare i progetti dalla Commissione e selezionare i finalisti, rilasciarti a fine percorso l'attestato di partecipazione, rispondere alle tue domande, darti assistenza e mantenere sicura la piattaforma.",
         "La base giuridica è il consenso che esprimi con l'iscrizione, che a partire dai 14 anni puoi dare da solo per i servizi online (art. 2-quinquies del Codice privacy). Puoi ritirarlo in qualsiasi momento, con la conseguente chiusura dell'account. Per la sicurezza della piattaforma e la gestione degli accessi la base è il legittimo interesse della Fondazione.",
         "Il questionario di fine corso serve a valutare e migliorare il percorso: la base è il legittimo interesse della Fondazione, e rispondere è facoltativo.",
         "Puoi scegliere separatamente di ricevere la newsletter e informazioni su future iniziative: è facoltativo, non è mai preselezionato e non incide sulla partecipazione.",
@@ -147,7 +147,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
       h: "Chi può vedere i dati",
       ul: [
         "Tu, che vedi i dati e i contenuti del tuo account.",
-        "Il docente referente del tuo istituto e gli altri docenti dell'istituto da lui indicati, ciascuno con credenziali personali: vedono nome, cognome, email, classe, stato dell'iscrizione, se sei entrato nel corso e quante lezioni hai completato, a quali talk con gli esperti ti sei iscritto, la tua squadra con il tuo ruolo e il progetto della squadra. Vedono anche la riflessione e la domanda che invii nelle lezioni, quando nella lezione te lo segnaliamo. Quelle inviate prima le vedono tre giorni dopo che la piattaforma te lo segnala, a meno che tu scelga che restino solo allo staff. Li usano solo per seguire il percorso formativo e non vedono gli studenti di altri istituti.",
+        "Il docente referente del tuo istituto e gli altri docenti dell'istituto da lui indicati, ciascuno con credenziali personali: vedono nome, cognome, email, classe, stato dell'iscrizione, se sei entrato nel corso e quante lezioni hai completato, a quali talk con gli esperti ti sei iscritto, la tua squadra con il tuo ruolo e il progetto della squadra, e se hai i requisiti per l'attestato di partecipazione, che a fine percorso possono scaricare per gli atti della scuola. Vedono anche la riflessione e la domanda che invii nelle lezioni, quando nella lezione te lo segnaliamo. Quelle inviate prima le vedono tre giorni dopo che la piattaforma te lo segnala, a meno che tu scelga che restino solo allo staff. Li usano solo per seguire il percorso formativo e non vedono gli studenti di altri istituti.",
         "I compagni della tua squadra, che vedono nome, cognome e classe. Quando il progetto viene consegnato, un'email di conferma con i nomi dei componenti arriva a tutta la squadra e al docente referente.",
         "La Commissione di valutazione, con account personali: legge i progetti consegnati con il nome della squadra e dell'istituto, senza i nomi degli studenti, ed è tenuta alla riservatezza.",
         "Il personale autorizzato della Fondazione, nei limiti necessari: gestisce iscrizioni, squadre e finalisti, legge e risponde alle riflessioni e alle domande che invii nelle lezioni, dà assistenza e si occupa della sicurezza.",

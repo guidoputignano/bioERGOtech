@@ -9,16 +9,16 @@ import {
 import { validateValutazione, type ValutazioneInput } from "@/lib/eventi/licei-squadre";
 import { CRITERI_LICEI } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import {
-  APERTI_PER_CHIEDERE_ALTRI,
   SCADENZA_GIUDICI_LABEL,
+  TESTI_SMISTAMENTO,
+  sceltaAltri,
   temiPuliti,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
 import {
-  analizza,
   assegnaAltri,
   leggiAssegnazioni,
-  leggiQuadro,
   segnaConflitto,
+  statoAltri,
   type Db,
 } from "@/lib/eventi/licei-commissione-auto";
 import { assegnazioneAttiva } from "@/lib/eventi/licei-smistamento";
@@ -108,6 +108,8 @@ export async function GET() {
       attivo: smistamento.attivo,
       assegnati: smistamento.mie.size,
       scadenza: SCADENZA_GIUDICI_LABEL,
+      // "Ho tempo, me ne dia altri": null per la riserva e per chi non vota.
+      altri: smistamento.attivo && !profilo.riserva ? await statoAltri(client, ctx.commissario.id).catch(() => null) : null,
     },
     // Solo le proprie. Il punteggio dei colleghi non compare, e non e
     // riservatezza fine a se stessa: un voto letto prima di dare il proprio
@@ -207,7 +209,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: guard.error }, { status: guard.status });
   }
   const { client, ctx } = guard;
-  const body = (await request.json().catch(() => ({}))) as { azione?: string; temi?: unknown; progetto_id?: string };
+  const body = (await request.json().catch(() => ({}))) as { azione?: string; temi?: unknown; progetto_id?: string; quanti?: unknown };
 
   if (body.azione === "temi") {
     const temi = temiPuliti(body.temi);
@@ -255,24 +257,29 @@ export async function POST(request: Request) {
     const utente = await utenteCorrente();
     const cancello = await verificaValutazioneAperta(utente.staff);
     if (!cancello.ok) return NextResponse.json({ error: cancello.errore }, { status: 403 });
+    const quanti = sceltaAltri(body.quanti);
+    if (!quanti) return NextResponse.json({ error: "Scelga quanti progetti: 5, 10, 15 o 20." }, { status: 400 });
     try {
-      const q = await leggiQuadro(client);
-      if (!q.assegnazioni.presente || q.assegnazioni.righe.length === 0) {
-        return NextResponse.json({ error: "I progetti si smistano il 26 novembre." }, { status: 409 });
-      }
-      const a = analizza(q);
-      const mio = a.perGiudice.get(ctx.commissario.id);
-      const aperti = (mio?.assegnati ?? 0) - (mio?.chiusi ?? 0);
-      if (aperti > APERTI_PER_CHIEDERE_ALTRI) {
+      const r = await assegnaAltri(client, ctx.commissario.id, quanti);
+      if (r.stato === "occupato") {
         return NextResponse.json(
-          { error: `Può chiederne altri quando gliene restano al massimo ${APERTI_PER_CHIEDERE_ALTRI} da chiudere.` },
+          {
+            error:
+              r.da === "calendario"
+                ? "Stiamo aggiornando le assegnazioni: riprovi fra qualche minuto."
+                : "Un collega sta ricevendo progetti proprio ora: riprovi fra un minuto.",
+          },
           { status: 409 },
         );
       }
-      const profilo = q.giudici.find((g) => g.id === ctx.commissario.id);
-      const n = await assegnaAltri(client, { id: ctx.commissario.id, temi: profilo?.temi ?? [], ruolo: profilo?.ruolo ?? null });
-      if (n === 0) return NextResponse.json({ error: "Non ci sono altri progetti da affidarle: li ha già visti tutti." }, { status: 409 });
-      return NextResponse.json({ success: true, aggiunti: n });
+      if (r.stato === "rifiutato") return NextResponse.json({ error: r.errore }, { status: 409 });
+      if (r.aggiunti === 0) {
+        return NextResponse.json(
+          { error: r.ricevuti >= quanti ? TESTI_SMISTAMENTO.altriGia(r.ricevuti) : TESTI_SMISTAMENTO.altriNessuno },
+          { status: 409 },
+        );
+      }
+      return NextResponse.json({ success: true, aggiunti: r.aggiunti, ricevuti: r.ricevuti, disponibili: r.disponibili, chiesti: r.chiesti });
     } catch (err) {
       console.error("Licei altri progetti error:", err);
       return NextResponse.json({ error: "Operazione non riuscita. Riprovi." }, { status: 500 });

@@ -75,7 +75,7 @@ export const COPIA_ABOUT = {
     "Fondazione bioERGOtech ETS is a non-profit foundation in Taranto, Italy. We train students to build digital scientists, and everything we offer them is free.",
   heroTitle: "A non-profit foundation that puts students first",
   heroIntro:
-    "With us, students learn to build digital scientists: AI agents that take on part of a scientist's work, while a person stays in charge. Taking part is free. Fondazione bioERGOtech ETS is a non-profit foundation, established in Taranto in April 2025 under the Italian Third Sector Code.",
+    "With us, students learn to build digital scientists: AI agents that take on part of a scientist's work, while a person stays in charge. Taking part is free. Fondazione bioERGOtech ETS is a non-profit foundation, established in Taranto in April 2025 under the Italian Third Sector Code. Our name says where we start: bio, ergo, tech. Biology, therefore technology.",
   howWeWorkLead:
     "As a non-profit foundation, we give students free training, guidance from experts and a stage for their best work.",
   howWeWorkBullets: [

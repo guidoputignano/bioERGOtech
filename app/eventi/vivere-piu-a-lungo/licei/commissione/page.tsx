@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { CommissioneConsole } from "./CommissioneConsole";
-import { LICEI_PATH } from "../content";
+import { COMMISSIONE_PATH, LICEI_PATH } from "../content";
+import { sceltaAltri } from "../smistamento";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function CommissionePage() {
+export default async function CommissionePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // ?altri=10 dall'email dell'offerta: preseleziona la scelta, non affida niente.
+  const altri = sceltaAltri((await searchParams).altri);
   const supabase = await createClient();
   const {
     data: { user },
@@ -32,7 +39,14 @@ export default async function CommissionePage() {
                 l&apos;email a cui ha ricevuto la nomina.
               </p>
               <div className="flex flex-col gap-3">
-                <Link href="/auth/login" className="btn-primary">
+                <Link
+                  href={
+                    altri
+                      ? `/auth/login?returnTo=${encodeURIComponent(`${COMMISSIONE_PATH}?altri=${altri}#altri`)}`
+                      : "/auth/login"
+                  }
+                  className="btn-primary"
+                >
                   Accedi
                 </Link>
                 <Link href={LICEI_PATH} className="btn-outline">
@@ -53,7 +67,7 @@ export default async function CommissionePage() {
       <div style={{ paddingTop: "90px", minHeight: "80vh" }} className="bg-light-gray">
         <div className="container mx-auto px-6 py-10" translate="no">
           <div style={{ maxWidth: 900, margin: "0 auto" }}>
-            <CommissioneConsole />
+            <CommissioneConsole altriScelti={altri} />
           </div>
         </div>
       </div>

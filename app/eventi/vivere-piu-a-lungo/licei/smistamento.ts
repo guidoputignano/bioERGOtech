@@ -20,6 +20,7 @@ import {
   QUESTIONARIO_PROMEMORIA,
   QUESTIONARIO_PROMEMORIA_FINO,
 } from "./questionario/domande";
+import { ATTESTATO_DAL, ORE_ATTESTATO } from "./attestato/regole";
 
 /* ── Temi ─────────────────────────────────────────────────────────────── */
 
@@ -81,8 +82,25 @@ export const GIUDICI_PER_PROGETTO_LETTERE = ({ 1: "un", 2: "due", 3: "tre", 4: "
 /** Le schede chiuse che servono a un progetto per una media affidabile. */
 export const SCHEDE_MINIME = 2;
 
-/** Quanti progetti in piu riceve chi preme "Ho tempo, dammene altri". */
-export const PROGETTI_EXTRA = 3;
+/**
+ * "Ho tempo, me ne dia altri": il giudice sceglie quanti progetti in piu al
+ * massimo (il numero e un totale, non si somma a ogni clic). Li riceve fra
+ * quelli che hanno ancora bisogno di una lettura: oggi, quelli dei giudici
+ * che non hanno ancora iniziato, che il 2 dicembre passerebbero alla
+ * riserva. Mai una terza lettura (GIUDICI_PER_PROGETTO).
+ */
+export const SCELTE_ALTRI = [5, 10, 15, 20] as const;
+export type SceltaAltri = (typeof SCELTE_ALTRI)[number];
+export const sceltaAltri = (v: unknown): SceltaAltri | null => {
+  const n = Number(Array.isArray(v) ? v[0] : v);
+  return SCELTE_ALTRI.find((x) => x === n) ?? null;
+};
+/** Fin quando si chiedono altri progetti: resta mezza giornata per chiuderli. */
+export const ALTRI_FINO = "2026-12-03T12:00:00+01:00";
+export const ALTRI_FINO_LABEL = "giovedì 3 dicembre, ore 12";
+/** Fin quando parte l'email con l'offerta a chi ha finito: dopo la ridistribuzione non serve. */
+export const OFFERTA_ALTRI_FINO = "2026-12-02T23:59:59+01:00";
+export const altriAperti = (adesso: number = Date.now()): boolean => adesso <= Date.parse(ALTRI_FINO);
 
 /** Per chiederne altri, al giudice non devono restare piu di tanti progetti aperti. */
 export const APERTI_PER_CHIEDERE_ALTRI = 2;
@@ -166,10 +184,12 @@ export type IdPasso =
   | "smistamento"
   | "giudici_meta"
   | "questionario"
+  | "attestato_annuncio"
   | "ridistribuzione"
   | "questionario_promemoria"
   | "giudici_ultimo_giorno"
-  | "copertura";
+  | "copertura"
+  | "attestati";
 
 export type Passo = {
   id: IdPasso;
@@ -284,6 +304,14 @@ export const PASSI_AUTOMATICI: readonly Passo[] = [
     descrizione: `A studenti confermati e docenti, ognuno con il suo link: poche domande anonime sul percorso e, agli studenti, su che cosa si aspettano dall'evento. Si risponde fino a ${QUESTIONARIO_CHIUDE_LABEL}. I risultati sono nella scheda Questionari; allo staff un riepilogo con i numeri.`,
   },
   {
+    id: "attestato_annuncio",
+    da: "2026-12-01T08:00:00+01:00",
+    fino: "2026-12-05T23:59:59+01:00",
+    quando: "Martedì 1 dicembre, ore 8",
+    titolo: "Annuncio dell'attestato",
+    descrizione: `Agli studenti delle squadre che hanno consegnato il progetto: chi ha completato le lezioni sa che l'attestato di ${ORE_ATTESTATO} ore arriva l'11 dicembre, agli altri quante lezioni mancano. Ai docenti delle stesse scuole, come funziona. Allo staff i numeri.`,
+  },
+  {
     id: "ridistribuzione",
     da: "2026-12-02T08:00:00+01:00",
     fino: SCADENZA_GIUDICI,
@@ -315,6 +343,14 @@ export const PASSI_AUTOMATICI: readonly Passo[] = [
     quando: "Venerdì 4 dicembre, ore 8",
     titolo: "Copertura con la riserva",
     descrizione: `I progetti con meno di ${SCHEDE_MINIME} schede chiuse vanno alla riserva interna, da chiudere entro le 18. Poi l'annuncio dei finalisti, dal pannello Progetti.`,
+  },
+  {
+    id: "attestati",
+    da: ATTESTATO_DAL,
+    fino: "2026-12-14T23:59:59+01:00",
+    quando: "Venerdì 11 dicembre, ore 8",
+    titolo: "Rilascio degli attestati",
+    descrizione: `A chi ha i requisiti, il link personale per scaricare l'attestato di ${ORE_ATTESTATO} ore in PDF; ai docenti delle loro scuole, l'avviso che l'elenco e i PDF sono nella loro area. Allo staff i numeri.`,
   },
 ];
 
@@ -379,7 +415,13 @@ export const TESTI_SMISTAMENTO = {
   conflittoConferma:
     "Il progetto passa a un altro giudice e lei non lo vede più. Lo conferma?",
   altri: "Ho tempo, me ne dia altri",
-  altriNota: `Riceve fino a ${PROGETTI_EXTRA} progetti in più, fra quelli che hanno ancora una lettura sola: non si scelgono a mano, così nessuno sceglie le squadre.`,
+  altriNota: "Può ricevere altri progetti fra quelli che hanno ancora bisogno di una lettura. Scelga quanti al massimo: le affidiamo, se ci sono, quelli che ne hanno più bisogno. Non si scelgono a mano, così nessuno sceglie le squadre.",
+  altriNessuno: "In questo momento nessun progetto ha bisogno di un'altra lettura. Grazie per la disponibilità.",
+  altriChiuso: `Le richieste di altri progetti si sono chiuse ${ALTRI_FINO_LABEL}: resta il tempo per chiudere le schede che ha.`,
+  altriGia: (n: number) =>
+    n >= SCELTE_ALTRI[SCELTE_ALTRI.length - 1]
+      ? `Ne ha già ricevuti ${n} in più, il massimo: grazie.`
+      : `${n === 1 ? "Ne ha già ricevuto uno in più" : `Ne ha già ricevuti ${n} in più`}. Il numero che sceglie è il totale: per riceverne altri, scelga un numero più alto.`,
   altriNonAncora: `Potrà chiederne altri quando gliene resteranno al massimo ${APERTI_PER_CHIEDERE_ALTRI} da chiudere.`,
 } as const;
 

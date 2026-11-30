@@ -31,13 +31,19 @@ const NOMI_ANTEPRIME: Record<string, string> = {
   scuola_consegne: "26 nov . Riepilogo alle scuole",
   studente_dopo: "26 nov . Agli studenti che hanno consegnato",
   giudice_meta: "30 nov . A metà strada, ai giudici",
+  giudice_altri: "Dal 30 nov . Altri progetti, a chi ha finito",
   questionario_studenti: "30 nov . Questionario, agli studenti",
   questionario_docenti: "30 nov . Questionario, ai docenti",
+  attestato_annuncio_completo: "1 dic . Attestato, a chi ha già i requisiti",
+  attestato_annuncio_incompleto: "1 dic . Attestato, a chi mancano lezioni",
+  attestato_annuncio_docenti: "1 dic . Attestato, ai docenti",
   giudice_tolti: "2 dic . A chi non ha iniziato",
   questionario_promemoria_studenti: "2 dic . Promemoria del questionario, agli studenti",
   questionario_promemoria_docenti: "2 dic . Promemoria del questionario, ai docenti",
   giudice_nuovi: "2 e 4 dic . A chi riceve progetti",
   giudice_ultimo: "3 dic . Ultimo giorno, ai giudici",
+  attestato_pronto_studenti: "11 dic . Attestato pronto, agli studenti",
+  attestato_pronto_docenti: "11 dic . Attestati disponibili, ai docenti",
 };
 
 const COLORI: Record<string, { bg: string; fg: string; testo: string }> = {
