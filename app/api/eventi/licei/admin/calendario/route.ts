@@ -96,6 +96,7 @@ const ANTEPRIME: Record<string, { subject: string | (() => string); html: () => 
   giudice_meta: { subject: E.giudiceMetaSubject(), html: () => E.giudiceMetaHtml({ nome: "Mario Bianchi", assegnati: 20, chiusi: 0, nonIniziato: true }) },
   // Il link delle anteprime apre le domande in anteprima: un link vero non
   // si crea qui, e una prova non deve poter rispondere al posto di nessuno.
+  giudice_altri: { subject: E.giudiceAltriSubject(), html: () => E.giudiceAltriHtml({ nome: "Mario Bianchi", chiusi: 7 }) },
   questionario_studenti: {
     subject: E.questionarioSubject(false, false),
     html: () => E.questionarioHtml({ nome: "Giulia", url: ANTEPRIMA_STUDENTI, docente: false, promemoria: false }),

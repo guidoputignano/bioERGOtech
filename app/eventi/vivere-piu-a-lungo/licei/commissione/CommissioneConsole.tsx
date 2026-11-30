@@ -27,7 +27,7 @@
  * punteggio, perche giudici diversi usino lo stesso metro.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   AMBITI_PROGETTO,
@@ -43,6 +43,8 @@ import {
 import { totaleValutazione, type ValutazioneInput } from "@/lib/eventi/licei-squadre";
 import {
   APERTI_PER_CHIEDERE_ALTRI,
+  SCADENZA_GIUDICI_BREVE,
+  SCELTE_ALTRI,
   GUIDA_COMMISSIONE_SLUG,
   LIVELLI_CRITERI,
   VIDEO_GIUDICI_ANCORA,
@@ -73,8 +75,12 @@ const bannerInfo: React.CSSProperties = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Qualsiasi = any;
 
-export function CommissioneConsole() {
+export function CommissioneConsole({ altriScelti = null }: { altriScelti?: number | null } = {}) {
   const [dati, setDati] = useState<Qualsiasi>(null);
+  // Il numero scelto nell'email (?altri=10): preseleziona soltanto, non
+  // affida niente finche il giudice non conferma.
+  const [quanti, setQuanti] = useState<number | null>(altriScelti);
+  const scorsoAdAltri = useRef(false);
   const [loading, setLoading] = useState(true);
   const [errore, setErrore] = useState<string | null>(null);
   const [aperto, setAperto] = useState<string | null>(null);
@@ -182,9 +188,27 @@ export function CommissioneConsole() {
   };
 
   const chiediAltri = async () => {
-    const ok = await azione({ azione: "altri" }, "Le abbiamo affidato {n} progetti in più: li trova in fondo all'elenco.");
-    if (ok) await carica();
+    if (!quanti) return;
+    const data = await azione({ azione: "altri", quanti }, null);
+    if (!data) return;
+    const n = Number(data.aggiunti ?? 0);
+    setAvviso(
+      Number(data.ricevuti ?? 0) < Number(data.chiesti ?? quanti)
+        ? `Le abbiamo affidato ${n} ${n === 1 ? "progetto" : "progetti"} in più: in questo momento non ce ne sono altri che hanno bisogno di una lettura. Li trova nell'elenco qui sopra, con le schede da chiudere entro ${SCADENZA_GIUDICI_BREVE}.`
+        : `Fatto: le abbiamo affidato ${n} ${n === 1 ? "progetto" : "progetti"} in più. Li trova nell'elenco qui sopra, con le schede da chiudere entro ${SCADENZA_GIUDICI_BREVE}.`,
+    );
+    // Il numero nell'indirizzo ha fatto il suo lavoro: un ricarica non lo ripropone.
+    if (typeof window !== "undefined" && window.location.search.includes("altri=")) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    await carica();
   };
+
+  useEffect(() => {
+    if (!dati || scorsoAdAltri.current || !altriScelti) return;
+    scorsoAdAltri.current = true;
+    requestAnimationFrame(() => document.getElementById("altri")?.scrollIntoView({ block: "center" }));
+  }, [dati, altriScelti]);
 
   const progetti: Qualsiasi[] = useMemo(() => dati?.progetti ?? [], [dati]);
   const faseAperta = dati?.fase === "aperta";
@@ -778,28 +802,105 @@ export function CommissioneConsole() {
         </div>
       )}
 
-      {smistati && faseAperta && !riserva && (
-        <div className="card" style={{ padding: 20 }}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-              <h2 className="font-semibold text-gray-800" style={{ fontSize: 15, margin: "0 0 4px" }}>
-                Ha finito e ha ancora tempo?
-              </h2>
-              <p style={{ fontSize: 13, color: "var(--text-mid)", lineHeight: 1.6, margin: 0 }}>
-                {aperti <= APERTI_PER_CHIEDERE_ALTRI ? TESTI_SMISTAMENTO.altriNota : TESTI_SMISTAMENTO.altriNonAncora}
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={occupato || aperti > APERTI_PER_CHIEDERE_ALTRI}
-              onClick={chiediAltri}
-              style={{ height: 38, fontSize: 13 }}
-            >
+      {smistati && faseAperta && !riserva && smistamento?.altri && (
+        <AltriProgetti
+          stato={smistamento.altri}
+          quanti={quanti}
+          onScegli={setQuanti}
+          onConferma={chiediAltri}
+          occupato={occupato}
+        />
+      )}
+    </div>
+  );
+}
+
+type StatoAltri = { ricevuti: number; aperti_propri: number; disponibili: number; aperto: boolean };
+
+/**
+ * "Ha finito e ha ancora tempo?": quanti progetti in piu al massimo (5, 10,
+ * 15 o 20, un totale), con la conferma. Le scelte gia raggiunte sono spente.
+ */
+function AltriProgetti({
+  stato,
+  quanti,
+  onScegli,
+  onConferma,
+  occupato,
+}: {
+  stato: StatoAltri;
+  quanti: number | null;
+  onScegli: (n: number) => void;
+  onConferma: () => void;
+  occupato: boolean;
+}) {
+  const troppiAperti = stato.aperti_propri > APERTI_PER_CHIEDERE_ALTRI;
+  const scelta = quanti && quanti > stato.ricevuti ? quanti : null;
+  const puo = !!scelta && stato.aperto && stato.disponibili > 0 && !troppiAperti && !occupato;
+  return (
+    <div id="altri" className="card" style={{ padding: 20, scrollMarginTop: 100 }}>
+      <h2 className="font-semibold text-gray-800" style={{ fontSize: 15, margin: "0 0 4px" }}>
+        Ha finito e ha ancora tempo?
+      </h2>
+      <p style={{ fontSize: 13, color: "var(--text-mid)", lineHeight: 1.6, margin: 0 }}>
+        {!stato.aperto
+          ? TESTI_SMISTAMENTO.altriChiuso
+          : troppiAperti
+            ? TESTI_SMISTAMENTO.altriNonAncora
+            : TESTI_SMISTAMENTO.altriNota}
+      </p>
+      {stato.aperto && !troppiAperti && (
+        <>
+          <p style={{ fontSize: 13, color: "var(--text-dark)", lineHeight: 1.6, margin: "8px 0 0" }}>
+            {stato.ricevuti > 0 && <>{TESTI_SMISTAMENTO.altriGia(stato.ricevuti)} </>}
+            {stato.disponibili > 0
+              ? `In questo momento ce ne ${stato.disponibili === 1 ? "è uno" : `sono ${stato.disponibili}`} da affidare.`
+              : TESTI_SMISTAMENTO.altriNessuno}
+          </p>
+          <div role="group" aria-label="Quanti progetti in più al massimo" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+            {SCELTE_ALTRI.map((n) => {
+              const scelto = quanti === n;
+              const raggiunto = n <= stato.ricevuti;
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={scelto}
+                  disabled={occupato || raggiunto || stato.disponibili === 0}
+                  onClick={() => onScegli(n)}
+                  style={{
+                    padding: "8px 14px",
+                    borderRadius: 12,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    fontFamily: "inherit",
+                    cursor: raggiunto ? "default" : "pointer",
+                    opacity: raggiunto || stato.disponibili === 0 ? 0.5 : 1,
+                    border: `1.5px solid ${scelto ? "var(--primary)" : "var(--border-color)"}`,
+                    background: scelto ? "#E6F8F5" : "#fff",
+                    color: scelto ? "#0A7A66" : "var(--text-dark)",
+                    textAlign: "center",
+                    minWidth: 112,
+                  }}
+                >
+                  <span style={{ display: "block" }}>
+                    {scelto && <i className="fas fa-check" aria-hidden="true" style={{ marginRight: 6, fontSize: 11 }} />}
+                    {n} progetti
+                  </span>
+                  <span style={{ display: "block", fontSize: 11.5, fontWeight: 500, color: "var(--text-mid)" }}>
+                    circa {durata(n * MINUTI_PER_PROGETTO)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ marginTop: 12 }}>
+            <Button type="button" disabled={!puo} onClick={onConferma} style={{ height: 38, fontSize: 13 }}>
               {TESTI_SMISTAMENTO.altri}
+              {scelta ? ` (fino a ${scelta} in tutto)` : ""}
             </Button>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

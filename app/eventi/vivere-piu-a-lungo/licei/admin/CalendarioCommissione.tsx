@@ -31,6 +31,7 @@ const NOMI_ANTEPRIME: Record<string, string> = {
   scuola_consegne: "26 nov . Riepilogo alle scuole",
   studente_dopo: "26 nov . Agli studenti che hanno consegnato",
   giudice_meta: "30 nov . A metà strada, ai giudici",
+  giudice_altri: "Dal 30 nov . Altri progetti, a chi ha finito",
   questionario_studenti: "30 nov . Questionario, agli studenti",
   questionario_docenti: "30 nov . Questionario, ai docenti",
   attestato_annuncio_completo: "1 dic . Attestato, a chi ha già i requisiti",

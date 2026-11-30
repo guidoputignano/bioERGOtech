@@ -34,7 +34,8 @@ import {
   VIDEO_GIUDICI_ANCORA,
   MINUTI_PER_PROGETTO,
   durata,
-  PROGETTI_EXTRA,
+  ALTRI_FINO_LABEL,
+  SCELTE_ALTRI,
   PROGETTI_MAX_PER_GIUDICE,
   SCADENZA_GIUDICI_BREVE,
   SCADENZA_GIUDICI_LABEL,
@@ -333,7 +334,7 @@ export function giudiceSmistamentoHtml(i: GiudiceSmistamento): string {
           `<strong>Ogni progetto si legge in pochi minuti:</strong> sei risposte brevi, circa ${MINUTI_PER_PROGETTO} minuti con la scheda. Il link ai materiali lo apra solo se le serve per decidere.`,
           "<strong>Le schede sono aperte:</strong> una scheda conta quando la chiude, con tutti e sei i punteggi.",
           "<strong>Se riconosce una squadra</strong>, usi «Conosco questa squadra»: il progetto passa a un collega.",
-          `<strong>Se finisce prima e ha tempo</strong>, «Ho tempo, me ne dia altri» le affida, se ce ne sono, fino a ${PROGETTI_EXTRA} progetti che hanno ancora una lettura sola. È facoltativo.`,
+          "<strong>Se finisce prima e ha tempo</strong>, «Ho tempo, me ne dia altri» le affida, se ce ne sono, da 5 a 20 progetti che hanno ancora bisogno di una lettura: sceglie lei quanti, non quali. È facoltativo.",
         ]),
       )}
       ${bottone(AREA_GIUDICE, "Apri i miei progetti")}
@@ -478,6 +479,49 @@ export function giudiceUltimoGiornoHtml({ nome, mancano, assegnati }: { nome: st
       ${p(`oggi è l'ultimo giorno per le schede: le mancano <strong>${plurale(mancano, "scheda", "schede")} su ${assegnati}</strong>, da chiudere entro le 23:59.`)}
       ${p(`Domani mattina i progetti con meno di ${SCHEDE_MINIME} schede chiuse passano alla riserva interna. Una scheda salvata ma non chiusa non conta: per chiuderla servono tutti e sei i punteggi.`)}
       ${bottone(AREA_GIUDICE, "Apri i miei progetti")}
+      ${firma}`);
+}
+
+/* ── Dal 30 novembre: l'offerta di altri progetti a chi ha finito ────── */
+
+/** Le quattro scelte, come pulsanti affiancati: ognuno apre l'area con il numero gia scelto. */
+const scelte = (voci: { url: string; testo: string; nota: string }[]) => `
+      <div style="margin:4px 0 22px;">${voci
+        .map(
+          (v) =>
+            `<a href="${v.url}" style="display:inline-block;min-width:120px;margin:0 8px 10px 0;background:#00C896;color:#0A1628;text-decoration:none;padding:11px 14px;border-radius:8px;text-align:center;"><span style="display:block;font-weight:700;font-size:15px;">${v.testo}</span><span style="display:block;font-size:12px;">${v.nota}</span></a>`,
+        )
+        .join("")}</div>`;
+
+export const giudiceAltriSubject = () => "Commissione: ha tempo per qualche progetto in più?";
+
+export function giudiceAltriHtml(i: { nome: string; chiusi: number }): string {
+  const grazie =
+    i.chiusi === 1
+      ? "ha chiuso la sua scheda: grazie, è un aiuto prezioso per le squadre e per la Commissione."
+      : `ha chiuso tutte le sue ${i.chiusi} schede: grazie, è un aiuto prezioso per le squadre e per la Commissione.`;
+  return cornice(`
+      ${titolo(saluto(i.nome, false))}
+      ${p(grazie)}
+      ${p("Alcuni progetti hanno ancora bisogno di una lettura, perché un collega non ha ancora potuto iniziare. Se ha tempo prima della scadenza, possiamo affidargliene altri. Scelga quanti al massimo:")}
+      ${scelte(
+        SCELTE_ALTRI.map((n) => ({
+          url: `${AREA_GIUDICE}?altri=${n}#altri`,
+          testo: `${n} progetti`,
+          nota: `circa ${durata(n * MINUTI_PER_PROGETTO)}`,
+        })),
+      )}
+      ${riquadro(
+        "Come funziona",
+        elenco([
+          "Il pulsante apre la sua area, dove conferma la scelta: nessun progetto le viene affidato finché non conferma.",
+          "Riceve fino al numero scelto, fra i progetti che hanno più bisogno di una lettura. Se in quel momento ce ne sono meno, le affidiamo quelli disponibili e lo vede subito.",
+          "I progetti li assegna la regola dello smistamento, non si scelgono a mano: così nessuno sceglie le squadre. Non saranno tutti sui suoi temi.",
+          "Se riconosce una squadra, usi «Conosco questa squadra»: il progetto passa a un collega.",
+          `Si possono chiedere progetti fino a ${ALTRI_FINO_LABEL}. Le schede vanno chiuse entro ${SCADENZA_GIUDICI_LABEL}, come le altre.`,
+        ]),
+      )}
+      ${p("È facoltativo: se non ha tempo, non deve fare nulla. Per qualsiasi dubbio può rispondere a questa email.")}
       ${firma}`);
 }
 

@@ -82,8 +82,25 @@ export const GIUDICI_PER_PROGETTO_LETTERE = ({ 1: "un", 2: "due", 3: "tre", 4: "
 /** Le schede chiuse che servono a un progetto per una media affidabile. */
 export const SCHEDE_MINIME = 2;
 
-/** Quanti progetti in piu riceve chi preme "Ho tempo, dammene altri". */
-export const PROGETTI_EXTRA = 3;
+/**
+ * "Ho tempo, me ne dia altri": il giudice sceglie quanti progetti in piu al
+ * massimo (il numero e un totale, non si somma a ogni clic). Li riceve fra
+ * quelli che hanno ancora bisogno di una lettura: oggi, quelli dei giudici
+ * che non hanno ancora iniziato, che il 2 dicembre passerebbero alla
+ * riserva. Mai una terza lettura (GIUDICI_PER_PROGETTO).
+ */
+export const SCELTE_ALTRI = [5, 10, 15, 20] as const;
+export type SceltaAltri = (typeof SCELTE_ALTRI)[number];
+export const sceltaAltri = (v: unknown): SceltaAltri | null => {
+  const n = Number(Array.isArray(v) ? v[0] : v);
+  return SCELTE_ALTRI.find((x) => x === n) ?? null;
+};
+/** Fin quando si chiedono altri progetti: resta mezza giornata per chiuderli. */
+export const ALTRI_FINO = "2026-12-03T12:00:00+01:00";
+export const ALTRI_FINO_LABEL = "giovedì 3 dicembre, ore 12";
+/** Fin quando parte l'email con l'offerta a chi ha finito: dopo la ridistribuzione non serve. */
+export const OFFERTA_ALTRI_FINO = "2026-12-02T23:59:59+01:00";
+export const altriAperti = (adesso: number = Date.now()): boolean => adesso <= Date.parse(ALTRI_FINO);
 
 /** Per chiederne altri, al giudice non devono restare piu di tanti progetti aperti. */
 export const APERTI_PER_CHIEDERE_ALTRI = 2;
@@ -398,7 +415,11 @@ export const TESTI_SMISTAMENTO = {
   conflittoConferma:
     "Il progetto passa a un altro giudice e lei non lo vede più. Lo conferma?",
   altri: "Ho tempo, me ne dia altri",
-  altriNota: `Riceve fino a ${PROGETTI_EXTRA} progetti in più, fra quelli che hanno ancora una lettura sola: non si scelgono a mano, così nessuno sceglie le squadre.`,
+  altriNota: "Alcuni progetti hanno ancora bisogno di una lettura, perché un collega non ha ancora potuto iniziare. Scelga quanti al massimo può valutarne: le affidiamo, se ci sono, quelli che ne hanno più bisogno. Non si scelgono a mano, così nessuno sceglie le squadre.",
+  altriNessuno: "In questo momento nessun progetto ha bisogno di un'altra lettura. Grazie per la disponibilità.",
+  altriChiuso: `Le richieste di altri progetti si sono chiuse ${ALTRI_FINO_LABEL}: resta il tempo per chiudere le schede che ha.`,
+  altriGia: (n: number) =>
+    `Ne ha già ricevuti ${n} in più. Il numero che sceglie è il totale: per riceverne altri, scelga un numero più alto.`,
   altriNonAncora: `Potrà chiederne altri quando gliene resteranno al massimo ${APERTI_PER_CHIEDERE_ALTRI} da chiudere.`,
 } as const;
 

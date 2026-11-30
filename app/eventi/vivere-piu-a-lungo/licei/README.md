@@ -1221,6 +1221,18 @@ Italia) esegue i passi di `PASSI_AUTOMATICI`, ognuno una volta sola:
 | venerdi 4 dicembre | i progetti con meno di due schede chiuse alla riserva; allo staff l'8°-13° posto da rivedere |
 | venerdi 11 dicembre | rilascio degli attestati: a chi ha i requisiti il link personale al PDF, ai docenti l'avviso |
 
+**Altri progetti a chi ha finito.** Fino al 2 dicembre ogni giro del cron
+scrive ai giudici che hanno chiuso tutte le schede (una volta per giudice,
+chiave `giudice_altri_<id>`), se ci sono almeno 5 progetti da offrire:
+"ha tempo per altri? 5, 10, 15 o 20". Il pulsante apre l'area con il
+numero scelto (`?altri=N`); si affida solo alla conferma, fino al totale
+scelto (due clic non raddoppiano), fra i progetti che hanno piu bisogno di
+una lettura: finche la ridistribuzione del 2 dicembre non e fatta, la
+lettura di un giudice che non ha ancora iniziato non conta, quindi i
+volontari prendono i progetti che andrebbero alla riserva. Mai una terza
+lettura attiva. Si chiede fino a giovedi 3 dicembre alle 12 (`ALTRI_FINO`),
+con un blocco suo (`altri_in_corso`) e mai mentre gira il calendario.
+
 Ogni invio ha la sua prenotazione in `licei_config`, quindi un giro in piu
 non manda email doppie; un passo mancato si recupera il giorno dopo, se e
 ancora nella sua finestra. Dopo lo smistamento ogni giro ridà un giudice ai

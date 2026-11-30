@@ -14,7 +14,6 @@ import {
   GUIDA_COMMISSIONE_SLUG,
   LIVELLI_CRITERI,
   MINUTI_PER_PROGETTO,
-  PROGETTI_EXTRA,
   PROGETTI_MAX_PER_GIUDICE,
   SCADENZA_GIUDICI_LABEL,
   TEMI_PROGETTO,
@@ -105,7 +104,7 @@ export const GUIDA_COMMISSIONE: Documento = {
         "Vede solo le sue schede: il punteggio degli altri commissari non le compare. Un voto letto prima di dare il proprio lo influenza, e due giudizi indipendenti valgono più di due giudizi che si somigliano.",
         "I progetti sono lavori di studenti, in gran parte minorenni: li usi solo per la valutazione e non li diffonda.",
         "Se riconosce una squadra, o l'ha seguita come mentor, usi «Conosco questa squadra»: il progetto passa subito a un collega.",
-        `Se finisce prima e ha tempo, «Ho tempo, me ne dia altri» le affida, se ce ne sono, fino a ${PROGETTI_EXTRA} progetti che hanno ancora una lettura sola. È facoltativo.`,
+        "Se finisce prima e ha tempo, «Ho tempo, me ne dia altri» le affida, se ce ne sono, da 5 a 20 progetti che hanno ancora bisogno di una lettura: sceglie lei quanti, non quali. È facoltativo.",
       ],
     },
     {
