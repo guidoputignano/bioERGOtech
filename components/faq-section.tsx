@@ -12,7 +12,7 @@ const EVENTO = "/eventi/vivere-piu-a-lungo";
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What is the bioERGOtech Foundation?",
-    a: `A non-profit foundation based in Taranto, Italy. We train high-school and university students to build digital scientists: AI agents that read, test and explain science, with a person in charge. Our programmes are free, and the best projects of the students are presented on stage at <a href="${EVENTO}" style="${LINK}">Vivere più a lungo: sport e intelligenza artificiale</a>.`,
+    a: `A non-profit foundation based in Taranto, Italy, working on biotechnology and AI for health. Our name says where we start: bio, ergo, tech. Biology, therefore technology. We train high-school and university students to build digital scientists: AI agents that read, test and explain science, with a person in charge. Our programmes are free, and the best projects of the students are presented on stage at <a href="${EVENTO}" style="${LINK}">Vivere più a lungo: sport e intelligenza artificiale</a>.`,
   },
   {
     q: "What is a digital scientist?",

@@ -20,20 +20,20 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.bioergotech.org"),
   title: {
-    default: "bioERGOtech Foundation: training students to build digital scientists",
+    default: "bioERGOtech Foundation: biotechnology and AI for health",
     template: "%s | bioERGOtech Foundation",
   },
   description:
-    "bioERGOtech Foundation trains high-school and university students to build digital scientists: AI agents for health, sport and longevity. Free programmes in Taranto and online.",
+    "bioERGOtech Foundation trains high-school and university students in biotechnology and AI: they build digital scientists, AI agents for health, sport and longevity. Free programmes in Taranto and online.",
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
     apple: "/favicon.png",
   },
   openGraph: {
-    title: "bioERGOtech Foundation: training students to build digital scientists",
+    title: "bioERGOtech Foundation: biotechnology and AI for health",
     description:
-      "bioERGOtech Foundation trains high-school and university students to build digital scientists: AI agents for health, sport and longevity. Free programmes in Taranto and online.",
+      "bioERGOtech Foundation trains high-school and university students in biotechnology and AI: they build digital scientists, AI agents for health, sport and longevity. Free programmes in Taranto and online.",
     url: "https://www.bioergotech.org",
     siteName: "bioERGOtech Foundation",
     images: [
@@ -48,9 +48,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "bioERGOtech Foundation: training students to build digital scientists",
+    title: "bioERGOtech Foundation: biotechnology and AI for health",
     description:
-      "bioERGOtech Foundation trains high-school and university students to build digital scientists: AI agents for health, sport and longevity. Free programmes in Taranto and online.",
+      "bioERGOtech Foundation trains high-school and university students in biotechnology and AI: they build digital scientists, AI agents for health, sport and longevity. Free programmes in Taranto and online.",
     images: ["https://www.bioergotech.org/assets/images/og-brand.jpg"],
   },
 };

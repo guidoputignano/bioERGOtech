@@ -383,7 +383,9 @@ export default async function Home() {
                   <span className={s.tag}>Last three years of secondary school</span>
                   <span className={s.tag}>Taranto and province</span>
                 </div>
-                <h3>School programme: Biotecnologie e Intelligenza Artificiale</h3>
+                <h3>
+                  School programme: <span lang="it">Biotecnologie e Intelligenza Artificiale</span> (biotechnology and AI)
+                </h3>
                 <p>
                   Teams of students build a project on health, environment or industry, with mentors from research and
                   industry. A committee of experts evaluates every project, and the {LICEI.progettiSulPalco} best are
