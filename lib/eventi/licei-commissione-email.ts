@@ -442,13 +442,13 @@ export function giudiceMetaHtml(i: GiudiceMeta): string {
       ${firma}`);
 }
 
-export const giudiceTolteSubject = () => "Commissione: i suoi progetti affidati alla riserva";
+export const giudiceTolteSubject = () => "Commissione: i suoi progetti affidati ad altri giudici";
 
 export function giudiceTolteHtml({ nome, n }: { nome: string; n: number }): string {
   return cornice(`
       ${titolo(saluto(nome, false))}
-      ${p(`come anticipato lunedì, per rispettare i tempi abbiamo affidato i suoi ${plurale(n, "progetto", "progetti")} alla riserva interna. Grazie comunque per la disponibilità.`)}
-      ${p(`Se nei prossimi giorni ha tempo, dalla sua area può ancora chiedere progetti con «Ho tempo, me ne dia altri»: ogni scheda in più rende la valutazione più solida.`)}
+      ${p(`come anticipato lunedì, per rispettare i tempi abbiamo affidato i suoi ${plurale(n, "progetto", "progetti")} ad altri giudici. Grazie comunque per la disponibilità.`)}
+      ${p("Se dovessero servire altre letture, la avvisiamo.")}
       ${bottone(AREA_GIUDICE, "Apri la mia area")}
       ${firma}`);
 }

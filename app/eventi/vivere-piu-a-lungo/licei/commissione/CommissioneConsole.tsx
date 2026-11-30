@@ -80,6 +80,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
   // Il numero scelto nell'email (?altri=10): preseleziona soltanto, non
   // affida niente finche il giudice non conferma.
   const [quanti, setQuanti] = useState<number | null>(altriScelti);
+  const [esitoAltri, setEsitoAltri] = useState<{ ok: boolean; testo: string } | null>(null);
   const scorsoAdAltri = useRef(false);
   const [loading, setLoading] = useState(true);
   const [errore, setErrore] = useState<string | null>(null);
@@ -189,18 +190,38 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
 
   const chiediAltri = async () => {
     if (!quanti) return;
-    const data = await azione({ azione: "altri", quanti }, null);
-    if (!data) return;
-    const n = Number(data.aggiunti ?? 0);
-    setAvviso(
-      Number(data.ricevuti ?? 0) < Number(data.chiesti ?? quanti)
-        ? `Le abbiamo affidato ${n} ${n === 1 ? "progetto" : "progetti"} in più: in questo momento non ce ne sono altri che hanno bisogno di una lettura. Li trova nell'elenco qui sopra, con le schede da chiudere entro ${SCADENZA_GIUDICI_BREVE}.`
-        : `Fatto: le abbiamo affidato ${n} ${n === 1 ? "progetto" : "progetti"} in più. Li trova nell'elenco qui sopra, con le schede da chiudere entro ${SCADENZA_GIUDICI_BREVE}.`,
-    );
-    // Il numero nell'indirizzo ha fatto il suo lavoro: un ricarica non lo ripropone.
-    if (typeof window !== "undefined" && window.location.search.includes("altri=")) {
-      window.history.replaceState(null, "", window.location.pathname);
+    setOccupato(true);
+    setEsitoAltri(null);
+    try {
+      const res = await fetch("/api/eventi/licei/commissione", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ azione: "altri", quanti }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setEsitoAltri({ ok: false, testo: data.error || "Operazione non riuscita. Riprovi." });
+      } else {
+        const n = Number(data.aggiunti ?? 0);
+        const progetti = n === 1 ? "progetto" : "progetti";
+        setEsitoAltri({
+          ok: true,
+          testo:
+            Number(data.ricevuti ?? 0) < Number(data.chiesti ?? quanti)
+              ? `Le abbiamo affidato ${n} ${progetti} in più: in questo momento non ce ne sono altri che hanno bisogno di una lettura. Li trova nell'elenco dei suoi progetti, con le schede da chiudere entro ${SCADENZA_GIUDICI_BREVE}.`
+              : `Fatto: le abbiamo affidato ${n} ${progetti} in più. Li trova nell'elenco dei suoi progetti, con le schede da chiudere entro ${SCADENZA_GIUDICI_BREVE}.`,
+        });
+        // Il numero nell'indirizzo ha fatto il suo lavoro: un ricarica non lo ripropone.
+        if (typeof window !== "undefined" && window.location.search.includes("altri=")) {
+          window.history.replaceState(null, "", window.location.pathname);
+        }
+      }
+    } catch {
+      setEsitoAltri({ ok: false, testo: "Operazione non riuscita. Riprovi." });
+    } finally {
+      setOccupato(false);
     }
+    // Anche dopo un rifiuto: numeri e scelte tornano quelli di adesso.
     await carica();
   };
 
@@ -809,6 +830,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
           onScegli={setQuanti}
           onConferma={chiediAltri}
           occupato={occupato}
+          esito={esitoAltri}
         />
       )}
     </div>
@@ -827,12 +849,14 @@ function AltriProgetti({
   onScegli,
   onConferma,
   occupato,
+  esito,
 }: {
   stato: StatoAltri;
   quanti: number | null;
   onScegli: (n: number) => void;
   onConferma: () => void;
   occupato: boolean;
+  esito: { ok: boolean; testo: string } | null;
 }) {
   const troppiAperti = stato.aperti_propri > APERTI_PER_CHIEDERE_ALTRI;
   const scelta = quanti && quanti > stato.ricevuti ? quanti : null;
@@ -847,16 +871,36 @@ function AltriProgetti({
           ? TESTI_SMISTAMENTO.altriChiuso
           : troppiAperti
             ? TESTI_SMISTAMENTO.altriNonAncora
-            : TESTI_SMISTAMENTO.altriNota}
+            : stato.disponibili > 0
+              ? TESTI_SMISTAMENTO.altriNota
+              : TESTI_SMISTAMENTO.altriNessuno}
       </p>
+      {esito && (
+        <p
+          role={esito.ok ? "status" : "alert"}
+          style={{
+            margin: "10px 0 0",
+            padding: "10px 14px",
+            borderRadius: 10,
+            fontSize: 13.5,
+            lineHeight: 1.55,
+            ...(esito.ok
+              ? { background: "#ECFAF6", border: "1px solid #B4E3D8", color: "#08594A" }
+              : { background: "#FFF8E6", border: "1px solid #F0D89B", color: "#75570F" }),
+          }}
+        >
+          {esito.testo}
+        </p>
+      )}
       {stato.aperto && !troppiAperti && (
         <>
-          <p style={{ fontSize: 13, color: "var(--text-dark)", lineHeight: 1.6, margin: "8px 0 0" }}>
-            {stato.ricevuti > 0 && <>{TESTI_SMISTAMENTO.altriGia(stato.ricevuti)} </>}
-            {stato.disponibili > 0
-              ? `In questo momento ce ne ${stato.disponibili === 1 ? "è uno" : `sono ${stato.disponibili}`} da affidare.`
-              : TESTI_SMISTAMENTO.altriNessuno}
-          </p>
+          {(stato.ricevuti > 0 || stato.disponibili > 0) && (
+            <p style={{ fontSize: 13, color: "var(--text-dark)", lineHeight: 1.6, margin: "8px 0 0" }}>
+              {stato.ricevuti > 0 && <>{TESTI_SMISTAMENTO.altriGia(stato.ricevuti)} </>}
+              {stato.disponibili > 0 &&
+                `In questo momento ce ne ${stato.disponibili === 1 ? "è uno" : `sono ${stato.disponibili}`} da affidare.`}
+            </p>
+          )}
           <div role="group" aria-label="Quanti progetti in più al massimo" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
             {SCELTE_ALTRI.map((n) => {
               const scelto = quanti === n;

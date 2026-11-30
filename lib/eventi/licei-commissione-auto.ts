@@ -460,14 +460,17 @@ export async function segnaConflitto(
 type Analisi = ReturnType<typeof analizza>;
 
 /**
- * I giudici "fermi": votano, hanno progetti e non hanno salvato nemmeno una
+ * I giudici "fermi": votano, hanno progetti dallo smistamento (non chiesti
+ * da loro con "Ho tempo, me ne dia altri") e non hanno salvato nemmeno una
  * scheda. La stessa regola della ridistribuzione del 2 dicembre.
  */
-export const giudiciFermi = (a: Analisi): Giudice[] =>
-  a.votanti.filter((g) => {
-    const c = a.perGiudice.get(g.id)!;
-    return c.assegnati > 0 && c.schede === 0;
-  });
+export const giudiciFermi = (a: Analisi): Giudice[] => {
+  const nonChiesti = new Map<string, number>();
+  for (const r of a.attive) {
+    if (r.origine !== "richiesta") nonChiesti.set(r.commissario_id, (nonChiesti.get(r.commissario_id) ?? 0) + 1);
+  }
+  return a.votanti.filter((g) => (nonChiesti.get(g.id) ?? 0) > 0 && a.perGiudice.get(g.id)!.schede === 0);
+};
 
 async function ridistribuzioneFatta(db: Db): Promise<boolean> {
   const { data } = await db.from("licei_config").select("valore").eq("chiave", chiavePasso("ridistribuzione")).maybeSingle();
@@ -479,14 +482,15 @@ async function ridistribuzioneFatta(db: Db): Promise<boolean> {
  * ridistribuzione del 2 dicembre non e fatta, la lettura di un giudice fermo
  * non conta (solo in memoria: nessuno perde i suoi progetti prima di
  * mercoledi, come promette il promemoria del 30 novembre). Cosi chi ha
- * finito prende i progetti che mercoledi andrebbero alla riserva, e ogni
- * progetto resta a due letture attive.
+ * finito prende i progetti che mercoledi andrebbero alla riserva. Se il
+ * giudice fermo riprende prima di mercoledi, quel progetto avra una terza
+ * lettura: un parere in piu, indipendente, che la media assorbe.
  */
 function righePerAltri(q: Quadro, a: Analisi, fatta: boolean): AssegnazioneLetta[] {
   if (fatta) return q.assegnazioni.righe;
   const fermi = new Set(giudiciFermi(a).map((g) => g.id));
   return q.assegnazioni.righe.map((r) =>
-    fermi.has(r.commissario_id) && assegnazioneAttiva(r) ? { ...r, rimossa_at: "fermo" } : r,
+    fermi.has(r.commissario_id) && r.origine !== "richiesta" && assegnazioneAttiva(r) ? { ...r, rimossa_at: "fermo" } : r,
   );
 }
 
@@ -516,8 +520,9 @@ function calcolaAltri(q: Quadro, a: Analisi, g: Giudice, fatta: boolean): StatoA
   return { ricevuti, aperti_propri, disponibili: candidati.length, candidati, aperto: altriAperti() };
 }
 
-/** Lo stato per l'area del giudice; null per la riserva e per chi non vota. */
+/** Lo stato per l'area del giudice; null per la riserva, per chi non vota e dopo la scadenza dei giudici. */
 export async function statoAltri(db: Db, commissarioId: string): Promise<StatoAltriGiudice | null> {
+  if (Date.now() > Date.parse(SCADENZA_GIUDICI)) return null;
   const q = await leggiQuadro(db);
   if (!q.assegnazioni.presente || q.assegnazioni.righe.length === 0) return null;
   const a = analizza(q);
@@ -529,7 +534,7 @@ export async function statoAltri(db: Db, commissarioId: string): Promise<StatoAl
 
 export type EsitoAltri =
   | { stato: "fatto"; aggiunti: number; ricevuti: number; disponibili: number; chiesti: number }
-  | { stato: "occupato" }
+  | { stato: "occupato"; da: "calendario" | "collega" }
   | { stato: "rifiutato"; errore: string };
 
 const LOCK_ALTRI = "altri_in_corso";
@@ -543,17 +548,19 @@ const LOCK_ALTRI = "altri_in_corso";
  */
 export async function assegnaAltri(db: Db, commissarioId: string, quanti: SceltaAltri): Promise<EsitoAltri> {
   if (!altriAperti()) return { stato: "rifiutato", errore: TESTI_SMISTAMENTO.altriChiuso };
-  const { data: giro } = await db.from("licei_config").select("valore").eq("chiave", LOCK).maybeSingle();
-  if (giro?.valore && Date.now() - Date.parse(String(giro.valore)) < LOCK_MS) return { stato: "occupato" };
 
+  // Prima il blocco nostro, poi lo sguardo al calendario: il calendario, a
+  // sua volta, aspetta che questo blocco sia libero (eseguiCalendario).
   const marca = new Date().toISOString();
   let preso = false;
   for (let i = 0; i < 5 && !preso; i++) {
     preso = await prendiLock(db, marca, LOCK_ALTRI, 60_000);
     if (!preso) await new Promise((r) => setTimeout(r, 400));
   }
-  if (!preso) return { stato: "occupato" };
+  if (!preso) return { stato: "occupato", da: "collega" };
   try {
+    const { data: giro } = await db.from("licei_config").select("valore").eq("chiave", LOCK).maybeSingle();
+    if (giro?.valore && Date.now() - Date.parse(String(giro.valore)) < LOCK_MS) return { stato: "occupato", da: "calendario" };
     const q = await leggiQuadro(db);
     if (!q.assegnazioni.presente || q.assegnazioni.righe.length === 0) {
       return { stato: "rifiutato", errore: "I progetti non sono ancora stati smistati." };
@@ -561,6 +568,9 @@ export async function assegnaAltri(db: Db, commissarioId: string, quanti: Scelta
     const a = analizza(q);
     const g = a.ordinari.find((x) => x.id === commissarioId);
     if (!g) return { stato: "rifiutato", errore: "I progetti in più si affidano ai giudici della Commissione, non alla riserva." };
+    if (giudiciFermi(a).some((x) => x.id === g.id)) {
+      return { stato: "rifiutato", errore: "Prima di chiederne altri, cominci dai progetti che ha già: ne trova l'elenco qui sopra." };
+    }
     const s = calcolaAltri(q, a, g, await ridistribuzioneFatta(db));
     if (s.aperti_propri > APERTI_PER_CHIEDERE_ALTRI) return { stato: "rifiutato", errore: TESTI_SMISTAMENTO.altriNonAncora };
     const manca = Math.max(0, quanti - s.ricevuti);
@@ -581,7 +591,7 @@ const SCELTA_MINIMA = 5;
  * da affidargli: offrire 5 e darne 2 sarebbe una promessa mancata. Chi
  * finisce dopo la trova comunque nella sua area. Nei dettagli solo numeri.
  */
-async function offriAltri(db: Db, resend: Invio): Promise<string[]> {
+async function offriAltri(db: Db, resend: Invio, marca: string): Promise<string[]> {
   const q = await leggiQuadro(db);
   if (!q.assegnazioni.presente || q.assegnazioni.righe.length === 0) return ["Nessuna assegnazione."];
   const a = analizza(q);
@@ -595,11 +605,19 @@ async function offriAltri(db: Db, resend: Invio): Promise<string[]> {
   let mandate = 0;
   let pochi = 0;
   const nomi: string[] = [];
+  // Il bacino e uno solo per tutti: si offre finche ci sono almeno 5
+  // progetti per ogni offerta, cosi chi riceve l'email trova davvero
+  // qualcosa. Chi resta fuori si riconsidera al giro dopo.
+  const bacino = new Set<string>();
+  for (const g of finiti) for (const id of calcolaAltri(q, a, g, fatta).candidati) bacino.add(id);
+  let restano = bacino.size;
   for (const g of finiti) {
     const chiave = `giudice_altri_${g.id}`;
     if (gia.has(chiave)) continue;
     const s = calcolaAltri(q, a, g, fatta);
-    if (s.disponibili < SCELTA_MINIMA) {
+    // Chi ha gia chiesto progetti in piu conosce gia la scelta: niente email.
+    if (s.ricevuti > 0) continue;
+    if (s.disponibili < SCELTA_MINIMA || restano < SCELTA_MINIMA) {
       pochi += 1;
       continue;
     }
@@ -607,6 +625,7 @@ async function offriAltri(db: Db, resend: Invio): Promise<string[]> {
       () => E.giudiceAltriHtml({ nome: nomeGiudice(g), chiusi: a.perGiudice.get(g.id)!.chiusi }));
     if (r.ok) {
       mandate += 1;
+      restano -= SCELTA_MINIMA;
       nomi.push(`${nomeGiudice(g)}: offerta inviata`);
     }
   }
@@ -614,9 +633,9 @@ async function offriAltri(db: Db, resend: Invio): Promise<string[]> {
     `${finiti.length} giudici hanno finito: ${mandate} offerte inviate${pochi ? `, ${pochi} senza abbastanza progetti da offrire` : ""}.`,
   ];
   if (mandate > 0) {
-    const giorno = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
     const cosa = "Offerta di altri progetti ai giudici";
-    await invia(db, resend, `auto_offerta_altri_staff_${giorno}`, "Staff", STAFF, E.staffRiepilogoSubject(cosa),
+    // Una chiave per giro: un secondo giro nello stesso giorno ha il suo riepilogo.
+    await invia(db, resend, `auto_offerta_altri_staff_${marca}`, "Staff", STAFF, E.staffRiepilogoSubject(cosa),
       () => E.staffRiepilogoHtml(cosa, [...dettagli, ...nomi]));
   }
   return dettagli;
@@ -1488,6 +1507,13 @@ export async function eseguiCalendario(
   const t = adesso.getTime();
   const marca = adesso.toISOString();
   if (!(await prendiLock(db, marca))) return { occupato: true, esiti: [] };
+  // Se un giudice sta ricevendo progetti in piu proprio ora, si aspetta che
+  // finisca (al massimo qualche secondo): mai saltare il giro del mattino.
+  for (let i = 0; i < 15; i++) {
+    const { data: altri } = await db.from("licei_config").select("valore").eq("chiave", LOCK_ALTRI).maybeSingle();
+    if (!altri?.valore || Date.now() - Date.parse(String(altri.valore)) >= 60_000) break;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
 
   const esiti: EsitoPasso[] = [];
   try {
@@ -1559,7 +1585,7 @@ export async function eseguiCalendario(
     // la ridistribuzione non c'e piu niente da offrire.
     if (!soli && smistamentoGiaFatto && t <= Date.parse(OFFERTA_ALTRI_FINO)) {
       try {
-        esiti.push({ id: "offerta_altri", stato: "eseguito", dettagli: await offriAltri(db, resend) });
+        esiti.push({ id: "offerta_altri", stato: "eseguito", dettagli: await offriAltri(db, resend, marca) });
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         console.error("Licei calendario: offerta di altri progetti non riuscita:", msg);

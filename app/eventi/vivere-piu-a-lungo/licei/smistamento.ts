@@ -415,11 +415,13 @@ export const TESTI_SMISTAMENTO = {
   conflittoConferma:
     "Il progetto passa a un altro giudice e lei non lo vede più. Lo conferma?",
   altri: "Ho tempo, me ne dia altri",
-  altriNota: "Alcuni progetti hanno ancora bisogno di una lettura, perché un collega non ha ancora potuto iniziare. Scelga quanti al massimo può valutarne: le affidiamo, se ci sono, quelli che ne hanno più bisogno. Non si scelgono a mano, così nessuno sceglie le squadre.",
+  altriNota: "Può ricevere altri progetti fra quelli che hanno ancora bisogno di una lettura. Scelga quanti al massimo: le affidiamo, se ci sono, quelli che ne hanno più bisogno. Non si scelgono a mano, così nessuno sceglie le squadre.",
   altriNessuno: "In questo momento nessun progetto ha bisogno di un'altra lettura. Grazie per la disponibilità.",
   altriChiuso: `Le richieste di altri progetti si sono chiuse ${ALTRI_FINO_LABEL}: resta il tempo per chiudere le schede che ha.`,
   altriGia: (n: number) =>
-    `Ne ha già ricevuti ${n} in più. Il numero che sceglie è il totale: per riceverne altri, scelga un numero più alto.`,
+    n >= SCELTE_ALTRI[SCELTE_ALTRI.length - 1]
+      ? `Ne ha già ricevuti ${n} in più, il massimo: grazie.`
+      : `${n === 1 ? "Ne ha già ricevuto uno in più" : `Ne ha già ricevuti ${n} in più`}. Il numero che sceglie è il totale: per riceverne altri, scelga un numero più alto.`,
   altriNonAncora: `Potrà chiederne altri quando gliene resteranno al massimo ${APERTI_PER_CHIEDERE_ALTRI} da chiudere.`,
 } as const;
 

@@ -1197,7 +1197,7 @@ provata, in `lib/eventi/licei-smistamento.ts`; il lavoro in
   scadenza (`SCADENZA_GIUDICI`, giovedi 3 dicembre alle 23:59). Sotto ogni
   criterio, tre fasce di punteggio (`LIVELLI_CRITERI`), perche giudici
   diversi usino lo stesso metro. "Conosco questa squadra" passa il progetto
-  a un collega; "Ho tempo, me ne dia altri" ne affida tre in piu, scelti
+  a un collega; "Ho tempo, me ne dia altri" ne affida fino a 5, 10, 15 o 20 in tutto, scelti
   dalla regola fra quelli con meno schede.
 
 Il cron `/api/cron/licei-commissione` (ogni giorno alle 7 UTC, le 8 in
@@ -1229,8 +1229,9 @@ numero scelto (`?altri=N`); si affida solo alla conferma, fino al totale
 scelto (due clic non raddoppiano), fra i progetti che hanno piu bisogno di
 una lettura: finche la ridistribuzione del 2 dicembre non e fatta, la
 lettura di un giudice che non ha ancora iniziato non conta, quindi i
-volontari prendono i progetti che andrebbero alla riserva. Mai una terza
-lettura attiva. Si chiede fino a giovedi 3 dicembre alle 12 (`ALTRI_FINO`),
+volontari prendono i progetti che andrebbero alla riserva. Se il giudice
+fermo riprende prima di mercoledi, quel progetto ha una terza lettura: un
+parere in piu, che la media assorbe. Chi e fermo non puo chiederne altri. Si chiede fino a giovedi 3 dicembre alle 12 (`ALTRI_FINO`),
 con un blocco suo (`altri_in_corso`) e mai mentre gira il calendario.
 
 Ogni invio ha la sua prenotazione in `licei_config`, quindi un giro in piu

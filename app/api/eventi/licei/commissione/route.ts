@@ -262,7 +262,15 @@ export async function POST(request: Request) {
     try {
       const r = await assegnaAltri(client, ctx.commissario.id, quanti);
       if (r.stato === "occupato") {
-        return NextResponse.json({ error: "Un collega sta ricevendo progetti proprio ora: riprovi fra un minuto." }, { status: 409 });
+        return NextResponse.json(
+          {
+            error:
+              r.da === "calendario"
+                ? "Stiamo aggiornando le assegnazioni: riprovi fra qualche minuto."
+                : "Un collega sta ricevendo progetti proprio ora: riprovi fra un minuto.",
+          },
+          { status: 409 },
+        );
       }
       if (r.stato === "rifiutato") return NextResponse.json({ error: r.errore }, { status: 409 });
       if (r.aggiunti === 0) {
