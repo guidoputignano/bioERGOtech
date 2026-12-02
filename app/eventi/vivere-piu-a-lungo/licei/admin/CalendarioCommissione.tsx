@@ -40,6 +40,8 @@ const NOMI_ANTEPRIME: Record<string, string> = {
   giudice_tolti: "2 dic . A chi non ha iniziato",
   questionario_promemoria_studenti: "2 dic . Promemoria del questionario, agli studenti",
   questionario_promemoria_docenti: "2 dic . Promemoria del questionario, ai docenti",
+  questionario_riapertura_studenti: "2 dic . Scuse per il questionario, agli studenti",
+  questionario_riapertura_docenti: "2 dic . Scuse per il questionario, ai docenti",
   giudice_nuovi: "2 e 4 dic . A chi riceve progetti",
   giudice_ultimo: "3 dic . Ultimo giorno, ai giudici",
   attestato_pronto_studenti: "11 dic . Attestato pronto, agli studenti",

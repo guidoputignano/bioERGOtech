@@ -1343,6 +1343,22 @@ passo non parte (riprova ogni mattina fino al 1 dicembre) e il pannello lo
 dice. Gli inviti e le risposte si cancellano con la chiusura del percorso:
 prima, esportare il CSV.
 
+**Il salvataggio, corretto il 2 dicembre.** Fino ad allora nessuna risposta
+si salvava: la funzione riscrive tutte le risposte in ordine casuale con un
+`DELETE` senza `WHERE` dentro una `WITH`, e Supabase puo bloccare UPDATE e
+DELETE senza condizione sulle richieste che arrivano dall'API
+(pg-safeupdate). In locale, senza l'estensione, le prove passavano. La
+migrazione `20261231600000_licei_questionario_salvataggio.sql` scrive
+`where true` (stesso effetto) e la chiave `questionario_salvataggio_corretto`
+in `licei_config` (applicata il 2 dicembre: sul progetto `authenticator` ha
+`session_preload_libraries=supautils, safeupdate`). Il passo
+`questionario_riapertura` parte solo con quella chiave: dal 2 dicembre
+(«Esegui ora» nel Calendario, o il giro delle 8 del 3), a chi non ha ancora
+risposto, le scuse e lo stesso link. La chiusura, che era il 3 dicembre, e
+stata allungata di due giorni: sabato 5 dicembre alle 23:59. Regola per le
+funzioni nuove:
+nessun UPDATE o DELETE senza `WHERE`, nemmeno dentro una `WITH`.
+
 ## Attestato di partecipazione
 
 Un attestato di 80 ore (`ORE_ATTESTATO`) in PDF, A4 orizzontale, a chi ha i
@@ -1381,6 +1397,35 @@ chiede di scaricarli per tempo. L'elenco CSV della scheda «Attestati» serve
 alle verifiche durante il percorso e non va conservato dopo la
 cancellazione: l'informativa promette che i dati del corso si cancellano
 entro un mese dalla conclusione.
+
+## Classifica dello staff: media del bando e normalizzato
+
+La classifica ufficiale e quella del bando: la media semplice delle schede
+chiuse dei commissari attivi con diritto di voto (`licei_classifica()`).
+Accanto, solo per lo staff, c'e il punteggio **normalizzato**
+(`lib/eventi/licei-normalizza.ts`): ogni scheda e il valore del progetto piu
+il metro abituale del giudice, e i due si stimano insieme confrontando i
+giudici sugli stessi progetti. Cosi un giudice che ha avuto progetti deboli
+non passa per severo. Un giudice con poche schede si corregge meno (come se
+avesse anche tre schede nella media). Si corregge il livello, non
+l'ampiezza.
+
+Il normalizzato si calcola a ogni richiesta nella rotta dello staff e non si
+salva: contiene il metro di ciascun giudice, che i giudici non devono vedere
+e che non deve arrivare a studenti e docenti, che leggono le righe di
+`licei_progetti`. «Designa i primi 10» e la casella «Finalista» restano sulla
+media del bando; il pannello si apre ordinato per normalizzato (con la
+media del bando accanto, e il posto nel bando), dice chi entrerebbe e chi
+uscirebbe dai primi dieci con il normalizzato, e la scelta resta dello
+staff. Prova:
+`npm run test:licei`.
+
+«Leggi il progetto» apre, dentro la classifica, i testi consegnati come li
+legge la Commissione, il link ai materiali e le schede chiuse dei giudici,
+ognuna con il punteggio corretto del metro del suo giudice
+(`admin/progetti/contenuto`). Solo progetti consegnati (la bozza resta della
+squadra) e solo schede chiuse (la bozza di una scheda e un appunto del
+giudice).
 
 ## Finalisti: designare e iscrivere sono due comandi
 

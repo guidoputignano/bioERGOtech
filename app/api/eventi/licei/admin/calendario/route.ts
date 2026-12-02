@@ -126,6 +126,14 @@ const ANTEPRIME: Record<string, { subject: string | (() => string); html: () => 
     subject: E.questionarioSubject(true, true),
     html: () => E.questionarioHtml({ nome: "Maria Rossi", url: ANTEPRIMA_DOCENTI, docente: true, promemoria: true }),
   },
+  questionario_riapertura_studenti: {
+    subject: E.questionarioRiaperturaSubject(false),
+    html: () => E.questionarioRiaperturaHtml({ nome: "Giulia", url: ANTEPRIMA_STUDENTI, docente: false }),
+  },
+  questionario_riapertura_docenti: {
+    subject: E.questionarioRiaperturaSubject(true),
+    html: () => E.questionarioRiaperturaHtml({ nome: "Maria Rossi", url: ANTEPRIMA_DOCENTI, docente: true }),
+  },
   giudice_nuovi: { subject: E.giudiceNuoviSubject(), html: () => E.giudiceNuoviHtml({ nome: "Mario Bianchi", n: 3, entro: E.ENTRO_RISERVA }) },
   giudice_ultimo: { subject: E.giudiceUltimoGiornoSubject(), html: () => E.giudiceUltimoGiornoHtml({ nome: "Mario Bianchi", mancano: 4, assegnati: 20 }) },
   // Il link della prova porta all'anteprima dello staff, non a un attestato vero.

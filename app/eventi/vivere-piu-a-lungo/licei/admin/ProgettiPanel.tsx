@@ -29,6 +29,8 @@ import {
   SQUADRA_MAX,
   SQUADRA_MIN,
 } from "../content";
+import { SCHEDE_MINIME } from "../smistamento";
+import { ProgettoAperto, conSegno, numero } from "./ProgettoAperto";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Qualsiasi = any;
@@ -100,6 +102,13 @@ export function ProgettiPanel() {
   const [avviso, setAvviso] = useState<string | null>(null);
   const [occupato, setOccupato] = useState(false);
   const [vista, setVista] = useState<"classifica" | "squadre">("classifica");
+  // L'ordine della lista: quello del bando (media semplice) o il normalizzato.
+  // I finalisti e le posizioni restano sempre quelli del bando.
+  // Si apre sul normalizzato, come ha chiesto la Fondazione il 2 dicembre.
+  const [ordine, setOrdine] = useState<"bando" | "normalizzato">("normalizzato");
+  const [aperti, setAperti] = useState<Record<string, boolean>>({});
+  // Cresce a ogni caricamento: i progetti aperti si rileggono insieme alla classifica.
+  const [versione, setVersione] = useState(0);
 
   const carica = useCallback(async () => {
     setLoading(true);
@@ -112,6 +121,7 @@ export function ProgettiPanel() {
       const dataProgetti = await resProgetti.json();
       if (!resProgetti.ok) throw new Error(dataProgetti.error || "Caricamento non riuscito.");
       setDati(dataProgetti);
+      setVersione((v) => v + 1);
 
       const dataConfig = await resConfig.json();
       if (resConfig.ok) {
@@ -283,7 +293,37 @@ export function ProgettiPanel() {
     [classifica],
   );
 
-  if (loading) return <p className="text-gray-600">Caricamento…</p>;
+  // Senza normalizzato (errore, o schede cambiate durante il calcolo) si
+  // torna all'ordine del bando, qualunque fosse la scelta.
+  const ordineEffettivo = dati?.normalizzazione ? ordine : "bando";
+
+  // Ogni riga ricorda il suo posto nel bando: la casella "Finalista" scrive
+  // quello, qualunque sia l'ordine in cui si sta guardando la lista.
+  const righe: Qualsiasi[] = useMemo(() => {
+    const conPosto = classifica.map((r, i) => ({ ...r, postoBando: i + 1 }));
+    if (ordineEffettivo === "bando") return conPosto;
+    return [...conPosto].sort(
+      (a, b) =>
+        (a.posizione_normalizzata ?? Number.POSITIVE_INFINITY) - (b.posizione_normalizzata ?? Number.POSITIVE_INFINITY) ||
+        a.postoBando - b.postoBando,
+    );
+  }, [classifica, ordineEffettivo]);
+
+  // Chi entrerebbe e chi uscirebbe dai primi dieci con il normalizzato.
+  // I primi dieci del bando sono quelli del pulsante "Designa": con almeno una scheda.
+  const confronto = useMemo(() => {
+    const n = LICEI.progettiSulPalco;
+    const bando = classifica.filter((r) => Number(r.schede ?? 0) > 0).slice(0, n);
+    const norm = classifica.filter((r) => r.posizione_normalizzata !== null && r.posizione_normalizzata <= n);
+    const inBando = new Set(bando.map((r) => r.progetto_id));
+    const inNorm = new Set(norm.map((r) => r.progetto_id));
+    return {
+      entrano: norm.filter((r) => !inBando.has(r.progetto_id)),
+      escono: bando.filter((r) => !inNorm.has(r.progetto_id)),
+    };
+  }, [classifica]);
+
+  if (loading && !dati) return <p className="text-gray-600">Caricamento…</p>;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -528,22 +568,94 @@ export function ProgettiPanel() {
             </p>
           </div>
         ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <div className="card" style={{ padding: 18 }}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: 0, maxWidth: 720 }}>
+                Accanto alla media del bando c&apos;è il punteggio <strong>normalizzato</strong>: a ogni scheda si
+                toglie il metro abituale del suo giudice, stimato confrontandolo con gli altri giudici sugli stessi
+                progetti. Un giudice con poche schede si corregge meno. La classifica ufficiale e il pulsante
+                «Designa i primi {LICEI.progettiSulPalco}» restano sulla media del bando: il normalizzato serve a vedere
+                chi ha avuto un giudice più severo o più generoso degli altri.
+                {dati?.normalizzazione && dati.normalizzazione.giudici > 0 && (
+                  <>
+                    {" "}Oggi il metro dei giudici va da {conSegno(dati.normalizzazione.scostamento_min)} a{" "}
+                    {conSegno(dati.normalizzazione.scostamento_max)} punti rispetto agli altri.
+                  </>
+                )}
+              </p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Ordine della classifica">
+                {(["bando", "normalizzato"] as const).map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    aria-pressed={ordineEffettivo === o}
+                    onClick={() => setOrdine(o)}
+                    disabled={o === "normalizzato" && !dati?.normalizzazione}
+                    style={{
+                      border: "1px solid var(--border-color)",
+                      borderRadius: 8,
+                      padding: "6px 12px",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      background: ordineEffettivo === o ? "var(--primary-light)" : "#fff",
+                      color: "var(--text-dark)",
+                    }}
+                  >
+                    {o === "bando" ? "Ordina per media del bando" : "Ordina per normalizzato"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {dati?.normalizzazione_errore && (
+              <p role="status" style={{ fontSize: 13, color: "#8A6100", margin: "10px 0 0" }}>
+                Il punteggio normalizzato non è disponibile: {dati.normalizzazione_errore}
+              </p>
+            )}
+            {dati?.normalizzazione && (confronto.entrano.length > 0 || confronto.escono.length > 0) && (
+              <div style={{ marginTop: 12, fontSize: 13, lineHeight: 1.65, color: "var(--text-dark)" }}>
+                <div>
+                  <strong>Con il normalizzato entrerebbero nei primi {LICEI.progettiSulPalco}:</strong>{" "}
+                  {confronto.entrano.map((r) => r.titolo || "(senza titolo)").join("; ") || "nessuno"}.
+                </div>
+                <div>
+                  <strong>Ne uscirebbero:</strong>{" "}
+                  {confronto.escono.map((r) => r.titolo || "(senza titolo)").join("; ") || "nessuno"}.
+                </div>
+              </div>
+            )}
+            {dati?.normalizzazione && confronto.entrano.length === 0 && confronto.escono.length === 0 && (
+              <p style={{ fontSize: 13, color: "var(--text-mid)", margin: "10px 0 0" }}>
+                Con il normalizzato i primi {LICEI.progettiSulPalco} sono gli stessi del bando, al più in un ordine diverso.
+              </p>
+            )}
+          </div>
+
           <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-            {classifica.map((r, i) => {
+            {righe.map((r, i) => {
               const ambito = AMBITI_PROGETTO.find((a) => a.value === r.ambito)?.label ?? r.ambito;
-              const schedeMancanti = votanti - Number(r.schede ?? 0);
+              const schedePoche = Number(r.schede ?? 0) < SCHEDE_MINIME;
               const premio = premioPerPosizione(r.posizione);
+              const posto = ordineEffettivo === "bando" ? r.postoBando : r.posizione_normalizzata;
+              const sulPalco =
+                ordineEffettivo === "bando" ? r.postoBando <= LICEI.progettiSulPalco : posto !== null && posto <= LICEI.progettiSulPalco;
+              const aperto = !!aperti[r.progetto_id];
               return (
                 <div
                   key={r.progetto_id}
+                  style={{
+                    borderTop: i === 0 ? "none" : "1px solid var(--border-color)",
+                    background: r.finalista ? "#F4FBF9" : "transparent",
+                  }}
+                >
+                <div
                   style={{
                     display: "flex",
                     flexWrap: "wrap",
                     alignItems: "center",
                     gap: 12,
                     padding: "14px 18px",
-                    borderTop: i === 0 ? "none" : "1px solid var(--border-color)",
-                    background: r.finalista ? "#F4FBF9" : "transparent",
                   }}
                 >
                   <div
@@ -551,11 +663,11 @@ export function ProgettiPanel() {
                       width: 30,
                       fontSize: 15,
                       fontWeight: 800,
-                      color: i < LICEI.progettiSulPalco ? "#0A7A66" : "var(--text-light)",
+                      color: sulPalco ? "#0A7A66" : "var(--text-light)",
                       flexShrink: 0,
                     }}
                   >
-                    {i + 1}
+                    {posto ?? "."}
                   </div>
 
                   <div style={{ flex: "1 1 240px", minWidth: 0 }}>
@@ -585,14 +697,32 @@ export function ProgettiPanel() {
                     )}
                   </div>
 
-                  <div style={{ textAlign: "right", flexShrink: 0, minWidth: 92 }}>
+                  <div style={{ textAlign: "right", flexShrink: 0, minWidth: 120 }}>
                     <div style={{ fontSize: 17, fontWeight: 800, color: "var(--text-dark)" }}>
-                      {r.media_totale ?? "."}
+                      {numero(r.media_totale)}
                     </div>
-                    <div style={{ fontSize: 11.5, color: schedeMancanti > 0 ? "#8A6100" : "var(--text-light)" }}>
-                      {r.schede} {Number(r.schede) === 1 ? "scheda" : "schede"} su {votanti}
+                    <div style={{ fontSize: 12, color: "var(--text-mid)" }}>
+                      normalizzato <strong>{numero(r.media_normalizzata)}</strong>
+                      {ordineEffettivo === "bando" && r.posizione_normalizzata !== null && (
+                        <> . {r.posizione_normalizzata}°</>
+                      )}
+                      {ordineEffettivo === "normalizzato" && <> . {r.postoBando}° nel bando</>}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: schedePoche ? "#8A6100" : "var(--text-light)" }}>
+                      {r.schede} {Number(r.schede) === 1 ? "scheda" : "schede"}
                     </div>
                   </div>
+
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    aria-expanded={aperto}
+                    onClick={() => setAperti((prev) => ({ ...prev, [r.progetto_id]: !prev[r.progetto_id] }))}
+                    style={{ fontSize: 13, padding: "6px 12px", flexShrink: 0 }}
+                  >
+                    {aperto ? "Chiudi" : "Leggi il progetto"}
+                    <i className={`fas fa-chevron-${aperto ? "up" : "down"}`} aria-hidden="true" style={{ marginLeft: 6 }} />
+                  </button>
 
                   <label
                     style={{
@@ -612,15 +742,22 @@ export function ProgettiPanel() {
                       onChange={(e) =>
                         aggiornaProgetto(r.progetto_id, {
                           finalista: e.target.checked,
-                          posizione: e.target.checked ? i + 1 : null,
+                          posizione: e.target.checked ? r.postoBando : null,
                         })
                       }
                     />
                     Finalista
                   </label>
                 </div>
+                {aperto && (
+                  <div style={{ padding: "4px 18px 20px" }}>
+                    <ProgettoAperto id={r.progetto_id} versione={versione} />
+                  </div>
+                )}
+                </div>
               );
             })}
+          </div>
           </div>
         ))}
 

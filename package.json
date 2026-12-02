@@ -5,7 +5,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test:research": "node --test tests/research-campaign.test.mjs"
+    "test:research": "node --test tests/research-campaign.test.mjs",
+    "test:licei": "node --test tests/licei-normalizza.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",
