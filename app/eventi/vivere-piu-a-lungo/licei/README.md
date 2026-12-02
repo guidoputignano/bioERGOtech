@@ -1382,6 +1382,33 @@ alle verifiche durante il percorso e non va conservato dopo la
 cancellazione: l'informativa promette che i dati del corso si cancellano
 entro un mese dalla conclusione.
 
+## Classifica dello staff: media del bando e normalizzato
+
+La classifica ufficiale e quella del bando: la media semplice delle schede
+chiuse dei commissari attivi con diritto di voto (`licei_classifica()`).
+Accanto, solo per lo staff, c'e il punteggio **normalizzato**
+(`lib/eventi/licei-normalizza.ts`): ogni scheda e il valore del progetto piu
+il metro abituale del giudice, e i due si stimano insieme confrontando i
+giudici sugli stessi progetti. Cosi un giudice che ha avuto progetti deboli
+non passa per severo. Un giudice con poche schede si corregge meno (come se
+avesse anche tre schede nella media). Si corregge il livello, non
+l'ampiezza.
+
+Il normalizzato si calcola a ogni richiesta nella rotta dello staff e non si
+salva: contiene il metro di ciascun giudice, che i giudici non devono vedere
+e che non deve arrivare a studenti e docenti, che leggono le righe di
+`licei_progetti`. «Designa i primi 10» e la casella «Finalista» restano sulla
+media del bando; il pannello dice chi entrerebbe e chi uscirebbe dai primi
+dieci con il normalizzato, e la scelta resta dello staff. Prova:
+`npm run test:licei`.
+
+«Leggi il progetto» apre, dentro la classifica, i testi consegnati come li
+legge la Commissione, il link ai materiali e le schede chiuse dei giudici,
+ognuna con il punteggio corretto del metro del suo giudice
+(`admin/progetti/contenuto`). Solo progetti consegnati (la bozza resta della
+squadra) e solo schede chiuse (la bozza di una scheda e un appunto del
+giudice).
+
 ## Finalisti: designare e iscrivere sono due comandi
 
 **Designare** propone i primi dieci in base ai punteggi di quel momento e

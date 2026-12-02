@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
 import { LICEI } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { arrotonda2, normalizzaClassifica, schedeInClassifica } from "@/lib/eventi/licei-classifica";
+import { PRUDENZA_NORMALIZZAZIONE } from "@/lib/eventi/licei-normalizza";
 
 /**
  * Classifica e istruttoria dei progetti, per lo staff.
@@ -41,8 +43,48 @@ export async function GET() {
     (c: { diritto_voto: boolean }) => c.diritto_voto,
   ).length;
 
+  // Il punteggio normalizzato accanto a quello del bando: un aiuto alla
+  // scelta, calcolato qui e mai salvato (lib/eventi/licei-classifica.ts).
+  // L'ordine e i finalisti restano quelli della media semplice.
+  const righe = (classifica ?? []) as Record<string, unknown>[];
+  const { schede, error: erroreSchede } = await schedeInClassifica(
+    client,
+    new Set(righe.map((r) => String(r.progetto_id))),
+  );
+  const esito = erroreSchede ? null : normalizzaClassifica(schede);
+  const ordineNormalizzato = esito
+    ? righe
+        .map((r, i) => ({ id: String(r.progetto_id), i, n: esito.progetti.get(String(r.progetto_id))?.normalizzato, r }))
+        .filter((x): x is typeof x & { n: number } => typeof x.n === "number")
+        .sort(
+          (a, b) =>
+            b.n - a.n ||
+            Number(b.r.media_totale ?? 0) - Number(a.r.media_totale ?? 0) ||
+            Number(b.r.media_innovativita ?? 0) - Number(a.r.media_innovativita ?? 0) ||
+            a.i - b.i,
+        )
+    : [];
+  const posizioneNormalizzata = new Map(ordineNormalizzato.map((x, k) => [x.id, k + 1]));
+  const scostamenti = esito ? [...esito.giudici.values()].map((g) => g.scostamento) : [];
+
   return NextResponse.json({
-    classifica: classifica ?? [],
+    classifica: righe.map((r) => {
+      const n = esito?.progetti.get(String(r.progetto_id));
+      return {
+        ...r,
+        media_normalizzata: n ? arrotonda2(n.normalizzato) : null,
+        posizione_normalizzata: posizioneNormalizzata.get(String(r.progetto_id)) ?? null,
+      };
+    }),
+    normalizzazione: esito
+      ? {
+          prudenza: PRUDENZA_NORMALIZZAZIONE,
+          giudici: esito.giudici.size,
+          scostamento_min: scostamenti.length ? arrotonda2(Math.min(...scostamenti)) : 0,
+          scostamento_max: scostamenti.length ? arrotonda2(Math.max(...scostamenti)) : 0,
+        }
+      : null,
+    normalizzazione_errore: erroreSchede,
     stats: (stats ?? [])[0] ?? null,
     squadre: squadre ?? [],
     votanti,
