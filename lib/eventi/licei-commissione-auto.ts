@@ -1339,10 +1339,10 @@ async function passoQuestionarioPromemoria(db: Db, resend: Invio, adesso: Date):
 }
 
 /**
- * Dal 3 dicembre: la riapertura del questionario, solo dopo la migrazione
+ * Dal 2 dicembre: le scuse per il questionario, solo dopo la migrazione
  * che corregge il salvataggio (fino al 2 dicembre nessuna risposta si
  * salvava). Solo a chi non ha ancora risposto e fa ancora parte del
- * percorso, con lo stesso link e la nuova chiusura. Senza la chiave della
+ * percorso, con lo stesso link. Senza la chiave della
  * migrazione in licei_config non manda niente: un avviso "ora funziona"
  * prima della correzione sarebbe peggio del silenzio.
  */
@@ -1383,7 +1383,7 @@ async function passoQuestionarioRiapertura(db: Db, resend: Invio): Promise<Risul
     dc.testo,
     `Risposte arrivate finora: ${risposti} su ${inviti.length} inviti. Si risponde fino a ${QUESTIONARIO_CHIUDE_LABEL}.`,
   ];
-  const cosa = "Riapertura del questionario";
+  const cosa = "Scuse per il questionario";
   const sf = await invia(db, resend, "auto_questionario_riapertura_staff", "Staff", STAFF, E.staffRiepilogoSubject(cosa),
     () => E.staffRiepilogoHtml(cosa, righe, "Questionari"));
   return { fatto: st.ok && dc.ok && sf.ok, dettagli: righe };

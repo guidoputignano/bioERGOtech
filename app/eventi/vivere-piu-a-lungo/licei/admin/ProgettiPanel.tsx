@@ -104,7 +104,8 @@ export function ProgettiPanel() {
   const [vista, setVista] = useState<"classifica" | "squadre">("classifica");
   // L'ordine della lista: quello del bando (media semplice) o il normalizzato.
   // I finalisti e le posizioni restano sempre quelli del bando.
-  const [ordine, setOrdine] = useState<"bando" | "normalizzato">("bando");
+  // Si apre sul normalizzato, come ha chiesto la Fondazione il 2 dicembre.
+  const [ordine, setOrdine] = useState<"bando" | "normalizzato">("normalizzato");
   const [aperti, setAperti] = useState<Record<string, boolean>>({});
   // Cresce a ogni caricamento: i progetti aperti si rileggono insieme alla classifica.
   const [versione, setVersione] = useState(0);

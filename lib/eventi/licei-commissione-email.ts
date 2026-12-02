@@ -538,14 +538,17 @@ export type InvitoQuestionario = {
   promemoria: boolean;
 };
 
+/** "sabato": il giorno della chiusura, per gli oggetti brevi. */
+const GIORNO_CHIUSURA = QUESTIONARIO_CHIUDE_LABEL.split(" ")[0];
+
 export const questionarioSubject = (docente: boolean, promemoria: boolean) => {
   if (docente) {
     return promemoria
-      ? "Il questionario sul percorso resta aperto fino a giovedì"
+      ? `Il questionario sul percorso resta aperto fino a ${GIORNO_CHIUSURA}`
       : `Com'è andato il percorso? Un questionario anonimo di ${MINUTI_QUESTIONARIO.docente} minuti`;
   }
   return promemoria
-    ? "Hai tempo fino a giovedì per dirci com'è andata"
+    ? `Hai tempo fino a ${GIORNO_CHIUSURA} per dirci com'è andata`
     : `Com'è andato il percorso? Dicci la tua in ${MINUTI_QUESTIONARIO.studente} minuti`;
 };
 
@@ -587,14 +590,14 @@ export function questionarioHtml(i: InvitoQuestionario): string {
 }
 
 /**
- * La riapertura dopo la correzione del salvataggio (2 dicembre): a chi non
- * ha ancora risposto. Non e un altro promemoria: dice che fino a ora le
- * risposte non si salvavano, per un errore nostro, e che adesso si puo.
+ * Le scuse dopo la correzione del salvataggio (2 dicembre): a chi non ha
+ * ancora risposto. Dice che fino a ora le risposte non si salvavano, per
+ * un problema nostro, e chiede con garbo di rispondere adesso.
  */
 export const questionarioRiaperturaSubject = (docente: boolean) =>
   docente
-    ? "Questionario sul percorso: ora le risposte si salvano"
-    : "Il questionario sul percorso ora funziona: hai tempo fino al 9 dicembre";
+    ? "Questionario sul percorso: ci scusiamo, ora le risposte si salvano"
+    : "Scusaci: il questionario non salvava le risposte, ora funziona";
 
 export function questionarioRiaperturaHtml(i: { nome: string; url: string; docente: boolean }): string {
   const percorso = `«${esc(LICEI.titolo)}»`;
@@ -604,16 +607,17 @@ export function questionarioRiaperturaHtml(i: { nome: string; url: string; docen
   if (i.docente) {
     return cornice(`
       ${titolo(saluto(i.nome, false))}
-      ${p(`nei giorni scorsi le abbiamo inviato il questionario sul percorso ${percorso}. Per un errore nostro le risposte non venivano salvate: se ha provato a rispondere e ha visto un messaggio di errore, la preghiamo di scusarci.`)}
-      ${p(`Ora il problema è risolto. Il link è lo stesso e il questionario resta aperto fino a <strong>${esc(QUESTIONARIO_CHIUDE_LABEL)}</strong>. Sono ${durata("docente")}; è anonimo e facoltativo.`)}
+      ${p(`nei giorni scorsi le abbiamo inviato il questionario sul percorso ${percorso}. Per un problema tecnico, nostro, le risposte non venivano salvate: se ha provato a rispondere e ha visto un messaggio di errore, ci scusiamo per il disagio e per il tempo perso.`)}
+      ${p(`Ora il problema è risolto. Se può, le chiediamo gentilmente di dedicargli ancora qualche minuto: il link è lo stesso e il questionario resta aperto fino a <strong>${esc(QUESTIONARIO_CHIUDE_LABEL)}</strong>. Sono ${durata("docente")}; è anonimo e facoltativo.`)}
       ${bottone(i.url, "Risponda al questionario")}
       ${p("Il link è personale: la preghiamo di non inoltrare questa email.")}
       ${firma}`);
   }
   return cornice(`
       ${titolo(saluto(i.nome, true))}
-      ${p(`nei giorni scorsi ti abbiamo mandato il questionario sul percorso ${percorso}. Per un errore nostro le risposte non si salvavano: se hai provato e hai visto un messaggio di errore, non dipendeva da te, e ci scusiamo.`)}
-      ${p(`Ora funziona. Il link è lo stesso e il questionario resta aperto fino a <strong>${esc(QUESTIONARIO_CHIUDE_LABEL)}</strong>. Sono ${durata("studente")}; è anonimo e facoltativo, e non ha alcun effetto sulla valutazione dei progetti.`)}
+      ${p(`nei giorni scorsi ti abbiamo mandato il questionario sul percorso ${percorso}. Per un problema tecnico, nostro, le risposte non si salvavano: se hai provato e hai visto un messaggio di errore, non dipendeva da te. Ci scusiamo.`)}
+      ${p(`Ora funziona. Se puoi, ti chiediamo di dedicargli ancora qualche minuto: il link è lo stesso e il questionario resta aperto fino a <strong>${esc(QUESTIONARIO_CHIUDE_LABEL)}</strong>. Sono ${durata("studente")}; è anonimo e facoltativo, e non ha alcun effetto sulla valutazione dei progetti.`)}
+      ${p("Le tue risposte ci aiutano a migliorare il percorso per chi verrà dopo di te.")}
       ${bottone(i.url, "Rispondi al questionario")}
       ${p("Il link è personale: non inoltrare questa email.")}
       ${firma}`);

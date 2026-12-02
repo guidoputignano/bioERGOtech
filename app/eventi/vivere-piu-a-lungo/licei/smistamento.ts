@@ -336,9 +336,9 @@ export const PASSI_AUTOMATICI: readonly Passo[] = [
     id: "questionario_riapertura",
     da: QUESTIONARIO_RIAPERTURA,
     fino: QUESTIONARIO_RIAPERTURA_FINO,
-    quando: "Giovedì 3 dicembre, ore 8 (dopo la correzione)",
-    titolo: "Il questionario riapre",
-    descrizione: `Fino al 2 dicembre le risposte non si salvavano. Dopo la migrazione ${MIGRAZIONE_SALVATAGGIO}, solo a chi non ha ancora risposto: le scuse, lo stesso link e la nuova chiusura, ${QUESTIONARIO_CHIUDE_LABEL}. Senza la migrazione non parte e riprova la mattina dopo.`,
+    quando: "Mercoledì 2 dicembre, da «Esegui ora» (o giovedì 3, ore 8)",
+    titolo: "Scuse per il questionario",
+    descrizione: `Fino al 2 dicembre le risposte non si salvavano. Dopo la migrazione ${MIGRAZIONE_SALVATAGGIO}, solo a chi non ha ancora risposto: le scuse, la richiesta gentile di rispondere e lo stesso link, entro ${QUESTIONARIO_CHIUDE_LABEL}. Senza la migrazione non parte.`,
   },
   {
     id: "giudici_ultimo_giorno",

@@ -1350,10 +1350,13 @@ DELETE senza condizione sulle richieste che arrivano dall'API
 (pg-safeupdate). In locale, senza l'estensione, le prove passavano. La
 migrazione `20261231600000_licei_questionario_salvataggio.sql` scrive
 `where true` (stesso effetto) e la chiave `questionario_salvataggio_corretto`
-in `licei_config`. Il passo `questionario_riapertura` parte solo con quella
-chiave: dal 3 dicembre, a chi non ha ancora risposto, le scuse e lo stesso
-link. La chiusura si e spostata al 9 dicembre alle 23:59, prima
-dell'annuncio dei finalisti del 10 alle 8. Regola per le funzioni nuove:
+in `licei_config` (applicata il 2 dicembre: sul progetto `authenticator` ha
+`session_preload_libraries=supautils, safeupdate`). Il passo
+`questionario_riapertura` parte solo con quella chiave: dal 2 dicembre
+(«Esegui ora» nel Calendario, o il giro delle 8 del 3), a chi non ha ancora
+risposto, le scuse e lo stesso link. La chiusura, che era il 3 dicembre, e
+stata allungata di due giorni: sabato 5 dicembre alle 23:59. Regola per le
+funzioni nuove:
 nessun UPDATE o DELETE senza `WHERE`, nemmeno dentro una `WITH`.
 
 ## Attestato di partecipazione
@@ -1411,8 +1414,10 @@ Il normalizzato si calcola a ogni richiesta nella rotta dello staff e non si
 salva: contiene il metro di ciascun giudice, che i giudici non devono vedere
 e che non deve arrivare a studenti e docenti, che leggono le righe di
 `licei_progetti`. «Designa i primi 10» e la casella «Finalista» restano sulla
-media del bando; il pannello dice chi entrerebbe e chi uscirebbe dai primi
-dieci con il normalizzato, e la scelta resta dello staff. Prova:
+media del bando; il pannello si apre ordinato per normalizzato (con la
+media del bando accanto, e il posto nel bando), dice chi entrerebbe e chi
+uscirebbe dai primi dieci con il normalizzato, e la scelta resta dello
+staff. Prova:
 `npm run test:licei`.
 
 «Leggi il progetto» apre, dentro la classifica, i testi consegnati come li
