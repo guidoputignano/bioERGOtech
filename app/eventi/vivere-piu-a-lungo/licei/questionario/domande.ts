@@ -34,10 +34,24 @@ export const QUESTIONARIO_PROMEMORIA = "2026-12-02T08:00:00+01:00";
 export const QUESTIONARIO_PROMEMORIA_FINO = "2026-12-03T12:00:00+01:00";
 /**
  * L'ultimo momento per rispondere: prima dell'annuncio dei finalisti, che
- * cambierebbe lo stato d'animo di chi risponde.
+ * cambierebbe lo stato d'animo di chi risponde. L'annuncio e il 10
+ * dicembre alle 8 (era il 4): la chiusura era il 3 dicembre, e si e
+ * spostata al 9 anche perche fino alla correzione del 2 dicembre
+ * (migrazione 20261231600000) le risposte non si salvavano.
  */
-export const QUESTIONARIO_CHIUDE = "2026-12-03T23:59:59+01:00";
-export const QUESTIONARIO_CHIUDE_LABEL = "giovedì 3 dicembre alle 23:59";
+export const QUESTIONARIO_CHIUDE = "2026-12-09T23:59:59+01:00";
+export const QUESTIONARIO_CHIUDE_LABEL = "mercoledì 9 dicembre alle 23:59";
+
+/**
+ * La riapertura: l'avviso a chi non ha ancora risposto, con le scuse e lo
+ * stesso link. Parte solo dopo la migrazione che corregge il salvataggio
+ * (la chiave CHIAVE_SALVATAGGIO_CORRETTO in licei_config), al primo giro
+ * del calendario da qui in poi.
+ */
+export const QUESTIONARIO_RIAPERTURA = "2026-12-03T08:00:00+01:00";
+export const QUESTIONARIO_RIAPERTURA_FINO = "2026-12-08T12:00:00+01:00";
+export const MIGRAZIONE_SALVATAGGIO = "20261231600000_licei_questionario_salvataggio.sql";
+export const CHIAVE_SALVATAGGIO_CORRETTO = "questionario_salvataggio_corretto";
 
 export const questionarioAperto = (adesso: number = Date.now()): boolean => adesso <= Date.parse(QUESTIONARIO_CHIUDE);
 

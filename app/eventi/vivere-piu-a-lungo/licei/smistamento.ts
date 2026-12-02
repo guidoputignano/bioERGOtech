@@ -19,6 +19,9 @@ import {
   QUESTIONARIO_INVIO_FINO,
   QUESTIONARIO_PROMEMORIA,
   QUESTIONARIO_PROMEMORIA_FINO,
+  QUESTIONARIO_RIAPERTURA,
+  QUESTIONARIO_RIAPERTURA_FINO,
+  MIGRAZIONE_SALVATAGGIO,
 } from "./questionario/domande";
 import { ATTESTATO_DAL, ORE_ATTESTATO } from "./attestato/regole";
 
@@ -187,6 +190,7 @@ export type IdPasso =
   | "attestato_annuncio"
   | "ridistribuzione"
   | "questionario_promemoria"
+  | "questionario_riapertura"
   | "giudici_ultimo_giorno"
   | "copertura"
   | "attestati";
@@ -327,6 +331,14 @@ export const PASSI_AUTOMATICI: readonly Passo[] = [
     quando: "Mercoledì 2 dicembre, ore 8",
     titolo: "Promemoria del questionario",
     descrizione: "Solo a chi non ha ancora risposto, con lo stesso link, e almeno un giorno dopo l'invito.",
+  },
+  {
+    id: "questionario_riapertura",
+    da: QUESTIONARIO_RIAPERTURA,
+    fino: QUESTIONARIO_RIAPERTURA_FINO,
+    quando: "Giovedì 3 dicembre, ore 8 (dopo la correzione)",
+    titolo: "Il questionario riapre",
+    descrizione: `Fino al 2 dicembre le risposte non si salvavano. Dopo la migrazione ${MIGRAZIONE_SALVATAGGIO}, solo a chi non ha ancora risposto: le scuse, lo stesso link e la nuova chiusura, ${QUESTIONARIO_CHIUDE_LABEL}. Senza la migrazione non parte e riprova la mattina dopo.`,
   },
   {
     id: "giudici_ultimo_giorno",

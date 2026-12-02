@@ -586,6 +586,39 @@ export function questionarioHtml(i: InvitoQuestionario): string {
       ${firma}`);
 }
 
+/**
+ * La riapertura dopo la correzione del salvataggio (2 dicembre): a chi non
+ * ha ancora risposto. Non e un altro promemoria: dice che fino a ora le
+ * risposte non si salvavano, per un errore nostro, e che adesso si puo.
+ */
+export const questionarioRiaperturaSubject = (docente: boolean) =>
+  docente
+    ? "Questionario sul percorso: ora le risposte si salvano"
+    : "Il questionario sul percorso ora funziona: hai tempo fino al 9 dicembre";
+
+export function questionarioRiaperturaHtml(i: { nome: string; url: string; docente: boolean }): string {
+  const percorso = `«${esc(LICEI.titolo)}»`;
+  const durata = (r: "studente" | "docente") =>
+    `${quanteDomande(r)} domande, circa ${MINUTI_QUESTIONARIO[r]} minuti`;
+
+  if (i.docente) {
+    return cornice(`
+      ${titolo(saluto(i.nome, false))}
+      ${p(`nei giorni scorsi le abbiamo inviato il questionario sul percorso ${percorso}. Per un errore nostro le risposte non venivano salvate: se ha provato a rispondere e ha visto un messaggio di errore, la preghiamo di scusarci.`)}
+      ${p(`Ora il problema è risolto. Il link è lo stesso e il questionario resta aperto fino a <strong>${esc(QUESTIONARIO_CHIUDE_LABEL)}</strong>. Sono ${durata("docente")}; è anonimo e facoltativo.`)}
+      ${bottone(i.url, "Risponda al questionario")}
+      ${p("Il link è personale: la preghiamo di non inoltrare questa email.")}
+      ${firma}`);
+  }
+  return cornice(`
+      ${titolo(saluto(i.nome, true))}
+      ${p(`nei giorni scorsi ti abbiamo mandato il questionario sul percorso ${percorso}. Per un errore nostro le risposte non si salvavano: se hai provato e hai visto un messaggio di errore, non dipendeva da te, e ci scusiamo.`)}
+      ${p(`Ora funziona. Il link è lo stesso e il questionario resta aperto fino a <strong>${esc(QUESTIONARIO_CHIUDE_LABEL)}</strong>. Sono ${durata("studente")}; è anonimo e facoltativo, e non ha alcun effetto sulla valutazione dei progetti.`)}
+      ${bottone(i.url, "Rispondi al questionario")}
+      ${p("Il link è personale: non inoltrare questa email.")}
+      ${firma}`);
+}
+
 /* ── L'attestato di partecipazione: annuncio e rilascio ─────────────── */
 
 const ORE = `${ORE_ATTESTATO}\u00a0ore`;

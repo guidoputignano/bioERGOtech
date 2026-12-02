@@ -1343,6 +1343,19 @@ passo non parte (riprova ogni mattina fino al 1 dicembre) e il pannello lo
 dice. Gli inviti e le risposte si cancellano con la chiusura del percorso:
 prima, esportare il CSV.
 
+**Il salvataggio, corretto il 2 dicembre.** Fino ad allora nessuna risposta
+si salvava: la funzione riscrive tutte le risposte in ordine casuale con un
+`DELETE` senza `WHERE` dentro una `WITH`, e Supabase puo bloccare UPDATE e
+DELETE senza condizione sulle richieste che arrivano dall'API
+(pg-safeupdate). In locale, senza l'estensione, le prove passavano. La
+migrazione `20261231600000_licei_questionario_salvataggio.sql` scrive
+`where true` (stesso effetto) e la chiave `questionario_salvataggio_corretto`
+in `licei_config`. Il passo `questionario_riapertura` parte solo con quella
+chiave: dal 3 dicembre, a chi non ha ancora risposto, le scuse e lo stesso
+link. La chiusura si e spostata al 9 dicembre alle 23:59, prima
+dell'annuncio dei finalisti del 10 alle 8. Regola per le funzioni nuove:
+nessun UPDATE o DELETE senza `WHERE`, nemmeno dentro una `WITH`.
+
 ## Attestato di partecipazione
 
 Un attestato di 80 ore (`ORE_ATTESTATO`) in PDF, A4 orizzontale, a chi ha i

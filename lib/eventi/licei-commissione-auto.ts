@@ -70,7 +70,11 @@ import {
 } from "@/lib/eventi/licei-email";
 import { destinatariPromemoriaTalk } from "@/lib/eventi/talk-promemoria";
 import { TALKS, talkConcluso } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
-import { QUESTIONARIO_CHIUDE_LABEL } from "@/app/eventi/vivere-piu-a-lungo/licei/questionario/domande";
+import {
+  CHIAVE_SALVATAGGIO_CORRETTO,
+  MIGRAZIONE_SALVATAGGIO,
+  QUESTIONARIO_CHIUDE_LABEL,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/questionario/domande";
 import {
   MIGRAZIONE_QUESTIONARIO,
   TABELLA_INVITI,
@@ -1334,6 +1338,57 @@ async function passoQuestionarioPromemoria(db: Db, resend: Invio, adesso: Date):
   return { fatto: st.ok && dc.ok && sf.ok, dettagli: righe };
 }
 
+/**
+ * Dal 3 dicembre: la riapertura del questionario, solo dopo la migrazione
+ * che corregge il salvataggio (fino al 2 dicembre nessuna risposta si
+ * salvava). Solo a chi non ha ancora risposto e fa ancora parte del
+ * percorso, con lo stesso link e la nuova chiusura. Senza la chiave della
+ * migrazione in licei_config non manda niente: un avviso "ora funziona"
+ * prima della correzione sarebbe peggio del silenzio.
+ */
+async function passoQuestionarioRiapertura(db: Db, resend: Invio): Promise<RisultatoPasso> {
+  if ((await leggiChiusuraPercorso(db)).chiusoAt) {
+    return { fatto: false, dettagli: ["Percorso chiuso: la riapertura non parte."] };
+  }
+  const { data: segnale } = await db
+    .from("licei_config")
+    .select("valore")
+    .eq("chiave", CHIAVE_SALVATAGGIO_CORRETTO)
+    .maybeSingle();
+  if (!String(segnale?.valore ?? "").trim()) {
+    return {
+      fatto: false,
+      dettagli: [`Aspetta la migrazione ${MIGRAZIONE_SALVATAGGIO}: senza, le risposte non si salvano e l'avviso non parte.`],
+    };
+  }
+
+  const inviti = await leggiInviti(db);
+  if (inviti === null) return { fatto: false, dettagli: [SENZA_MIGRAZIONE_QUESTIONARIO] };
+  const link = linkPerRif(inviti, true);
+  const aperti = inviti.filter((i) => !i.risposto).length;
+  if (link.size === 0 && aperti > 0) return { fatto: false, dettagli: [SENZA_FIRMA] };
+
+  const { studenti, docenti } = await destinatariQuestionario(db);
+  const conLink = (xs: Destinatario[]) => xs.filter((d) => link.has(d.rif));
+  const st = await invia(db, resend, "auto_questionario_riapertura_studenti", "Studenti", conLink(studenti),
+    E.questionarioRiaperturaSubject(false),
+    (d) => E.questionarioRiaperturaHtml({ nome: d.nome, url: link.get(d.rif)!, docente: false }));
+  const dc = await invia(db, resend, "auto_questionario_riapertura_docenti", "Docenti", conLink(docenti),
+    E.questionarioRiaperturaSubject(true),
+    (d) => E.questionarioRiaperturaHtml({ nome: d.nome, url: link.get(d.rif)!, docente: true }));
+
+  const risposti = inviti.length - aperti;
+  const righe = [
+    st.testo,
+    dc.testo,
+    `Risposte arrivate finora: ${risposti} su ${inviti.length} inviti. Si risponde fino a ${QUESTIONARIO_CHIUDE_LABEL}.`,
+  ];
+  const cosa = "Riapertura del questionario";
+  const sf = await invia(db, resend, "auto_questionario_riapertura_staff", "Staff", STAFF, E.staffRiepilogoSubject(cosa),
+    () => E.staffRiepilogoHtml(cosa, righe, "Questionari"));
+  return { fatto: st.ok && dc.ok && sf.ok, dettagli: righe };
+}
+
 /* ── L'attestato di partecipazione ────────────────────────────────────── */
 
 /** Quante lezioni mancano per completare il percorso: le comuni, piu l'indirizzo se manca. */
@@ -1435,6 +1490,7 @@ const ESEGUI: Record<IdPasso, (db: Db, resend: Invio, adesso: Date) => Promise<R
   attestato_annuncio: passoAttestatoAnnuncio,
   ridistribuzione: passoRidistribuzione,
   questionario_promemoria: passoQuestionarioPromemoria,
+  questionario_riapertura: passoQuestionarioRiapertura,
   giudici_ultimo_giorno: passoGiudiciUltimoGiorno,
   copertura: passoCopertura,
   attestati: passoAttestati,
