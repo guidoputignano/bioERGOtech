@@ -12,6 +12,7 @@
  */
 
 import { INTESTAZIONE, chiusura, esc } from "@/lib/eventi/licei-email";
+import { VOLONTARI_MAX, VOLONTARI_URL } from "@/lib/volontari";
 // Solo dati pubblici del talk: mai `link`, che resta agli iscritti.
 import {
   luogoTalk,
@@ -671,6 +672,7 @@ export function attestatoProntoStudenteHtml(i: { nome: string; url: string }): s
       ${p(`il tuo attestato di partecipazione al percorso «${esc(LICEI.titolo)}», per ${ORE}, è pronto. Puoi scaricarlo in PDF dal pulsante qui sotto e consegnarlo alla tua scuola.`)}
       ${bottone(i.url, "Scarica l'attestato")}
       ${p("Lo trovi anche nella tua area. Scaricalo e conservalo: dopo la chiusura del percorso non sarà più disponibile sul sito. Il link è personale: non inoltrare questa email.")}
+      ${p(`Un'ultima cosa: la Fondazione cerca fino a ${VOLONTARI_MAX} volontari che vogliano continuare a costruire con noi. Se hai almeno 18 anni e ti interessa, <a href="${VOLONTARI_URL}?da=attestato" style="color:#008F6B;font-weight:600;">candidati qui</a>.`)}
       ${firma}`);
 }
 
@@ -682,6 +684,7 @@ export function attestatoProntoDocenteHtml(i: { nome: string }): string {
       ${p(`da oggi gli studenti del percorso che hanno i requisiti possono scaricare il loro attestato di partecipazione di ${ORE}.`)}
       ${p("Nella sua area docenti trova l'elenco degli studenti del suo istituto con l'attestato, e può scaricare il PDF di ciascuno per gli atti della scuola. Le consigliamo di scaricare per tempo quelli che servono: con la chiusura del percorso l'area docenti non sarà più accessibile.")}
       ${bottone(AREA_DOCENTE, "Apra l'area docenti")}
+      ${p(`Un'ultima cosa: la Fondazione cerca fino a ${VOLONTARI_MAX} volontari maggiorenni che vogliano continuare a costruire con noi. Se pensa a qualcuno, colleghi o studenti maggiorenni, o se vuole candidarsi personalmente, trova tutto <a href="${VOLONTARI_URL}?da=attestato" style="color:#008F6B;font-weight:600;">a questa pagina</a>.`)}
       ${firma}`);
 }
 

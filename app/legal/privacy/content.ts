@@ -28,7 +28,7 @@ export type RigaFinalita = { finalita: string; base: string };
  * periodo. Appena la Fondazione fissa i termini si scrive qui la stringa e
  * la pagina cambia da sola, in tutte e due le lingue.
  *
- * TODO: definire i termini di conservazione delle sei categorie che oggi
+ * TODO: definire i termini di conservazione delle sette categorie che oggi
  * hanno `periodo: null`. Sono una decisione della Fondazione, non un
  * dettaglio tecnico, e non vanno inventati.
  */
@@ -63,7 +63,7 @@ const EN: Informativa = {
   titoloPagina: "Privacy Policy",
   descrizionePagina: "Privacy Policy for the bioERGOtech Foundation website.",
   titolo: "Privacy Policy",
-  aggiornamento: "Last updated: November 2026",
+  aggiornamento: "Last updated: December 2026",
   altraLingua: { etichetta: "Leggi questa informativa in italiano", href: "/legal/informativa-privacy" },
 
   titolare: {
@@ -151,6 +151,15 @@ const EN: Informativa = {
         ],
       },
       {
+        titolo: "Volunteer Applications",
+        voci: [
+          "Name, surname, email address and an optional telephone number",
+          "Who the applicant is (student, teacher, researcher or professional), their school, university or organisation if they give one, the areas they would like to help with, the time they could offer and a short note on why",
+          "The declaration of being at least 18 years old, and the date and text of the consent given",
+          "How the applicant reached the form (the event QR code, an email or the website) and the outcome of the application",
+        ],
+      },
+      {
         titolo: "Registrations for Our Events",
         voci: [
           "Name, surname and email address, and an optional telephone number",
@@ -203,6 +212,7 @@ const EN: Informativa = {
       { finalita: "Running teams, join requests and mentor pairing", base: "Legitimate interest in running the programme" },
       { finalita: "Collecting and assessing mentor applications", base: "Consent / Pre-contractual steps" },
       { finalita: "Publishing a mentor profile on the public page", base: "Consent, optional and withdrawable" },
+      { finalita: "Collecting and assessing volunteer applications and contacting applicants", base: "Consent / Pre-contractual steps" },
       { finalita: "Managing registrations for our events: confirmation, waiting list, the ticket with QR code and check-in at the entrance", base: "Performance of the registration requested by the participant" },
       { finalita: "Sending service messages and reminders about an event the participant has registered for", base: "Performance of the registration requested by the participant / Legitimate interest" },
       { finalita: "Creating or linking the Member Portal account that comes with an event registration", base: "Performance of the registration requested by the participant" },
@@ -233,6 +243,7 @@ const EN: Informativa = {
       { categoria: "Applications to our calls", periodo: null },
       { categoria: "Event registrations and check-in records", periodo: null },
       { categoria: "Class bookings for events and their check-in records", periodo: null },
+      { categoria: "Volunteer applications", periodo: null },
     ],
     senzaTermine:
       "A fixed period is being defined. Until it is set, the data is kept only for as long as the purposes described above require, and is deleted on request.",
@@ -310,7 +321,7 @@ const IT: Informativa = {
   titoloPagina: "Informativa sulla privacy",
   descrizionePagina: "Informativa sul trattamento dei dati personali del sito della Fondazione bioERGOtech.",
   titolo: "Informativa sulla privacy",
-  aggiornamento: "Ultimo aggiornamento: novembre 2026",
+  aggiornamento: "Ultimo aggiornamento: dicembre 2026",
   altraLingua: { etichetta: "Read this policy in English", href: "/legal/privacy" },
 
   titolare: {
@@ -398,6 +409,15 @@ const IT: Informativa = {
         ],
       },
       {
+        titolo: "Candidature come volontari",
+        voci: [
+          "Nome, cognome, indirizzo email ed eventuale numero di telefono",
+          "Chi è il candidato (studente, docente, ricercatore o professionista), l'eventuale scuola, università o organizzazione, gli ambiti in cui vorrebbe aiutare, il tempo che può dedicare e una breve motivazione",
+          "La dichiarazione di avere almeno 18 anni, con data e testo del consenso prestato",
+          "Da dove arriva la candidatura (il QR dell'evento, un'email o il sito) e il suo esito",
+        ],
+      },
+      {
         titolo: "Iscrizioni ai nostri eventi",
         voci: [
           "Nome, cognome, indirizzo email ed eventuale numero di telefono",
@@ -450,6 +470,7 @@ const IT: Informativa = {
       { finalita: "Gestire squadre, richieste di ingresso e abbinamento con i mentor", base: "Legittimo interesse a gestire il percorso" },
       { finalita: "Raccogliere e valutare le candidature a mentor", base: "Consenso e misure precontrattuali" },
       { finalita: "Pubblicare il profilo di un mentor nella pagina pubblica", base: "Consenso, facoltativo e revocabile" },
+      { finalita: "Raccogliere e valutare le candidature come volontari e ricontattare chi si candida", base: "Consenso e misure precontrattuali" },
       { finalita: "Gestire le iscrizioni ai nostri eventi: conferma, lista d'attesa, biglietto con QR code e check-in all'ingresso", base: "Esecuzione dell'iscrizione richiesta dal partecipante" },
       { finalita: "Inviare comunicazioni di servizio e promemoria sull'evento a cui ci si è iscritti", base: "Esecuzione dell'iscrizione richiesta dal partecipante e legittimo interesse" },
       { finalita: "Creare o collegare l'account dell'area riservata (Member Portal) che accompagna l'iscrizione a un evento", base: "Esecuzione dell'iscrizione richiesta dal partecipante" },
@@ -480,6 +501,7 @@ const IT: Informativa = {
       { categoria: "Candidature ai nostri bandi", periodo: null },
       { categoria: "Iscrizioni agli eventi e registrazioni degli ingressi", periodo: null },
       { categoria: "Prenotazioni per classe agli eventi e relative registrazioni degli ingressi", periodo: null },
+      { categoria: "Candidature come volontari", periodo: null },
     ],
     senzaTermine:
       "Il termine è in corso di definizione. Fino ad allora i dati sono conservati per il solo tempo richiesto dalle finalità sopra descritte, e cancellati su richiesta.",
