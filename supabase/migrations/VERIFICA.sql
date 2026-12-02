@@ -470,6 +470,40 @@ select 'licei questionario: inviti, risposte e funzione',
 
 union all
 
+-- Il salvataggio del questionario (migrazione 20261231600000): senza, ogni
+-- risposta fallisce sulle richieste dall'API, perche pg-safeupdate blocca il
+-- DELETE senza WHERE della prima versione.
+select 'licei questionario: salvataggio corretto',
+       case
+         when to_regprocedure('public.licei_questionario_rispondi(uuid, jsonb, integer)') is null
+           then 'DA ESEGUIRE: prima 20261231500000_licei_questionario'
+         when position('where true' in (select p.prosrc from pg_proc p
+                 where p.oid = to_regprocedure('public.licei_questionario_rispondi(uuid, jsonb, integer)'))) = 0
+           then 'DA ESEGUIRE: 20261231600000_licei_questionario_salvataggio, le risposte non si salvano'
+         when not exists (select 1 from public.licei_config where chiave = 'questionario_salvataggio_corretto')
+           then 'PARZIALE: manca la chiave questionario_salvataggio_corretto, rieseguire 20261231600000'
+         else 'OK'
+       end
+
+union all
+
+-- Le candidature come volontario (migrazione 20261231700000): senza, il
+-- modulo di /volontari risponde 503. Solo il server (service_role) legge.
+select 'volontari: candidature',
+       case
+         when to_regclass('public.volontari_candidature') is null
+           then 'DA ESEGUIRE: 20261231700000_volontari_candidature, il modulo di /volontari non salva'
+         when not (select c.relrowsecurity from pg_class c where c.oid = to_regclass('public.volontari_candidature'))
+           or has_table_privilege('anon', 'public.volontari_candidature', 'SELECT,INSERT,UPDATE,DELETE')
+           or has_table_privilege('authenticated', 'public.volontari_candidature', 'SELECT,INSERT,UPDATE,DELETE')
+           then 'NO: RLS o privilegi delle candidature troppo larghi, rieseguire 20261231700000'
+         when not has_table_privilege('service_role', 'public.volontari_candidature', 'SELECT,INSERT,UPDATE')
+           then 'NO: service_role non scrive, il modulo non funzionera'
+         else 'OK'
+       end
+
+union all
+
 -- I talk aperti a tutti iscrivono chi non segue il percorso come `ospite`
 -- (migrazione 20261231000000): senza, la loro iscrizione risponde 503.
 select 'talk iscrizioni: il ruolo ospite e ammesso',

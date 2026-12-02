@@ -97,6 +97,25 @@ The site runs on [localhost:3000](http://localhost:3000/).
 | `npm run start` | Run the production build          |
 | `npm run lint`  | Lint the project with ESLint      |
 
+## Volunteers (`/volontari`)
+
+An Italian page with an 18+ application form: the Foundation is looking for
+up to 8 volunteers, announced from the stage on 10 December 2026 with a slide
+whose QR code opens `/volontari?da=qr`; the email the President sends to his
+contacts uses `?da=email`. The certificate emails do not carry the call: their
+recipients (mostly minors) never opted in to news about other initiatives.
+The page is `noindex`, Italian (`LinguaItaliana`) and does not depend on the
+event archive switch.
+
+- Rules and texts: `lib/volontari.ts` (shared by page and server).
+- `POST /api/volontari`: honeypot, loose per-IP limit, service-role insert
+  into `volontari_candidature`, confirmation to the applicant and a notice to
+  info@bioergotech.org (reply goes to the applicant).
+- `GET /api/volontari/admin/export`: CSV for staff (`requireAdmin`).
+- Migration `20261231700000_volontari_candidature.sql`, run by hand; until
+  then the form answers 503. Privacy notice: "Volunteer applications" in
+  `app/legal/privacy/content.ts`.
+
 ## Design system
 
 The design system lives in `app/globals.css` and `tailwind.config.ts`. Keep the
