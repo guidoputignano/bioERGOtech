@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { EMAIL_MITTENTE, EMAIL_RISPOSTE } from "@/lib/eventi/email";
+import { inviaConUnNuovoTentativo } from "@/lib/eventi/evento-server";
 import {
   CONSENSO_PRIVACY_VOLONTARI,
   DICHIARAZIONE_MAGGIORENNE,
@@ -100,6 +101,8 @@ export async function POST(request: Request) {
   });
   if (error) {
     if (error.code === "23505") return NextResponse.json({ error: DUPLICATO }, { status: 409 });
+    // Un vincolo del database che il controllo qui sopra non ha visto: si corregge nel modulo.
+    if (error.code === "23514") return NextResponse.json({ error: "Alcuni campi vanno controllati." }, { status: 400 });
     // Tabella che non c'e: la migrazione si esegue a mano.
     if (error.code === "42P01" || error.code === "PGRST205" || /does not exist|schema cache/i.test(error.message)) {
       console.error("Volontari: manca la tabella volontari_candidature (migrazione 20261231700000).");
@@ -109,9 +112,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Non siamo riusciti a salvare la candidatura. Riprova fra qualche minuto." }, { status: 500 });
   }
 
+  // Una dopo l'altra e con un secondo tentativo: dopo l'annuncio dal palco
+  // arrivano in tanti insieme, e Resend risponde "troppe richieste".
+  let conferma = false;
   if (process.env.RESEND_API_KEY) {
     const resend = new Resend(process.env.RESEND_API_KEY);
-    const invii = await Promise.allSettled([
+    const c = await inviaConUnNuovoTentativo(() =>
       resend.emails.send({
         from: EMAIL_MITTENTE,
         to: d.email,
@@ -120,22 +126,23 @@ export async function POST(request: Request) {
         html: confermaVolontarioHtml(d),
         text: confermaVolontarioTesto(d),
       }),
+    );
+    conferma = c.ok;
+    if (!c.ok) console.error("Volontari: conferma non inviata:", c.errore);
+    const s = await inviaConUnNuovoTentativo(() =>
       resend.emails.send({
         from: EMAIL_MITTENTE,
         to: EMAIL_RISPOSTE,
-        replyTo: d.email,
+        // Rispondere scrive a chi si e candidato, ma solo se il suo indirizzo ha funzionato.
+        replyTo: c.ok ? d.email : EMAIL_RISPOSTE,
         subject: avvisoStaffVolontarioSubject(d),
-        html: avvisoStaffVolontarioHtml(d, origine),
+        html: avvisoStaffVolontarioHtml(d, origine, c.ok),
       }),
-    ]);
-    invii.forEach((r, i) => {
-      const chi = i === 0 ? "conferma" : "avviso staff";
-      if (r.status === "rejected") console.error(`Volontari: ${chi} non inviata:`, r.reason);
-      else if (r.value.error) console.error(`Volontari: ${chi} non inviata:`, r.value.error);
-    });
+    );
+    if (!s.ok) console.error("Volontari: avviso allo staff non inviato:", s.errore);
   } else {
     console.error("Volontari: RESEND_API_KEY mancante, email non inviate.");
   }
 
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, conferma });
 }

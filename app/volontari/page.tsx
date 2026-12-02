@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { VolontariForm } from "./VolontariForm";
-import { VOLONTARI_MAX, VOLONTARI_PATH, origineValida } from "@/lib/volontari";
+import { VOLONTARI_PATH, origineValida } from "@/lib/volontari";
 
 /**
- * «Costruisci con noi»: la Fondazione cerca fino a 8 volontari. La annuncia
+ * «Costruisci con noi il futuro delle biotecnologie»: la Fondazione cerca
+ * volontari, un piccolo gruppo (al massimo VOLONTARI_MAX persone, numero
+ * interno: in pagina non compare). La annuncia
  * il Presidente dal palco del 10 dicembre 2026 (slide con il QR, ?da=qr) e
- * la ricordano le email dell'attestato dell'11 (?da=attestato).
+ * la sua email ai contatti (?da=email). Non le email dell'attestato: chi le
+ * riceve, in gran parte minorenni, non ha chiesto notizie di altre iniziative.
  *
  * In italiano come le pagine dell'evento, perche parla a chi c'era. Fuori
  * dal percorso evento di proposito: resta valida anche dopo, e non dipende
@@ -17,9 +20,25 @@ import { VOLONTARI_MAX, VOLONTARI_PATH, origineValida } from "@/lib/volontari";
 
 export const metadata: Metadata = {
   title: "Costruisci con noi . Volontari . Fondazione bioERGOtech",
-  description: `La Fondazione bioERGOtech cerca fino a ${VOLONTARI_MAX} volontari maggiorenni per continuare a costruire percorsi, progetti ed eventi fra biotecnologie e intelligenza artificiale.`,
+  description:
+    "Se vuoi dare una mano a costruire il futuro delle biotecnologie, la Fondazione bioERGOtech cerca volontari maggiorenni per percorsi, progetti ed eventi fra biotecnologie e intelligenza artificiale.",
   alternates: { canonical: VOLONTARI_PATH },
   robots: { index: false, follow: true },
+  // Le proprie, non quelle della home in inglese: il link si condivide.
+  openGraph: {
+    title: "Costruisci con noi . Fondazione bioERGOtech",
+    description: "Se vuoi dare una mano a costruire il futuro delle biotecnologie, la Fondazione bioERGOtech cerca volontari.",
+    url: VOLONTARI_PATH,
+    locale: "it_IT",
+    type: "website",
+    images: [{ url: "https://www.bioergotech.org/assets/images/og-brand.jpg", width: 1200, height: 630, alt: "Fondazione bioERGOtech" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Costruisci con noi . Fondazione bioERGOtech",
+    description: "Se vuoi dare una mano a costruire il futuro delle biotecnologie, la Fondazione bioERGOtech cerca volontari.",
+    images: ["https://www.bioergotech.org/assets/images/og-brand.jpg"],
+  },
 };
 
 const COSA_CERCHIAMO = [
@@ -54,10 +73,12 @@ export default async function VolontariPage({
               >
                 Fondazione bioERGOtech . Volontari
               </span>
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mt-3 mb-3">Costruisci con noi</h1>
+              <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mt-3 mb-3">
+                Costruisci con noi il futuro delle biotecnologie
+              </h1>
               <p className="text-lg text-gray-700" style={{ lineHeight: 1.7 }}>
-                La Fondazione cerca fino a {VOLONTARI_MAX} volontari che vogliano continuare a costruire con noi i
-                prossimi percorsi, progetti ed eventi, fra biotecnologie e intelligenza artificiale.
+                Se vuoi dare una mano, la Fondazione cerca volontari per continuare a costruire insieme percorsi,
+                progetti ed eventi fra biotecnologie e intelligenza artificiale.
               </p>
             </div>
 
@@ -73,8 +94,8 @@ export default async function VolontariPage({
             </div>
 
             <p style={{ fontSize: 14, color: "var(--text-mid)", lineHeight: 1.75, margin: "0 0 22px" }}>
-              Compilare richiede pochi minuti. Leggiamo tutte le candidature dopo l&apos;evento e scegliamo al massimo{" "}
-              {VOLONTARI_MAX}{" "}persone, in base agli ambiti e al tempo che ciascuno può dedicare; ricontattiamo tutti,
+              Compilare richiede pochi minuti. Leggiamo tutte le candidature dopo l&apos;evento e formiamo un piccolo gruppo, in base agli
+              ambiti e al tempo che ciascuno può dedicare; ricontattiamo tutti,
               anche chi non viene scelto. È un&apos;attività di volontariato, senza compenso: chi entra viene iscritto nel
               registro dei volontari della Fondazione, come prevede il Codice del Terzo settore.
             </p>

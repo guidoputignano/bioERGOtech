@@ -101,9 +101,11 @@ The site runs on [localhost:3000](http://localhost:3000/).
 
 An Italian page with an 18+ application form: the Foundation is looking for
 up to 8 volunteers, announced from the stage on 10 December 2026 with a slide
-whose QR code opens `/volontari?da=qr`; the certificate emails of 11 December
-link `?da=attestato`. The page is `noindex` and does not depend on the event
-archive switch.
+whose QR code opens `/volontari?da=qr`; the email the President sends to his
+contacts uses `?da=email`. The certificate emails do not carry the call: their
+recipients (mostly minors) never opted in to news about other initiatives.
+The page is `noindex`, Italian (`LinguaItaliana`) and does not depend on the
+event archive switch.
 
 - Rules and texts: `lib/volontari.ts` (shared by page and server).
 - `POST /api/volontari`: honeypot, loose per-IP limit, service-role insert

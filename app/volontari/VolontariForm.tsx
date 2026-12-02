@@ -5,9 +5,9 @@
  * in lib/volontari.ts, le stesse del server: qui si controlla prima di
  * inviare, per dire subito che cosa manca, e il server ricontrolla.
  *
- * `origine` arriva dalla pagina (?da=qr dalla slide, ?da=attestato dalle
- * email dell'11 dicembre): serve allo staff per sapere quale canale ha
- * funzionato, chi compila non lo vede.
+ * `origine` arriva dalla pagina (?da=qr dalla slide, ?da=email dall'email
+ * del Presidente): serve allo staff per sapere quale canale ha funzionato,
+ * chi compila non lo vede.
  */
 
 import { useState } from "react";
@@ -106,7 +106,7 @@ function Casella({
 }
 
 export function VolontariForm({ origine }: { origine: OrigineVolontario }) {
-  const [inviata, setInviata] = useState<string | null>(null);
+  const [inviata, setInviata] = useState<{ nome: string; conferma: boolean } | null>(null);
   const [inCorso, setInCorso] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
   const [errori, setErrori] = useState<Errori>({});
@@ -149,7 +149,7 @@ export function VolontariForm({ origine }: { origine: OrigineVolontario }) {
         setErrore(data.error || "Non siamo riusciti a inviare la candidatura. Riprova fra qualche minuto.");
         return;
       }
-      setInviata(v.dati.nome);
+      setInviata({ nome: v.dati.nome, conferma: data.conferma === true });
     } catch {
       setErrore("Sembra che non ci sia connessione: la candidatura non è partita. Riprova.");
     } finally {
@@ -170,10 +170,12 @@ export function VolontariForm({ origine }: { origine: OrigineVolontario }) {
           lineHeight: 1.7,
         }}
       >
-        <p style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Grazie, {inviata}.</p>
+        <p style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Grazie, {inviata.nome}.</p>
         <p style={{ margin: "6px 0 0", fontSize: 14.5 }}>
-          Abbiamo ricevuto la tua candidatura e ti abbiamo mandato una conferma per email. Leggiamo tutte le
-          candidature dopo l&apos;evento e ti ricontattiamo noi.
+          {inviata.conferma
+            ? "Abbiamo ricevuto la tua candidatura e ti abbiamo mandato una conferma per email."
+            : "Abbiamo ricevuto la tua candidatura. La conferma per email non è partita: se l'indirizzo era sbagliato, scrivici a info@bioergotech.org."}{" "}
+          Leggiamo tutte le candidature dopo l&apos;evento e ti ricontattiamo noi.
         </p>
       </div>
     );

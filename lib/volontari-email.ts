@@ -12,7 +12,6 @@ import {
   PROFILI_VOLONTARIO,
   TEMPO_VOLONTARIO,
   VOLONTARI_EXPORT_URL,
-  VOLONTARI_MAX,
   etichetta,
   type CandidaturaVolontario,
 } from "@/lib/volontari";
@@ -61,7 +60,7 @@ export function confermaVolontarioHtml(d: Pick<CandidaturaVolontario, "nome">): 
     titolo: `Ciao ${escapeHtml(d.nome)},`,
     corpo: `
       <p ${P}>grazie: abbiamo ricevuto la tua candidatura come volontario della Fondazione bioERGOtech.</p>
-      <p ${P}>Leggiamo tutte le candidature dopo l'evento e scegliamo al massimo ${VOLONTARI_MAX} persone, in base agli ambiti e al tempo che ciascuno può dedicare. Ti ricontattiamo noi, in ogni caso, per dirti com'è andata.</p>
+      <p ${P}>Leggiamo tutte le candidature dopo l'evento e formiamo un piccolo gruppo, in base agli ambiti e al tempo che ciascuno può dedicare. Ti ricontattiamo noi, in ogni caso, per dirti com'è andata.</p>
       <p ${P}>Se nel frattempo vuoi aggiungere qualcosa, rispondi a questa email.</p>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0;">Un saluto,<br>Guido Putignano<br>Fondazione bioERGOtech</p>`,
   });
@@ -72,7 +71,7 @@ export function confermaVolontarioTesto(d: Pick<CandidaturaVolontario, "nome">):
     `Ciao ${d.nome},`,
     "",
     "grazie: abbiamo ricevuto la tua candidatura come volontario della Fondazione bioERGOtech.",
-    `Leggiamo tutte le candidature dopo l'evento e scegliamo al massimo ${VOLONTARI_MAX} persone, in base agli ambiti e al tempo che ciascuno può dedicare. Ti ricontattiamo noi, in ogni caso, per dirti com'è andata.`,
+    `Leggiamo tutte le candidature dopo l'evento e formiamo un piccolo gruppo, in base agli ambiti e al tempo che ciascuno può dedicare. Ti ricontattiamo noi, in ogni caso, per dirti com'è andata.`,
     "Se nel frattempo vuoi aggiungere qualcosa, rispondi a questa email.",
     "",
     "Un saluto,",
@@ -86,7 +85,7 @@ export function confermaVolontarioTesto(d: Pick<CandidaturaVolontario, "nome">):
 export const avvisoStaffVolontarioSubject = (d: Pick<CandidaturaVolontario, "nome" | "cognome">) =>
   `[Volontari] Nuova candidatura: ${d.nome} ${d.cognome}`;
 
-export function avvisoStaffVolontarioHtml(d: CandidaturaVolontario, origine: string): string {
+export function avvisoStaffVolontarioHtml(d: CandidaturaVolontario, origine: string, confermaInviata = true): string {
   const riga = (k: string, v: string) =>
     `<tr><td style="padding:6px 12px 6px 0;color:#718096;font-size:13px;vertical-align:top;white-space:nowrap;">${k}</td><td style="padding:6px 0;color:#0A1628;font-size:14px;line-height:1.6;">${v}</td></tr>`;
   const aree = d.aree.map((a) => escapeHtml(etichetta(AREE_VOLONTARIO, a))).join(", ");
@@ -97,7 +96,7 @@ export function avvisoStaffVolontarioHtml(d: CandidaturaVolontario, origine: str
     corpo: `
       <table style="border-collapse:collapse;width:100%;">
         ${riga("Nome", `${escapeHtml(d.nome)} ${escapeHtml(d.cognome)}`)}
-        ${riga("Email", `<a href="mailto:${escapeHtml(d.email)}" style="color:#008F6B;">${escapeHtml(d.email)}</a>`)}
+        ${riga("Email", `<a href="mailto:${escapeHtml(d.email)}" style="color:#008F6B;">${escapeHtml(d.email)}</a>${confermaInviata ? "" : " (la conferma non è partita: l'indirizzo potrebbe essere sbagliato)"}`)}
         ${riga("Telefono", d.telefono ? escapeHtml(d.telefono) : "non indicato")}
         ${riga("Chi è", escapeHtml(etichetta(PROFILI_VOLONTARIO, d.profilo)))}
         ${riga("Scuola o organizzazione", d.organizzazione ? escapeHtml(d.organizzazione) : "non indicata")}
@@ -107,6 +106,6 @@ export function avvisoStaffVolontarioHtml(d: CandidaturaVolontario, origine: str
       </table>
       <p style="color:#718096;font-size:13px;margin:18px 0 6px;">Perché vorrebbe unirsi</p>
       <p style="color:#0A1628;font-size:14px;line-height:1.7;margin:0;white-space:pre-wrap;">${escapeHtml(d.motivazione)}</p>
-      <p style="color:#718096;font-size:12px;line-height:1.6;margin:18px 0 0;">Rispondendo a questa email si scrive a chi si è candidato. L'elenco completo, in CSV, si scarica con l'accesso da staff: <a href="${VOLONTARI_EXPORT_URL}" style="color:#008F6B;">scarica le candidature</a>.</p>`,
+      <p style="color:#718096;font-size:12px;line-height:1.6;margin:18px 0 0;">${confermaInviata ? "Rispondendo a questa email si scrive a chi si è candidato. " : ""}L'elenco completo, in CSV, si scarica con l'accesso da staff: <a href="${VOLONTARI_EXPORT_URL}" style="color:#008F6B;">scarica le candidature</a>.</p>`,
   });
 }
