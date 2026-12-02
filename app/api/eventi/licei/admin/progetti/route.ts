@@ -46,12 +46,41 @@ export async function GET() {
   // Il punteggio normalizzato accanto a quello del bando: un aiuto alla
   // scelta, calcolato qui e mai salvato (lib/eventi/licei-classifica.ts).
   // L'ordine e i finalisti restano quelli della media semplice.
-  const righe = (classifica ?? []) as Record<string, unknown>[];
-  const { schede, error: erroreSchede } = await schedeInClassifica(
-    client,
-    new Set(righe.map((r) => String(r.progetto_id))),
-  );
-  const esito = erroreSchede ? null : normalizzaClassifica(schede);
+  //
+  // La classifica e le schede sono due letture: se un giudice chiude o
+  // riapre una scheda in mezzo, i conteggi non coincidono e il confronto
+  // "entrerebbero / uscirebbero" sarebbe falso. Si controlla, si rilegge
+  // una volta, e se ancora non torna si dice di ricaricare.
+  let righe = (classifica ?? []) as Record<string, unknown>[];
+  let esito: ReturnType<typeof normalizzaClassifica> | null = null;
+  let erroreSchede: string | null = null;
+  for (let tentativo = 0; tentativo < 2; tentativo++) {
+    if (tentativo > 0) {
+      const riletta = await client.rpc("licei_classifica");
+      if (riletta.error) break;
+      righe = (riletta.data ?? []) as Record<string, unknown>[];
+    }
+    const letto = await schedeInClassifica(
+      client,
+      new Set(righe.filter((r) => Number(r.schede ?? 0) > 0).map((r) => String(r.progetto_id))),
+    );
+    if (letto.error) {
+      erroreSchede = letto.error;
+      esito = null;
+      break;
+    }
+    const calcolo = normalizzaClassifica(letto.schede);
+    const coerente = righe.every(
+      (r) => (calcolo.progetti.get(String(r.progetto_id))?.schede ?? 0) === Number(r.schede ?? 0),
+    );
+    if (coerente) {
+      esito = calcolo;
+      erroreSchede = null;
+      break;
+    }
+    esito = null;
+    erroreSchede = "le schede sono cambiate mentre si calcolava, ricarica la pagina.";
+  }
   const ordineNormalizzato = esito
     ? righe
         .map((r, i) => ({ id: String(r.progetto_id), i, n: esito.progetti.get(String(r.progetto_id))?.normalizzato, r }))

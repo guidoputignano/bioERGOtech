@@ -28,10 +28,13 @@ export const conSegno = (n: number): string => `${n > 0 ? "+" : ""}${numero(n, 1
 
 const ETICHETTA = { fontSize: 12, fontWeight: 700, color: "var(--text-light)", marginBottom: 4 } as const;
 
-export function ProgettoAperto({ id }: { id: string }) {
+export function ProgettoAperto({ id, versione }: { id: string; versione: number }) {
   const [dati, setDati] = useState<Qualsiasi>(null);
   const [errore, setErrore] = useState<string | null>(null);
 
+  // Si rilegge a ogni aggiornamento del pannello (`versione`): i giudici
+  // votano fino al 3 dicembre e le schede qui devono tornare con la riga.
+  // Il contenuto vecchio resta a schermo finche arriva il nuovo.
   useEffect(() => {
     let attivo = true;
     (async () => {
@@ -41,7 +44,10 @@ export function ProgettoAperto({ id }: { id: string }) {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Il progetto non si è potuto aprire.");
-        if (attivo) setDati(data);
+        if (attivo) {
+          setDati(data);
+          setErrore(null);
+        }
       } catch (err) {
         if (attivo) setErrore(err instanceof Error ? err.message : "Il progetto non si è potuto aprire.");
       }
@@ -49,7 +55,7 @@ export function ProgettoAperto({ id }: { id: string }) {
     return () => {
       attivo = false;
     };
-  }, [id]);
+  }, [id, versione]);
 
   if (errore) return <p style={{ color: "#E74C6F", fontSize: 13.5, margin: 0 }}>{errore}</p>;
   if (!dati) return <p className="text-gray-600" style={{ fontSize: 13.5, margin: 0 }}>Apertura del progetto…</p>;

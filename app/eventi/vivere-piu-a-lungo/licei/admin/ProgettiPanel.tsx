@@ -106,6 +106,8 @@ export function ProgettiPanel() {
   // I finalisti e le posizioni restano sempre quelli del bando.
   const [ordine, setOrdine] = useState<"bando" | "normalizzato">("bando");
   const [aperti, setAperti] = useState<Record<string, boolean>>({});
+  // Cresce a ogni caricamento: i progetti aperti si rileggono insieme alla classifica.
+  const [versione, setVersione] = useState(0);
 
   const carica = useCallback(async () => {
     setLoading(true);
@@ -118,6 +120,7 @@ export function ProgettiPanel() {
       const dataProgetti = await resProgetti.json();
       if (!resProgetti.ok) throw new Error(dataProgetti.error || "Caricamento non riuscito.");
       setDati(dataProgetti);
+      setVersione((v) => v + 1);
 
       const dataConfig = await resConfig.json();
       if (resConfig.ok) {
@@ -289,17 +292,21 @@ export function ProgettiPanel() {
     [classifica],
   );
 
+  // Senza normalizzato (errore, o schede cambiate durante il calcolo) si
+  // torna all'ordine del bando, qualunque fosse la scelta.
+  const ordineEffettivo = dati?.normalizzazione ? ordine : "bando";
+
   // Ogni riga ricorda il suo posto nel bando: la casella "Finalista" scrive
   // quello, qualunque sia l'ordine in cui si sta guardando la lista.
   const righe: Qualsiasi[] = useMemo(() => {
     const conPosto = classifica.map((r, i) => ({ ...r, postoBando: i + 1 }));
-    if (ordine === "bando") return conPosto;
+    if (ordineEffettivo === "bando") return conPosto;
     return [...conPosto].sort(
       (a, b) =>
         (a.posizione_normalizzata ?? Number.POSITIVE_INFINITY) - (b.posizione_normalizzata ?? Number.POSITIVE_INFINITY) ||
         a.postoBando - b.postoBando,
     );
-  }, [classifica, ordine]);
+  }, [classifica, ordineEffettivo]);
 
   // Chi entrerebbe e chi uscirebbe dai primi dieci con il normalizzato.
   // I primi dieci del bando sono quelli del pulsante "Designa": con almeno una scheda.
@@ -581,7 +588,7 @@ export function ProgettiPanel() {
                   <button
                     key={o}
                     type="button"
-                    aria-pressed={ordine === o}
+                    aria-pressed={ordineEffettivo === o}
                     onClick={() => setOrdine(o)}
                     disabled={o === "normalizzato" && !dati?.normalizzazione}
                     style={{
@@ -591,7 +598,7 @@ export function ProgettiPanel() {
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: "pointer",
-                      background: ordine === o ? "var(--primary-light)" : "#fff",
+                      background: ordineEffettivo === o ? "var(--primary-light)" : "#fff",
                       color: "var(--text-dark)",
                     }}
                   >
@@ -629,9 +636,9 @@ export function ProgettiPanel() {
               const ambito = AMBITI_PROGETTO.find((a) => a.value === r.ambito)?.label ?? r.ambito;
               const schedePoche = Number(r.schede ?? 0) < SCHEDE_MINIME;
               const premio = premioPerPosizione(r.posizione);
-              const posto = ordine === "bando" ? r.postoBando : r.posizione_normalizzata;
+              const posto = ordineEffettivo === "bando" ? r.postoBando : r.posizione_normalizzata;
               const sulPalco =
-                ordine === "bando" ? r.postoBando <= LICEI.progettiSulPalco : posto !== null && posto <= LICEI.progettiSulPalco;
+                ordineEffettivo === "bando" ? r.postoBando <= LICEI.progettiSulPalco : posto !== null && posto <= LICEI.progettiSulPalco;
               const aperto = !!aperti[r.progetto_id];
               return (
                 <div
@@ -695,10 +702,10 @@ export function ProgettiPanel() {
                     </div>
                     <div style={{ fontSize: 12, color: "var(--text-mid)" }}>
                       normalizzato <strong>{numero(r.media_normalizzata)}</strong>
-                      {ordine === "bando" && r.posizione_normalizzata !== null && (
+                      {ordineEffettivo === "bando" && r.posizione_normalizzata !== null && (
                         <> . {r.posizione_normalizzata}°</>
                       )}
-                      {ordine === "normalizzato" && <> . {r.postoBando}° nel bando</>}
+                      {ordineEffettivo === "normalizzato" && <> . {r.postoBando}° nel bando</>}
                     </div>
                     <div style={{ fontSize: 11.5, color: schedePoche ? "#8A6100" : "var(--text-light)" }}>
                       {r.schede} {Number(r.schede) === 1 ? "scheda" : "schede"}
@@ -743,7 +750,7 @@ export function ProgettiPanel() {
                 </div>
                 {aperto && (
                   <div style={{ padding: "4px 18px 20px" }}>
-                    <ProgettoAperto id={r.progetto_id} />
+                    <ProgettoAperto id={r.progetto_id} versione={versione} />
                   </div>
                 )}
                 </div>
