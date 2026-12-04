@@ -1090,6 +1090,9 @@ export const CAMPI_PROGETTO = [
     label: "Aspetti etici",
     aiuto:
       "Che cosa potrebbe andare storto, chi potrebbe essere danneggiato, come lo terreste sotto controllo. Vale 15 punti su 100: non è una formalità.",
+    /** Per la scuola con la consegna tardiva, che non va ai giudici: senza i punti. */
+    aiutoTardiva:
+      "Che cosa potrebbe andare storto, chi potrebbe essere danneggiato, come lo terreste sotto controllo. Non è una formalità.",
     max: 800,
     criterio: "Aspetti etici",
   },

@@ -781,12 +781,18 @@ export function StudenteConsole({
                         {c.label}
                       </label>
                       <p style={{ fontSize: 12, color: "var(--text-light)", margin: "3px 0 2px", lineHeight: 1.55 }}>
-                        {c.aiuto}
+                        {tardiva && "aiutoTardiva" in c ? c.aiutoTardiva : c.aiuto}
                       </p>
+                      {/* La scuola con la consegna tardiva non va ai giudici: il criterio
+                          resta come traccia, senza i punti. */}
                       {criterio && (
                         <p style={{ fontSize: 11.5, color: "#0A7A66", fontWeight: 600, margin: "0 0 6px" }}>
-                          Criterio: {criterio.criterio} . {criterio.punti} punti su{" "}
-                          {LICEI.punteggioMassimo}
+                          Criterio: {criterio.criterio}
+                          {!tardiva && (
+                            <>
+                              {" "}. {criterio.punti} punti su {LICEI.punteggioMassimo}
+                            </>
+                          )}
                         </p>
                       )}
                       <textarea

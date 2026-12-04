@@ -364,6 +364,7 @@ export async function PATCH(request: Request) {
         html: confermaEmailHtml({
           nome: data.nome,
           istituto: ctx.adesione.istituto_denominazione,
+          tardiva: (await consegnaTardivaDi(client, ctx.adesione.id)).aperta,
         }),
       });
     } catch (mailErr) {

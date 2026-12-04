@@ -25,6 +25,7 @@ import {
   LICEI,
   LICEI_PATH,
   REFERENTE_PATH,
+  SCADENZA_CONSEGNA_TARDIVA_LABEL,
   SITE_URL,
   SQUADRA_MAX,
   STUDENTE_PATH,
@@ -485,6 +486,11 @@ export function finalistaEmailHtml(input: FinalistaEmailInput): string {
 export type ConfermaEmailInput = {
   nome: string;
   istituto: string;
+  /**
+   * Scuola con la consegna tardiva, a finestra aperta: squadre gia aperte,
+   * il termine e il suo e il progetto vale per l'attestato. Niente palco.
+   */
+  tardiva?: boolean;
 };
 
 export function confermaEmailSubject(): string {
@@ -500,8 +506,18 @@ export function confermaEmailSubject(): string {
  * manda, e intanto la fase delle squadre passa.
  */
 export function confermaEmailHtml(input: ConfermaEmailInput): string {
-  const { nome, istituto } = input;
+  const { nome, istituto, tardiva = false } = input;
   const areaUrl = `${SITE_URL}${STUDENTE_PATH}`;
+  const squadre = tardiva
+    ? "Da adesso puoi seguire le lezioni con il tuo account e formare una squadra dalla tua area."
+    : `Da adesso puoi seguire le lezioni con il tuo account, e quando apriremo la fase
+        delle squadre puoi formarne una dalla tua area.`;
+  const progetto = tardiva
+    ? `Lo scrivete insieme e lo consegnate dalla stessa area entro ${SCADENZA_CONSEGNA_TARDIVA_LABEL}:
+          insieme alle lezioni del percorso, vale per l'attestato di partecipazione.`
+    : `Lo scrivete insieme e lo consegnate
+          dalla stessa area. I ${LICEI.progettiSulPalco} migliori vanno sul palco il
+          ${LICEI.dataLabel.toLowerCase()} al ${LICEI.luogo}.`;
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
@@ -510,20 +526,17 @@ export function confermaEmailHtml(input: ConfermaEmailInput): string {
       <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Sei dentro, ${nome}.</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Il docente referente di <strong>${istituto}</strong> ha confermato la tua iscrizione al
-        percorso. Da adesso puoi seguire le lezioni con il tuo account, e quando apriremo la fase
-        delle squadre puoi formarne una dalla tua area.
+        percorso. ${squadre}
       </p>
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:22px;margin-bottom:24px;">
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 12px;">
           <strong style="color:#0A1628;">La squadra.</strong> Fino a ${SQUADRA_MAX} studenti della tua
-          stessa scuola, oppure da solo. Chi la crea passa agli altri il codice: non serve deciderlo
-          adesso, il lavoro in team è uno dei contenuti del corso.
+          stessa scuola, oppure da solo. ${tardiva ? "Chi la crea passa agli altri il codice." : `Chi la crea passa agli altri il codice: non serve deciderlo
+          adesso, il lavoro in team è uno dei contenuti del corso.`}
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0;">
-          <strong style="color:#0A1628;">Il progetto.</strong> Lo scrivete insieme e lo consegnate
-          dalla stessa area. I ${LICEI.progettiSulPalco} migliori vanno sul palco il
-          ${LICEI.dataLabel.toLowerCase()} al ${LICEI.luogo}.
+          <strong style="color:#0A1628;">Il progetto.</strong> ${progetto}
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:12px 0 0;">
           <strong style="color:#0A1628;">I mentor.</strong> Ricercatori, docenti e professionisti a
