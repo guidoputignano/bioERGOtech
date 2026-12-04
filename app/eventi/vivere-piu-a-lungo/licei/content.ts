@@ -881,7 +881,7 @@ export const SCADENZA_CONSEGNA_LABEL = "mercoledì 25 novembre 2026, ore 23:59";
  * Fondazione il 4 dicembre 2026 per una scuola che non era riuscita a
  * consegnare: niente annunci, per gli studenti e una consegna come le altre.
  *
- * Un progetto consegnato dopo SCADENZA_CONSEGNA e fuori concorso: niente
+ * Un progetto consegnato nella finestra tardiva e fuori concorso: niente
  * giudici, niente classifica, niente finalisti (consegnaFuoriConcorso). Conta
  * per l'attestato, che pero non dice "valutato dalla Commissione".
  */
@@ -893,9 +893,24 @@ export const CHIAVE_CONSEGNA_TARDIVA = "consegna_tardiva_adesioni";
 export const finestraTardivaAperta = (adesso: number = Date.now()): boolean =>
   !ARCHIVE_MODE && adesso <= Date.parse(SCADENZA_CONSEGNA_TARDIVA);
 
-/** Un progetto consegnato dopo il termine del concorso: fuori concorso. */
-export const consegnaFuoriConcorso = (consegnatoAt: string | null | undefined): boolean =>
-  !!consegnatoAt && Date.parse(consegnatoAt) > Date.parse(SCADENZA_CONSEGNA);
+/**
+ * Da quando una consegna e fuori concorso: dall'apertura della finestra
+ * tardiva, non dal 25 novembre alle 23:59:59 al secondo. Il cancello legge
+ * l'ora prima di salvare, e una consegna partita all'ultimo istante del 25
+ * puo finire scritta qualche millisecondo dopo: era in tempo e resta in
+ * concorso. Fra il 26 novembre e il 3 dicembre poteva consegnare solo lo
+ * staff, e quelle consegne sono gia passate per lo smistamento: restano come
+ * sono. Dal 4 dicembre consegna solo la scuola con la finestra tardiva.
+ * Lo stesso confine sta nella policy dei giudici (migrazione 20261231800000).
+ */
+export const FUORI_CONCORSO_DAL = "2026-12-04T00:00:00+01:00";
+
+/** Un progetto consegnato nella finestra tardiva: fuori concorso. */
+export const consegnaFuoriConcorso = (consegnatoAt: string | null | undefined): boolean => {
+  if (!consegnatoAt) return false;
+  const t = Date.parse(consegnatoAt);
+  return Number.isFinite(t) && t >= Date.parse(FUORI_CONCORSO_DAL);
+};
 
 /** Gli id delle adesioni con la consegna tardiva, dal valore della chiave. */
 export const adesioniConsegnaTardiva = (valore: string | null | undefined): Set<string> =>
@@ -1109,6 +1124,10 @@ export const NOTA_MATERIALI =
  */
 export const NOTA_DATI_PROGETTO =
   "Nei testi del progetto non inserite informazioni sulla salute o altri dati personali vostri o di persone reali, nemmeno come esempio: la Commissione e il docente referente leggono quello che scrivete. Descrivete il problema in modo generale o con casi inventati.";
+
+/** Lo stesso avviso per la scuola con la consegna tardiva, che non va alla Commissione. */
+export const NOTA_DATI_PROGETTO_TARDIVA =
+  "Nei testi del progetto non inserite informazioni sulla salute o altri dati personali vostri o di persone reali, nemmeno come esempio: la Fondazione e il docente referente leggono quello che scrivete. Descrivete il problema in modo generale o con casi inventati.";
 
 export const NOTA_CONSEGNA =
   "Una volta consegnato, il progetto non è più modificabile. Fino ad allora resta una bozza che potete salvare e riprendere quando volete, e che nessuno all'infuori della vostra squadra può leggere.";

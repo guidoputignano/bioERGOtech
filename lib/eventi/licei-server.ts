@@ -20,6 +20,7 @@ import {
   consegneAperte,
   consegnaScaduta,
   SCADENZA_CONSEGNA_LABEL,
+  SCADENZA_CONSEGNA_TARDIVA_LABEL,
   CHIAVE_CONSEGNA_TARDIVA,
   adesioniConsegnaTardiva,
   finestraTardivaAperta,
@@ -570,27 +571,44 @@ export async function requireReferente() {
 }
 
 /**
- * La consegna tardiva vale per la scuola di questo studente o docente?
- * Solo le adesioni elencate in licei_config (CHIAVE_CONSEGNA_TARDIVA) e solo
- * fino a SCADENZA_CONSEGNA_TARDIVA. Un errore di lettura vale "no".
+ * La consegna tardiva per la scuola di questo studente o docente.
+ * `elencata`: l'adesione e fra quelle in licei_config (CHIAVE_CONSEGNA_TARDIVA),
+ * senza guardare l'ora. Serve ai testi, che anche dopo il 10 dicembre devono
+ * dire il suo termine e non il 25 novembre. `aperta`: elencata e la finestra
+ * non e ancora chiusa. Serve ai cancelli. Un errore di lettura vale "no".
+ *
+ * Il client e sempre quello di servizio (requireStudente, requireDocente):
+ * la chiave non e leggibile dal pubblico (migrazione 20261231800000).
  */
-export async function consegnaTardivaPer(
+export async function consegnaTardivaDi(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   client: SupabaseClient<any, "public", any> | null,
   adesioneId: string | null | undefined,
-): Promise<boolean> {
-  if (!client || !adesioneId || !finestraTardivaAperta()) return false;
+): Promise<{ elencata: boolean; aperta: boolean }> {
+  const no = { elencata: false, aperta: false };
+  if (!client || !adesioneId) return no;
   try {
     const { data, error } = await client
       .from("licei_config")
       .select("valore")
       .eq("chiave", CHIAVE_CONSEGNA_TARDIVA)
       .maybeSingle();
-    if (error || !data) return false;
-    return adesioniConsegnaTardiva(data.valore as string | null).has(String(adesioneId).toLowerCase());
+    if (error || !data) return no;
+    const elencata = adesioniConsegnaTardiva(data.valore as string | null).has(String(adesioneId).toLowerCase());
+    return { elencata, aperta: elencata && finestraTardivaAperta() };
   } catch {
-    return false;
+    return no;
   }
+}
+
+/** La finestra tardiva e aperta, adesso, per questa scuola? Per i cancelli. */
+export async function consegnaTardivaPer(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  client: SupabaseClient<any, "public", any> | null,
+  adesioneId: string | null | undefined,
+): Promise<boolean> {
+  if (!finestraTardivaAperta()) return false;
+  return (await consegnaTardivaDi(client, adesioneId)).aperta;
 }
 
 /**
@@ -617,19 +635,26 @@ export async function verificaSquadreAperte(
   return { ok: true };
 }
 
-/** Cancello sulla consegna dei progetti. Passa anche la scuola con la consegna tardiva. */
+/**
+ * Cancello sulla consegna dei progetti. Passa anche la scuola con la consegna
+ * tardiva finche la finestra e aperta (`tardiva`). Dopo, a quella scuola
+ * (`elencata`) il messaggio dice il suo termine, senza la Commissione.
+ */
 export async function verificaConsegneAperte(
   staff: boolean,
   tardiva = false,
+  elencata = false,
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
   if (staff || tardiva) return { ok: true };
   const config = await leggiConfigLicei();
   if (!consegneAperte(config.stato_consegne)) {
     return {
       ok: false,
-      errore: consegnaScaduta()
-        ? `Le consegne sono chiuse: il termine era ${SCADENZA_CONSEGNA_LABEL}. I progetti ora passano alla valutazione.`
-        : `Le consegne non sono ancora aperte. Il termine per consegnare sarà ${SCADENZA_CONSEGNA_LABEL}.`,
+      errore: elencata
+        ? `Le consegne sono chiuse: il termine era ${SCADENZA_CONSEGNA_TARDIVA_LABEL}.`
+        : consegnaScaduta()
+          ? `Le consegne sono chiuse: il termine era ${SCADENZA_CONSEGNA_LABEL}. I progetti ora passano alla valutazione.`
+          : `Le consegne non sono ancora aperte. Il termine per consegnare sarà ${SCADENZA_CONSEGNA_LABEL}.`,
     };
   }
   return { ok: true };

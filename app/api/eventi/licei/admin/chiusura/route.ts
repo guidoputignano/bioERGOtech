@@ -11,7 +11,11 @@ import {
 } from "@/lib/eventi/licei-server";
 import { TABELLA_TALK } from "@/lib/eventi/talk-server";
 import { PREFISSO_RIMANDA_TUTTI } from "@/lib/eventi/licei-rimanda-accesso";
-import { CHIUSURA_SBLOCCATA_LABEL, chiusuraBloccata } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import {
+  CHIAVE_CONSEGNA_TARDIVA,
+  CHIUSURA_SBLOCCATA_LABEL,
+  chiusuraBloccata,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 
 /** I ruoli dei talk che appartengono al percorso licei. */
 const RUOLI_TALK_LICEI = ["studente_licei", "docente"];
@@ -644,6 +648,12 @@ export async function POST(request: Request) {
     // l'impronta di un'adesione che non c'e piu, e non servono a niente.
     {
       const { error } = await client.from("licei_config").delete().like("chiave", `${PREFISSO_RIMANDA_TUTTI}%`);
+      if (error) throw new Error(`licei_config: ${error.message}`);
+    }
+    // L'elenco delle scuole con la consegna tardiva: id di adesioni che non
+    // ci sono piu.
+    {
+      const { error } = await client.from("licei_config").delete().eq("chiave", CHIAVE_CONSEGNA_TARDIVA);
       if (error) throw new Error(`licei_config: ${error.message}`);
     }
 

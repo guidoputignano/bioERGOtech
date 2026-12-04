@@ -504,6 +504,25 @@ select 'volontari: candidature',
 
 union all
 
+-- La consegna tardiva (migrazione 20261231800000): senza, la chiave con le
+-- scuole indicate e leggibile da chiunque e i giudici leggono dal database
+-- anche i progetti fuori concorso. Va eseguita prima di scrivere la chiave.
+select 'licei consegna tardiva: chiave e progetti riservati',
+       case
+         when not exists (select 1 from pg_policies
+                          where schemaname = 'public' and tablename = 'licei_config'
+                            and policyname = 'Licei config is public'
+                            and qual like '%consegna_tardiva_adesioni%')
+           or not exists (select 1 from pg_policies
+                          where schemaname = 'public' and tablename = 'licei_progetti'
+                            and policyname = 'Commissari can view consegnati'
+                            and qual like '%consegnato_at%')
+           then 'DA ESEGUIRE: 20261231800000_licei_consegna_tardiva_riservata, prima di attivare la consegna tardiva'
+         else 'OK'
+       end
+
+union all
+
 -- I talk aperti a tutti iscrivono chi non segue il percorso come `ospite`
 -- (migrazione 20261231000000): senza, la loro iscrizione risponde 503.
 select 'talk iscrizioni: il ruolo ospite e ammesso',

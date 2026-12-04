@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import {
   MESSAGGIO_ISTRUZIONI_DA_ACCETTARE,
-  consegnaTardivaPer,
+  consegnaTardivaDi,
   leggiConfigLicei,
   requireDocente,
 } from "@/lib/eventi/licei-server";
@@ -67,7 +67,7 @@ export async function GET() {
   const guard = await requireDocente({ operativo: false });
   if (guard.error !== null) return NextResponse.json({ error: guard.error }, { status: guard.status });
   const { client, ctx } = guard;
-  const tardiva = await consegnaTardivaPer(client, ctx.adesione.id);
+  const tardiva = await consegnaTardivaDi(client, ctx.adesione.id);
 
   // Cancello delle istruzioni: finche il docente non accetta la versione in
   // vigore, da questa rotta non esce nessun dato di studenti. Esce solo
@@ -208,12 +208,14 @@ export async function GET() {
     // Le fasi aperte o chiuse: il quadro delle squadre dice "non ancora
     // aperta" invece di mostrare un elenco vuoto.
     // La scuola con la consegna tardiva vede squadre e consegna aperte fino
-    // al 10 dicembre, con il suo termine, come una fase normale.
+    // al 10 dicembre, con il suo termine, come una fase normale; anche dopo,
+    // il termine che legge e il suo. `consegna_tardiva` solo per lei.
     fasi: {
-      squadre: tardiva ? "aperte" : config.stato_squadre,
-      consegne: tardiva || consegneAperte(config.stato_consegne) ? "aperte" : "chiuse",
-      scadenza_consegna: tardiva ? SCADENZA_CONSEGNA_TARDIVA_LABEL : SCADENZA_CONSEGNA_LABEL,
-      consegna_scaduta: tardiva ? false : consegnaScaduta(),
+      squadre: tardiva.aperta ? "aperte" : config.stato_squadre,
+      consegne: tardiva.aperta || consegneAperte(config.stato_consegne) ? "aperte" : "chiuse",
+      scadenza_consegna: tardiva.elencata ? SCADENZA_CONSEGNA_TARDIVA_LABEL : SCADENZA_CONSEGNA_LABEL,
+      consegna_scaduta: tardiva.elencata ? !tardiva.aperta : consegnaScaduta(),
+      ...(tardiva.elencata ? { consegna_tardiva: true } : {}),
     },
     istruzioni_accettate: true,
     totale_lezioni: TOTALE_LEZIONI,

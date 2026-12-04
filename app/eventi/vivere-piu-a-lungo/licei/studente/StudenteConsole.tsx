@@ -36,6 +36,7 @@ import {
   LICEI_PATH,
   NOTA_CONSEGNA,
   NOTA_DATI_PROGETTO,
+  NOTA_DATI_PROGETTO_TARDIVA,
   NOTA_MATERIALI,
   SQUADRA_MAX,
   SQUADRA_MIN,
@@ -568,8 +569,11 @@ export function StudenteConsole({
                 {consegnaFuoriConcorso(progetto.consegnato_at) ? (
                   <>
                     Vale per l&apos;attestato di partecipazione: se hai completato anche le lezioni del
-                    percorso entro giovedì 10 dicembre, lo scarichi da questa pagina da venerdì 11
-                    dicembre.
+                    percorso entro giovedì 10 dicembre, lo scarichi dalla{" "}
+                    <Link href={STUDENTE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+                      tua area
+                    </Link>{" "}
+                    da venerdì 11 dicembre.
                   </>
                 ) : (
                   <>
@@ -640,7 +644,9 @@ export function StudenteConsole({
                   }}
                 >
                   {scaduta
-                    ? `Il termine per la consegna era ${scadenzaLabel}: il modulo è chiuso e i progetti passano alla valutazione.`
+                    ? tardiva
+                      ? `Il termine per la consegna era ${scadenzaLabel}: il modulo è chiuso.`
+                      : `Il termine per la consegna era ${scadenzaLabel}: il modulo è chiuso e i progetti passano alla valutazione.`
                     : `Le consegne non sono ancora aperte, quindi il modulo è in sola lettura. Il termine per consegnare sarà ${scadenzaLabel}.`}
                 </div>
               )}
@@ -763,7 +769,7 @@ export function StudenteConsole({
                     margin: 0,
                   }}
                 >
-                  {NOTA_DATI_PROGETTO}
+                  {tardiva ? NOTA_DATI_PROGETTO_TARDIVA : NOTA_DATI_PROGETTO}
                 </p>
 
                 {CAMPI_PROGETTO.map((c) => {

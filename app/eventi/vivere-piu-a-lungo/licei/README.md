@@ -1406,20 +1406,33 @@ restano aperte fino a giovedi 10 dicembre alle 23:59
 (`SCADENZA_CONSEGNA_TARDIVA`), come una fase normale, con il suo termine.
 Per tutte le altre scuole non cambia niente.
 
+- Prima di tutto la migrazione `20261231800000_licei_consegna_tardiva_riservata`:
+  rende la chiave illeggibile dal pubblico (`licei_config` per il resto resta
+  pubblica) e toglie ai giudici la lettura diretta dei progetti fuori
+  concorso. VERIFICA.sql la controlla.
 - Quali scuole: la chiave `consegna_tardiva_adesioni` in `licei_config`, con
   gli id delle adesioni separati da virgola. Si scrive a mano nell'editor
-  SQL; `consegnaTardivaPer` la legge per le aree di studenti e docenti, e i
-  cancelli `verificaSquadreAperte` e `verificaConsegneAperte` la fanno
-  passare.
-- Fuori concorso, senza dirlo: un progetto con `consegnato_at` dopo
-  `SCADENZA_CONSEGNA` (`consegnaFuoriConcorso`) non va ai giudici (lista dei
-  progetti del calendario, console della Commissione, salvataggio delle
-  schede), non entra in classifica, normalizzato, esportazione e designazione
-  dei finalisti, e non puo essere spuntato come finalista. Nel pannello dello
-  staff sta in un riquadro a parte, con «Leggi il progetto».
-- Testi: per quella scuola niente "la Commissione leggera" (conferma, scheda
-  del progetto consegnato, email di ricevuta a squadra e referente); i temi
-  non si chiedono, perche servono solo ad affidare il progetto ai giudici.
+  SQL, solo dopo la migrazione. `consegnaTardivaDi` la legge con il client di
+  servizio e dice due cose: `elencata` (la scuola e nell'elenco) e `aperta`
+  (elencata e la finestra non e chiusa). I cancelli `verificaSquadreAperte`
+  e `verificaConsegneAperte` fanno passare solo `aperta`; i testi usano
+  `elencata`, cosi anche dopo il 10 dicembre quella scuola legge il suo
+  termine e non il 25 novembre. Alle altre scuole la risposta non cambia:
+  `consegna_tardiva` viaggia solo per quella. La chiusura dei dati la
+  cancella insieme alle altre chiavi per istituto.
+- Fuori concorso, senza dirlo: un progetto con `consegnato_at` dal 4
+  dicembre (`FUORI_CONCORSO_DAL`, `consegnaFuoriConcorso`) non va ai giudici
+  (lista dei progetti del calendario, console della Commissione, salvataggio
+  delle schede, lettura diretta dal database), non entra in classifica,
+  normalizzato, esportazione e designazione dei finalisti, e non puo essere
+  spuntato come finalista. Nel pannello dello staff sta in un riquadro a
+  parte, con «Leggi il progetto». Il confine e il 4 dicembre e non il 25
+  novembre alle 23:59:59: una consegna partita all'ultimo istante puo essere
+  scritta qualche millisecondo dopo il termine, ed era in tempo.
+- Testi: per quella scuola niente "la Commissione leggera" (conferma,
+  avviso sui dati personali, scheda del progetto consegnato, email di
+  ricevuta a squadra e referente, messaggio a consegne chiuse); i temi non si
+  chiedono, perche servono solo ad affidare il progetto ai giudici.
 - Attestato: il progetto conta. Il PDF dice "realizzato e consegnato
   nell'ambito del percorso" invece di "valutato dalla Commissione".
 

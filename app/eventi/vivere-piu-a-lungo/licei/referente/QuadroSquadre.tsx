@@ -131,7 +131,7 @@ export function QuadroSquadre({
   selettoreClasse?: React.ReactNode;
   totaleLezioni: number;
   /** Le fasi del percorso. Null: si mostra il quadro. Termine ed esito vengono dal server. */
-  fasi: { squadre: string; scadenza_consegna?: string; consegna_scaduta?: boolean } | null;
+  fasi: { squadre: string; scadenza_consegna?: string; consegna_scaduta?: boolean; consegna_tardiva?: boolean } | null;
   /** Vero se la rotta non e riuscita a leggere le squadre. */
   erroreLettura: boolean;
   /** Quando sono arrivati i dati, in ISO. */
@@ -200,7 +200,9 @@ export function QuadroSquadre({
       </p>
       <p className="text-sm" style={{ lineHeight: 1.7, margin: "0 0 12px", color: "var(--text-dark)" }}>
         {(fasi?.consegna_scaduta ?? consegnaScaduta())
-          ? <>Il termine per la consegna dei progetti era <strong>{fasi?.scadenza_consegna ?? SCADENZA_CONSEGNA_LABEL}</strong>: ora passano alla valutazione.</>
+          ? fasi?.consegna_tardiva
+            ? <>Il termine per la consegna dei progetti era <strong>{fasi?.scadenza_consegna ?? SCADENZA_CONSEGNA_LABEL}</strong>.</>
+            : <>Il termine per la consegna dei progetti era <strong>{fasi?.scadenza_consegna ?? SCADENZA_CONSEGNA_LABEL}</strong>: ora passano alla valutazione.</>
           : <>Termine per la consegna dei progetti: <strong>{fasi?.scadenza_consegna ?? SCADENZA_CONSEGNA_LABEL}</strong>. La consegna la fa il capitano, dall&apos;area dello studente.</>}
       </p>
 

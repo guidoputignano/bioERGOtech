@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { utenteCorrente } from "@/lib/eventi/bando-server";
-import { consegnaTardivaPer, requireStudente, verificaConsegneAperte } from "@/lib/eventi/licei-server";
+import { consegnaTardivaDi, requireStudente, verificaConsegneAperte } from "@/lib/eventi/licei-server";
 import {
   progettoPerPartecipanti,
   validateBozza,
@@ -67,8 +67,8 @@ export async function PATCH(request: Request) {
   const { client, ctx } = guard;
 
   const utente = await utenteCorrente();
-  const tardiva = await consegnaTardivaPer(client, ctx.iscrizione.adesione_id);
-  const cancello = await verificaConsegneAperte(utente.staff, tardiva);
+  const tardiva = await consegnaTardivaDi(client, ctx.iscrizione.adesione_id);
+  const cancello = await verificaConsegneAperte(utente.staff, tardiva.aperta, tardiva.elencata);
   if (!cancello.ok) return NextResponse.json({ error: cancello.errore }, { status: 403 });
 
   const dati = await progettoDelloStudente(client, ctx.iscrizione.squadra_id);
@@ -126,8 +126,8 @@ export async function POST() {
   const { client, ctx } = guard;
 
   const utente = await utenteCorrente();
-  const tardiva = await consegnaTardivaPer(client, ctx.iscrizione.adesione_id);
-  const cancello = await verificaConsegneAperte(utente.staff, tardiva);
+  const tardiva = await consegnaTardivaDi(client, ctx.iscrizione.adesione_id);
+  const cancello = await verificaConsegneAperte(utente.staff, tardiva.aperta, tardiva.elencata);
   if (!cancello.ok) return NextResponse.json({ error: cancello.errore }, { status: 403 });
 
   const dati = await progettoDelloStudente(client, ctx.iscrizione.squadra_id);
