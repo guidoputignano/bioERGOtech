@@ -761,6 +761,60 @@ export function ProgettiPanel() {
           </div>
         ))}
 
+      {/* ── Consegnati dopo il termine: fuori concorso ── */}
+      {vista === "classifica" && (dati?.fuori_concorso ?? []).length > 0 && (
+        <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+          <div style={{ padding: "16px 18px", borderBottom: "1px solid var(--border-color)" }}>
+            <h2 className="font-semibold text-gray-800" style={{ fontSize: 15, margin: 0 }}>
+              Consegnati dopo il termine: fuori concorso ({dati.fuori_concorso.length})
+            </h2>
+            <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: "4px 0 0" }}>
+              Le scuole con la consegna tardiva consegnano fino al 10 dicembre. Questi progetti non vanno ai
+              giudici, non entrano in classifica e non possono essere finalisti; contano per l&apos;attestato. Gli
+              studenti non vedono nessuna differenza.
+            </p>
+          </div>
+          {(dati.fuori_concorso as Qualsiasi[]).map((r, i) => {
+            const aperto = !!aperti[r.progetto_id];
+            return (
+              <div key={r.progetto_id} style={{ borderTop: i === 0 ? "none" : "1px solid var(--border-color)" }}>
+                <div className="flex flex-wrap items-center gap-3" style={{ padding: "14px 18px" }}>
+                  <div style={{ flex: "1 1 240px", minWidth: 0 }}>
+                    <div className="font-semibold text-gray-800" style={{ fontSize: 14.5 }}>
+                      {r.titolo || "(senza titolo)"}
+                    </div>
+                    <div className="text-gray-600" style={{ fontSize: 12.5, marginTop: 2 }}>
+                      {r.squadra_nome} . {r.istituto} . consegnato il{" "}
+                      {r.consegnato_at
+                        ? new Date(r.consegnato_at).toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" })
+                        : "."}
+                    </div>
+                  </div>
+                  <span className="badge" style={{ background: "#F1F5F9", color: "var(--text-mid)", flexShrink: 0 }}>
+                    Fuori concorso
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    aria-expanded={aperto}
+                    onClick={() => setAperti((prev) => ({ ...prev, [r.progetto_id]: !prev[r.progetto_id] }))}
+                    style={{ fontSize: 13, padding: "6px 12px", flexShrink: 0 }}
+                  >
+                    {aperto ? "Chiudi" : "Leggi il progetto"}
+                    <i className={`fas fa-chevron-${aperto ? "up" : "down"}`} aria-hidden="true" style={{ marginLeft: 6 }} />
+                  </button>
+                </div>
+                {aperto && (
+                  <div style={{ padding: "4px 18px 20px" }}>
+                    <ProgettoAperto id={r.progetto_id} versione={versione} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* ── Squadre ── */}
       {vista === "squadre" &&
         (squadre.length === 0 ? (

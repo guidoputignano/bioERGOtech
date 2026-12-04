@@ -1398,6 +1398,31 @@ alle verifiche durante il percorso e non va conservato dopo la
 cancellazione: l'informativa promette che i dati del corso si cancellano
 entro un mese dalla conclusione.
 
+## Consegna tardiva, solo per le scuole indicate
+
+Deciso dalla Fondazione il 4 dicembre 2026 per una scuola che non era
+riuscita a consegnare. Senza annunci: per quella scuola squadre e consegna
+restano aperte fino a giovedi 10 dicembre alle 23:59
+(`SCADENZA_CONSEGNA_TARDIVA`), come una fase normale, con il suo termine.
+Per tutte le altre scuole non cambia niente.
+
+- Quali scuole: la chiave `consegna_tardiva_adesioni` in `licei_config`, con
+  gli id delle adesioni separati da virgola. Si scrive a mano nell'editor
+  SQL; `consegnaTardivaPer` la legge per le aree di studenti e docenti, e i
+  cancelli `verificaSquadreAperte` e `verificaConsegneAperte` la fanno
+  passare.
+- Fuori concorso, senza dirlo: un progetto con `consegnato_at` dopo
+  `SCADENZA_CONSEGNA` (`consegnaFuoriConcorso`) non va ai giudici (lista dei
+  progetti del calendario, console della Commissione, salvataggio delle
+  schede), non entra in classifica, normalizzato, esportazione e designazione
+  dei finalisti, e non puo essere spuntato come finalista. Nel pannello dello
+  staff sta in un riquadro a parte, con «Leggi il progetto».
+- Testi: per quella scuola niente "la Commissione leggera" (conferma, scheda
+  del progetto consegnato, email di ricevuta a squadra e referente); i temi
+  non si chiedono, perche servono solo ad affidare il progetto ai giudici.
+- Attestato: il progetto conta. Il PDF dice "realizzato e consegnato
+  nell'ambito del percorso" invece di "valutato dalla Commissione".
+
 ## Classifica dello staff: media del bando e normalizzato
 
 La classifica ufficiale e quella del bando: la media semplice delle schede

@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { MESSAGGIO_ISTRUZIONI_DA_ACCETTARE, leggiConfigLicei, requireDocente } from "@/lib/eventi/licei-server";
+import {
+  MESSAGGIO_ISTRUZIONI_DA_ACCETTARE,
+  consegnaTardivaPer,
+  leggiConfigLicei,
+  requireDocente,
+} from "@/lib/eventi/licei-server";
 import { rispostaDocenti, type DocentiRisposta } from "@/lib/eventi/licei-docenti";
 import {
   accessoEmailHtml,
@@ -9,8 +14,11 @@ import {
   confermaEmailSubject,
 } from "@/lib/eventi/licei-email";
 import {
+  SCADENZA_CONSEGNA_LABEL,
+  SCADENZA_CONSEGNA_TARDIVA_LABEL,
   STATI_ISCRIZIONE,
   STATI_ISCRIZIONE_ATTIVI,
+  consegnaScaduta,
   consegneAperte,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { TOTALE_LEZIONI, progressoPerUtenti } from "@/lib/eventi/licei-progresso";
@@ -59,6 +67,7 @@ export async function GET() {
   const guard = await requireDocente({ operativo: false });
   if (guard.error !== null) return NextResponse.json({ error: guard.error }, { status: guard.status });
   const { client, ctx } = guard;
+  const tardiva = await consegnaTardivaPer(client, ctx.adesione.id);
 
   // Cancello delle istruzioni: finche il docente non accetta la versione in
   // vigore, da questa rotta non esce nessun dato di studenti. Esce solo
@@ -198,9 +207,13 @@ export async function GET() {
     docenti_progetto: docenti,
     // Le fasi aperte o chiuse: il quadro delle squadre dice "non ancora
     // aperta" invece di mostrare un elenco vuoto.
+    // La scuola con la consegna tardiva vede squadre e consegna aperte fino
+    // al 10 dicembre, con il suo termine, come una fase normale.
     fasi: {
-      squadre: config.stato_squadre,
-      consegne: consegneAperte(config.stato_consegne) ? "aperte" : "chiuse",
+      squadre: tardiva ? "aperte" : config.stato_squadre,
+      consegne: tardiva || consegneAperte(config.stato_consegne) ? "aperte" : "chiuse",
+      scadenza_consegna: tardiva ? SCADENZA_CONSEGNA_TARDIVA_LABEL : SCADENZA_CONSEGNA_LABEL,
+      consegna_scaduta: tardiva ? false : consegnaScaduta(),
     },
     istruzioni_accettate: true,
     totale_lezioni: TOTALE_LEZIONI,

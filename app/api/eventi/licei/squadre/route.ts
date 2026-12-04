@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { utenteCorrente } from "@/lib/eventi/bando-server";
 import {
+  consegnaTardivaPer,
   leggiConfigLicei,
   requireStudente,
   verificaSquadreAperte,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/eventi/licei-squadre";
 import {
   SCADENZA_CONSEGNA_LABEL,
+  SCADENZA_CONSEGNA_TARDIVA_LABEL,
   SQUADRA_MAX,
   consegnaScaduta,
   consegneAperte,
@@ -27,13 +29,15 @@ import { progettoPerPartecipanti } from "@/lib/eventi/licei-squadre";
  * si legge la scheda semplicemente non compare: l'area resta usabile.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function statoAttestatoStudente(client: any, iscrizioneId: string) {
+async function statoAttestatoStudente(client: any, iscrizioneId: string, tardiva = false) {
   try {
     const r = await attestatoDi(client, iscrizioneId);
     if (!r) return null;
     const aperto = attestatoAperto();
     return {
       ...r.stato,
+      // Scuola con la consegna tardiva: il progetto si puo ancora consegnare.
+      consegna_entro: tardiva && !r.stato.progetto_ok ? SCADENZA_CONSEGNA_TARDIVA_LABEL : null,
       // L'esito resta allo staff fino all'annuncio (FINALISTI_VISIBILI_DAL).
       finalista: finalistiVisibili() && r.stato.finalista,
       aperto,
@@ -93,18 +97,25 @@ export async function GET() {
   }
   const { client, ctx } = guard;
 
-  const [config, attestato] = await Promise.all([leggiConfigLicei(), statoAttestatoStudente(client, ctx.iscrizione.id)]);
+  const tardiva = await consegnaTardivaPer(client, ctx.iscrizione.adesione_id);
+  const [config, attestato] = await Promise.all([
+    leggiConfigLicei(),
+    statoAttestatoStudente(client, ctx.iscrizione.id, tardiva),
+  ]);
   const base = {
     attestato,
     iscrizione: ctx.iscrizione,
     istituto: ctx.istituto,
+    // La scuola con la consegna tardiva vede squadre e consegna aperte fino
+    // al 10 dicembre, come una fase normale: nessuna scritta in piu.
     fasi: {
-      squadre: config.stato_squadre,
+      squadre: tardiva ? "aperte" : config.stato_squadre,
       // Aperte solo se l'interruttore e aperto e il termine non e passato:
       // dopo il 25 novembre il modulo si chiude da solo.
-      consegne: consegneAperte(config.stato_consegne) ? "aperte" : "chiuse",
-      scadenza_consegna: SCADENZA_CONSEGNA_LABEL,
-      consegna_scaduta: consegnaScaduta(),
+      consegne: tardiva || consegneAperte(config.stato_consegne) ? "aperte" : "chiuse",
+      scadenza_consegna: tardiva ? SCADENZA_CONSEGNA_TARDIVA_LABEL : SCADENZA_CONSEGNA_LABEL,
+      consegna_scaduta: tardiva ? false : consegnaScaduta(),
+      consegna_tardiva: tardiva,
     },
   };
 
@@ -125,7 +136,10 @@ export async function POST(request: Request) {
   const { client, ctx } = guard;
 
   const utente = await utenteCorrente();
-  const cancello = await verificaSquadreAperte(utente.staff);
+  const cancello = await verificaSquadreAperte(utente.staff, {
+    tardiva: await consegnaTardivaPer(client, ctx.iscrizione.adesione_id),
+    licei: true,
+  });
   if (!cancello.ok) return NextResponse.json({ error: cancello.errore }, { status: 403 });
 
   if (ctx.iscrizione.squadra_id) {
@@ -205,7 +219,10 @@ export async function PATCH(request: Request) {
   const { client, ctx } = guard;
 
   const utente = await utenteCorrente();
-  const cancello = await verificaSquadreAperte(utente.staff);
+  const cancello = await verificaSquadreAperte(utente.staff, {
+    tardiva: await consegnaTardivaPer(client, ctx.iscrizione.adesione_id),
+    licei: true,
+  });
   if (!cancello.ok) return NextResponse.json({ error: cancello.errore }, { status: 403 });
 
   const body = (await request.json()) as {

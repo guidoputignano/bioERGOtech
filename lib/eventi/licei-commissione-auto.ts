@@ -24,6 +24,7 @@ import type { Resend } from "resend";
 import { erroreSchemaMancante, leggiChiusuraPercorso } from "@/lib/eventi/licei-server";
 import {
   STATI_ADESIONE_CHE_ACCETTANO,
+  consegnaFuoriConcorso,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import {
   GIUDICI_PER_PROGETTO,
@@ -168,13 +169,17 @@ export async function leggiProgettiConsegnati(db: Db): Promise<ProgettoConsegnat
   const { righe } = await tutte<Record<string, unknown>>("licei_progetti", (da, a) =>
     db.from("licei_progetti").select("*").eq("stato", "consegnato").order("consegnato_at", { ascending: true }).range(da, a),
   );
-  return righe.map((r) => ({
-    id: String(r.id),
-    titolo: String(r.titolo ?? ""),
-    temi: Array.isArray(r.temi) ? (r.temi as string[]) : null,
-    adesione_id: String(r.adesione_id),
-    squadra_id: String(r.squadra_id),
-  }));
+  // I progetti consegnati dopo il termine del concorso (consegna tardiva)
+  // non vanno ai giudici: fuori da smistamento, copertura, altri.
+  return righe
+    .filter((r) => !consegnaFuoriConcorso(r.consegnato_at as string | null))
+    .map((r) => ({
+      id: String(r.id),
+      titolo: String(r.titolo ?? ""),
+      temi: Array.isArray(r.temi) ? (r.temi as string[]) : null,
+      adesione_id: String(r.adesione_id),
+      squadra_id: String(r.squadra_id),
+    }));
 }
 
 export async function leggiSchede(db: Db): Promise<Scheda[]> {
@@ -1163,7 +1168,10 @@ async function passoCopertura(db: Db, resend: Invio): Promise<RisultatoPasso> {
   // I progetti a cavallo del 10° posto, da rivedere insieme prima dell'annuncio.
   const confine: string[] = [];
   const { data: classifica } = await db.rpc("licei_classifica");
-  for (const r of ((classifica ?? []) as { titolo: string; squadra_nome: string; media_totale: number | null; schede: number }[]).slice(7, 13)) {
+  // Solo i progetti in concorso: i consegnati in ritardo non entrano in classifica.
+  const inConcorso = ((classifica ?? []) as { titolo: string; squadra_nome: string; media_totale: number | null; schede: number; consegnato_at: string | null }[])
+    .filter((r) => !consegnaFuoriConcorso(r.consegnato_at));
+  for (const r of inConcorso.slice(7, 13)) {
     confine.push(`${r.titolo} (${r.squadra_nome}): media ${r.media_totale ?? "n.d."}, ${r.schede} schede`);
   }
   const righe = [

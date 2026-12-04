@@ -51,7 +51,9 @@ const LEZIONI_LICEI: Record<string, { sezione: SezioneStudente; titolo: string; 
     sezione: "progetto",
     titolo: "Consegna il progetto",
     sottotitolo:
-      "È l'ultimo passo del percorso. Quello che scrivete qui è quello che la Commissione leggerà.",
+      // Senza "la Commissione leggera": vale anche per la scuola con la
+      // consegna tardiva, il cui progetto non va ai giudici.
+      "È l'ultimo passo del percorso. Quello che consegnate qui è il progetto della vostra squadra, e dopo non si tocca più.",
   },
 };
 

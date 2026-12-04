@@ -266,6 +266,8 @@ export type ConsegnaEmailInput = {
   squadra: string;
   titolo: string;
   istituto: string;
+  /** Consegna dopo il termine del concorso: niente Commissione nel testo, niente "fuori concorso". */
+  tardiva?: boolean;
 };
 
 export function consegnaEmailSubject(): string {
@@ -278,7 +280,7 @@ export function consegnaEmailSubject(): string {
  * premuto, e su quale versione del lavoro.
  */
 export function consegnaEmailHtml(input: ConsegnaEmailInput): string {
-  const { nome, squadra, titolo, istituto } = input;
+  const { nome, squadra, titolo, istituto, tardiva } = input;
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
@@ -287,7 +289,7 @@ export function consegnaEmailHtml(input: ConsegnaEmailInput): string {
       <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Consegnato, ${nome}.</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Il progetto della squadra <strong>${squadra}</strong>, per ${istituto}, è arrivato. Da questo
-        momento non è più modificabile: è la versione che la Commissione leggerà.
+        momento non è più modificabile${tardiva ? "." : ": è la versione che la Commissione leggerà."}
       </p>
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:24px;margin-bottom:24px;">
@@ -296,10 +298,14 @@ export function consegnaEmailHtml(input: ConsegnaEmailInput): string {
       </div>
 
       <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:0 0 24px;">
-        Adesso tocca alla Commissione. Valuta sui sei criteri dell'art. 7, gli stessi che avete
+        ${
+          tardiva
+            ? `Il progetto vale per l'attestato di partecipazione: se hai completato anche le lezioni del percorso entro giovedì 10 dicembre, lo scarichi dalla tua area da venerdì 11 dicembre.`
+            : `Adesso tocca alla Commissione. Valuta sui sei criteri dell'art. 7, gli stessi che avete
         trovato nel modulo di consegna, e i ${LICEI.progettiSulPalco} progetti migliori vengono
         presentati il ${LICEI.dataLabel.toLowerCase()} al ${LICEI.luogo}. Se siete fra quelli vi
-        scriviamo noi, e all'evento vi iscriviamo noi: non dovete fare niente.
+        scriviamo noi, e all'evento vi iscriviamo noi: non dovete fare niente.`
+        }
       </p>
       ${chiusura()}
     </div>
@@ -544,6 +550,8 @@ export type ReferenteConsegnaEmailInput = {
   squadra: string;
   titolo: string;
   componenti: string[];
+  /** Consegna dopo il termine del concorso: niente Commissione nel testo. */
+  tardiva?: boolean;
 };
 
 export function referenteConsegnaEmailSubject(squadra: string): string {
@@ -559,7 +567,7 @@ export function referenteConsegnaEmailSubject(squadra: string): string {
  * possa dare per buono.
  */
 export function referenteConsegnaEmailHtml(input: ReferenteConsegnaEmailInput): string {
-  const { referente, istituto, squadra, titolo, componenti } = input;
+  const { referente, istituto, squadra, titolo, componenti, tardiva } = input;
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
@@ -568,8 +576,7 @@ export function referenteConsegnaEmailHtml(input: ReferenteConsegnaEmailInput): 
       <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Una vostra squadra ha consegnato.</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Gentile ${referente}, la squadra <strong>${squadra}</strong> di ${istituto} ha depositato il
-        suo progetto. Da questo momento non è più modificabile: è la versione che la Commissione
-        leggerà.
+        suo progetto. Da questo momento non è più modificabile${tardiva ? ", e vale per l'attestato di partecipazione dei suoi componenti." : ": è la versione che la Commissione leggerà."}
       </p>
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:22px;margin-bottom:24px;">

@@ -20,6 +20,9 @@ import {
   consegneAperte,
   consegnaScaduta,
   SCADENZA_CONSEGNA_LABEL,
+  CHIAVE_CONSEGNA_TARDIVA,
+  adesioniConsegnaTardiva,
+  finestraTardivaAperta,
   iscrizioniAperte,
   squadreAperte,
   valutazioneAperta,
@@ -567,29 +570,59 @@ export async function requireReferente() {
 }
 
 /**
+ * La consegna tardiva vale per la scuola di questo studente o docente?
+ * Solo le adesioni elencate in licei_config (CHIAVE_CONSEGNA_TARDIVA) e solo
+ * fino a SCADENZA_CONSEGNA_TARDIVA. Un errore di lettura vale "no".
+ */
+export async function consegnaTardivaPer(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  client: SupabaseClient<any, "public", any> | null,
+  adesioneId: string | null | undefined,
+): Promise<boolean> {
+  if (!client || !adesioneId || !finestraTardivaAperta()) return false;
+  try {
+    const { data, error } = await client
+      .from("licei_config")
+      .select("valore")
+      .eq("chiave", CHIAVE_CONSEGNA_TARDIVA)
+      .maybeSingle();
+    if (error || !data) return false;
+    return adesioniConsegnaTardiva(data.valore as string | null).has(String(adesioneId).toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Cancello sulla formazione delle squadre. Come gli altri, lo staff passa
- * comunque per poter provare il flusso a fase chiusa.
+ * comunque per poter provare il flusso a fase chiusa; passa anche la scuola
+ * con la consegna tardiva (`tardiva`). `licei`: dopo il termine del concorso
+ * il messaggio dice "chiusa", non "non ancora aperta".
  */
 export async function verificaSquadreAperte(
   staff: boolean,
+  opzioni: { tardiva?: boolean; licei?: boolean } = {},
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
-  if (staff) return { ok: true };
+  if (staff || opzioni.tardiva) return { ok: true };
   const config = await leggiConfigLicei();
   if (!squadreAperte(config.stato_squadre)) {
     return {
       ok: false,
       errore:
-        "La formazione delle squadre non è ancora aperta. Te lo diciamo dentro il corso quando lo sarà.",
+        opzioni.licei && consegnaScaduta()
+          ? "La formazione delle squadre è chiusa."
+          : "La formazione delle squadre non è ancora aperta. Te lo diciamo dentro il corso quando lo sarà.",
     };
   }
   return { ok: true };
 }
 
-/** Cancello sulla consegna dei progetti. */
+/** Cancello sulla consegna dei progetti. Passa anche la scuola con la consegna tardiva. */
 export async function verificaConsegneAperte(
   staff: boolean,
+  tardiva = false,
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
-  if (staff) return { ok: true };
+  if (staff || tardiva) return { ok: true };
   const config = await leggiConfigLicei();
   if (!consegneAperte(config.stato_consegne)) {
     return {

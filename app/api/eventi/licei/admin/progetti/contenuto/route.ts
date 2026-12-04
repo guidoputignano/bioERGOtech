@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
 import { erroreSchemaMancante } from "@/lib/eventi/licei-server";
 import { arrotonda2, normalizzaClassifica, schedeInClassifica } from "@/lib/eventi/licei-classifica";
-import { CRITERI_LICEI, ruoloCommissioneLabel } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { CRITERI_LICEI, consegnaFuoriConcorso, ruoloCommissioneLabel } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 
 /**
  * Un progetto consegnato letto dallo staff, per scegliere i finalisti:
@@ -83,5 +83,10 @@ export async function GET(request: Request) {
     };
   });
 
-  return NextResponse.json({ progetto: letto.data, schede, normalizzazione: scostamenti !== null });
+  return NextResponse.json({
+    progetto: letto.data,
+    schede,
+    normalizzazione: scostamenti !== null,
+    fuori_concorso: consegnaFuoriConcorso((letto.data as { consegnato_at?: string | null }).consegnato_at),
+  });
 }

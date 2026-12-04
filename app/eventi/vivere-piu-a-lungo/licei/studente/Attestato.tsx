@@ -18,7 +18,12 @@ import {
   type StatoAttestato,
 } from "../attestato/regole";
 
-export type AttestatoStudente = StatoAttestato & { aperto: boolean; url: string | null };
+export type AttestatoStudente = StatoAttestato & {
+  aperto: boolean;
+  url: string | null;
+  /** Solo per la scuola con la consegna tardiva: entro quando consegnare il progetto. */
+  consegna_entro?: string | null;
+};
 
 /** "★" e la lezione di chiusura del corso: a parole. */
 const nomeLezione = (n: string) => (n === "★" ? "la lezione di chiusura" : n);
@@ -36,6 +41,13 @@ export function AttestatoCard({ attestato: a }: { attestato: AttestatoStudente }
       <p role="status" style={NEUTRO}>
         Il tuo istituto non risulta più fra le scuole che partecipano al percorso, quindi l&apos;attestato non si può
         rilasciare. Per chiarimenti parlane con il tuo docente referente o scrivi a info@bioergotech.org.
+      </p>
+    );
+  } else if (!a.progetto_ok && a.consegna_entro) {
+    corpo = (
+      <p role="status" style={NEUTRO}>
+        Per l&apos;attestato serve anche il progetto della tua squadra: potete consegnarlo da questa pagina entro{" "}
+        <strong>{a.consegna_entro}</strong>. Se non hai ancora una squadra, puoi crearne una qui sotto, anche da solo.
       </p>
     );
   } else if (!a.progetto_ok) {

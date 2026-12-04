@@ -93,7 +93,7 @@ type Adesione = any;
 type Ruolo = "referente" | "docente";
 type Io = { id: string | null; nome: string; cognome: string; classi: string[] };
 /** Le fasi del percorso, come le legge la rotta: "aperte" o "chiuse". */
-type Fasi = { squadre: string; consegne: string };
+type Fasi = { squadre: string; consegne: string; scadenza_consegna?: string; consegna_scaduta?: boolean };
 /** Un talk della serie, con il nome breve dei badge: "Talk del 9 novembre". */
 type TalkVoce = { slug: string; etichetta: string };
 /** L'esito dell'ultimo rinvio del link a tutti, in soli numeri. */

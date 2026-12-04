@@ -130,8 +130,8 @@ export function QuadroSquadre({
   /** La select del filtro, legata allo stesso stato di quella in alto. */
   selettoreClasse?: React.ReactNode;
   totaleLezioni: number;
-  /** Le fasi del percorso. Null: si mostra il quadro. */
-  fasi: { squadre: string } | null;
+  /** Le fasi del percorso. Null: si mostra il quadro. Termine ed esito vengono dal server. */
+  fasi: { squadre: string; scadenza_consegna?: string; consegna_scaduta?: boolean } | null;
   /** Vero se la rotta non e riuscita a leggere le squadre. */
   erroreLettura: boolean;
   /** Quando sono arrivati i dati, in ISO. */
@@ -160,7 +160,7 @@ export function QuadroSquadre({
   if (fasi !== null && fasi.squadre !== "aperte" && squadre.length === 0 && !erroreLettura) {
     return (
       <p className="text-sm text-gray-600" style={{ margin: 0 }}>
-        La formazione delle squadre non è ancora aperta.
+        {consegnaScaduta() ? "La formazione delle squadre è chiusa." : "La formazione delle squadre non è ancora aperta."}
       </p>
     );
   }
@@ -199,9 +199,9 @@ export function QuadroSquadre({
         Per vedere le ultime novità usi «Aggiorna».
       </p>
       <p className="text-sm" style={{ lineHeight: 1.7, margin: "0 0 12px", color: "var(--text-dark)" }}>
-        {consegnaScaduta()
-          ? <>Il termine per la consegna dei progetti era <strong>{SCADENZA_CONSEGNA_LABEL}</strong>: ora passano alla valutazione.</>
-          : <>Termine per la consegna dei progetti: <strong>{SCADENZA_CONSEGNA_LABEL}</strong>. La consegna la fa il capitano, dall&apos;area dello studente.</>}
+        {(fasi?.consegna_scaduta ?? consegnaScaduta())
+          ? <>Il termine per la consegna dei progetti era <strong>{fasi?.scadenza_consegna ?? SCADENZA_CONSEGNA_LABEL}</strong>: ora passano alla valutazione.</>
+          : <>Termine per la consegna dei progetti: <strong>{fasi?.scadenza_consegna ?? SCADENZA_CONSEGNA_LABEL}</strong>. La consegna la fa il capitano, dall&apos;area dello studente.</>}
       </p>
 
       {erroreAggiorna && (

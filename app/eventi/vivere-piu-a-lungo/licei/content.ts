@@ -874,6 +874,38 @@ export const chiusuraBloccata = (adesso: Date = new Date()): boolean =>
 
 export const SCADENZA_CONSEGNA_LABEL = "mercoledì 25 novembre 2026, ore 23:59";
 
+/**
+ * La consegna tardiva: solo per le scuole che lo staff indica in
+ * licei_config (CHIAVE_CONSEGNA_TARDIVA, id delle adesioni separati da
+ * virgola), squadre e consegna restano aperte fino a qui. Deciso dalla
+ * Fondazione il 4 dicembre 2026 per una scuola che non era riuscita a
+ * consegnare: niente annunci, per gli studenti e una consegna come le altre.
+ *
+ * Un progetto consegnato dopo SCADENZA_CONSEGNA e fuori concorso: niente
+ * giudici, niente classifica, niente finalisti (consegnaFuoriConcorso). Conta
+ * per l'attestato, che pero non dice "valutato dalla Commissione".
+ */
+export const SCADENZA_CONSEGNA_TARDIVA = "2026-12-10T23:59:59+01:00";
+export const SCADENZA_CONSEGNA_TARDIVA_LABEL = "giovedì 10 dicembre 2026, ore 23:59";
+export const CHIAVE_CONSEGNA_TARDIVA = "consegna_tardiva_adesioni";
+
+/** La finestra tardiva e aperta adesso (per le scuole indicate)? */
+export const finestraTardivaAperta = (adesso: number = Date.now()): boolean =>
+  !ARCHIVE_MODE && adesso <= Date.parse(SCADENZA_CONSEGNA_TARDIVA);
+
+/** Un progetto consegnato dopo il termine del concorso: fuori concorso. */
+export const consegnaFuoriConcorso = (consegnatoAt: string | null | undefined): boolean =>
+  !!consegnatoAt && Date.parse(consegnatoAt) > Date.parse(SCADENZA_CONSEGNA);
+
+/** Gli id delle adesioni con la consegna tardiva, dal valore della chiave. */
+export const adesioniConsegnaTardiva = (valore: string | null | undefined): Set<string> =>
+  new Set(
+    String(valore ?? "")
+      .split(/[\s,;]+/)
+      .map((x) => x.trim().toLowerCase())
+      .filter(Boolean),
+  );
+
 /* ── Avviso ai docenti: squadre fino a 6, e se qualcosa non va ──────── */
 
 /**
