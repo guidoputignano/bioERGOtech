@@ -18,7 +18,27 @@ import {
   type CampoPunteggio,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { normalizzaClasse } from "@/lib/eventi/licei-iscrizioni";
-import { TEMI_MAX, TEMI_MIN, TEMI_VALIDI } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
+import { TEMI_MAX, TEMI_MIN, TEMI_VALIDI, finalistiVisibili } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
+
+/**
+ * Il progetto come lo ricevono studenti e docenti: mai le note dello staff,
+ * e prima dell'annuncio (FINALISTI_VISIBILI_DAL) nemmeno l'esito: finalista,
+ * posizione, iscrizione d'ufficio all'evento.
+ */
+export function progettoPerPartecipanti<T extends Record<string, unknown>>(
+  progetto: T | null | undefined,
+  adesso: number = Date.now(),
+): T | null {
+  if (!progetto) return null;
+  const copia: Record<string, unknown> = { ...progetto };
+  delete copia.note_staff;
+  if (!finalistiVisibili(adesso)) {
+    delete copia.finalista;
+    delete copia.posizione;
+    delete copia.iscritti_evento_at;
+  }
+  return copia as T;
+}
 
 const testo = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 

@@ -19,6 +19,8 @@ import {
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { attestatoDi } from "@/lib/eventi/licei-attestato";
 import { attestatoAperto } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
+import { finalistiVisibili } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
+import { progettoPerPartecipanti } from "@/lib/eventi/licei-squadre";
 
 /**
  * Lo stato dell'attestato per la scheda «Il tuo attestato». Se qualcosa non
@@ -30,7 +32,13 @@ async function statoAttestatoStudente(client: any, iscrizioneId: string) {
     const r = await attestatoDi(client, iscrizioneId);
     if (!r) return null;
     const aperto = attestatoAperto();
-    return { ...r.stato, aperto, url: aperto && r.stato.idoneo ? "/api/eventi/licei/studente/attestato" : null };
+    return {
+      ...r.stato,
+      // L'esito resta allo staff fino all'annuncio (FINALISTI_VISIBILI_DAL).
+      finalista: finalistiVisibili() && r.stato.finalista,
+      aperto,
+      url: aperto && r.stato.idoneo ? "/api/eventi/licei/studente/attestato" : null,
+    };
   } catch (err) {
     console.error("Licei squadre: stato dell'attestato non letto:", err instanceof Error ? err.message : String(err));
     return null;
@@ -73,7 +81,8 @@ async function caricaSquadra(
       .order("cognome", { ascending: true }),
     client.from("licei_progetti").select("*").eq("squadra_id", squadraId).maybeSingle(),
   ]);
-  return { squadra: squadra ?? null, membri: membri ?? [], progetto: progetto ?? null };
+  // Studenti: niente note dello staff e, prima dell'annuncio, niente esito.
+  return { squadra: squadra ?? null, membri: membri ?? [], progetto: progettoPerPartecipanti(progetto) };
 }
 
 /** La situazione dello studente: la sua iscrizione, la squadra, il progetto. */
