@@ -25,6 +25,8 @@ import { talkPerStudentiIstituto } from "@/lib/eventi/talk-server";
 import { TALKS, etichettaTalk } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
 import { attestatiStudenti } from "@/lib/eventi/licei-attestato";
 import { attestatoAperto } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
+import { finalistiVisibili } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
+import { progettoPerPartecipanti } from "@/lib/eventi/licei-squadre";
 
 const STATI_VALIDI = new Set<string>(STATI_ISCRIZIONE.map((s) => s.value));
 
@@ -45,6 +47,11 @@ const COLONNE_ISCRIZIONE_DOCENTE =
  * Le iscrizioni del proprio istituto, e solo quelle. Per il referente
  * principale e per i docenti del progetto, che vedono lo stesso istituto.
  */
+/** L'attestato visto dal docente: prima dell'annuncio, senza l'esito della Commissione. */
+function conEsitoNascosto<T extends { finalista: boolean }>(a: T | null): T | null {
+  return a && !finalistiVisibili() ? { ...a, finalista: false } : a;
+}
+
 export async function GET() {
   // La guardia qui non chiede le istruzioni accettate, e lo fa la rotta
   // subito sotto: cosi il rifiuto porta con se il ruolo e l'istituto, e la
@@ -226,7 +233,7 @@ export async function GET() {
         talk: perTalk ? (talk.perUtente.get(perTalk) ?? []) : [],
         // Come per le lezioni: un'iscrizione legata all'account di un altro
         // non porta l'attestato di quell'account.
-        attestato: altro ? null : (attestatoPer.get(r.id) ?? null),
+        attestato: altro ? null : conEsitoNascosto(attestatoPer.get(r.id) ?? null),
       };
     }),
     // Null se gli stati degli attestati non si sono potuti leggere.
@@ -243,7 +250,13 @@ export async function GET() {
     rimanda_tutti: rimandaTutti,
     // Per il quadro delle squadre: le squadre senza codice, i componenti si
     // ricavano da `squadra_id` e `squadra_ruolo` delle iscrizioni.
-    squadre: squadre ?? [],
+    // Prima dell'annuncio il badge "Finalista" non deve comparire: il dato si toglie qui.
+    squadre: (squadre ?? []).map((s: Record<string, unknown>) => ({
+      ...s,
+      licei_progetti: Array.isArray(s.licei_progetti)
+        ? s.licei_progetti.map((p) => progettoPerPartecipanti(p as Record<string, unknown>))
+        : progettoPerPartecipanti(s.licei_progetti as Record<string, unknown> | null),
+    })),
     squadre_errore: !!erroreSquadre,
     componenti_altri_istituti: altriIstituti,
   });

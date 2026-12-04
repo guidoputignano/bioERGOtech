@@ -133,6 +133,17 @@ export const SCADENZA_GIUDICI_BREVE = "giovedì 3 dicembre";
 /** Il giorno in cui si annunciano i finalisti. L'annuncio resta allo staff. */
 export const ANNUNCIO_FINALISTI_LABEL = "venerdì 4 dicembre 2026";
 
+/**
+ * Da quando studenti e docenti possono sapere chi e finalista. Prima, le
+ * rotte delle loro aree tolgono finalista, posizione e iscrizione d'ufficio
+ * all'evento dal progetto e dall'attestato: lo staff sceglie e spunta con
+ * calma, e nessuno lo scopre da un badge o da una risposta del sito. Deciso
+ * dalla Fondazione: l'annuncio e il 10 dicembre alle 8. L'email "Siete fra i
+ * finalisti" resta legata al pulsante «Iscrivi i finalisti all'evento».
+ */
+export const FINALISTI_VISIBILI_DAL = "2026-12-10T08:00:00+01:00";
+export const finalistiVisibili = (adesso: number = Date.now()): boolean => adesso >= Date.parse(FINALISTI_VISIBILI_DAL);
+
 /** La riserva interna, il 4 dicembre, chiude le schede entro quest'ora. */
 export const SCADENZA_RISERVA_LABEL = "venerdì 4 dicembre, ore 18:00";
 

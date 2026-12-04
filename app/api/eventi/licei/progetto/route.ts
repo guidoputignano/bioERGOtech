@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { utenteCorrente } from "@/lib/eventi/bando-server";
 import { requireStudente, verificaConsegneAperte } from "@/lib/eventi/licei-server";
 import {
+  progettoPerPartecipanti,
   validateBozza,
   validateConsegna,
   type ProgettoInput,
@@ -108,7 +109,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Salvataggio non riuscito." }, { status: 500 });
   }
 
-  return NextResponse.json({ success: true, progetto: data });
+  return NextResponse.json({ success: true, progetto: progettoPerPartecipanti(data) });
 }
 
 /**
@@ -238,5 +239,5 @@ export async function POST() {
     }
   }
 
-  return NextResponse.json({ success: true, progetto: data });
+  return NextResponse.json({ success: true, progetto: progettoPerPartecipanti(data) });
 }
