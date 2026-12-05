@@ -28,8 +28,11 @@ export const MIGRAZIONE_SONDAGGIO = "20261231900000_licei_sondaggio";
 
 /* ── Date (ora di Roma: a dicembre UTC+1) ─────────────────────────────── */
 
-/** L'invito: dal giro delle 8 di lunedì 7 dicembre. */
-export const SONDAGGIO_INVIO = "2026-12-07T08:00:00+01:00";
+/**
+ * L'invito: da sabato 5 dicembre sera, con «Esegui ora» dal pannello;
+ * altrimenti parte al giro delle 8 di domenica 6.
+ */
+export const SONDAGGIO_INVIO = "2026-12-05T21:00:00+01:00";
 /** Fin quando il calendario ci riprova (o lo staff usa «Esegui ora»). */
 export const SONDAGGIO_INVIO_FINO = "2026-12-08T23:59:59+01:00";
 export const SONDAGGIO_INVIO_FINO_LABEL = "martedì 8 dicembre";

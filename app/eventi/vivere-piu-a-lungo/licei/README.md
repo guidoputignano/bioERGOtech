@@ -1220,7 +1220,7 @@ Italia) esegue i passi di `PASSI_AUTOMATICI`, ognuno una volta sola:
 | mercoledi 2 dicembre | promemoria del questionario a chi non ha risposto (almeno 20 ore dopo l'invito) |
 | giovedi 3 dicembre | ultimo giorno per i giudici |
 | venerdi 4 dicembre | i progetti con meno di due schede chiuse alla riserva; allo staff l'8°-13° posto da rivedere |
-| lunedi 7 dicembre | sondaggio "Che cosa vorresti da noi?" agli studenti confermati, ognuno con il suo link; ai docenti referenti un avviso per conoscenza; allo staff i numeri |
+| sabato 5 dicembre (o domenica 6) | sondaggio "Che cosa vorresti da noi?" agli studenti confermati, ognuno con il suo link; ai docenti referenti un avviso per conoscenza; allo staff i numeri |
 | mercoledi 9 dicembre | promemoria del sondaggio agli studenti che non hanno risposto (fino alle 19; chiude alle 20) |
 | venerdi 11 dicembre | rilascio degli attestati: a chi ha i requisiti il link personale al PDF, ai docenti l'avviso |
 
@@ -1367,9 +1367,9 @@ nessun UPDATE o DELETE senza `WHERE`, nemmeno dentro una `WITH`.
 Un sondaggio breve e facoltativo agli studenti confermati (gli stessi del
 questionario, solo studenti): che cosa vorrebbero dalla Fondazione dopo il
 percorso e che cosa vorrebbero ricevere se vincessero un premio. Parte
-lunedi 7 dicembre alle 8 con il calendario (passo `sondaggio`, finestra fino
-a martedi 8 alle 23:59: se il codice arriva dopo le 8 di lunedi, «Esegui
-ora»), con l'avviso per conoscenza ai docenti referenti; il promemoria
+sabato 5 dicembre sera con «Esegui ora» dal pannello, oppure da solo al giro
+delle 8 di domenica 6 (passo `sondaggio`, finestra fino a martedi 8 alle
+23:59), con l'avviso per conoscenza ai docenti referenti; il promemoria
 mercoledi 9 alle 8 (`sondaggio_promemoria`, fino alle 19) a chi non ha
 risposto, se l'invito agli studenti e partito (conta la chiave
 `auto_sondaggio_studenti`: un avviso ai referenti o un riepilogo allo staff

@@ -532,12 +532,12 @@ select 'licei consegna tardiva: chiave e progetti riservati',
 union all
 
 -- Il sondaggio "Che cosa vorresti da noi?" (migrazione 20261231900000):
--- senza, il passo del 7 dicembre non parte e lo dice. Le risposte portano
+-- senza, il passo del sondaggio non parte e lo dice. Le risposte portano
 -- il nome dello studente: solo le rotte del sito (service_role) le leggono.
 select 'licei sondaggio: inviti e risposte con nome',
        case
          when to_regclass('public.licei_sondaggio') is null
-           then 'DA ESEGUIRE: 20261231900000_licei_sondaggio, il sondaggio del 7 dicembre non parte senza'
+           then 'DA ESEGUIRE: 20261231900000_licei_sondaggio, il sondaggio non parte senza'
          when not (select c.relrowsecurity from pg_class c where c.oid = to_regclass('public.licei_sondaggio'))
            or has_table_privilege('anon', 'public.licei_sondaggio', 'SELECT,INSERT,UPDATE,DELETE')
            or has_table_privilege('authenticated', 'public.licei_sondaggio', 'SELECT,INSERT,UPDATE,DELETE')

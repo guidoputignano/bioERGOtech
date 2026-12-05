@@ -1,7 +1,7 @@
 -- =========================================================
 -- Percorso licei: il sondaggio "Che cosa vorresti da noi?"
 --
--- Il 7 dicembre il calendario automatico manda a ogni studente confermato
+-- Dal 5 dicembre il calendario automatico manda a ogni studente confermato
 -- un link personale a un sondaggio breve e facoltativo: che cosa vorrebbe
 -- dalla Fondazione dopo il percorso e che cosa vorrebbe ricevere se
 -- vincesse un premio. Il 9 dicembre un promemoria a chi non ha risposto.

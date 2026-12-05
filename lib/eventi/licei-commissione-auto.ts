@@ -1448,7 +1448,7 @@ function linkSondaggioPerRif(inviti: InvitoSondaggio[], soloAperti: boolean): Ma
 const SENZA_MIGRAZIONE_SONDAGGIO = `Il sondaggio parte dopo la migrazione ${MIGRAZIONE_SONDAGGIO}.`;
 
 /**
- * 7 dicembre: il sondaggio a ogni studente confermato, con il suo link, e
+ * 5 dicembre (o 6): il sondaggio a ogni studente confermato, con il suo link, e
  * l'avviso ai referenti. Un invio per pubblico (chiavi
  * `auto_sondaggio_<pubblico>`): nessuno riceve due inviti, e se uno non
  * riesce il giro dopo rifa solo quello. Il riepilogo allo staff parte

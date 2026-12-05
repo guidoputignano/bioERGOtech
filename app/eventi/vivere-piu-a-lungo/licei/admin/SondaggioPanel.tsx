@@ -195,7 +195,7 @@ export function SondaggioPanel() {
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8, fontSize: 14 }}>
           <li className="flex flex-wrap items-center gap-2">
             <span className="badge" style={statoInvito.stile}>{statoInvito.testo}</span>
-            <span>Invito agli studenti e avviso ai referenti: {inviato ?? "lunedì 7 dicembre, ore 8"}</span>
+            <span>Invito agli studenti e avviso ai referenti: {inviato ?? "da «Esegui ora» nella scheda «Commissione», o domenica 6 dicembre alle 8"}</span>
           </li>
           <li className="flex flex-wrap items-center gap-2">
             <span className="badge" style={statoPromemoria.stile}>{statoPromemoria.testo}</span>

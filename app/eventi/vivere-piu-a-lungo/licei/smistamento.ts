@@ -380,10 +380,10 @@ export const PASSI_AUTOMATICI: readonly Passo[] = [
   {
     id: "sondaggio",
     da: SONDAGGIO_INVIO,
-    // Fino a martedi sera: se il codice arriva dopo le 8 di lunedi, si usa
-    // "Esegui ora" dal pannello.
+    // Da sabato sera con "Esegui ora" dal pannello; se nessuno lo preme,
+    // parte al giro delle 8 di domenica. Il calendario riprova fino a martedi sera.
     fino: SONDAGGIO_INVIO_FINO,
-    quando: "Lunedì 7 dicembre, ore 8",
+    quando: "Sabato 5 dicembre, da «Esegui ora» (o domenica 6, ore 8)",
     titolo: "Sondaggio «Che cosa vorresti da noi?»",
     descrizione: `A ogni studente confermato, con il suo link personale: che cosa vorrebbe dalla Fondazione dopo il percorso e che cosa vorrebbe ricevere come premio. Le risposte sono con il nome, ma prima del podio lo staff vede solo i totali. Ai docenti referenti un avviso per conoscenza, allo staff i numeri. Si risponde fino a ${SONDAGGIO_CHIUDE_LABEL}. Senza la migrazione ${MIGRAZIONE_SONDAGGIO} non parte.`,
   },
