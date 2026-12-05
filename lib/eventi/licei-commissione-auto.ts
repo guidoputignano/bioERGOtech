@@ -1468,7 +1468,7 @@ async function passoSondaggio(db: Db, resend: Invio, adesso: Date): Promise<Risu
   const st = await invia(db, resend, "auto_sondaggio_studenti", "Studenti", studenti.filter((d) => link.has(d.rif)),
     E.sondaggioSubject(false),
     (d) => E.sondaggioHtml({ nome: d.nome, url: link.get(d.rif)!, promemoria: false }));
-  // L'avviso dice "oggi abbiamo inviato ai Suoi studenti": solo dopo l'invio agli studenti.
+  // L'avviso dice "abbiamo inviato ai Suoi studenti": solo dopo l'invio agli studenti.
   const rf = st.ok
     ? await invia(db, resend, "auto_sondaggio_referenti", "Docenti referenti", referenti,
       E.sondaggioReferentiSubject(), () => E.sondaggioReferentiHtml())
