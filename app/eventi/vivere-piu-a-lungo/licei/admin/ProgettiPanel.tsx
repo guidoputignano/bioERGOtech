@@ -22,6 +22,7 @@ import {
   consegnaScaduta,
   AMBITI_PROGETTO,
   LICEI,
+  LICEI_PATH,
   NOTA_ISCRIZIONE_UFFICIO,
   NOTA_PODIO,
   PREMI_LICEI,
@@ -30,6 +31,7 @@ import {
   SQUADRA_MIN,
 } from "../content";
 import { SCHEDE_MINIME } from "../smistamento";
+import { FASCICOLO_MAX } from "@/lib/eventi/licei-fascicolo";
 import { ProgettoAperto, conSegno, numero } from "./ProgettoAperto";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -109,6 +111,9 @@ export function ProgettiPanel() {
   const [aperti, setAperti] = useState<Record<string, boolean>>({});
   // Cresce a ogni caricamento: i progetti aperti si rileggono insieme alla classifica.
   const [versione, setVersione] = useState(0);
+  // I progetti del fascicolo anonimo. Null: i primi dieci dell'ordine che si
+  // sta guardando, finche lo staff non tocca la scelta.
+  const [scelti, setScelti] = useState<string[] | null>(null);
 
   const carica = useCallback(async () => {
     setLoading(true);
@@ -322,6 +327,17 @@ export function ProgettiPanel() {
       escono: bando.filter((r) => !inNorm.has(r.progetto_id)),
     };
   }, [classifica]);
+
+  const primiDieci = righe.slice(0, LICEI.progettiSulPalco).map((r) => r.progetto_id as string);
+  const fascicolo: string[] = scelti ?? primiDieci;
+  const nelFascicolo = new Set(fascicolo);
+  const cambiaFascicolo = (id: string) =>
+    setScelti((prima) => {
+      const base = prima ?? primiDieci;
+      if (base.includes(id)) return base.filter((x) => x !== id);
+      return base.length >= FASCICOLO_MAX ? base : [...base, id];
+    });
+  const linkFascicolo = `${LICEI_PATH}/admin/fascicolo?p=${fascicolo.join(",")}`;
 
   if (loading && !dati) return <p className="text-gray-600">Caricamento…</p>;
 
@@ -630,6 +646,95 @@ export function ProgettiPanel() {
                 Con il normalizzato i primi {LICEI.progettiSulPalco} sono gli stessi del bando, al più in un ordine diverso.
               </p>
             )}
+          </div>
+
+          {/* Il fascicolo anonimo: una seconda lettura fuori dal sito, senza
+              nomi e senza punteggi. La scelta qui non tocca i finalisti. */}
+          <div className="card" style={{ padding: 18 }}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div style={{ maxWidth: 680 }}>
+                <h3 className="font-semibold text-gray-800" style={{ fontSize: 15, margin: "0 0 4px" }}>
+                  Fascicolo anonimo per una seconda lettura
+                </h3>
+                <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: 0 }}>
+                  Un documento da stampare o salvare in PDF per una persona di fiducia, che legge i progetti senza
+                  entrare nel sito: niente nomi di studenti, squadre e scuole, niente punteggi dei giudici, ordine
+                  casuale, griglia dei criteri e spazio per la sua top 3. Di partenza ci sono i primi{" "}
+                  {LICEI.progettiSulPalco}
+                  {" "}dell&apos;ordine che stai guardando; puoi cambiarli qui sotto, fino a {FASCICOLO_MAX}. Questa
+                  scelta non tocca i finalisti.
+                </p>
+              </div>
+              <a
+                href={fascicolo.length > 0 ? linkFascicolo : undefined}
+                aria-disabled={fascicolo.length === 0}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+                style={{
+                  fontSize: 14,
+                  flexShrink: 0,
+                  pointerEvents: fascicolo.length === 0 ? "none" : undefined,
+                  opacity: fascicolo.length === 0 ? 0.5 : 1,
+                }}
+              >
+                <i className="fas fa-file-lines" aria-hidden="true" style={{ marginRight: 8 }} />
+                Apri il fascicolo ({fascicolo.length})
+              </a>
+            </div>
+            <details style={{ marginTop: 12 }}>
+              <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 600, color: "var(--primary-dark)" }}>
+                Scegli i progetti del fascicolo
+              </summary>
+              <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 4 }}>
+                {righe.map((r) => {
+                  const posto = ordineEffettivo === "bando" ? r.postoBando : r.posizione_normalizzata;
+                  const dentro = nelFascicolo.has(r.progetto_id);
+                  const pieno = !dentro && fascicolo.length >= FASCICOLO_MAX;
+                  return (
+                    <label
+                      key={r.progetto_id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        fontSize: 13,
+                        color: pieno ? "var(--text-light)" : "var(--text-dark)",
+                        cursor: pieno ? "default" : "pointer",
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={dentro}
+                        disabled={pieno}
+                        onChange={() => cambiaFascicolo(r.progetto_id)}
+                      />
+                      <span style={{ width: 28, color: "var(--text-light)" }}>{posto ?? "."}</span>
+                      <span>{r.titolo || "(senza titolo)"}</span>
+                    </label>
+                  );
+                })}
+                {scelti !== null && (
+                  <button
+                    type="button"
+                    onClick={() => setScelti(null)}
+                    style={{
+                      alignSelf: "flex-start",
+                      marginTop: 6,
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "var(--primary-dark)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Torna ai primi {LICEI.progettiSulPalco}
+                  </button>
+                )}
+              </div>
+            </details>
           </div>
 
           <div className="card" style={{ padding: 0, overflow: "hidden" }}>
