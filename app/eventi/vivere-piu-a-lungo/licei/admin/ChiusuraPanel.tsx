@@ -281,8 +281,9 @@ export function ChiusuraPanel() {
             </li>
           </ol>
           <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: "10px 0 0" }}>
-            Restano le iscrizioni all&apos;evento finale e gli iscritti alla newsletter, che hanno
-            regole proprie. Un account usato anche altrove (staff, portale dei membri, percorso
+            Restano le iscrizioni all&apos;evento finale, gli iscritti alla newsletter e le risposte
+            al sondaggio «Che cosa vorresti da noi?» (con nome ed email, fino al 30 giugno 2027: poi
+            si cancellano a mano, vedi la migrazione 20261231900000), che hanno regole proprie. Un account usato anche altrove (staff, portale dei membri, percorso
             universitario, bando startup, evento) resta: se ne cancellano solo i dati del percorso.
           </p>
         </div>

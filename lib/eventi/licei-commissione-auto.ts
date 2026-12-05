@@ -82,6 +82,17 @@ import {
   linkQuestionario,
 } from "@/lib/eventi/licei-questionario";
 import { attestatiStudenti, linkAttestato, type RigaAttestato } from "@/lib/eventi/licei-attestato";
+import {
+  MIGRAZIONE_SONDAGGIO,
+  SONDAGGIO_CHIUDE_LABEL,
+  sondaggioAperto,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/sondaggio/regole";
+import {
+  creaInvitiSondaggio,
+  leggiInvitiSondaggio,
+  linkSondaggio,
+  type InvitoSondaggio,
+} from "@/lib/eventi/licei-sondaggio";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Db = SupabaseClient<any, "public", any>;
@@ -1397,6 +1408,120 @@ async function passoQuestionarioRiapertura(db: Db, resend: Invio): Promise<Risul
   return { fatto: st.ok && dc.ok && sf.ok, dettagli: righe };
 }
 
+/* ── Il sondaggio "Che cosa vorresti da noi?" ─────────────────────────── */
+
+/**
+ * A chi va il sondaggio: gli stessi studenti del questionario (confermati,
+ * delle scuole che partecipano), una riga per indirizzo. Solo studenti. Ai
+ * docenti referenti delle loro scuole, un avviso per conoscenza; chi e gia
+ * fra gli studenti non lo riceve anche come referente.
+ */
+async function destinatariSondaggio(db: Db): Promise<{ studenti: Destinatario[]; referenti: Destinatario[] }> {
+  const s = await leggiScuole(db);
+  const studenti = destinatariUnici(
+    s.studenti.map((x) => ({ rif: `iscrizione ${x.id}`, nome: x.nome, email: x.email })),
+    null,
+  ).destinatari;
+  const invitati = new Set(studenti.map((d) => d.rif));
+  const scuole = new Set(s.studenti.filter((x) => invitati.has(`iscrizione ${x.id}`)).map((x) => x.adesione_id));
+  const giaStudenti = new Set(studenti.map((d) => d.email.trim().toLowerCase()));
+  const referenti = destinatariUnici(
+    [...scuole].map((id) => s.adesioni.get(id)?.referente).filter((d): d is Destinatario => !!d),
+    null,
+  ).destinatari.filter((d) => !giaStudenti.has(d.email.trim().toLowerCase()));
+  return { studenti, referenti };
+}
+
+const PREFISSO_ISCRIZIONE = "iscrizione ";
+
+/** Il link di ogni invito, per riferimento ("iscrizione <id>"). Solo quelli senza risposta, se richiesto. */
+function linkSondaggioPerRif(inviti: InvitoSondaggio[], soloAperti: boolean): Map<string, string> {
+  const link = new Map<string, string>();
+  for (const i of inviti) {
+    if (!i.iscrizione_id || (soloAperti && i.risposto)) continue;
+    const url = linkSondaggio(i.id);
+    if (url) link.set(`${PREFISSO_ISCRIZIONE}${i.iscrizione_id}`, url);
+  }
+  return link;
+}
+
+const SENZA_MIGRAZIONE_SONDAGGIO = `Il sondaggio parte dopo la migrazione ${MIGRAZIONE_SONDAGGIO}.`;
+
+/**
+ * 7 dicembre: il sondaggio a ogni studente confermato, con il suo link, e
+ * l'avviso ai referenti. Un invio per pubblico (chiavi
+ * `auto_sondaggio_<pubblico>`): nessuno riceve due inviti, e se uno non
+ * riesce il giro dopo rifa solo quello. Il riepilogo allo staff parte
+ * quando entrambi sono andati, con i numeri definitivi.
+ */
+async function passoSondaggio(db: Db, resend: Invio, adesso: Date): Promise<RisultatoPasso> {
+  if ((await leggiChiusuraPercorso(db)).chiusoAt) {
+    return { fatto: false, dettagli: ["Percorso chiuso: il sondaggio non parte."] };
+  }
+  if (!sondaggioAperto(adesso.getTime())) return { fatto: false, dettagli: ["Il sondaggio è già chiuso: l'invito non parte."] };
+  const { studenti, referenti } = await destinatariSondaggio(db);
+  const inviti = await creaInvitiSondaggio(db, studenti.map((d) => d.rif.slice(PREFISSO_ISCRIZIONE.length)));
+  if (inviti === null) return { fatto: false, dettagli: [SENZA_MIGRAZIONE_SONDAGGIO] };
+  const link = linkSondaggioPerRif(inviti, false);
+  if (link.size === 0 && studenti.length > 0) return { fatto: false, dettagli: [SENZA_FIRMA] };
+
+  const st = await invia(db, resend, "auto_sondaggio_studenti", "Studenti", studenti.filter((d) => link.has(d.rif)),
+    E.sondaggioSubject(false),
+    (d) => E.sondaggioHtml({ nome: d.nome, url: link.get(d.rif)!, promemoria: false }));
+  // L'avviso dice "oggi abbiamo inviato ai Suoi studenti": solo dopo l'invio agli studenti.
+  const rf = st.ok
+    ? await invia(db, resend, "auto_sondaggio_referenti", "Docenti referenti", referenti,
+      E.sondaggioReferentiSubject(), () => E.sondaggioReferentiHtml())
+    : { ok: false, testo: "Docenti referenti: l'avviso parte dopo l'invio agli studenti" };
+
+  const righe = [st.testo, rf.testo];
+  if (!st.ok || !rf.ok) return { fatto: false, dettagli: righe };
+  const cosa = "Sondaggio «Che cosa vorresti da noi?» inviato";
+  const sf = await invia(db, resend, "auto_sondaggio_staff", "Staff", STAFF, E.staffRiepilogoSubject(cosa),
+    () => E.staffRiepilogoHtml(cosa, [
+      ...righe,
+      `Inviti: ${inviti.length}. Si risponde fino a ${SONDAGGIO_CHIUDE_LABEL}; mercoledì alle 8 un promemoria a chi non ha risposto.`,
+      "Fino al podio il pannello mostra solo i totali, senza nomi.",
+    ], "Sondaggio"));
+  return { fatto: sf.ok, dettagli: righe };
+}
+
+/**
+ * 9 dicembre: il promemoria, con lo stesso link, solo agli studenti che non
+ * hanno risposto e fanno ancora parte del percorso. Mai prima dell'invito
+ * agli studenti: conta la sua prenotazione (`auto_sondaggio_studenti`), non
+ * il passo intero, cosi un avviso ai referenti o un riepilogo allo staff
+ * non riuscito non blocca il promemoria.
+ */
+async function passoSondaggioPromemoria(db: Db, resend: Invio, adesso: Date): Promise<RisultatoPasso> {
+  if ((await leggiChiusuraPercorso(db)).chiusoAt) {
+    return { fatto: false, dettagli: ["Percorso chiuso: il promemoria non parte."] };
+  }
+  if (!sondaggioAperto(adesso.getTime())) return { fatto: false, dettagli: ["Il sondaggio è chiuso: il promemoria non parte."] };
+  const { data: invio } = await db.from("licei_config").select("valore").eq("chiave", "auto_sondaggio_studenti").maybeSingle();
+  if (!String(invio?.valore ?? "").trim()) return { fatto: false, dettagli: ["Il promemoria parte dopo l'invito del sondaggio."] };
+
+  const inviti = await leggiInvitiSondaggio(db);
+  if (inviti === null) return { fatto: false, dettagli: [SENZA_MIGRAZIONE_SONDAGGIO] };
+  const link = linkSondaggioPerRif(inviti, true);
+  const aperti = inviti.filter((i) => !i.risposto && i.iscrizione_id).length;
+  if (link.size === 0 && aperti > 0) return { fatto: false, dettagli: [SENZA_FIRMA] };
+
+  // Chi fa ancora parte del percorso, con il nome e l'indirizzo di oggi.
+  const { studenti } = await destinatariSondaggio(db);
+  const st = await invia(db, resend, "auto_sondaggio_promemoria_studenti", "Studenti", studenti.filter((d) => link.has(d.rif)),
+    E.sondaggioSubject(true),
+    (d) => E.sondaggioHtml({ nome: d.nome, url: link.get(d.rif)!, promemoria: true }));
+
+  const risposti = inviti.filter((i) => i.risposto).length;
+  const righe = [st.testo, `Risposte arrivate finora: ${risposti} su ${inviti.length} inviti.`];
+  if (!st.ok) return { fatto: false, dettagli: righe };
+  const cosa = "Promemoria del sondaggio «Che cosa vorresti da noi?»";
+  const sf = await invia(db, resend, "auto_sondaggio_promemoria_staff", "Staff", STAFF, E.staffRiepilogoSubject(cosa),
+    () => E.staffRiepilogoHtml(cosa, [...righe, `Il sondaggio chiude ${SONDAGGIO_CHIUDE_LABEL}.`], "Sondaggio"));
+  return { fatto: sf.ok, dettagli: righe };
+}
+
 /* ── L'attestato di partecipazione ────────────────────────────────────── */
 
 /** Quante lezioni mancano per completare il percorso: le comuni, piu l'indirizzo se manca. */
@@ -1501,6 +1626,8 @@ const ESEGUI: Record<IdPasso, (db: Db, resend: Invio, adesso: Date) => Promise<R
   questionario_riapertura: passoQuestionarioRiapertura,
   giudici_ultimo_giorno: passoGiudiciUltimoGiorno,
   copertura: passoCopertura,
+  sondaggio: passoSondaggio,
+  sondaggio_promemoria: passoSondaggioPromemoria,
   attestati: passoAttestati,
 };
 

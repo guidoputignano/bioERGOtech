@@ -623,6 +623,48 @@ export function questionarioRiaperturaHtml(i: { nome: string; url: string; docen
       ${firma}`);
 }
 
+/* ── 7 e 9 dicembre: il sondaggio "Che cosa vorresti da noi?" ───────── */
+
+/**
+ * L'invito al sondaggio e il promemoria, agli studenti (tu). Il link e
+ * personale e le risposte sono con il nome: chi lo inoltra fa rispondere un
+ * altro al suo posto, e il sondaggio si compila una volta sola. I testi
+ * sono quelli decisi dalla Fondazione: non si cambiano qui senza chiedere.
+ */
+export const sondaggioSubject = (promemoria: boolean) =>
+  promemoria
+    ? "Oggi alle 20 chiude: che cosa vorresti da noi?"
+    : "Che cosa vorresti da noi? 3 minuti, entro mercoledì";
+
+const grazieFondazione = p("Grazie!<br />Fondazione bioERGOtech", "0 0 8px");
+
+export function sondaggioHtml(i: { nome: string; url: string; promemoria: boolean }): string {
+  if (i.promemoria) {
+    return cornice(`
+      ${titolo(saluto(i.nome, true))}
+      ${p("oggi alle 20 chiude il sondaggio su che cosa vorresti da noi dopo il percorso. Bastano 3 minuti, anche da telefono.")}
+      ${bottone(i.url, "Rispondi")}
+      ${grazieFondazione}`);
+  }
+  return cornice(`
+      ${titolo(saluto(i.nome, true))}
+      ${p("ti chiediamo 3 minuti, entro <strong>mercoledì 9 dicembre alle 20</strong>, per dirci che cosa vorresti da noi dopo il percorso «Vivere più a lungo».")}
+      ${bottone(i.url, "Rispondi")}
+      ${p("Il percorso non finisce con la premiazione: vorremmo creare nuove opportunità per chi ha partecipato, e le tue risposte ci dicono che cosa costruire per primo e a chi proporlo. Ti chiediamo anche che cosa ti piacerebbe ricevere se vincessi un premio. Il primo premio previsto dal bando resta valido, e le risposte non hanno alcun effetto sulla valutazione dei progetti.")}
+      ${p("Il link è personale: per favore non inoltrarlo.")}
+      ${grazieFondazione}`);
+}
+
+/** L'avviso per conoscenza ai docenti referenti, nello stesso passo dell'invito (Lei). */
+export const sondaggioReferentiSubject = () => "Un sondaggio per i Suoi studenti, entro mercoledì";
+
+export function sondaggioReferentiHtml(): string {
+  return cornice(`
+      ${titolo("Gentile Professoressa, Gentile Professore,")}
+      ${p("oggi abbiamo inviato ai Suoi studenti iscritti al percorso «Vivere più a lungo» un breve sondaggio, ognuno con il suo link personale, per capire quali opportunità costruire dopo l'evento e che cosa vorrebbero ricevere come premio. Le risposte non hanno alcun effetto sulla valutazione dei progetti. Si risponde entro mercoledì 9 dicembre alle 20. Se ne ha l'occasione, Le saremmo grati se potesse ricordarlo ai ragazzi.")}
+      ${p("Cordiali saluti,<br />Fondazione bioERGOtech", "0 0 8px")}`);
+}
+
 /* ── L'attestato di partecipazione: annuncio e rilascio ─────────────── */
 
 const ORE = `${ORE_ATTESTATO}\u00a0ore`;

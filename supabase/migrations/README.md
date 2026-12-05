@@ -86,3 +86,21 @@ where tgrelid = 'public.profiles'::regclass
 
 The behaviour can only be checked from the browser with the anon key, signed in
 as an ordinary user: the update raises no error, and the level stays put.
+
+## Licei survey: answers that outlive the course data
+
+`20261231900000_licei_sondaggio.sql` adds `licei_sondaggio`, the named survey
+"Che cosa vorresti da noi?". Unlike the anonymous end-of-course questionnaire,
+each answer is tied to a student. Two things differ from the other licei
+tables:
+
+- **It survives the course closure.** The foreign key to `licei_iscrizioni` is
+  `on delete set null`, and the row keeps a snapshot of name, email, school,
+  class and team taken when the student answers. The closure command does not
+  list this table, on purpose: the page's privacy notice promises to keep the
+  answers until 30 June 2027 and then only the totals. The delete statement for
+  that date is at the bottom of the migration, commented out.
+- **Names are hidden from staff until the podium.** The admin API returns only
+  per-question counts until `licei_config.sondaggio_nomi_visibili` is `true`.
+  That rule is enforced in `lib/eventi/licei-sondaggio.ts`, not by RLS: the
+  routes use the service role.

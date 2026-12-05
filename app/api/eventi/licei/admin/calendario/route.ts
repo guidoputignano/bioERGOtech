@@ -20,6 +20,7 @@ import {
 } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
 import { SITE_URL } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { QUESTIONARIO_PATH } from "@/app/eventi/vivere-piu-a-lungo/licei/questionario/domande";
+import { SONDAGGIO_PATH } from "@/app/eventi/vivere-piu-a-lungo/licei/sondaggio/regole";
 
 /**
  * Il calendario automatico della Commissione, per lo staff.
@@ -41,6 +42,7 @@ export const maxDuration = 300;
 
 const ANTEPRIMA_STUDENTI = `${SITE_URL}${QUESTIONARIO_PATH}?anteprima=studente`;
 const ANTEPRIMA_DOCENTI = `${SITE_URL}${QUESTIONARIO_PATH}?anteprima=docente`;
+const ANTEPRIMA_SONDAGGIO = `${SITE_URL}${SONDAGGIO_PATH}?anteprima=progetto`;
 
 /** Le email in anteprima, con dati di esempio. */
 const ANTEPRIME: Record<string, { subject: string | (() => string); html: () => string }> = {
@@ -136,6 +138,18 @@ const ANTEPRIME: Record<string, { subject: string | (() => string); html: () => 
   },
   giudice_nuovi: { subject: E.giudiceNuoviSubject(), html: () => E.giudiceNuoviHtml({ nome: "Mario Bianchi", n: 3, entro: E.ENTRO_RISERVA }) },
   giudice_ultimo: { subject: E.giudiceUltimoGiornoSubject(), html: () => E.giudiceUltimoGiornoHtml({ nome: "Mario Bianchi", mancano: 4, assegnati: 20 }) },
+  sondaggio_studenti: {
+    subject: E.sondaggioSubject(false),
+    html: () => E.sondaggioHtml({ nome: "Giulia", url: ANTEPRIMA_SONDAGGIO, promemoria: false }),
+  },
+  sondaggio_referenti: {
+    subject: E.sondaggioReferentiSubject(),
+    html: () => E.sondaggioReferentiHtml(),
+  },
+  sondaggio_promemoria_studenti: {
+    subject: E.sondaggioSubject(true),
+    html: () => E.sondaggioHtml({ nome: "Giulia", url: ANTEPRIMA_SONDAGGIO, promemoria: true }),
+  },
   // Il link della prova porta all'anteprima dello staff, non a un attestato vero.
   attestato_pronto_studenti: {
     subject: E.attestatoProntoStudenteSubject(),
