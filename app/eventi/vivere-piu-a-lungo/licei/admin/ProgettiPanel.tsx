@@ -337,7 +337,8 @@ export function ProgettiPanel() {
       if (base.includes(id)) return base.filter((x) => x !== id);
       return base.length >= FASCICOLO_MAX ? base : [...base, id];
     });
-  const linkFascicolo = `${LICEI_PATH}/admin/fascicolo?p=${fascicolo.join(",")}`;
+  // Gli id in ordine alfabetico: l'indirizzo, che il browser puo stampare a piè di pagina, non ripete la classifica.
+  const linkFascicolo = `${LICEI_PATH}/admin/fascicolo?p=${[...fascicolo].sort().join(",")}`;
 
   if (loading && !dati) return <p className="text-gray-600">Caricamento…</p>;
 

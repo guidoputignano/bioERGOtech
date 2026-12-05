@@ -46,3 +46,41 @@ test("contatti tolti, cifre del progetto lasciate", () => {
   assert.ok(t.includes("12.500 euro"));
   assert.equal(oscuraContatti(null), "");
 });
+
+test("telefoni scritti in altri modi, cifre grandi lasciate", () => {
+  for (const tel of ["333/1234567", "099/4567890", "347.123.45.67", "347 12 34 567", "335 123456", "+39.333.123.4567"]) {
+    assert.ok(oscuraContatti(`chiamate il ${tel}`).includes("[numero tolto]"), tel);
+  }
+  for (const cifra of [
+    "300000000 persone",
+    "3500000000 utenti",
+    "+10.000.000 di anziani",
+    "+125.000.000 di euro",
+    "8.000.000.000 persone",
+    "1 000 000 000",
+    "05/11/2026",
+    "ISBN 978-88-08-12345-6",
+  ]) {
+    assert.equal(oscuraContatti(cifra), cifra);
+  }
+});
+
+test("link senza www, siti delle scuole, profili attaccati alla punteggiatura", () => {
+  for (const s of [
+    "youtu.be/AbC123",
+    "forms.gle/XyZ",
+    "linktr.ee/squadra",
+    "il sito del liceo: liceoarchita.edu.it",
+    "Instagram:@vivipiu_ta",
+    "(TikTok/@squadra)",
+    "Instagram: lasquadra_vivi",
+  ]) {
+    const t = oscuraContatti(s);
+    assert.ok(/\[(link|profilo) tolto\]/.test(t), s);
+    assert.ok(!/AbC123|XyZ|linktr|liceoarchita|vivipiu|@squadra|lasquadra/.test(t), s);
+  }
+  assert.equal(oscuraContatti("Visitate www.esempio.it. Grazie."), "Visitate [link tolto]. Grazie.");
+  for (const s of ["fonte istat.it", "Socket.io", "Facebook: 350 milioni di utenti", "YouTube: tutorial.", "Instagram: molti anziani"]) {
+    assert.equal(oscuraContatti(s), s);
+  }
+});

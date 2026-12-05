@@ -63,8 +63,9 @@ export function FascicoloDocumento({
               <p className="text-sm text-gray-700" style={{ lineHeight: 1.7, margin: 0 }}>
                 <strong>Solo per te, non si stampa.</strong> Il fascicolo contiene {progetti.length}{" "}
                 {progetti.length === 1 ? "progetto" : "progetti"}, in ordine casuale e senza nomi di studenti, squadre e
-                scuole. Link, email e numeri di telefono sono già stati tolti dai testi, ma i testi li hanno scritti i
-                ragazzi: prima di mandarlo scorrilo, e se trovi un nome di persona o della scuola togli quel progetto dal
+                scuole. Dai testi si tolgono in automatico link, email, numeri di telefono e profili social, ma i testi li
+                hanno scritti i ragazzi e non tutto si riconosce in automatico: prima di mandarlo scorrilo, e se trovi un
+                nome di persona o della scuola, un profilo social o l&apos;indirizzo di un sito, togli quel progetto dal
                 fascicolo. Per sapere quale progetto è quale, confronta i titoli con la classifica del pannello.
                 {mancanti > 0 && (
                   <>
