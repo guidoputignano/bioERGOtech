@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { utenteCorrente } from "@/lib/eventi/bando-server";
 import {
+  consegnaTardivaDi,
+  consegnaTardivaPer,
   leggiConfigLicei,
   requireStudente,
   verificaSquadreAperte,
@@ -13,6 +15,7 @@ import {
 } from "@/lib/eventi/licei-squadre";
 import {
   SCADENZA_CONSEGNA_LABEL,
+  SCADENZA_CONSEGNA_TARDIVA_LABEL,
   SQUADRA_MAX,
   consegnaScaduta,
   consegneAperte,
@@ -26,14 +29,23 @@ import { progettoPerPartecipanti } from "@/lib/eventi/licei-squadre";
  * Lo stato dell'attestato per la scheda «Il tuo attestato». Se qualcosa non
  * si legge la scheda semplicemente non compare: l'area resta usabile.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function statoAttestatoStudente(client: any, iscrizioneId: string) {
+async function statoAttestatoStudente(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  client: any,
+  iscrizioneId: string,
+  tardiva: { elencata: boolean; aperta: boolean },
+) {
   try {
     const r = await attestatoDi(client, iscrizioneId);
     if (!r) return null;
     const aperto = attestatoAperto();
     return {
       ...r.stato,
+      // Scuola con la consegna tardiva: finche la finestra e aperta il
+      // progetto si puo ancora consegnare; dopo, il termine e il suo. I due
+      // campi viaggiano solo per quella scuola.
+      ...(tardiva.aperta && !r.stato.progetto_ok ? { consegna_entro: SCADENZA_CONSEGNA_TARDIVA_LABEL } : {}),
+      ...(tardiva.elencata ? { termine_consegna: "il 10 dicembre" } : {}),
       // L'esito resta allo staff fino all'annuncio (FINALISTI_VISIBILI_DAL).
       finalista: finalistiVisibili() && r.stato.finalista,
       aperto,
@@ -93,18 +105,27 @@ export async function GET() {
   }
   const { client, ctx } = guard;
 
-  const [config, attestato] = await Promise.all([leggiConfigLicei(), statoAttestatoStudente(client, ctx.iscrizione.id)]);
+  const tardiva = await consegnaTardivaDi(client, ctx.iscrizione.adesione_id);
+  const [config, attestato] = await Promise.all([
+    leggiConfigLicei(),
+    statoAttestatoStudente(client, ctx.iscrizione.id, tardiva),
+  ]);
   const base = {
     attestato,
     iscrizione: ctx.iscrizione,
     istituto: ctx.istituto,
+    // La scuola con la consegna tardiva vede squadre e consegna aperte fino
+    // al 10 dicembre, come una fase normale: nessuna scritta in piu. Anche
+    // dopo, il termine che legge e il suo. `consegna_tardiva` viaggia solo
+    // per quella scuola: alle altre la risposta non cambia.
     fasi: {
-      squadre: config.stato_squadre,
+      squadre: tardiva.aperta ? "aperte" : config.stato_squadre,
       // Aperte solo se l'interruttore e aperto e il termine non e passato:
       // dopo il 25 novembre il modulo si chiude da solo.
-      consegne: consegneAperte(config.stato_consegne) ? "aperte" : "chiuse",
-      scadenza_consegna: SCADENZA_CONSEGNA_LABEL,
-      consegna_scaduta: consegnaScaduta(),
+      consegne: tardiva.aperta || consegneAperte(config.stato_consegne) ? "aperte" : "chiuse",
+      scadenza_consegna: tardiva.elencata ? SCADENZA_CONSEGNA_TARDIVA_LABEL : SCADENZA_CONSEGNA_LABEL,
+      consegna_scaduta: tardiva.elencata ? !tardiva.aperta : consegnaScaduta(),
+      ...(tardiva.elencata ? { consegna_tardiva: true } : {}),
     },
   };
 
@@ -125,7 +146,10 @@ export async function POST(request: Request) {
   const { client, ctx } = guard;
 
   const utente = await utenteCorrente();
-  const cancello = await verificaSquadreAperte(utente.staff);
+  const cancello = await verificaSquadreAperte(utente.staff, {
+    tardiva: await consegnaTardivaPer(client, ctx.iscrizione.adesione_id),
+    licei: true,
+  });
   if (!cancello.ok) return NextResponse.json({ error: cancello.errore }, { status: 403 });
 
   if (ctx.iscrizione.squadra_id) {
@@ -205,7 +229,10 @@ export async function PATCH(request: Request) {
   const { client, ctx } = guard;
 
   const utente = await utenteCorrente();
-  const cancello = await verificaSquadreAperte(utente.staff);
+  const cancello = await verificaSquadreAperte(utente.staff, {
+    tardiva: await consegnaTardivaPer(client, ctx.iscrizione.adesione_id),
+    licei: true,
+  });
   if (!cancello.ok) return NextResponse.json({ error: cancello.errore }, { status: 403 });
 
   const body = (await request.json()) as {

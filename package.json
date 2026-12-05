@@ -6,7 +6,7 @@
     "start": "next start",
     "lint": "eslint .",
     "test:research": "node --test tests/research-campaign.test.mjs",
-    "test:licei": "node --test tests/licei-normalizza.test.mjs"
+    "test:licei": "node --test tests/licei-normalizza.test.mjs tests/licei-fascicolo.test.mjs tests/licei-sondaggio.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",

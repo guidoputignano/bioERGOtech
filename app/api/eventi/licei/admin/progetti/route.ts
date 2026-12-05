@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
-import { LICEI } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { LICEI, consegnaFuoriConcorso } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { arrotonda2, normalizzaClassifica, schedeInClassifica } from "@/lib/eventi/licei-classifica";
 import { PRUDENZA_NORMALIZZAZIONE } from "@/lib/eventi/licei-normalizza";
 
@@ -51,14 +51,22 @@ export async function GET() {
   // riapre una scheda in mezzo, i conteggi non coincidono e il confronto
   // "entrerebbero / uscirebbero" sarebbe falso. Si controlla, si rilegge
   // una volta, e se ancora non torna si dice di ricaricare.
-  let righe = (classifica ?? []) as Record<string, unknown>[];
+  //
+  // I progetti consegnati dopo il termine del concorso (consegna tardiva)
+  // escono dalla classifica e vanno in un elenco a parte: niente posizione,
+  // niente normalizzato, niente finalisti.
+  const inConcorso = (rs: Record<string, unknown>[]) =>
+    rs.filter((r) => !consegnaFuoriConcorso(r.consegnato_at as string | null));
+  const tutte = (classifica ?? []) as Record<string, unknown>[];
+  const fuoriConcorso = tutte.filter((r) => consegnaFuoriConcorso(r.consegnato_at as string | null));
+  let righe = inConcorso(tutte);
   let esito: ReturnType<typeof normalizzaClassifica> | null = null;
   let erroreSchede: string | null = null;
   for (let tentativo = 0; tentativo < 2; tentativo++) {
     if (tentativo > 0) {
       const riletta = await client.rpc("licei_classifica");
       if (riletta.error) break;
-      righe = (riletta.data ?? []) as Record<string, unknown>[];
+      righe = inConcorso((riletta.data ?? []) as Record<string, unknown>[]);
     }
     const letto = await schedeInClassifica(
       client,
@@ -114,6 +122,15 @@ export async function GET() {
         }
       : null,
     normalizzazione_errore: erroreSchede,
+    fuori_concorso: fuoriConcorso.map((r) => ({
+      progetto_id: r.progetto_id,
+      titolo: r.titolo,
+      squadra_nome: r.squadra_nome,
+      istituto: r.istituto,
+      componenti: r.componenti,
+      ambito: r.ambito,
+      consegnato_at: r.consegnato_at,
+    })),
     stats: (stats ?? [])[0] ?? null,
     squadre: squadre ?? [],
     votanti,
@@ -160,6 +177,21 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Nessuna modifica richiesta." }, { status: 400 });
   }
 
+  // Un progetto fuori concorso non diventa finalista e non prende posizioni.
+  if (patch.finalista === true || (patch.posizione !== undefined && patch.posizione !== null)) {
+    const { data: corrente } = await client
+      .from("licei_progetti")
+      .select("consegnato_at")
+      .eq("id", body.id)
+      .maybeSingle();
+    if (corrente && consegnaFuoriConcorso(corrente.consegnato_at)) {
+      return NextResponse.json(
+        { error: "Questo progetto è stato consegnato dopo il termine del concorso: non può essere finalista." },
+        { status: 409 },
+      );
+    }
+  }
+
   const { data, error } = await client
     .from("licei_progetti")
     .update(patch)
@@ -202,7 +234,9 @@ export async function POST(request: Request) {
   const { data: classifica, error } = await client.rpc("licei_classifica");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const righe = (classifica ?? []) as { progetto_id: string; schede: number }[];
+  const righe = ((classifica ?? []) as { progetto_id: string; schede: number; consegnato_at: string | null }[]).filter(
+    (r) => !consegnaFuoriConcorso(r.consegnato_at),
+  );
 
   // Un progetto che nessuno ha valutato non e ultimo, e non classificato. Se
   // finisse fra i primi dieci solo perche la classifica e corta, salirebbe

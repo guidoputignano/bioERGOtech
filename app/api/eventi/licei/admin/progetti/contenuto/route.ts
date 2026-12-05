@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
 import { erroreSchemaMancante } from "@/lib/eventi/licei-server";
 import { arrotonda2, normalizzaClassifica, schedeInClassifica } from "@/lib/eventi/licei-classifica";
-import { CRITERI_LICEI, ruoloCommissioneLabel } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { CRITERI_LICEI, consegnaFuoriConcorso, ruoloCommissioneLabel } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 
 /**
  * Un progetto consegnato letto dallo staff, per scegliere i finalisti:
@@ -48,16 +48,21 @@ export async function GET(request: Request) {
         .eq("progetto_id", id)
         .eq("chiusa", true)
         .order("totale", { ascending: false }),
-      client.from("licei_progetti").select("id").eq("stato", "consegnato"),
+      client.from("licei_progetti").select("id, consegnato_at").eq("stato", "consegnato"),
     ]);
   if (erroreValutazioni) return NextResponse.json({ error: erroreValutazioni.message }, { status: 500 });
 
-  // Il metro di ogni giudice si stima su tutte le schede in classifica.
+  // Il metro di ogni giudice si stima su tutte le schede in classifica: dei
+  // soli progetti in concorso, come nella classifica del pannello.
   let scostamenti: Map<string, { schede: number; scostamento: number }> | null = null;
   if (!erroreConsegnati) {
     const { schede, error } = await schedeInClassifica(
       client,
-      new Set(((consegnati ?? []) as { id: string }[]).map((p) => p.id)),
+      new Set(
+        ((consegnati ?? []) as { id: string; consegnato_at: string | null }[])
+          .filter((p) => !consegnaFuoriConcorso(p.consegnato_at))
+          .map((p) => p.id),
+      ),
     );
     if (!error) scostamenti = normalizzaClassifica(schede).giudici;
   }
@@ -83,5 +88,10 @@ export async function GET(request: Request) {
     };
   });
 
-  return NextResponse.json({ progetto: letto.data, schede, normalizzazione: scostamenti !== null });
+  return NextResponse.json({
+    progetto: letto.data,
+    schede,
+    normalizzazione: scostamenti !== null,
+    fuori_concorso: consegnaFuoriConcorso((letto.data as { consegnato_at?: string | null }).consegnato_at),
+  });
 }

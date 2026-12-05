@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
-import { CRITERI_LICEI, premioPerPosizione } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { CRITERI_LICEI, consegnaFuoriConcorso, premioPerPosizione } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 
 function csvCell(value: unknown): string {
   const s = value == null ? "" : String(value);
@@ -24,8 +24,11 @@ export async function GET(request: Request) {
 
   const dettaglio = new URL(request.url).searchParams.get("schede") === "1";
 
-  const { data: classifica, error } = await client.rpc("licei_classifica");
+  const { data: tutta, error } = await client.rpc("licei_classifica");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // Solo i progetti in concorso: quelli consegnati dopo il termine non hanno posizione.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const classifica = ((tutta ?? []) as any[]).filter((r) => !consegnaFuoriConcorso(r.consegnato_at));
 
   const righe: string[] = [];
 

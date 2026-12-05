@@ -874,6 +874,53 @@ export const chiusuraBloccata = (adesso: Date = new Date()): boolean =>
 
 export const SCADENZA_CONSEGNA_LABEL = "mercoledì 25 novembre 2026, ore 23:59";
 
+/**
+ * La consegna tardiva: solo per le scuole che lo staff indica in
+ * licei_config (CHIAVE_CONSEGNA_TARDIVA, id delle adesioni separati da
+ * virgola), squadre e consegna restano aperte fino a qui. Deciso dalla
+ * Fondazione il 4 dicembre 2026 per una scuola che non era riuscita a
+ * consegnare: niente annunci, per gli studenti e una consegna come le altre.
+ *
+ * Un progetto consegnato nella finestra tardiva e fuori concorso: niente
+ * giudici, niente classifica, niente finalisti (consegnaFuoriConcorso). Conta
+ * per l'attestato, che pero non dice "valutato dalla Commissione".
+ */
+export const SCADENZA_CONSEGNA_TARDIVA = "2026-12-10T23:59:59+01:00";
+export const SCADENZA_CONSEGNA_TARDIVA_LABEL = "giovedì 10 dicembre 2026, ore 23:59";
+export const CHIAVE_CONSEGNA_TARDIVA = "consegna_tardiva_adesioni";
+
+/** La finestra tardiva e aperta adesso (per le scuole indicate)? */
+export const finestraTardivaAperta = (adesso: number = Date.now()): boolean =>
+  !ARCHIVE_MODE && adesso <= Date.parse(SCADENZA_CONSEGNA_TARDIVA);
+
+/**
+ * Da quando una consegna e fuori concorso: dall'apertura della finestra
+ * tardiva, non dal 25 novembre alle 23:59:59 al secondo. Il cancello legge
+ * l'ora prima di salvare, e una consegna partita all'ultimo istante del 25
+ * puo finire scritta qualche millisecondo dopo: era in tempo e resta in
+ * concorso. Fra il 26 novembre e il 3 dicembre poteva consegnare solo lo
+ * staff, e quelle consegne sono gia passate per lo smistamento: restano come
+ * sono. Dal 4 dicembre consegna solo la scuola con la finestra tardiva.
+ * Lo stesso confine sta nella policy dei giudici (migrazione 20261231800000).
+ */
+export const FUORI_CONCORSO_DAL = "2026-12-04T00:00:00+01:00";
+
+/** Un progetto consegnato nella finestra tardiva: fuori concorso. */
+export const consegnaFuoriConcorso = (consegnatoAt: string | null | undefined): boolean => {
+  if (!consegnatoAt) return false;
+  const t = Date.parse(consegnatoAt);
+  return Number.isFinite(t) && t >= Date.parse(FUORI_CONCORSO_DAL);
+};
+
+/** Gli id delle adesioni con la consegna tardiva, dal valore della chiave. */
+export const adesioniConsegnaTardiva = (valore: string | null | undefined): Set<string> =>
+  new Set(
+    String(valore ?? "")
+      .split(/[\s,;]+/)
+      .map((x) => x.trim().toLowerCase())
+      .filter(Boolean),
+  );
+
 /* ── Avviso ai docenti: squadre fino a 6, e se qualcosa non va ──────── */
 
 /**
@@ -1043,6 +1090,9 @@ export const CAMPI_PROGETTO = [
     label: "Aspetti etici",
     aiuto:
       "Che cosa potrebbe andare storto, chi potrebbe essere danneggiato, come lo terreste sotto controllo. Vale 15 punti su 100: non è una formalità.",
+    /** Per la scuola con la consegna tardiva, che non va ai giudici: senza i punti. */
+    aiutoTardiva:
+      "Che cosa potrebbe andare storto, chi potrebbe essere danneggiato, come lo terreste sotto controllo. Non è una formalità.",
     max: 800,
     criterio: "Aspetti etici",
   },
@@ -1077,6 +1127,10 @@ export const NOTA_MATERIALI =
  */
 export const NOTA_DATI_PROGETTO =
   "Nei testi del progetto non inserite informazioni sulla salute o altri dati personali vostri o di persone reali, nemmeno come esempio: la Commissione e il docente referente leggono quello che scrivete. Descrivete il problema in modo generale o con casi inventati.";
+
+/** Lo stesso avviso per la scuola con la consegna tardiva, che non va alla Commissione. */
+export const NOTA_DATI_PROGETTO_TARDIVA =
+  "Nei testi del progetto non inserite informazioni sulla salute o altri dati personali vostri o di persone reali, nemmeno come esempio: la Fondazione e il docente referente leggono quello che scrivete. Descrivete il problema in modo generale o con casi inventati.";
 
 export const NOTA_CONSEGNA =
   "Una volta consegnato, il progetto non è più modificabile. Fino ad allora resta una bozza che potete salvare e riprendere quando volete, e che nessuno all'infuori della vostra squadra può leggere.";

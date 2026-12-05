@@ -88,6 +88,7 @@ trascrizione, resta possibile: basta che lo staff tenga gli account.
 | Linee guida per i mentor | `app/eventi/vivere-piu-a-lungo/linee-guida-mentor/` |
 | Talk con gli esperti | `app/eventi/vivere-piu-a-lungo/talk/` (README nella cartella): scheda nell'area dello studente e del docente, riga nella pagina pubblica, scheda nel pannello staff; migrazione `20261216000000_talk_iscrizioni.sql`, da applicare a mano |
 | Questionario di fine percorso | `questionario/domande.ts` (domande, date, validazione: le stesse per pagina, rotta e pannello), `questionario/page.tsx` e `QuestionarioForm.tsx` (la pagina del link personale, `?anteprima=studente|docente` per lo staff), `lib/eventi/licei-questionario.ts` (link firmato, salvataggio, numeri), rotte `app/api/eventi/licei/questionario` e `app/api/eventi/licei/admin/questionari` (+ `/export`), scheda `admin/QuestionariPanel.tsx`; invii nei passi `questionario` e `questionario_promemoria` del calendario. Vedi "Questionario di fine percorso" |
+| Sondaggio "Che cosa vorresti da noi?" | `sondaggio/regole.ts` (domande, date, ordine delle opzioni, validazione, totali: senza dipendenze, provate da `tests/licei-sondaggio.test.mjs`), `sondaggio/page.tsx` e `SondaggioForm.tsx` (la pagina del link personale, `?anteprima=progetto|1` per lo staff), `lib/eventi/licei-sondaggio.ts` (link firmato, contesto dello studente, salvataggio, dati del pannello con la riservatezza), rotte `app/api/eventi/licei/sondaggio` e `app/api/eventi/licei/admin/sondaggio` (+ `/export`), scheda `admin/SondaggioPanel.tsx`; invii nei passi `sondaggio` e `sondaggio_promemoria` del calendario. Vedi "Sondaggio: che cosa vorresti da noi?" |
 | Migrazioni | `supabase/migrations/20261204000000_create_licei_adesioni.sql`, `20261205000000_create_licei_iscrizioni.sql`, `20261206000000_create_licei_squadre_progetti.sql`, `20261208000000_licei_visibilita_iscrizioni.sql`, `20261209000000_licei_accesso_coerente.sql`, `20261215000000_licei_docenti_accettazioni_riflessioni.sql` (da applicare a mano, vedi sotto) |
 
 ## Migrazione da applicare a mano: 20261215000000
@@ -1219,6 +1220,8 @@ Italia) esegue i passi di `PASSI_AUTOMATICI`, ognuno una volta sola:
 | mercoledi 2 dicembre | promemoria del questionario a chi non ha risposto (almeno 20 ore dopo l'invito) |
 | giovedi 3 dicembre | ultimo giorno per i giudici |
 | venerdi 4 dicembre | i progetti con meno di due schede chiuse alla riserva; allo staff l'8°-13° posto da rivedere |
+| sabato 5 dicembre (o domenica 6) | sondaggio "Che cosa vorresti da noi?" agli studenti confermati, ognuno con il suo link; ai docenti referenti un avviso per conoscenza; allo staff i numeri |
+| mercoledi 9 dicembre | promemoria del sondaggio agli studenti che non hanno risposto (fino alle 19; chiude alle 20) |
 | venerdi 11 dicembre | rilascio degli attestati: a chi ha i requisiti il link personale al PDF, ai docenti l'avviso |
 
 **Altri progetti a chi ha finito.** Fino al 2 dicembre ogni giro del cron
@@ -1359,6 +1362,54 @@ stata allungata di due giorni: sabato 5 dicembre alle 23:59. Regola per le
 funzioni nuove:
 nessun UPDATE o DELETE senza `WHERE`, nemmeno dentro una `WITH`.
 
+## Sondaggio: che cosa vorresti da noi?
+
+Un sondaggio breve e facoltativo agli studenti confermati (gli stessi del
+questionario, solo studenti): che cosa vorrebbero dalla Fondazione dopo il
+percorso e che cosa vorrebbero ricevere se vincessero un premio. Parte
+sabato 5 dicembre sera con «Esegui ora» dal pannello, oppure da solo al giro
+delle 8 di domenica 6 (passo `sondaggio`, finestra fino a martedi 8 alle
+23:59), con l'avviso per conoscenza ai docenti referenti; il promemoria
+mercoledi 9 alle 8 (`sondaggio_promemoria`, fino alle 19) a chi non ha
+risposto, se l'invito agli studenti e partito (conta la chiave
+`auto_sondaggio_studenti`: un avviso ai referenti o un riepilogo allo staff
+non riuscito non lo blocca). Si risponde fino a mercoledi 9 dicembre alle 20, ora di Roma
+(`SONDAGGIO_CHIUDE`): lo decidono la pagina e la rotta con l'orologio del
+server.
+
+**Non e anonimo.** A differenza del questionario, la risposta e legata
+all'iscrizione: `licei_sondaggio` ha una riga per invito (id casuale,
+firmato nel link come per il questionario, con una chiave sua) e, quando lo
+studente risponde, le risposte con una fotografia di nome, email, istituto,
+classe e squadra. Una risposta per studente, una volta sola (la pagina lo
+dice): la riga si aggiorna solo se non ha ancora risposte.
+
+**Le domande.** Tutte facoltative, ma non si invia un sondaggio vuoto. La
+sezione "Il tuo progetto" compare solo se la squadra ha un progetto
+consegnato, e lo dice il database. Le opzioni della 3 e della 5 sono in
+ordine casuale, stabile per lo studente (il seme e l'id dell'invito), con
+"Altro" in fondo e un campo di 200 caratteri; la 4 e la 6 ripropongono
+quegli elenchi senza l'opzione gia scelta (la 6 con "Nient'altro mi
+interessa" subito prima di "Altro", che resta in fondo). Nella 7 "Per me e uguale" sta da solo.
+
+**Riservatezza fino al podio.** Finche in `licei_config` la chiave
+`sondaggio_nomi_visibili` non vale `true`, la rotta dello staff restituisce
+solo i totali per domanda: nessuna riga per studente o per squadra, nessun
+testo libero, e le colonne personali non si leggono nemmeno dal database
+(`datiPannelloSondaggio`). Il CSV risponde 403. La chiave la scrive il
+pulsante della scheda "Sondaggio", con la conferma "Solo dopo il verbale del
+podio"; da li si puo anche rispegnere.
+
+**La conservazione.** La chiave esterna verso l'iscrizione e `on delete set
+null`: con la chiusura del percorso la risposta resta, con la sua
+fotografia, fino al 30 giugno 2027 come dice l'informativa della pagina; la
+chiusura non tocca `licei_sondaggio`. Dopo quella data si salvano i totali e
+si cancellano le righe a mano (la query e in fondo alla migrazione).
+
+Serve la migrazione `20261231900000_licei_sondaggio.sql`: senza, il passo
+non parte e lo dice, la pagina risponde "non riusciamo ad aprire il
+sondaggio" e il pannello indica la migrazione.
+
 ## Attestato di partecipazione
 
 Un attestato di 80 ore (`ORE_ATTESTATO`) in PDF, A4 orizzontale, a chi ha i
@@ -1397,6 +1448,44 @@ chiede di scaricarli per tempo. L'elenco CSV della scheda «Attestati» serve
 alle verifiche durante il percorso e non va conservato dopo la
 cancellazione: l'informativa promette che i dati del corso si cancellano
 entro un mese dalla conclusione.
+
+## Consegna tardiva, solo per le scuole indicate
+
+Deciso dalla Fondazione il 4 dicembre 2026 per una scuola che non era
+riuscita a consegnare. Senza annunci: per quella scuola squadre e consegna
+restano aperte fino a giovedi 10 dicembre alle 23:59
+(`SCADENZA_CONSEGNA_TARDIVA`), come una fase normale, con il suo termine.
+Per tutte le altre scuole non cambia niente.
+
+- Prima di tutto la migrazione `20261231800000_licei_consegna_tardiva_riservata`:
+  rende la chiave illeggibile dal pubblico (`licei_config` per il resto resta
+  pubblica) e toglie ai giudici la lettura diretta dei progetti fuori
+  concorso. VERIFICA.sql la controlla.
+- Quali scuole: la chiave `consegna_tardiva_adesioni` in `licei_config`, con
+  gli id delle adesioni separati da virgola. Si scrive a mano nell'editor
+  SQL, solo dopo la migrazione. `consegnaTardivaDi` la legge con il client di
+  servizio e dice due cose: `elencata` (la scuola e nell'elenco) e `aperta`
+  (elencata e la finestra non e chiusa). I cancelli `verificaSquadreAperte`
+  e `verificaConsegneAperte` fanno passare solo `aperta`; i testi usano
+  `elencata`, cosi anche dopo il 10 dicembre quella scuola legge il suo
+  termine e non il 25 novembre. Alle altre scuole la risposta non cambia:
+  `consegna_tardiva` viaggia solo per quella. La chiusura dei dati la
+  cancella insieme alle altre chiavi per istituto.
+- Fuori concorso, senza dirlo: un progetto con `consegnato_at` dal 4
+  dicembre (`FUORI_CONCORSO_DAL`, `consegnaFuoriConcorso`) non va ai giudici
+  (lista dei progetti del calendario, console della Commissione, salvataggio
+  delle schede, lettura diretta dal database), non entra in classifica,
+  normalizzato, esportazione e designazione dei finalisti, e non puo essere
+  spuntato come finalista. Nel pannello dello staff sta in un riquadro a
+  parte, con «Leggi il progetto». Il confine e il 4 dicembre e non il 25
+  novembre alle 23:59:59: una consegna partita all'ultimo istante puo essere
+  scritta qualche millisecondo dopo il termine, ed era in tempo.
+- Testi: per quella scuola niente "la Commissione leggera" (conferma,
+  avviso sui dati personali, scheda del progetto consegnato, email di
+  ricevuta a squadra e referente, messaggio a consegne chiuse); i temi non si
+  chiedono, perche servono solo ad affidare il progetto ai giudici.
+- Attestato: il progetto conta. Il PDF dice "realizzato e consegnato
+  nell'ambito del percorso" invece di "valutato dalla Commissione".
 
 ## Classifica dello staff: media del bando e normalizzato
 
@@ -1700,8 +1789,11 @@ Fra le tabelle cancellate ci sono anche `licei_questionario_inviti` e
 risposte vanno esportate prima, dalla scheda "Questionari".
 
 **Che cosa resta.** `event_registrations` (i finalisti iscritti all'evento
-seguono la conservazione dell'evento) e `newsletter_subscribers` (consenso a
-parte).
+seguono la conservazione dell'evento), `newsletter_subscribers` (consenso a
+parte) e `licei_sondaggio` (le risposte al sondaggio "Che cosa vorresti da
+noi?", con nome, email, istituto, classe e squadra: si conservano fino al 30
+giugno 2027, poi si cancellano a mano con la query commentata in fondo alla
+migrazione `20261231900000_licei_sondaggio.sql`).
 
 **Il registro.** `dati_cancellati_at` e `dati_cancellati_esito` (JSON con i
 soli conteggi: `licei_config` e leggibile da chiunque, quindi niente email

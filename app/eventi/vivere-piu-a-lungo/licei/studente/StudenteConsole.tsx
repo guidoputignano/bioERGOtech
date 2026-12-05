@@ -27,6 +27,7 @@ import {
   GUIDA_PATH,
   INFORMATIVA_STUDENTI_PATH,
   SCADENZA_CONSEGNA_LABEL,
+  consegnaFuoriConcorso,
   consegnaScaduta,
   AMBITI_PROGETTO,
   CAMPI_PROGETTO,
@@ -35,6 +36,7 @@ import {
   LICEI_PATH,
   NOTA_CONSEGNA,
   NOTA_DATI_PROGETTO,
+  NOTA_DATI_PROGETTO_TARDIVA,
   NOTA_MATERIALI,
   SQUADRA_MAX,
   SQUADRA_MIN,
@@ -171,6 +173,12 @@ export function StudenteConsole({
   const consegnato = progetto?.stato === "consegnato";
   const consegneAperte = dati?.fasi?.consegne === "aperte";
   const squadreAperte = dati?.fasi?.squadre === "aperte";
+  // La scuola con la consegna tardiva: per gli studenti e una fase come le
+  // altre, con il suo termine. Date e scadenze arrivano dal server.
+  const tardiva = dati?.fasi?.consegna_tardiva === true;
+  const scadenzaLabel: string = dati?.fasi?.scadenza_consegna ?? SCADENZA_CONSEGNA_LABEL;
+  const scaduta: boolean =
+    typeof dati?.fasi?.consegna_scaduta === "boolean" ? dati.fasi.consegna_scaduta : consegnaScaduta();
 
   const avanzamento = useMemo(() => completezzaProgetto(bozza), [bozza]);
 
@@ -220,7 +228,9 @@ export function StudenteConsole({
   const consegna = async () => {
     if (
       !confirm(
-        "Consegnate il progetto? Da questo momento non sarà più modificabile, ed è la versione che la Commissione leggerà.",
+        tardiva
+          ? "Consegnate il progetto? Da questo momento non sarà più modificabile."
+          : "Consegnate il progetto? Da questo momento non sarà più modificabile, ed è la versione che la Commissione leggerà.",
       )
     )
       return;
@@ -344,8 +354,9 @@ export function StudenteConsole({
                 lineHeight: 1.6,
               }}
             >
-              La formazione delle squadre non è ancora aperta. Te lo diciamo dentro il corso quando
-              lo sarà, non serve che torni a controllare.
+              {scaduta
+                ? "La formazione delle squadre è chiusa."
+                : "La formazione delle squadre non è ancora aperta. Te lo diciamo dentro il corso quando lo sarà, non serve che torni a controllare."}
             </div>
           )}
 
@@ -554,10 +565,23 @@ export function StudenteConsole({
               </span>
               <h2 className="text-xl font-bold text-gray-800 mt-5 mb-2">Progetto consegnato</h2>
               <p className="text-gray-600" style={{ maxWidth: 520, margin: "0 auto 18px", lineHeight: 1.7 }}>
-                <strong>{progetto.titolo}</strong>. Adesso tocca alla Commissione. I{" "}
-                {LICEI.progettiSulPalco} progetti migliori vengono presentati il{" "}
-                {LICEI.dataLabel.toLowerCase()} al {LICEI.luogo}. Se siete fra quelli vi scriviamo
-                noi, e all&apos;evento vi iscriviamo noi: non dovete fare nient&apos;altro.
+                <strong>{progetto.titolo}</strong>.{" "}
+                {consegnaFuoriConcorso(progetto.consegnato_at) ? (
+                  <>
+                    Vale per l&apos;attestato di partecipazione: se hai completato anche le lezioni del
+                    percorso entro giovedì 10 dicembre, lo scarichi dalla{" "}
+                    <Link href={STUDENTE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+                      tua area
+                    </Link>{" "}
+                    da venerdì 11 dicembre.
+                  </>
+                ) : (
+                  <>
+                    Adesso tocca alla Commissione. I {LICEI.progettiSulPalco} progetti migliori vengono
+                    presentati il {LICEI.dataLabel.toLowerCase()} al {LICEI.luogo}. Se siete fra quelli vi
+                    scriviamo noi, e all&apos;evento vi iscriviamo noi: non dovete fare nient&apos;altro.
+                  </>
+                )}
               </p>
               <div style={{ textAlign: "left", maxWidth: 620, margin: "0 auto" }}>
                 {CAMPI_PROGETTO.map((c) => (
@@ -601,9 +625,9 @@ export function StudenteConsole({
                 </span>
               </div>
               <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, marginBottom: 18 }}>
-                Sotto ogni domanda c&apos;è scritto quale criterio dell&apos;art. 7 alimenta, con i
-                suoi punti. Non è un dettaglio burocratico: è la griglia con cui la Commissione vi
-                leggerà, e sapere quanto pesa ogni risposta vi dice dove spendere il tempo.
+                {tardiva
+                  ? "Sotto ogni domanda c'è scritto quale criterio dell'art. 7 riguarda: usatelo come traccia per scrivere bene ogni parte."
+                  : "Sotto ogni domanda c'è scritto quale criterio dell'art. 7 alimenta, con i suoi punti. Non è un dettaglio burocratico: è la griglia con cui la Commissione vi leggerà, e sapere quanto pesa ogni risposta vi dice dove spendere il tempo."}
               </p>
 
               {!consegneAperte && (
@@ -619,9 +643,11 @@ export function StudenteConsole({
                     marginBottom: 18,
                   }}
                 >
-                  {consegnaScaduta()
-                    ? `Il termine per la consegna era ${SCADENZA_CONSEGNA_LABEL}: il modulo è chiuso e i progetti passano alla valutazione.`
-                    : `Le consegne non sono ancora aperte, quindi il modulo è in sola lettura. Il termine per consegnare sarà ${SCADENZA_CONSEGNA_LABEL}.`}
+                  {scaduta
+                    ? tardiva
+                      ? `Il termine per la consegna era ${scadenzaLabel}: il modulo è chiuso.`
+                      : `Il termine per la consegna era ${scadenzaLabel}: il modulo è chiuso e i progetti passano alla valutazione.`
+                    : `Le consegne non sono ancora aperte, quindi il modulo è in sola lettura. Il termine per consegnare sarà ${scadenzaLabel}.`}
                 </div>
               )}
 
@@ -637,8 +663,8 @@ export function StudenteConsole({
                     marginBottom: 18,
                   }}
                 >
-                  Termine per la consegna: <strong>{SCADENZA_CONSEGNA_LABEL}</strong>. Dopo, il
-                  modulo si chiude da solo: la consegna la fa il capitano.
+                  Termine per la consegna: <strong>{scadenzaLabel}</strong>. Dopo, il modulo si chiude
+                  da solo: la consegna la fa il capitano.
                 </div>
               )}
 
@@ -683,7 +709,7 @@ export function StudenteConsole({
                 {/* I temi compaiono solo se il progetto letto li ha (anche
                     null): prima della migrazione 20261231100000 non ci sono,
                     e la consegna non li chiede. */}
-                {bozza.temi !== undefined && (
+                {bozza.temi !== undefined && !tardiva && (
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 14, color: "var(--text-dark)" }} id="temi-etichetta">
                       Temi (uno o due)
@@ -743,7 +769,7 @@ export function StudenteConsole({
                     margin: 0,
                   }}
                 >
-                  {NOTA_DATI_PROGETTO}
+                  {tardiva ? NOTA_DATI_PROGETTO_TARDIVA : NOTA_DATI_PROGETTO}
                 </p>
 
                 {CAMPI_PROGETTO.map((c) => {
@@ -755,12 +781,18 @@ export function StudenteConsole({
                         {c.label}
                       </label>
                       <p style={{ fontSize: 12, color: "var(--text-light)", margin: "3px 0 2px", lineHeight: 1.55 }}>
-                        {c.aiuto}
+                        {tardiva && "aiutoTardiva" in c ? c.aiutoTardiva : c.aiuto}
                       </p>
+                      {/* La scuola con la consegna tardiva non va ai giudici: il criterio
+                          resta come traccia, senza i punti. */}
                       {criterio && (
                         <p style={{ fontSize: 11.5, color: "#0A7A66", fontWeight: 600, margin: "0 0 6px" }}>
-                          Criterio: {criterio.criterio} . {criterio.punti} punti su{" "}
-                          {LICEI.punteggioMassimo}
+                          Criterio: {criterio.criterio}
+                          {!tardiva && (
+                            <>
+                              {" "}. {criterio.punti} punti su {LICEI.punteggioMassimo}
+                            </>
+                          )}
                         </p>
                       )}
                       <textarea

@@ -7,7 +7,8 @@
  * percorso accade: prima gli istituti aderiscono, poi le squadre lavorano,
  * infine la Commissione valuta. Chi apre il pannello a meta percorso trova
  * per prima la fase in cui e entrato. I questionari di fine percorso
- * vengono dopo la Commissione; la chiusura sta in fondo perche e l'ultima
+ * vengono dopo la Commissione, poi il sondaggio "Che cosa vorresti da
+ * noi?"; la chiusura sta in fondo perche e l'ultima
  * cosa che il percorso fa.
  */
 
@@ -17,6 +18,7 @@ import { ProgettiPanel } from "./ProgettiPanel";
 import { CommissariPanel } from "./CommissariPanel";
 import { ChiusuraPanel } from "./ChiusuraPanel";
 import { QuestionariPanel } from "./QuestionariPanel";
+import { SondaggioPanel } from "./SondaggioPanel";
 import { AttestatiPanel } from "./AttestatiPanel";
 
 const SCHERMATE = [
@@ -24,6 +26,7 @@ const SCHERMATE = [
   { id: "progetti", label: "Squadre e progetti" },
   { id: "commissione", label: "Commissione" },
   { id: "questionari", label: "Questionari" },
+  { id: "sondaggio", label: "Sondaggio" },
   { id: "attestati", label: "Attestati" },
   { id: "chiusura", label: "Chiusura" },
 ] as const;
@@ -64,6 +67,7 @@ export function LiceiAdminTabs() {
       {attiva === "progetti" && <ProgettiPanel />}
       {attiva === "commissione" && <CommissariPanel />}
       {attiva === "questionari" && <QuestionariPanel />}
+      {attiva === "sondaggio" && <SondaggioPanel />}
       {attiva === "attestati" && <AttestatiPanel />}
       {attiva === "chiusura" && <ChiusuraPanel />}
     </div>

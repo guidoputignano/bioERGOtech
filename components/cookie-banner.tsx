@@ -68,6 +68,8 @@ const PERCORSI_SENZA_ANALYTICS = [
   "/eventi/vivere-piu-a-lungo/classe",
   // Il link personale del questionario porta il token nell'indirizzo.
   "/eventi/vivere-piu-a-lungo/licei/questionario",
+  // Anche quello del sondaggio "Che cosa vorresti da noi?".
+  "/eventi/vivere-piu-a-lungo/licei/sondaggio",
 ];
 
 const inPercorso = (elenco: readonly string[]) => {

@@ -7,7 +7,7 @@ import {
   verificaValutazioneAperta,
 } from "@/lib/eventi/licei-server";
 import { validateValutazione, type ValutazioneInput } from "@/lib/eventi/licei-squadre";
-import { CRITERI_LICEI } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { CRITERI_LICEI, consegnaFuoriConcorso } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import {
   SCADENZA_GIUDICI_LABEL,
   TESTI_SMISTAMENTO,
@@ -96,7 +96,10 @@ export async function GET() {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const tutti = (progetti ?? []) as unknown as { id: string }[];
+  // I progetti consegnati dopo il termine del concorso non sono per i giudici.
+  const tutti = ((progetti ?? []) as unknown as { id: string; consegnato_at: string | null }[]).filter(
+    (p) => !consegnaFuoriConcorso(p.consegnato_at),
+  );
   const visibili = smistamento.attivo ? tutti.filter((p) => smistamento.mie.has(p.id)) : tutti;
 
   return NextResponse.json({
@@ -147,11 +150,12 @@ export async function PATCH(request: Request) {
   // sta ancora scrivendo.
   const { data: progetto } = await client
     .from("licei_progetti")
-    .select("id, stato")
+    .select("id, stato, consegnato_at")
     .eq("id", body.progetto_id)
     .maybeSingle();
 
-  if (!progetto || progetto.stato !== "consegnato") {
+  // Neanche lo staff: un progetto consegnato dopo il termine e fuori concorso.
+  if (!progetto || progetto.stato !== "consegnato" || consegnaFuoriConcorso(progetto.consegnato_at)) {
     return NextResponse.json({ error: "Progetto non trovato fra quelli consegnati." }, { status: 404 });
   }
 

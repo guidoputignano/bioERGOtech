@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { utenteCorrente } from "@/lib/eventi/bando-server";
-import { requireStudente, verificaConsegneAperte } from "@/lib/eventi/licei-server";
+import { consegnaTardivaDi, requireStudente, verificaConsegneAperte } from "@/lib/eventi/licei-server";
 import {
   progettoPerPartecipanti,
   validateBozza,
@@ -14,7 +14,7 @@ import {
   referenteConsegnaEmailHtml,
   referenteConsegnaEmailSubject,
 } from "@/lib/eventi/licei-email";
-import { CAMPI_PROGETTO } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { CAMPI_PROGETTO, consegnaFuoriConcorso, consegnaScaduta } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { temiPuliti } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
 
 const testo = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -67,7 +67,8 @@ export async function PATCH(request: Request) {
   const { client, ctx } = guard;
 
   const utente = await utenteCorrente();
-  const cancello = await verificaConsegneAperte(utente.staff);
+  const tardiva = await consegnaTardivaDi(client, ctx.iscrizione.adesione_id);
+  const cancello = await verificaConsegneAperte(utente.staff, tardiva.aperta, tardiva.elencata);
   if (!cancello.ok) return NextResponse.json({ error: cancello.errore }, { status: 403 });
 
   const dati = await progettoDelloStudente(client, ctx.iscrizione.squadra_id);
@@ -125,7 +126,8 @@ export async function POST() {
   const { client, ctx } = guard;
 
   const utente = await utenteCorrente();
-  const cancello = await verificaConsegneAperte(utente.staff);
+  const tardiva = await consegnaTardivaDi(client, ctx.iscrizione.adesione_id);
+  const cancello = await verificaConsegneAperte(utente.staff, tardiva.aperta, tardiva.elencata);
   if (!cancello.ok) return NextResponse.json({ error: cancello.errore }, { status: 403 });
 
   const dati = await progettoDelloStudente(client, ctx.iscrizione.squadra_id);
@@ -153,7 +155,9 @@ export async function POST() {
   // Si consegna quello che c'e scritto a database, non quello che il client
   // manda insieme al comando: cosi la conferma vale sulla stessa versione
   // che tutti i compagni hanno visto.
-  const errore = validateConsegna(dati.progetto, dati.componenti);
+  // Dopo il termine del concorso i temi non servono: affidano il progetto ai
+  // giudici, e un progetto consegnato adesso non va ai giudici.
+  const errore = validateConsegna(dati.progetto, dati.componenti, { senzaTemi: consegnaScaduta() });
   if (errore) return NextResponse.json({ error: errore }, { status: 400 });
 
   const { data, error } = await client
@@ -207,6 +211,7 @@ export async function POST() {
             squadra: squadra?.nome ?? "",
             titolo: data.titolo,
             istituto: ctx.istituto,
+            tardiva: consegnaFuoriConcorso(data.consegnato_at),
           }),
         }),
       );
@@ -227,6 +232,7 @@ export async function POST() {
                 squadra: squadra?.nome ?? "",
                 titolo: data.titolo,
                 componenti: elenco.map((m) => `${m.cognome} ${m.nome} (${m.classe})`),
+                tardiva: consegnaFuoriConcorso(data.consegnato_at),
               }),
             }),
           ]

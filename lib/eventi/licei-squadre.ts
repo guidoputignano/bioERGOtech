@@ -449,6 +449,7 @@ export function validateBozza(input: Partial<ProgettoInput>): string | null {
 export function validateConsegna(
   input: Partial<ProgettoInput>,
   componenti: number,
+  opzioni: { senzaTemi?: boolean } = {},
 ): string | null {
   const limiti = validateBozza(input);
   if (limiti) return limiti;
@@ -464,12 +465,16 @@ export function validateConsegna(
 
   // I temi si chiedono solo se la colonna c'e: prima della migrazione
   // 20261231100000 il progetto letto dal database non ha la chiave.
-  if ("temi" in input && (input.temi ?? []).length < TEMI_MIN)
+  // `senzaTemi`: dopo il termine del concorso (consegna tardiva) i temi non
+  // servono, perche il progetto non va ai giudici.
+  if (!opzioni.senzaTemi && "temi" in input && (input.temi ?? []).length < TEMI_MIN)
     return "Scegliete almeno un tema: serve ad affidare il progetto ai giudici di quel campo.";
 
   for (const c of CAMPI_PROGETTO) {
     if (!testo(input[c.campo]))
-      return `Manca "${c.label}". La Commissione lo valuta: senza, perdete i punti di "${c.criterio}".`;
+      return opzioni.senzaTemi
+        ? `Manca "${c.label}": compilatelo prima di consegnare.`
+        : `Manca "${c.label}". La Commissione lo valuta: senza, perdete i punti di "${c.criterio}".`;
   }
 
   return null;

@@ -25,7 +25,11 @@ import { lessonProgress } from "@/lib/course/requirements";
 import { normalizzaClasse } from "@/lib/eventi/licei-iscrizioni";
 import { accountAltrui } from "@/lib/eventi/licei-correggi-email";
 import { erroreSchemaMancante } from "@/lib/eventi/licei-server";
-import { SITE_URL, STATI_ADESIONE_CHE_ACCETTANO } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import {
+  SITE_URL,
+  STATI_ADESIONE_CHE_ACCETTANO,
+  consegnaFuoriConcorso,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import type { StatoAttestato } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
 import type { DatiAttestato } from "@/lib/eventi/attestato/pdf";
 
@@ -127,6 +131,8 @@ export type RigaAttestato = {
   istituto: string;
   comune: string;
   progetto: string | null;
+  /** Progetto consegnato dopo il termine del concorso: conta, ma non e stato valutato. */
+  progetto_fuori_concorso: boolean;
   stato: StatoAttestato;
 };
 
@@ -146,7 +152,13 @@ type IscrizioneLetta = {
     | null;
 };
 
-type ProgettoLetto = { squadra_id: string; stato: string; titolo: string | null; finalista: boolean | null };
+type ProgettoLetto = {
+  squadra_id: string;
+  stato: string;
+  titolo: string | null;
+  finalista: boolean | null;
+  consegnato_at?: string | null;
+};
 
 const COLONNE_ISCRIZIONE =
   "id, user_id, nome, cognome, email, classe, stato, adesione_id, squadra_id, licei_adesioni(istituto_denominazione, istituto_comune, stato)";
@@ -182,12 +194,14 @@ function riga(i: IscrizioneLetta, progetto: ProgettoLetto | null, lezioni: strin
     istituto: (a?.istituto_denominazione ?? "").trim(),
     comune: (a?.istituto_comune ?? "").trim(),
     progetto: consegnato ? (progetto?.titolo ?? "").trim() || null : null,
+    progetto_fuori_concorso: consegnato && consegnaFuoriConcorso(progetto?.consegnato_at),
     stato: statoAttestato({
       iscrizioneConfermata: i.stato === "confermata",
       scuolaPartecipa: STATI_ADESIONE_CHE_ACCETTANO.has(a?.stato ?? ""),
       lezioni,
       progettoConsegnato: consegnato,
-      finalista: progetto?.finalista === true,
+      // Un progetto fuori concorso non e mai finalista, qualunque cosa dica il dato.
+      finalista: progetto?.finalista === true && !(consegnato && consegnaFuoriConcorso(progetto?.consegnato_at)),
     }),
   };
 }
@@ -235,7 +249,7 @@ export async function attestatiStudenti(
   for (let i = 0; i < squadre.length; i += 100) {
     const { data, error } = await db
       .from("licei_progetti")
-      .select("squadra_id, stato, titolo, finalista")
+      .select("squadra_id, stato, titolo, finalista, consegnato_at")
       .in("squadra_id", squadre.slice(i, i + 100));
     if (error) throw new Error(`licei_progetti: ${error.message}`);
     for (const p of (data ?? []) as ProgettoLetto[]) progetti.set(p.squadra_id, p);
@@ -276,7 +290,7 @@ export async function attestatoDi(
   if (i.squadra_id) {
     const r = await db
       .from("licei_progetti")
-      .select("squadra_id, stato, titolo, finalista")
+      .select("squadra_id, stato, titolo, finalista, consegnato_at")
       .eq("squadra_id", i.squadra_id)
       .maybeSingle();
     if (r.error) throw new Error(`licei_progetti: ${r.error.message}`);
@@ -337,6 +351,7 @@ export function datiPdf(r: RigaAttestato): DatiAttestato | null {
     istituto: istitutoLeggibile(r),
     progetto: r.progetto ?? "",
     finalista: r.stato.finalista,
+    valutato: !r.progetto_fuori_concorso,
     lezioni: r.stato.lezioni_fatte,
     codice,
   };

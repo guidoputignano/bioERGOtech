@@ -18,7 +18,14 @@ import {
   type StatoAttestato,
 } from "../attestato/regole";
 
-export type AttestatoStudente = StatoAttestato & { aperto: boolean; url: string | null };
+export type AttestatoStudente = StatoAttestato & {
+  aperto: boolean;
+  url: string | null;
+  /** Solo per la scuola con la consegna tardiva: entro quando consegnare il progetto. */
+  consegna_entro?: string | null;
+  /** Solo per la scuola con la consegna tardiva: il suo termine, a parole ("il 10 dicembre"). */
+  termine_consegna?: string | null;
+};
 
 /** "★" e la lezione di chiusura del corso: a parole. */
 const nomeLezione = (n: string) => (n === "★" ? "la lezione di chiusura" : n);
@@ -38,11 +45,18 @@ export function AttestatoCard({ attestato: a }: { attestato: AttestatoStudente }
         rilasciare. Per chiarimenti parlane con il tuo docente referente o scrivi a info@bioergotech.org.
       </p>
     );
+  } else if (!a.progetto_ok && a.consegna_entro) {
+    corpo = (
+      <p role="status" style={NEUTRO}>
+        Per l&apos;attestato serve anche il progetto della tua squadra: potete consegnarlo da questa pagina entro{" "}
+        <strong>{a.consegna_entro}</strong>. Se non hai ancora una squadra, puoi crearne una qui sotto, anche da solo.
+      </p>
+    );
   } else if (!a.progetto_ok) {
     corpo = (
       <p role="status" style={NEUTRO}>
-        Per la tua squadra non risulta un progetto consegnato entro il 25 novembre, quindi l&apos;attestato del percorso
-        non è previsto. Se pensi che sia un errore, parlane con il tuo docente referente o scrivi a info@bioergotech.org.
+        Per la tua squadra non risulta un progetto consegnato entro {a.termine_consegna ?? "il 25 novembre"}, quindi
+        l&apos;attestato del percorso non è previsto. Se pensi che sia un errore, parlane con il tuo docente referente o scrivi a info@bioergotech.org.
       </p>
     );
   } else if (a.aperto && a.idoneo && a.url) {

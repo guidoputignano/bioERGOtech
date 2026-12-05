@@ -9,7 +9,8 @@
 -- COME SI USA
 --   1. Apra l'editor SQL di Supabase, sul progetto di produzione.
 --   2. Incolli questo file per intero ed esegua.
---   3. Legga la colonna `esito`.
+--   3. Legga la colonna `esito`. Esce una tabella sola: in cima le voci
+--      da sistemare, poi le migrazioni, poi gli altri controlli.
 --
 -- Non scrive niente e non modifica niente: sono solo letture del catalogo.
 -- Si puo rieseguire quante volte si vuole.
@@ -189,6 +190,10 @@ esiti as (
   from oggetti o
 )
 
+,
+
+-- Una riga per migrazione: quanti oggetti attesi, quanti trovati, che cosa manca.
+migrazioni as (
 select
   migrazione,
   count(*)                                  as oggetti_attesi,
@@ -207,7 +212,7 @@ select
   )                                         as cosa_manca
 from esiti
 group by migrazione
-order by migrazione;
+),
 
 
 -- =========================================================
@@ -222,6 +227,9 @@ order by migrazione;
 -- scritta. Qui si usano solo funzioni che prendono il nome come TESTO,
 -- protette da `to_regclass`, che torna null invece di sollevare.
 -- =========================================================
+
+-- Una riga per controllo: il nome e l'esito.
+controlli (controllo, esito) as (
 
 select 'mentor: il telefono e protetto da anon' as controllo,
        case
@@ -504,6 +512,43 @@ select 'volontari: candidature',
 
 union all
 
+-- La consegna tardiva (migrazione 20261231800000): senza, la chiave con le
+-- scuole indicate e leggibile da chiunque e i giudici leggono dal database
+-- anche i progetti fuori concorso. Va eseguita prima di scrivere la chiave.
+select 'licei consegna tardiva: chiave e progetti riservati',
+       case
+         when not exists (select 1 from pg_policies
+                          where schemaname = 'public' and tablename = 'licei_config'
+                            and policyname = 'Licei config is public'
+                            and qual like '%consegna_tardiva_adesioni%')
+           or not exists (select 1 from pg_policies
+                          where schemaname = 'public' and tablename = 'licei_progetti'
+                            and policyname = 'Commissari can view consegnati'
+                            and qual like '%consegnato_at%')
+           then 'DA ESEGUIRE: 20261231800000_licei_consegna_tardiva_riservata, prima di attivare la consegna tardiva'
+         else 'OK'
+       end
+
+union all
+
+-- Il sondaggio "Che cosa vorresti da noi?" (migrazione 20261231900000):
+-- senza, il passo del sondaggio non parte e lo dice. Le risposte portano
+-- il nome dello studente: solo le rotte del sito (service_role) le leggono.
+select 'licei sondaggio: inviti e risposte con nome',
+       case
+         when to_regclass('public.licei_sondaggio') is null
+           then 'DA ESEGUIRE: 20261231900000_licei_sondaggio, il sondaggio non parte senza'
+         when not (select c.relrowsecurity from pg_class c where c.oid = to_regclass('public.licei_sondaggio'))
+           or has_table_privilege('anon', 'public.licei_sondaggio', 'SELECT,INSERT,UPDATE,DELETE')
+           or has_table_privilege('authenticated', 'public.licei_sondaggio', 'SELECT,INSERT,UPDATE,DELETE')
+           then 'NO: RLS o privilegi del sondaggio troppo larghi, rieseguire 20261231900000'
+         when not has_table_privilege('service_role', 'public.licei_sondaggio', 'SELECT,INSERT,UPDATE')
+           then 'NO: service_role non scrive, il sondaggio non funzionera'
+         else 'OK'
+       end
+
+union all
+
 -- I talk aperti a tutti iscrivono chi non segue il percorso come `ospite`
 -- (migrazione 20261231000000): senza, la loro iscrizione risponde 503.
 select 'talk iscrizioni: il ruolo ospite e ammesso',
@@ -542,7 +587,10 @@ select 'squadre licei: fino a 6 componenti',
          when pg_get_functiondef('public.licei_squadra_capienza()'::regprocedure) like '%v_membri >= 6%'
            then 'OK'
          else 'DA ESEGUIRE: la squadra si ferma ancora a 5, esegua 20261221000000'
-       end;
+       end
+
+union all
+
 
 -- Le immagini dei post nelle notizie agli studenti (migrazione
 -- 20261222000000): un bucket pubblico, solo JPEG, al piu 1 MB.
@@ -556,7 +604,33 @@ select 'notizie licei: bucket delle immagini',
          )
            then 'OK'
          else 'DA RIVEDERE: il bucket licei-notizie esiste ma non e pubblico o accetta altri formati'
-       end;
+       end
+)
+
+-- =========================================================
+-- IL RISULTATO: una sola tabella
+--
+-- L'editor di Supabase, quando si esegue un file con piu query, mostra
+-- solo il risultato dell'ultima. Per questo le verifiche sopra sono una
+-- query sola: in cima le voci da sistemare (tutto quello che non e OK),
+-- poi le migrazioni, poi i controlli.
+-- =========================================================
+
+select
+  tipo,
+  voce,
+  esito,
+  oggetti_attesi,
+  oggetti_trovati,
+  cosa_manca
+from (
+  select 'migrazione' as tipo, migrazione as voce, esito, oggetti_attesi, oggetti_trovati, cosa_manca
+  from migrazioni
+  union all
+  select 'controllo', controllo, esito, null::bigint, null::bigint, ''
+  from controlli
+) verifica
+order by (esito not like 'OK%') desc, tipo desc, voce;
 
 
 -- =========================================================

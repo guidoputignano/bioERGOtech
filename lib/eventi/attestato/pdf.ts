@@ -31,6 +31,12 @@ export type DatiAttestato = {
   istituto: string;
   progetto: string;
   finalista: boolean;
+  /**
+   * Il progetto e stato valutato dalla Commissione. Falso per un progetto
+   * consegnato dopo il termine del concorso: il testo non lo dice valutato.
+   * Assente vale vero (anteprime e prove).
+   */
+  valutato?: boolean;
   /** Le lezioni del corso con riflessione (da 19 a 21). */
   lezioni: number;
   codice: string;
@@ -341,7 +347,9 @@ export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
     {
       t: d.finalista
         ? ", selezionato dalla Commissione fra i dieci finalisti e presentato il 10 dicembre 2026 al PalaMazzola di Taranto."
-        : ", valutato dalla Commissione del percorso.",
+        : d.valutato === false
+          ? ", realizzato e consegnato nell’ambito del percorso."
+          : ", valutato dalla Commissione del percorso.",
     },
   ];
   const fineTesto = paragrafo(doc, pezzi, { y: 109.6, max: 214, pt: 11, interlinea: 11 * 1.6 * PT });

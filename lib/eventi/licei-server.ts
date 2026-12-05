@@ -20,6 +20,10 @@ import {
   consegneAperte,
   consegnaScaduta,
   SCADENZA_CONSEGNA_LABEL,
+  SCADENZA_CONSEGNA_TARDIVA_LABEL,
+  CHIAVE_CONSEGNA_TARDIVA,
+  adesioniConsegnaTardiva,
+  finestraTardivaAperta,
   iscrizioniAperte,
   squadreAperte,
   valutazioneAperta,
@@ -567,36 +571,90 @@ export async function requireReferente() {
 }
 
 /**
+ * La consegna tardiva per la scuola di questo studente o docente.
+ * `elencata`: l'adesione e fra quelle in licei_config (CHIAVE_CONSEGNA_TARDIVA),
+ * senza guardare l'ora. Serve ai testi, che anche dopo il 10 dicembre devono
+ * dire il suo termine e non il 25 novembre. `aperta`: elencata e la finestra
+ * non e ancora chiusa. Serve ai cancelli. Un errore di lettura vale "no".
+ *
+ * Il client e sempre quello di servizio (requireStudente, requireDocente):
+ * la chiave non e leggibile dal pubblico (migrazione 20261231800000).
+ */
+export async function consegnaTardivaDi(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  client: SupabaseClient<any, "public", any> | null,
+  adesioneId: string | null | undefined,
+): Promise<{ elencata: boolean; aperta: boolean }> {
+  const no = { elencata: false, aperta: false };
+  if (!client || !adesioneId) return no;
+  try {
+    const { data, error } = await client
+      .from("licei_config")
+      .select("valore")
+      .eq("chiave", CHIAVE_CONSEGNA_TARDIVA)
+      .maybeSingle();
+    if (error || !data) return no;
+    const elencata = adesioniConsegnaTardiva(data.valore as string | null).has(String(adesioneId).toLowerCase());
+    return { elencata, aperta: elencata && finestraTardivaAperta() };
+  } catch {
+    return no;
+  }
+}
+
+/** La finestra tardiva e aperta, adesso, per questa scuola? Per i cancelli. */
+export async function consegnaTardivaPer(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  client: SupabaseClient<any, "public", any> | null,
+  adesioneId: string | null | undefined,
+): Promise<boolean> {
+  if (!finestraTardivaAperta()) return false;
+  return (await consegnaTardivaDi(client, adesioneId)).aperta;
+}
+
+/**
  * Cancello sulla formazione delle squadre. Come gli altri, lo staff passa
- * comunque per poter provare il flusso a fase chiusa.
+ * comunque per poter provare il flusso a fase chiusa; passa anche la scuola
+ * con la consegna tardiva (`tardiva`). `licei`: dopo il termine del concorso
+ * il messaggio dice "chiusa", non "non ancora aperta".
  */
 export async function verificaSquadreAperte(
   staff: boolean,
+  opzioni: { tardiva?: boolean; licei?: boolean } = {},
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
-  if (staff) return { ok: true };
+  if (staff || opzioni.tardiva) return { ok: true };
   const config = await leggiConfigLicei();
   if (!squadreAperte(config.stato_squadre)) {
     return {
       ok: false,
       errore:
-        "La formazione delle squadre non è ancora aperta. Te lo diciamo dentro il corso quando lo sarà.",
+        opzioni.licei && consegnaScaduta()
+          ? "La formazione delle squadre è chiusa."
+          : "La formazione delle squadre non è ancora aperta. Te lo diciamo dentro il corso quando lo sarà.",
     };
   }
   return { ok: true };
 }
 
-/** Cancello sulla consegna dei progetti. */
+/**
+ * Cancello sulla consegna dei progetti. Passa anche la scuola con la consegna
+ * tardiva finche la finestra e aperta (`tardiva`). Dopo, a quella scuola
+ * (`elencata`) il messaggio dice il suo termine, senza la Commissione.
+ */
 export async function verificaConsegneAperte(
   staff: boolean,
+  tardiva = false,
+  elencata = false,
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
-  if (staff) return { ok: true };
+  if (staff || tardiva) return { ok: true };
   const config = await leggiConfigLicei();
   if (!consegneAperte(config.stato_consegne)) {
     return {
       ok: false,
-      errore: consegnaScaduta()
-        ? `Le consegne sono chiuse: il termine era ${SCADENZA_CONSEGNA_LABEL}. I progetti ora passano alla valutazione.`
-        : `Le consegne non sono ancora aperte. Il termine per consegnare sarà ${SCADENZA_CONSEGNA_LABEL}.`,
+      errore: elencata
+        ? `Le consegne sono chiuse: il termine era ${SCADENZA_CONSEGNA_TARDIVA_LABEL}.`
+        : consegnaScaduta()
+          ? `Le consegne sono chiuse: il termine era ${SCADENZA_CONSEGNA_LABEL}. I progetti ora passano alla valutazione.`
+          : `Le consegne non sono ancora aperte. Il termine per consegnare sarà ${SCADENZA_CONSEGNA_LABEL}.`,
     };
   }
   return { ok: true };

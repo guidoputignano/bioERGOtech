@@ -24,6 +24,14 @@ import {
   MIGRAZIONE_SALVATAGGIO,
 } from "./questionario/domande";
 import { ATTESTATO_DAL, ORE_ATTESTATO } from "./attestato/regole";
+import {
+  MIGRAZIONE_SONDAGGIO,
+  SONDAGGIO_CHIUDE_LABEL,
+  SONDAGGIO_INVIO,
+  SONDAGGIO_INVIO_FINO,
+  SONDAGGIO_PROMEMORIA,
+  SONDAGGIO_PROMEMORIA_FINO,
+} from "./sondaggio/regole";
 
 /* ── Temi ─────────────────────────────────────────────────────────────── */
 
@@ -204,6 +212,8 @@ export type IdPasso =
   | "questionario_riapertura"
   | "giudici_ultimo_giorno"
   | "copertura"
+  | "sondaggio"
+  | "sondaggio_promemoria"
   | "attestati";
 
 export type Passo = {
@@ -366,6 +376,24 @@ export const PASSI_AUTOMATICI: readonly Passo[] = [
     quando: "Venerdì 4 dicembre, ore 8",
     titolo: "Copertura con la riserva",
     descrizione: `I progetti con meno di ${SCHEDE_MINIME} schede chiuse vanno alla riserva interna, da chiudere entro le 18. Poi l'annuncio dei finalisti, dal pannello Progetti.`,
+  },
+  {
+    id: "sondaggio",
+    da: SONDAGGIO_INVIO,
+    // Da sabato sera con "Esegui ora" dal pannello; se nessuno lo preme,
+    // parte al giro delle 8 di domenica. Il calendario riprova fino a martedi sera.
+    fino: SONDAGGIO_INVIO_FINO,
+    quando: "Sabato 5 dicembre, da «Esegui ora» (o domenica 6, ore 8)",
+    titolo: "Sondaggio «Che cosa vorresti da noi?»",
+    descrizione: `A ogni studente confermato, con il suo link personale: che cosa vorrebbe dalla Fondazione dopo il percorso e che cosa vorrebbe ricevere come premio. Le risposte sono con il nome, ma prima del podio lo staff vede solo i totali. Ai docenti referenti un avviso per conoscenza, allo staff i numeri. Si risponde fino a ${SONDAGGIO_CHIUDE_LABEL}. Senza la migrazione ${MIGRAZIONE_SONDAGGIO} non parte.`,
+  },
+  {
+    id: "sondaggio_promemoria",
+    da: SONDAGGIO_PROMEMORIA,
+    fino: SONDAGGIO_PROMEMORIA_FINO,
+    quando: "Mercoledì 9 dicembre, ore 8",
+    titolo: "Promemoria del sondaggio",
+    descrizione: "Solo agli studenti che non hanno ancora risposto, con lo stesso link: il sondaggio chiude alle 20. Allo staff i numeri.",
   },
   {
     id: "attestati",
