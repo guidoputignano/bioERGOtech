@@ -97,6 +97,19 @@ export function SondaggioForm({
     (el as HTMLElement | null)?.focus({ preventScroll: true });
   };
 
+  // Invio dentro un campo (anche "Vai" sulla tastiera del telefono, o
+  // Invio su una scelta) non deve mandare il sondaggio: la risposta e
+  // definitiva, quindi si manda solo dal pulsante in fondo.
+  const bloccaInvioImplicito = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+    const el = e.target as HTMLElement;
+    if (el.tagName !== "INPUT") return;
+    const tipo = (el as HTMLInputElement).type;
+    if (tipo === "submit" || tipo === "button") return;
+    e.preventDefault();
+    if (tipo === "text") el.blur();
+  };
+
   const invia = async (e: React.FormEvent) => {
     e.preventDefault();
     if (invio) return;
@@ -209,7 +222,7 @@ export function SondaggioForm({
 
       <div className="vpl-wrap">
         <div className="card vpl-card">
-          <form className="vpl-form" onSubmit={invia} noValidate>
+          <form className="vpl-form" onSubmit={invia} onKeyDown={bloccaInvioImplicito} noValidate>
             {SEZIONI.map((s) => {
               const domande = visibili.filter((d) => d.sezione === s.id);
               if (domande.length === 0) return null;
@@ -442,6 +455,7 @@ function DomandaCampo({
             id={idAltro}
             className="vpl-input"
             type="text"
+            enterKeyHint="done"
             maxLength={MAX_ALTRO}
             value={testoAltro}
             onChange={(e) => onChange({ ...valori, [d.altro!]: e.target.value })}

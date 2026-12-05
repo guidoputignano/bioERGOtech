@@ -623,7 +623,7 @@ export function questionarioRiaperturaHtml(i: { nome: string; url: string; docen
       ${firma}`);
 }
 
-/* ── 7 e 9 dicembre: il sondaggio "Che cosa vorresti da noi?" ───────── */
+/* ── 5 e 9 dicembre: il sondaggio "Che cosa vorresti da noi?" ───────── */
 
 /**
  * L'invito al sondaggio e il promemoria, agli studenti (tu). Il link e
@@ -661,7 +661,7 @@ export const sondaggioReferentiSubject = () => "Un sondaggio per i Suoi studenti
 export function sondaggioReferentiHtml(): string {
   return cornice(`
       ${titolo("Gentile Professoressa, Gentile Professore,")}
-      ${p("oggi abbiamo inviato ai Suoi studenti iscritti al percorso «Vivere più a lungo» un breve sondaggio, ognuno con il suo link personale, per capire quali opportunità costruire dopo l'evento e che cosa vorrebbero ricevere come premio. Le risposte non hanno alcun effetto sulla valutazione dei progetti. Si risponde entro mercoledì 9 dicembre alle 20. Se ne ha l'occasione, Le saremmo grati se potesse ricordarlo ai ragazzi.")}
+      ${p("abbiamo inviato ai Suoi studenti iscritti al percorso «Vivere più a lungo» un breve sondaggio, ognuno con il suo link personale, per capire quali opportunità costruire dopo l'evento e che cosa vorrebbero ricevere come premio. Le risposte non hanno alcun effetto sulla valutazione dei progetti. Si risponde entro mercoledì 9 dicembre alle 20. Se ne ha l'occasione, Le saremmo grati se potesse ricordarlo ai ragazzi.")}
       ${p("Cordiali saluti,<br />Fondazione bioERGOtech", "0 0 8px")}`);
 }
 

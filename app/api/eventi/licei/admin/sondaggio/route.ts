@@ -36,15 +36,23 @@ export async function GET() {
     const { data: config } = await client
       .from("licei_config")
       .select("chiave, valore")
-      .in("chiave", [chiavePasso("sondaggio"), chiavePasso("sondaggio_promemoria")]);
+      // Anche le chiavi degli studenti: se partono gli studenti ma l'avviso ai
+      // referenti o il riepilogo allo staff no, il passo resta da rifare, ma
+      // l'invito agli studenti e gia arrivato e il pannello lo deve dire.
+      .in("chiave", [
+        chiavePasso("sondaggio"),
+        "auto_sondaggio_studenti",
+        chiavePasso("sondaggio_promemoria"),
+        "auto_sondaggio_promemoria_studenti",
+      ]);
     const valore = (k: string) => (config ?? []).find((r) => r.chiave === k)?.valore || null;
     return NextResponse.json(
       {
         ...dati,
         migrazione: MIGRAZIONE_SONDAGGIO,
         date: { invio: SONDAGGIO_INVIO, promemoria: SONDAGGIO_PROMEMORIA, chiude: SONDAGGIO_CHIUDE },
-        inviato_at: valore(chiavePasso("sondaggio")),
-        promemoria_at: valore(chiavePasso("sondaggio_promemoria")),
+        inviato_at: valore(chiavePasso("sondaggio")) ?? valore("auto_sondaggio_studenti"),
+        promemoria_at: valore(chiavePasso("sondaggio_promemoria")) ?? valore("auto_sondaggio_promemoria_studenti"),
       },
       { headers: NO_CACHE },
     );
