@@ -10,6 +10,7 @@ import {
   MODERATRICE,
   PARTNER_PUBBLICI,
   RELATORI_PUBBLICI,
+  RELATORI_CON_FOTO,
   SESSIONS,
   STATS,
 } from "@/app/eventi/vivere-piu-a-lungo/content";
@@ -70,13 +71,14 @@ const orario = (o: string) => {
 
 /*
  * The faces in front: the best-known names first, then everyone else in
- * stage order. Built on RELATORI_PUBBLICI, so a speaker who is hidden or not
- * yet authorised on the event page never appears here either.
+ * stage order. Built on RELATORI_CON_FOTO, so a speaker who is hidden, not
+ * yet authorised or still without a portrait never appears as a face here;
+ * the "+N" tile still counts everyone in RELATORI_PUBBLICI.
  */
 const IN_PRIMO_PIANO = ["vezzali", "montano", "raffaeli", "bortuzzo", "abbagnale", "schettini", "montervino", "bianco", "siciliano", "botticelli", "loizzo", "tari"];
 const RELATORI_HOME = [
-  ...IN_PRIMO_PIANO.map((id) => RELATORI_PUBBLICI.find((r) => r.id === id)).filter((r): r is (typeof RELATORI_PUBBLICI)[number] => Boolean(r)),
-  ...RELATORI_PUBBLICI.filter((r) => !IN_PRIMO_PIANO.includes(r.id)),
+  ...IN_PRIMO_PIANO.map((id) => RELATORI_CON_FOTO.find((r) => r.id === id)).filter((r): r is (typeof RELATORI_CON_FOTO)[number] => Boolean(r)),
+  ...RELATORI_CON_FOTO.filter((r) => !IN_PRIMO_PIANO.includes(r.id)),
 ];
 const VOLTI = 11;
 
@@ -119,7 +121,9 @@ const NEWS = [
 export default async function Home() {
   const talk = prossimoTalk();
   const [giorno1, giorno2] = SESSIONS;
-  const altriVolti = Math.max(0, RELATORI_HOME.length + 1 - VOLTI);
+  // Everyone on the event page counts, with or without a portrait: the faces
+  // shown come from RELATORI_HOME, the rest is "+N".
+  const altriVolti = Math.max(0, RELATORI_PUBBLICI.length + 1 - Math.min(VOLTI, RELATORI_HOME.length + 1));
   const numeri = await numeriHome();
   const elenco = vociNumeri(numeri);
   const posti = new Map((numeri?.posti ?? []).map((p) => [p.slug, p]));
