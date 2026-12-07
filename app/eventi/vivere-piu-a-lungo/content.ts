@@ -147,7 +147,7 @@ export const SESSIONS: EventSession[] = [
     mappaUrl: "https://www.google.com/maps/search/?api=1&query=Teatro%20Fusco%2C%20Taranto",
     capienza: 400,
     descrizione:
-      "Al Teatro Fusco, uno showcase di innovazione con startup, spin-off universitari, centri di ricerca e progetti del territorio. A seguire la premiazione con tre premi e il concerto di chiusura.",
+      "Al Teatro Fusco, uno showcase di innovazione con startup, spin-off universitari, centri di ricerca e progetti del territorio. A seguire la premiazione, con i premi dello Showcase e il podio dei progetti delle scuole superiori, e il concerto di chiusura.",
   },
 ];
 
@@ -317,8 +317,8 @@ export const RELATORI: Relatore[] = [
   { id: "franchini", nome: "Mario Franchini", ruolo: "Oncologo", img: `${SPEAKER_IMG}/mario-franchini.webp` },
   { id: "montano", nome: "Aldo Montano", ruolo: "Campione olimpico di scherma", img: `${SPEAKER_IMG}/aldo-montano.webp` },
   { id: "bortuzzo", nome: "Manuel Bortuzzo", ruolo: "Nuotatore paralimpico, bronzo a Parigi 2024", img: `${SPEAKER_IMG}/manuel-bortuzzo.webp` },
-  // Vincenzo Schettini non interviene più: il suo posto nel panel 6 è passato
-  // ad Alberto Costantini. La scheda resta qui, nascosta, nel caso torni.
+  // Vincenzo Schettini non interviene più: il panel 6 resta con Vezzali e
+  // Bianco. La scheda resta qui, nascosta, nel caso torni.
   { id: "schettini", nome: "Vincenzo Schettini", ruolo: "Divulgatore, La fisica che ci piace", img: `${SPEAKER_IMG}/vincenzo-schettini.webp`, nascosto: true },
   // Alberto Costantini non riesce più a partecipare: il panel 6 resta con
   // Vezzali e Bianco. La scheda resta qui, nascosta, nel caso torni.
@@ -335,11 +335,12 @@ export const RELATORI: Relatore[] = [
  * Il programma del 10 dicembre al PalaMazzola (slug giorno-1), come sequenza:
  * una giornata unica, dalle 9:00 alle 16:00, senza turni separati. Sei panel
  * di dialogo sul tema, senza slide, si alternano ai blocchi di presentazione
- * dei ragazzi, al coffee break, alla chiusura con la squadra della città e
- * alla proclamazione, fino al concerto. I panel durano circa 25 minuti; il 5
- * e il 6 circa 30, con il tempo liberato dal vecchio panel 7. Qui
- * pubblichiamo temi, protagonisti e ritmo, non gli orari puntuali: la fonte
- * di verità resta il piano interno.
+ * dei ragazzi, al coffee break e alla chiusura con la squadra della città,
+ * fino al concerto. Il podio dei ragazzi non si annuncia qui: la Commissione
+ * completa le valutazioni dopo le presentazioni e il podio si annuncia l'11
+ * dicembre al Teatro Fusco, nella premiazione. Qui pubblichiamo temi,
+ * protagonisti e ordine, non orari né durate: quelli li decide la scaletta
+ * della regia.
  *
  * La pagina dà a ogni panel l'ancora `#panel-<n>`: la striscia "Sul palco"
  * in cima porta lì chi clicca su un volto. Cambiare `n` sposta l'ancora.
@@ -349,7 +350,7 @@ export const RELATORI: Relatore[] = [
  * quella voce, `ospiti` i nomi senza foto (gruppi, squadre, istituzioni).
  */
 export type ProgrammaVoce = {
-  tipo: "apertura" | "panel" | "ragazzi" | "pausa" | "chiusura" | "premiazione" | "lunch" | "concerto";
+  tipo: "apertura" | "panel" | "ragazzi" | "pausa" | "chiusura" | "lunch" | "concerto";
   n?: number;
   icona?: string;
   titolo: string;
@@ -390,7 +391,7 @@ export const PROGRAMMA_GIORNO1: ProgrammaVoce[] = [
     tipo: "ragazzi",
     icona: "fa-users",
     titolo: "Progetti dei ragazzi, primo blocco",
-    desc: "I gruppi da 1 a 4 sul palco: tre minuti a testa, due di pitch e uno di domande.",
+    desc: "I gruppi da 1 a 4 sul palco: una breve presentazione del progetto e qualche domanda.",
   },
   {
     tipo: "panel",
@@ -437,7 +438,7 @@ export const PROGRAMMA_GIORNO1: ProgrammaVoce[] = [
     tipo: "ragazzi",
     icona: "fa-users",
     titolo: "Progetti dei ragazzi, terzo blocco",
-    desc: "I gruppi da 8 a 10 chiudono la gara.",
+    desc: "I gruppi da 8 a 10 chiudono le presentazioni.",
   },
   {
     tipo: "chiusura",
@@ -445,12 +446,6 @@ export const PROGRAMMA_GIORNO1: ProgrammaVoce[] = [
     titolo: "La squadra della città",
     desc: "L'S.S. Taranto sale sul palco a chiusura dei panel: lo sport come impegno di ogni giorno, per chi gioca e per chi tifa.",
     partner: ["taranto"],
-  },
-  {
-    tipo: "premiazione",
-    icona: "fa-trophy",
-    titolo: "Proclamazione del gruppo vincitore",
-    desc: "La commissione valuta i dieci progetti, premia il gruppo vincitore e si chiude con le foto ufficiali.",
   },
   {
     tipo: "lunch",
@@ -473,7 +468,6 @@ export const ETICHETTA_VOCE: Record<ProgrammaVoce["tipo"], string> = {
   ragazzi: "Ragazzi",
   pausa: "Pausa",
   chiusura: "Chiusura",
-  premiazione: "Premiazione",
   lunch: "Lunch",
   concerto: "Concerto",
 };
@@ -580,7 +574,7 @@ export const PARTNER: Partner[] = [
     id: "taranto",
     nome: "S.S. Taranto",
     ruolo: "La squadra di calcio della città, dal 1927",
-    // Chiude la mattinata, prima della proclamazione. `url` resta da confermare con la società.
+    // Chiude la mattinata, dopo l'ultimo blocco dei ragazzi. `url` resta da confermare con la società.
     img: `${PARTNER_IMG}/taranto.webp`,
   },
 ];

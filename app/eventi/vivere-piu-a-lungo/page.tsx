@@ -156,7 +156,7 @@ const ALTRI_MODI = [
 /** I tre momenti dell'11 dicembre. */
 const MOMENTI_11 = [
   { icona: "fa-lightbulb", t: "Showcase di innovazione", d: "Startup, spin-off universitari, centri di ricerca e progetti del territorio in vetrina." },
-  { icona: "fa-trophy", t: "Premiazione", d: "Tre premi assegnati da una commissione dedicata." },
+  { icona: "fa-trophy", t: "Premiazione", d: "I tre premi dello Showcase e il podio dei progetti delle scuole superiori." },
   { icona: "fa-music", t: "Concerto", d: "Musica dal vivo per chiudere le due giornate." },
 ];
 
@@ -941,8 +941,9 @@ export default function EventPage() {
               </h3>
               <p className="text-gray-700" style={{ margin: 0, fontSize: 15, lineHeight: 1.6 }}>
                 Tra un panel e l&apos;altro, dieci gruppi di ragazzi presentano i loro progetti in tre
-                blocchi: tre minuti a testa, due di pitch e uno di domande. Una commissione valuta le idee e
-                proclama il gruppo vincitore.
+                blocchi, con una breve presentazione e qualche domanda. Una commissione valuta i progetti e
+                le presentazioni: il podio si annuncia l&apos;{G11.etichetta} al {G11.luogoBreve}, durante la
+                premiazione.
               </p>
             </div>
           </div>
