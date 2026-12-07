@@ -255,7 +255,14 @@ export type Relatore = {
   id: string;
   nome: string;
   ruolo: string;
-  img: string;
+  /**
+   * Il ritratto, webp 480x480 sul fondo grigio da studio. Chi non ce l'ha
+   * ancora compare lo stesso nel suo panel, con le iniziali al posto della
+   * foto, ma resta fuori dalle gallerie di volti (la striscia "Sul palco" e la
+   * home), che sono fatte solo di foto. Quando arriva il ritratto basta
+   * aggiungere questa riga.
+   */
+  img?: string;
   /**
    * Chi non ha ancora autorizzato l'uso di nome e foto. La scheda resta qui,
    * completa, ma la persona non compare da nessuna parte sulla pagina: niente
@@ -300,6 +307,12 @@ export const RELATORI: Relatore[] = [
   { id: "montervino", nome: "Francesco Montervino", ruolo: "Ex capitano del Napoli", img: `${SPEAKER_IMG}/francesco-montervino.webp` },
   { id: "siciliano", nome: "Bruno Siciliano", ruolo: "Robotica, Università Federico II", img: `${SPEAKER_IMG}/bruno-siciliano.webp` },
   { id: "tari", nome: "Mariangela Tarì", ruolo: "Scrittrice, presidente de La casa di Sofia", img: `${SPEAKER_IMG}/mariangela-tari.webp` },
+  // Aggiunti il 7 dicembre nel panel 4: per Giffoni salgono sul palco loro due,
+  // al posto del gruppo dei ragazzi. Qualifiche come le vogliono gli
+  // organizzatori, con la Fondazione Giffoni Experience. Ancora senza ritratto:
+  // nel panel compaiono con le iniziali.
+  { id: "russo", nome: "Davide Russo", ruolo: "Relazioni istituzionali, Fondazione Giffoni Experience" },
+  { id: "gubitosi", nome: "Jacopo Gubitosi", ruolo: "Direttore generale, Fondazione Giffoni Experience" },
   { id: "marotto", nome: "Daniela Marotto", ruolo: "Reumatologa, Collegio Reumatologi Italiani", img: `${SPEAKER_IMG}/daniela-marotto.webp` },
   { id: "franchini", nome: "Mario Franchini", ruolo: "Oncologo", img: `${SPEAKER_IMG}/mario-franchini.webp` },
   { id: "montano", nome: "Aldo Montano", ruolo: "Campione olimpico di scherma", img: `${SPEAKER_IMG}/aldo-montano.webp` },
@@ -391,7 +404,7 @@ export const PROGRAMMA_GIORNO1: ProgrammaVoce[] = [
     n: 4,
     titolo: "Nessuno resta in panchina",
     desc: "Che cosa succede quando una squadra si apre davvero: autonomia, fiducia e legami che nascono in campo prima che nei percorsi di cura. Le esperienze di chi accompagna ragazzi con disabilità, raccontate da chi le vive ogni giorno.",
-    relatori: ["tari"],
+    relatori: ["tari", "russo", "gubitosi"],
     partner: ["giffoni", "diavoli-rossi", "casa-di-sofia"],
   },
   {
@@ -473,11 +486,28 @@ export const ETICHETTA_VOCE: Record<ProgrammaVoce["tipo"], string> = {
  */
 export const RELATORI_PUBBLICI = RELATORI.filter((r) => !r.daAutorizzare && !r.nascosto);
 
+export type RelatoreConFoto = Relatore & { img: string };
+
+/**
+ * I pubblicabili che hanno già il ritratto: alimentano le gallerie fatte solo
+ * di volti (la striscia "Sul palco" e la home). Chi non ha ancora la foto
+ * resta nel suo panel, nel contatore e nei dati strutturati.
+ */
+export const RELATORI_CON_FOTO = RELATORI_PUBBLICI.filter((r): r is RelatoreConFoto => Boolean(r.img));
+
+/** Le iniziali di nome e cognome, al posto della foto finché manca: "Davide Russo" diventa "DR". */
+export const iniziali = (nome: string): string => {
+  const parole = nome.replace(/^On\.\s+/, "").split(/\s+/).filter(Boolean);
+  const prima = parole[0]?.[0] ?? "";
+  const ultima = parole.length > 1 ? parole[parole.length - 1][0] : "";
+  return (prima + ultima).toUpperCase();
+};
+
 // Costruita sui soli pubblicabili: un id in attesa o nascosto non risolve, e
 // la voce di programma che lo cita mostra semplicemente gli altri.
 const RELATORE_BY_ID = new Map(RELATORI_PUBBLICI.map((r) => [r.id, r]));
 
-/** I relatori con foto di una voce, risolti dagli id. Alimentano i volti nei panel. */
+/** I relatori di una voce, risolti dagli id. Alimentano i volti nei panel (foto o iniziali). */
 export const relatoriVoce = (v: ProgrammaVoce): Relatore[] =>
   (v.relatori ?? [])
     .map((id) => RELATORE_BY_ID.get(id))
