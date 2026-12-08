@@ -368,6 +368,14 @@ export function ProgettiPanel() {
           >
             Schede per commissario
           </a>
+          <a
+            href="/api/eventi/licei/admin/capigruppo/export"
+            className="btn-outline"
+            style={{ fontSize: 13 }}
+            title="Elenco dei capigruppo per l'ingresso del 10 dicembre: una riga per squadra, senza email. Da tenere allo staff."
+          >
+            Capigruppo (ingresso)
+          </a>
         </div>
       </div>
 
