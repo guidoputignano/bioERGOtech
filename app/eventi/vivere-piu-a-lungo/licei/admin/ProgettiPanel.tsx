@@ -220,7 +220,7 @@ export function ProgettiPanel() {
   const iscriviFinalisti = async () => {
     if (
       !confirm(
-        "Iscrivi all'evento del 10 dicembre tutti i componenti confermati delle squadre finaliste? Chi risulta già iscritto viene lasciato dov'è.",
+        "Iscrivi all'evento del 10 dicembre tutti i componenti confermati delle squadre finaliste? Non parte nessuna email. Chi risulta già iscritto viene lasciato dov'è.",
       )
     )
       return;

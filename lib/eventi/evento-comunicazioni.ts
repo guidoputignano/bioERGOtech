@@ -38,8 +38,20 @@
  *   con la scuola già scritta. Una email per scuola, anche quando due scuole
  *   hanno lo stesso referente. Legge licei_adesioni e basta: non la cambia.
  *
+ * E tre alle squadre del percorso dei licei, il 10 dicembre (regole in
+ * lib/eventi/licei-annunci.ts, testi in lib/eventi/licei-annunci-email.ts):
+ *
+ * - AI CAPIGRUPPO (a mano, fino alle 8:00): l'ingresso dalla zona VIP, con
+ *   il docente referente in copia;
+ * - AI FINALISTI e ALLE ALTRE SQUADRE (automatiche alle 8:35, dal cron
+ *   /api/cron/licei-annuncio, o a mano dalle 8:30): a ogni componente
+ *   confermato. Partono solo se i finalisti designati sono esattamente
+ *   quelli del palco, e la seconda solo dopo la prima. Leggono le tabelle
+ *   del percorso e basta: non le cambiano.
+ *
  * Nei log niente dati personali: le persone sono "iscrizione <id>", le
- * classi "prenotazione <id>", le scuole "adesione <id>".
+ * classi "prenotazione <id>", le scuole "adesione <id>", le squadre
+ * "progetto <id>".
  *
  * Solo server.
  */
@@ -68,6 +80,18 @@ import type { SessionStatus } from "@/lib/eventi/registration";
 import type { PrenotazioneClasse } from "@/lib/eventi/classi";
 import { elencoClassi } from "@/lib/eventi/classi-server";
 import { emailClasse, emailInvitoScuola } from "@/lib/eventi/email-classi";
+import { LICEI } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import {
+  ANNUNCIO,
+  capigruppoInTempo,
+  capogruppoDi,
+  componentiPer,
+  contaFinalisti,
+  faseAnnuncio,
+  type MembroAnnuncio,
+  type SquadraAnnuncio,
+} from "@/lib/eventi/licei-annunci";
+import { emailCapogruppo, emailFinalista, emailNonFinalista } from "@/lib/eventi/licei-annunci-email";
 
 /* ── Le campagne ──────────────────────────────────────────────────────── */
 
@@ -75,9 +99,16 @@ import { emailClasse, emailInvitoScuola } from "@/lib/eventi/email-classi";
 export const CAMPAGNE_ISCRITTI_ID = ["biglietto_aggiornato", "promemoria"] as const;
 /** Le campagne alle scuole: i docenti delle classi prenotate e i referenti del percorso. */
 export const CAMPAGNE_SCUOLE_ID = ["promemoria_classi", "invito_scuole"] as const;
-export const CAMPAGNE_ID = [...CAMPAGNE_ISCRITTI_ID, ...CAMPAGNE_SCUOLE_ID] as const;
+/**
+ * Le campagne del 10 dicembre alle squadre del percorso dei licei: ai
+ * capigruppo prima dell'evento, poi alle 8:35 ai finalisti e alle altre
+ * squadre (regole in lib/eventi/licei-annunci.ts).
+ */
+export const CAMPAGNE_SQUADRE_ID = ["capigruppo_ingresso", "annuncio_finalisti", "annuncio_non_finalisti"] as const;
+export const CAMPAGNE_ID = [...CAMPAGNE_ISCRITTI_ID, ...CAMPAGNE_SCUOLE_ID, ...CAMPAGNE_SQUADRE_ID] as const;
 export type CampagnaIscrittiId = (typeof CAMPAGNE_ISCRITTI_ID)[number];
 export type CampagnaScuoleId = (typeof CAMPAGNE_SCUOLE_ID)[number];
+export type CampagnaSquadreId = (typeof CAMPAGNE_SQUADRE_ID)[number];
 export type CampagnaId = (typeof CAMPAGNE_ID)[number];
 
 export const campagnaValida = (v: unknown): v is CampagnaId =>
@@ -85,6 +116,9 @@ export const campagnaValida = (v: unknown): v is CampagnaId =>
 
 const perIscritti = (id: CampagnaId): id is CampagnaIscrittiId =>
   (CAMPAGNE_ISCRITTI_ID as readonly string[]).includes(id);
+
+const perSquadre = (id: CampagnaId): id is CampagnaSquadreId =>
+  (CAMPAGNE_SQUADRE_ID as readonly string[]).includes(id);
 
 type DefinizioneCampagna = {
   nome: string;
@@ -121,6 +155,24 @@ export const CAMPAGNE: Record<CampagnaId, DefinizioneCampagna> = {
     chiaveEsito: "evento_invito_scuole_esito",
     etichetta: "invito-scuole",
   },
+  capigruppo_ingresso: {
+    nome: "Ai capigruppo: ingresso dalla zona VIP",
+    chiave: "licei_capigruppo_ingresso_inviato_at",
+    chiaveEsito: "licei_capigruppo_ingresso_esito",
+    etichetta: "capigruppo-ingresso",
+  },
+  annuncio_finalisti: {
+    nome: "Sorpresa delle 8:35: ai finalisti",
+    chiave: "licei_annuncio_finalisti_inviato_at",
+    chiaveEsito: "licei_annuncio_finalisti_esito",
+    etichetta: "annuncio-finalisti",
+  },
+  annuncio_non_finalisti: {
+    nome: "Alle 8:35: alle altre squadre",
+    chiave: "licei_annuncio_non_finalisti_inviato_at",
+    chiaveEsito: "licei_annuncio_non_finalisti_esito",
+    etichetta: "annuncio-non-finalisti",
+  },
 };
 
 /** Il modello dell'email del biglietto per le campagne agli iscritti. */
@@ -141,6 +193,18 @@ export const PROMEMORIA_AUTOMATICO = {
   etichetta: "martedì 8 dicembre",
   /** Deve restare allineata alla riga di vercel.json. */
   ora: "8:30",
+} as const;
+
+/**
+ * Le due email delle 8:35 del 10 dicembre (ai finalisti e alle altre
+ * squadre): le manda il cron /api/cron/licei-annuncio, in vercel.json alle
+ * 7:35 UTC. Un giorno solo.
+ */
+export const ANNUNCIO_AUTOMATICO = {
+  dal: ANNUNCIO.giorno,
+  al: ANNUNCIO.giorno,
+  etichetta: ANNUNCIO.etichetta,
+  ora: ANNUNCIO.ora,
 } as const;
 
 /** L'ultimo giorno dell'evento: dopo, nessuna delle due email ha più senso. */
@@ -294,6 +358,15 @@ export type NonInviabile = { rif: string; nome: string; email: string; motivo: s
 
 /** Il motivo di chi non ha nessuna giornata: non sapremmo che data scrivergli. */
 export const MOTIVO_SENZA_GIORNATA = "nessuna giornata";
+/** Una squadra senza nessuno a cui scrivere: non è un indirizzo sbagliato. */
+export const MOTIVO_SENZA_CAPOGRUPPO = "nessun capogruppo confermato dal referente";
+export const MOTIVO_SENZA_COMPONENTI = "nessun componente confermato dal referente";
+/** I motivi che non contano fra le email non partite: non c'era nessuno a cui mandarle. */
+const MOTIVI_SENZA_DESTINATARIO: readonly string[] = [
+  MOTIVO_SENZA_GIORNATA,
+  MOTIVO_SENZA_CAPOGRUPPO,
+  MOTIVO_SENZA_COMPONENTI,
+];
 
 /** Perché una campagna non può partire, per scegliere l'aiuto da mostrare. */
 export type TipoBlocco =
@@ -305,7 +378,13 @@ export type TipoBlocco =
   /** Le prenotazioni per classe non sono nel database. */
   | "classi_assenti"
   /** Il database non ha risposto: non si sa a chi scrivere. */
-  | "lettura";
+  | "lettura"
+  /** Le email delle 8:35 prima delle 8:30 del 10 dicembre: sono programmate, non ferme. */
+  | "troppo_presto"
+  /** I finalisti designati non sono quanti salgono sul palco. */
+  | "finalisti_non_designati"
+  /** L'email alle altre squadre aspetta quella ai finalisti. */
+  | "attesa_finalisti";
 
 export type Preparazione = {
   destinatari: Destinatario[];
@@ -455,6 +534,8 @@ export function preparaCampagna(
 export type EsempioId = "solo_11" | "entrambe" | "solo_10" | "attesa";
 /** Gli esempi delle campagne alle scuole hanno i loro nomi. */
 export type EsempioScuoleId = "classe_confermata" | "classe_solo_primo" | "classe_attesa" | "scuola";
+/** E quelli delle campagne alle squadre. */
+export type EsempioSquadreId = "capogruppo" | "componente";
 
 /** Un codice che non può essere vero: "O", "I" e "1" non stanno nell'alfabeto dei codici. */
 export const CODICE_ESEMPIO = "VPL-ESEMPIO1";
@@ -504,7 +585,7 @@ function iscrizioneEsempio(giornate: GiornataEmail[]): IscrizioneEvento {
   };
 }
 
-export type EsempioEmail = { id: EsempioId | EsempioScuoleId; etichetta: string } & EmailBiglietto;
+export type EsempioEmail = { id: EsempioId | EsempioScuoleId | EsempioSquadreId; etichetta: string } & EmailBiglietto;
 
 /** Gli esempi di una campagna, con i posti liberi di adesso: l'anteprima è quello che partirebbe. */
 export function esempiCampagna(
@@ -590,8 +671,11 @@ export async function leggiDatiScuole(client: SupabaseClient): Promise<DatiScuol
   };
 }
 
-/** Un'email da mandare, già pronta da comporre. */
-type DaSpedire = { rif: string; email: string; componi: () => EmailBiglietto };
+/** Un'email da mandare, già pronta da comporre. `cc`: chi la riceve in copia (il docente referente). */
+type DaSpedire = { rif: string; email: string; cc?: string[]; componi: () => EmailBiglietto };
+
+/** Un elenco da far controllare prima dell'invio (le squadre finaliste). */
+export type ElencoDaControllare = { titolo: string; voci: string[] };
 
 export type PreparazioneScuole = {
   destinatari: DaSpedire[];
@@ -599,6 +683,7 @@ export type PreparazioneScuole = {
   /** I numeri da mostrare accanto ai destinatari. */
   statistiche: { valore: number; etichetta: string }[];
   blocco: { tipo: TipoBlocco; messaggio: string } | null;
+  elenco?: ElencoDaControllare | null;
 };
 
 /** Perché un indirizzo non può ricevere l'email, o null se va bene. */
@@ -794,6 +879,270 @@ export function preparaInvitoScuole(dati: DatiScuole, adesso: Date = new Date())
 const preparaScuole = (id: CampagnaScuoleId, dati: DatiScuole, adesso?: Date) =>
   id === "promemoria_classi" ? preparaPromemoriaClassi(dati, adesso) : preparaInvitoScuole(dati, adesso);
 
+/* ── Le squadre del percorso dei licei, il 10 dicembre ────────────────── */
+
+/** Quanti progetti salgono sul palco: le email delle 8:35 partono solo con questi finalisti. */
+const FINALISTI_ATTESI = LICEI.progettiSulPalco;
+
+/** PostgREST restituisce una relazione a-uno come oggetto o come array di uno. */
+function unoSolo(v: unknown): Record<string, unknown> | null {
+  if (Array.isArray(v)) return (v[0] as Record<string, unknown> | undefined) ?? null;
+  if (v && typeof v === "object") return v as Record<string, unknown>;
+  return null;
+}
+
+const testo = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+/**
+ * Le squadre aperte con il progetto consegnato, ognuna con i componenti
+ * confermati dal referente e l'indirizzo del referente. Solo lettura: non
+ * cambia niente, licei_adesioni compresa. Lancia se il database non risponde.
+ */
+async function leggiSquadre(client: SupabaseClient): Promise<SquadraAnnuncio[]> {
+  const { data: progetti, error } = await client
+    .from("licei_progetti")
+    .select(
+      "id, titolo, finalista, squadra_id, licei_squadre(nome, stato), licei_adesioni(istituto_denominazione, referente_email)",
+    )
+    .eq("stato", "consegnato")
+    .limit(PAGINA);
+  if (error) throw new Error(`licei_progetti: ${error.message}`);
+  // Una pagina piena vorrebbe dire che ne mancano: meglio fermarsi che scrivere a metà.
+  if ((progetti ?? []).length >= PAGINA) throw new Error("licei_progetti: troppe righe, lettura interrotta");
+
+  const aperti = ((progetti ?? []) as Record<string, unknown>[]).filter(
+    (r) => unoSolo(r.licei_squadre)?.stato === "aperta",
+  );
+  const squadraIds = [...new Set(aperti.map((r) => String(r.squadra_id)))];
+  if (squadraIds.length === 0) return [];
+
+  const { data: iscrizioni, error: erroreIscrizioni } = await client
+    .from("licei_iscrizioni")
+    .select("id, nome, cognome, email, squadra_id, squadra_ruolo")
+    .in("squadra_id", squadraIds)
+    .eq("stato", "confermata")
+    .limit(PAGINA);
+  if (erroreIscrizioni) throw new Error(`licei_iscrizioni: ${erroreIscrizioni.message}`);
+  if ((iscrizioni ?? []).length >= PAGINA) throw new Error("licei_iscrizioni: troppe righe, lettura interrotta");
+
+  const membri = new Map<string, MembroAnnuncio[]>();
+  for (const m of (iscrizioni ?? []) as Record<string, unknown>[]) {
+    const chiave = String(m.squadra_id);
+    const lista = membri.get(chiave) ?? [];
+    lista.push({
+      id: String(m.id),
+      nome: testo(m.nome),
+      cognome: testo(m.cognome),
+      email: testo(m.email),
+      ruolo: typeof m.squadra_ruolo === "string" ? m.squadra_ruolo : null,
+    });
+    membri.set(chiave, lista);
+  }
+
+  return aperti.map((r) => {
+    const squadra = unoSolo(r.licei_squadre);
+    const adesione = unoSolo(r.licei_adesioni);
+    return {
+      progettoId: String(r.id),
+      squadra: testo(squadra?.nome),
+      titolo: testo(r.titolo),
+      istituto: testo(adesione?.istituto_denominazione),
+      finalista: r.finalista === true,
+      referenteEmail: testo(adesione?.referente_email),
+      membri: membri.get(String(r.squadra_id)) ?? [],
+    };
+  });
+}
+
+/** Le squadre, con il loro esito: non lancia mai. */
+export async function leggiDatiSquadre(client: SupabaseClient): Promise<Lettura<SquadraAnnuncio[]>> {
+  try {
+    return { ok: true, valore: await leggiSquadre(client) };
+  } catch (err) {
+    return { ok: false, errore: testoErrore(err) };
+  }
+}
+
+/** "non risulta nessun finalista designato", "risultano 7 finalisti designati". */
+const finalistiDesignati = (n: number) =>
+  n === 0
+    ? "non risulta nessun finalista designato"
+    : n === 1
+      ? "risulta 1 solo finalista designato"
+      : `risultano ${n} finalisti designati`;
+
+const nomeSquadra = (s: SquadraAnnuncio) => `Squadra ${s.squadra || "senza nome"} (${s.istituto || "scuola senza nome"})`;
+
+/**
+ * Le tre email alle squadre. Ai capigruppo: una per squadra, con il
+ * referente in copia, fino alle 8:00 del 10 dicembre. Ai finalisti e alle
+ * altre squadre: una per componente confermato, dalle 8:30 del 10 dicembre,
+ * solo se i finalisti designati sono esattamente quelli del palco, e quella
+ * alle altre squadre solo dopo quella ai finalisti.
+ */
+export function preparaSquadre(
+  campagna: CampagnaSquadreId,
+  dati: Lettura<SquadraAnnuncio[]>,
+  stati: Record<CampagnaId, StatoInvio>,
+  adesso: Date = new Date(),
+): PreparazioneScuole {
+  const squadre = dati.ok ? dati.valore : [];
+  const destinatari: DaSpedire[] = [];
+  const nonInviabili: NonInviabile[] = [];
+  const visti = new Set<string>();
+  const finalisti = contaFinalisti(squadre);
+  let statistiche: PreparazioneScuole["statistiche"];
+  let elenco: ElencoDaControllare | null = null;
+
+  if (campagna === "capigruppo_ingresso") {
+    const docenti = new Set<string>();
+    for (const s of squadre) {
+      const capo = capogruppoDi(s);
+      if (!capo) {
+        nonInviabili.push({ rif: `progetto ${s.progettoId}`, nome: nomeSquadra(s), email: "", motivo: MOTIVO_SENZA_CAPOGRUPPO });
+        continue;
+      }
+      const chi = `${capo.nome} ${capo.cognome} (${s.squadra}, ${s.istituto})`;
+      const motivo = indirizzoNonValido(capo.email);
+      if (motivo) {
+        nonInviabili.push({ rif: `iscrizione ${capo.id}`, nome: chi, email: capo.email, motivo });
+        continue;
+      }
+      const email = capo.email.trim().toLowerCase();
+      if (visti.has(email)) continue;
+      visti.add(email);
+      const referente = s.referenteEmail.trim().toLowerCase();
+      const cc = referente && referente !== email && !indirizzoNonValido(referente) ? [referente] : undefined;
+      if (cc) docenti.add(referente);
+      destinatari.push({
+        rif: `iscrizione ${capo.id}`,
+        email,
+        cc,
+        componi: () => emailCapogruppo({ nome: capo.nome, squadra: s.squadra }),
+      });
+    }
+    statistiche = [
+      { valore: squadre.length, etichetta: "squadre con il progetto consegnato" },
+      { valore: docenti.size, etichetta: "docenti referenti in copia" },
+    ];
+  } else {
+    const quali = campagna === "annuncio_finalisti" ? "finalisti" : "non_finalisti";
+    const volute = squadre.filter((s) => (quali === "finalisti" ? s.finalista : !s.finalista));
+    for (const s of volute) {
+      if (s.membri.length === 0) {
+        nonInviabili.push({ rif: `progetto ${s.progettoId}`, nome: nomeSquadra(s), email: "", motivo: MOTIVO_SENZA_COMPONENTI });
+      }
+    }
+    for (const { squadra, membro, capogruppo } of componentiPer(squadre, quali)) {
+      const chi = `${membro.nome} ${membro.cognome} (${squadra.squadra}, ${squadra.istituto})`;
+      const motivo = indirizzoNonValido(membro.email);
+      if (motivo) {
+        nonInviabili.push({ rif: `iscrizione ${membro.id}`, nome: chi, email: membro.email, motivo });
+        continue;
+      }
+      const email = membro.email.trim().toLowerCase();
+      if (visti.has(email)) continue;
+      visti.add(email);
+      destinatari.push({
+        rif: `iscrizione ${membro.id}`,
+        email,
+        componi: () =>
+          quali === "finalisti"
+            ? emailFinalista({
+                nome: membro.nome,
+                squadra: squadra.squadra,
+                capogruppo: capogruppo?.nome ?? null,
+                eCapogruppo: capogruppo?.id === membro.id,
+              })
+            : emailNonFinalista({ nome: membro.nome, squadra: squadra.squadra }),
+      });
+    }
+    statistiche = [
+      { valore: volute.length, etichetta: quali === "finalisti" ? "squadre finaliste" : "squadre non finaliste" },
+      { valore: squadre.length, etichetta: "squadre con il progetto consegnato" },
+    ];
+    if (quali === "finalisti") {
+      elenco = {
+        titolo: `Le squadre finaliste designate adesso nel pannello: ${volute.length} su ${FINALISTI_ATTESI}. Controlla che siano quelle giuste.`,
+        voci: volute.map((s) => `${s.squadra || "Squadra senza nome"}: ${s.titolo || "senza titolo"} (${s.istituto || "scuola senza nome"})`),
+      };
+    }
+  }
+
+  const blocco = ((): PreparazioneScuole["blocco"] => {
+    if (!process.env.RESEND_API_KEY) return { tipo: "configurazione", messaggio: MESSAGGIO_SENZA_RESEND };
+    if (!dati.ok) {
+      return { tipo: "lettura", messaggio: "Non riesco a leggere le squadre dal database: non si sa a chi scrivere. Riprova tra poco." };
+    }
+    if (campagna === "capigruppo_ingresso") {
+      if (!capigruppoInTempo(adesso)) {
+        return {
+          tipo: "evento_concluso",
+          messaggio: "Alle 8:00 del 10 dicembre i capigruppo devono essere già dentro: questa email non serve più.",
+        };
+      }
+    } else {
+      const fase = faseAnnuncio(adesso, oggiRoma(adesso));
+      if (fase === "dopo") {
+        return { tipo: "evento_concluso", messaggio: "La giornata del 10 dicembre è passata: questa email non serve più." };
+      }
+      if (finalisti !== FINALISTI_ATTESI) {
+        return {
+          tipo: "finalisti_non_designati",
+          messaggio: `Nel pannello ${finalistiDesignati(finalisti)} fra le squadre con il progetto consegnato, ne servono ${FINALISTI_ATTESI}. Designali nella console dei licei, scheda dei progetti. Finché non sono ${FINALISTI_ATTESI}, non parte né l'email ai finalisti né quella alle altre squadre, nemmeno da sola alle ${ANNUNCIO.ora}.`,
+        };
+      }
+      if (campagna === "annuncio_non_finalisti" && !stati.annuncio_finalisti.inviato_at) {
+        return {
+          tipo: "attesa_finalisti",
+          messaggio: `Parte subito dopo l'email ai finalisti, mai prima. Alle ${ANNUNCIO.ora} il sistema le manda una dopo l'altra.`,
+        };
+      }
+      if (fase === "prima") {
+        return {
+          tipo: "troppo_presto",
+          messaggio: `Si può inviare da ${ANNUNCIO.etichetta} alle 8:30, quando i ragazzi sono tutti dentro: prima, i finalisti non si comunicano.`,
+        };
+      }
+    }
+    if (destinatari.length === 0) {
+      return {
+        tipo: "nessun_destinatario",
+        messaggio:
+          squadre.length === 0
+            ? "Non c'è nessuna squadra con il progetto consegnato."
+            : "In queste squadre non c'è nessun indirizzo valido a cui scrivere.",
+      };
+    }
+    return null;
+  })();
+
+  return { destinatari, nonInviabili, statistiche, blocco, elenco };
+}
+
+/** Gli esempi delle campagne alle squadre, con dati finti. */
+export function esempiSquadre(campagna: CampagnaSquadreId): EsempioEmail[] {
+  const squadra = "Squadra di esempio";
+  if (campagna === "capigruppo_ingresso") {
+    return [{ id: "capogruppo", etichetta: "Un capogruppo", ...emailCapogruppo({ nome: NOME_ESEMPIO, squadra }) }];
+  }
+  if (campagna === "annuncio_finalisti") {
+    return [
+      {
+        id: "componente",
+        etichetta: "Un componente",
+        ...emailFinalista({ nome: NOME_ESEMPIO, squadra, capogruppo: "Luca", eCapogruppo: false }),
+      },
+      {
+        id: "capogruppo",
+        etichetta: "Il capogruppo",
+        ...emailFinalista({ nome: "Luca", squadra, capogruppo: "Luca", eCapogruppo: true }),
+      },
+    ];
+  }
+  return [{ id: "componente", etichetta: "Un componente", ...emailNonFinalista({ nome: NOME_ESEMPIO, squadra }) }];
+}
+
 /** Un codice di classe che non può essere vero, come quello degli esempi del biglietto. */
 export const CODICE_CLASSE_ESEMPIO = "VPC-ESEMPIO1";
 /** "I", "O" e "1" non stanno nell'alfabeto dei codici del percorso: il link dell'esempio non riempie niente. */
@@ -866,8 +1215,8 @@ export type FaseAutomatico = "prima" | "in_corso" | "dopo";
 export type VistaCampagna = {
   id: CampagnaId;
   nome: string;
-  /** A chi scrive: le persone iscritte, i docenti delle classi o i referenti delle scuole. */
-  pubblico: "iscritti" | "classi" | "scuole";
+  /** A chi scrive: le persone iscritte, i docenti delle classi, i referenti delle scuole o gli studenti delle squadre. */
+  pubblico: "iscritti" | "classi" | "scuole" | "squadre";
   inviato_at: string | null;
   esito: EsitoCampagna | null;
   /** A quanti partirebbe adesso: persone, classi o scuole, un'email per destinatario. */
@@ -880,10 +1229,14 @@ export type VistaCampagna = {
   nonInviabiliTotale: number;
   /** Quante delle non inviabili sono iscrizioni senza nessuna giornata. */
   senzaGiornata: number;
+  /** Quante delle non inviabili sono squadre senza nessuno confermato a cui scrivere. */
+  squadreSenzaDestinatario: number;
+  /** Un elenco da controllare prima dell'invio: le squadre finaliste. */
+  elenco: ElencoDaControllare | null;
   /** Perché ora non può partire. Null: può partire. */
   bloccata: string | null;
   tipoBlocco: TipoBlocco | null;
-  /** Solo per i promemoria non ancora inviati: "martedì 8 dicembre". */
+  /** Solo per le campagne automatiche non ancora inviate: "martedì 8 dicembre". */
   programmata: string | null;
   automatico: { dal: string; al: string; etichetta: string; ora: string; fase: FaseAutomatico } | null;
   esempi: EsempioEmail[];
@@ -911,29 +1264,45 @@ export async function vistaComunicazioni(
   opzioni: { emailProva: string | null; adesso?: Date },
 ): Promise<RispostaComunicazioni> {
   const adesso = opzioni.adesso ?? new Date();
-  const [iscritti, scuole] = await Promise.all([
+  const [iscritti, scuole, squadre] = await Promise.all([
     leggiDatiComunicazioni(client).then(
       (valore) => ({ ok: true as const, valore }),
       (err: unknown) => ({ ok: false as const, errore: testoErrore(err) }),
     ),
     leggiDatiScuole(client),
+    leggiDatiSquadre(client),
   ]);
   if (!iscritti.ok) console.error("[eventi/comunicazioni] iscritti non letti:", iscritti.errore);
   if (!scuole.classi.ok) console.error("[eventi/comunicazioni] classi non lette:", scuole.classi.errore);
   if (!scuole.adesioni.ok) console.error("[eventi/comunicazioni] adesioni non lette:", scuole.adesioni.errore);
+  if (!squadre.ok) console.error("[eventi/comunicazioni] squadre non lette:", squadre.errore);
   // Lo stato degli invii serve sempre: senza, non si sa che cosa è già partito.
   const stati = iscritti.ok ? iscritti.valore.stati : await leggiStatiInvio(client);
   const oggi = oggiRoma(adesso);
-  const fase: FaseAutomatico =
-    oggi < PROMEMORIA_AUTOMATICO.dal ? "prima" : oggi > PROMEMORIA_AUTOMATICO.al ? "dopo" : "in_corso";
+  const faseDi = (a: { dal: string; al: string }): FaseAutomatico =>
+    oggi < a.dal ? "prima" : oggi > a.al ? "dopo" : "in_corso";
 
-  const automaticoPer = (id: CampagnaId) =>
-    id === "promemoria" || id === "promemoria_classi" ? { ...PROMEMORIA_AUTOMATICO, fase } : null;
+  const automaticoPer = (id: CampagnaId): VistaCampagna["automatico"] => {
+    if (id === "promemoria" || id === "promemoria_classi") {
+      return { ...PROMEMORIA_AUTOMATICO, fase: faseDi(PROMEMORIA_AUTOMATICO) };
+    }
+    if (id === "annuncio_finalisti" || id === "annuncio_non_finalisti") {
+      return { ...ANNUNCIO_AUTOMATICO, fase: faseDi(ANNUNCIO_AUTOMATICO) };
+    }
+    return null;
+  };
 
   const vista = (
     id: CampagnaId,
     pubblico: VistaCampagna["pubblico"],
-    p: { destinatari: number; statistiche: VistaCampagna["statistiche"]; conInvito: number; nonInviabili: NonInviabile[]; blocco: { tipo: TipoBlocco; messaggio: string } | null },
+    p: {
+      destinatari: number;
+      statistiche: VistaCampagna["statistiche"];
+      conInvito: number;
+      nonInviabili: NonInviabile[];
+      blocco: { tipo: TipoBlocco; messaggio: string } | null;
+      elenco?: ElencoDaControllare | null;
+    },
     esempi: EsempioEmail[],
   ): VistaCampagna => {
     const stato = stati[id];
@@ -950,15 +1319,38 @@ export async function vistaComunicazioni(
       nonInviabili: p.nonInviabili.slice(0, MAX_NON_INVIABILI),
       nonInviabiliTotale: p.nonInviabili.length,
       senzaGiornata: p.nonInviabili.filter((x) => x.motivo === MOTIVO_SENZA_GIORNATA).length,
+      squadreSenzaDestinatario: p.nonInviabili.filter(
+        (x) => x.motivo === MOTIVO_SENZA_CAPOGRUPPO || x.motivo === MOTIVO_SENZA_COMPONENTI,
+      ).length,
+      elenco: p.elenco ?? null,
       bloccata: stato.inviato_at ? null : (p.blocco?.messaggio ?? null),
       tipoBlocco: stato.inviato_at ? null : (p.blocco?.tipo ?? null),
-      programmata: automatico && !stato.inviato_at && fase !== "dopo" ? PROMEMORIA_AUTOMATICO.etichetta : null,
+      programmata: automatico && !stato.inviato_at && automatico.fase !== "dopo" ? automatico.etichetta : null,
       automatico,
       esempi,
     };
   };
 
   const campagne: VistaCampagna[] = [];
+  // Prima le email del 10 dicembre alle squadre: sono quelle di questi giorni.
+  for (const id of CAMPAGNE_SQUADRE_ID) {
+    const p = preparaSquadre(id, squadre, stati, adesso);
+    campagne.push(
+      vista(
+        id,
+        "squadre",
+        {
+          destinatari: p.destinatari.length,
+          statistiche: p.statistiche,
+          conInvito: 0,
+          nonInviabili: p.nonInviabili,
+          blocco: p.blocco,
+          elenco: p.elenco,
+        },
+        esempiSquadre(id),
+      ),
+    );
+  }
   for (const id of CAMPAGNE_ISCRITTI_ID) {
     if (iscritti.ok) {
       const p = preparaCampagna(id, iscritti.valore, adesso);
@@ -1035,6 +1427,8 @@ export async function inviaProva(
     const posti = await postiPerGiornata(client);
     const postiCompleti = SESSIONS.every((s) => posti.some((p) => p.slug === s.slug));
     esempi = esempiCampagna(campagna, { posti, postiCompleti });
+  } else if (perSquadre(campagna)) {
+    esempi = esempiSquadre(campagna);
   } else {
     esempi = esempiScuole(campagna);
   }
@@ -1140,7 +1534,8 @@ export async function inviaCampagna(
 
   // Prima la chiave, che costa una lettura: il cron passa anche nei giorni
   // dopo l'invio, e non serve leggere tutti gli iscritti per saperlo.
-  const gia = (await leggiStatiInvio(client))[campagna].inviato_at;
+  const stati = await leggiStatiInvio(client);
+  const gia = stati[campagna].inviato_at;
   if (gia) return { stato: "gia_inviata", inviato_at: gia };
 
   let daSpedire: DaSpedire[];
@@ -1164,6 +1559,14 @@ export async function inviaCampagna(
         emailBiglietto({ nome: d.nome, codice: d.codice, giornate: d.giornate, motivo, aggiungibili: d.aggiungibili }),
     }));
     nonInviabili = prep.nonInviabili;
+  } else if (perSquadre(campagna)) {
+    const prep = preparaSquadre(campagna, await leggiDatiSquadre(client), stati);
+    if (prep.blocco) {
+      console.error(`${log}: non inviata, ${prep.blocco.tipo}.`);
+      return { stato: "bloccata", tipo: prep.blocco.tipo, messaggio: prep.blocco.messaggio };
+    }
+    daSpedire = prep.destinatari;
+    nonInviabili = prep.nonInviabili;
   } else {
     const dati = await leggiDatiScuole(client);
     const prep = preparaScuole(campagna, dati);
@@ -1185,12 +1588,14 @@ export async function inviaCampagna(
     return { stato: "prenotazione_fallita" };
   }
 
-  // Un'iscrizione senza giornate non ha niente da ricevere: non è un
-  // destinatario e non è un'email non partita. Un indirizzo scritto male sì.
-  const indirizziSbagliati = nonInviabili.filter((x) => x.motivo !== MOTIVO_SENZA_GIORNATA).length;
+  // Un'iscrizione senza giornate, o una squadra senza nessuno di confermato,
+  // non ha niente da ricevere: non è un destinatario e non è un'email non
+  // partita. Un indirizzo scritto male sì.
+  const senzaDestinatario = (x: NonInviabile) => MOTIVI_SENZA_DESTINATARIO.includes(x.motivo);
+  const indirizziSbagliati = nonInviabili.filter((x) => !senzaDestinatario(x)).length;
   for (const x of nonInviabili) {
     // Il motivo per esteso può contenere il dominio dell'indirizzo: nei log solo la categoria.
-    const perche = x.motivo === MOTIVO_SENZA_GIORNATA ? "nessuna giornata" : "indirizzo non valido";
+    const perche = senzaDestinatario(x) ? x.motivo : "indirizzo non valido";
     console.warn(`${log}: ${x.rif}: ${perche}, esclusa.`);
   }
   return spedisci(client, resend, def, daSpedire, indirizziSbagliati, adesso, opzioni.autore, log);
@@ -1237,6 +1642,7 @@ async function spedisci(
     const messaggi = pronti.map(({ d, email }) => ({
       from: EMAIL_MITTENTE,
       to: [d.email],
+      ...(d.cc?.length ? { cc: d.cc } : {}),
       replyTo: EMAIL_RISPOSTE,
       subject: email.subject,
       html: email.html,
