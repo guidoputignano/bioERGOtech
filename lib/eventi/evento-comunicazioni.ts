@@ -88,6 +88,7 @@ import {
   componentiPer,
   contaFinalisti,
   faseAnnuncio,
+  faseGiroAutomatico,
   type MembroAnnuncio,
   type SquadraAnnuncio,
 } from "@/lib/eventi/licei-annunci";
@@ -971,7 +972,8 @@ const finalistiDesignati = (n: number) =>
       ? "risulta 1 solo finalista designato"
       : `risultano ${n} finalisti designati`;
 
-const nomeSquadra = (s: SquadraAnnuncio) => `Squadra ${s.squadra || "senza nome"} (${s.istituto || "scuola senza nome"})`;
+const nomeSquadra = (s: SquadraAnnuncio) =>
+  `${s.squadra ? `La squadra «${s.squadra}»` : "Una squadra senza nome"} (${s.istituto || "scuola senza nome"})`;
 
 /**
  * Le tre email alle squadre. Ai capigruppo: una per squadra, con il
@@ -1028,6 +1030,11 @@ export function preparaSquadre(
   } else {
     const quali = campagna === "annuncio_finalisti" ? "finalisti" : "non_finalisti";
     const volute = squadre.filter((s) => (quali === "finalisti" ? s.finalista : !s.finalista));
+    if (quali === "non_finalisti") {
+      // Un indirizzo che è anche di un finalista (lo stesso indirizzo di
+      // famiglia in due scuole) riceve solo l'email ai finalisti.
+      for (const { membro } of componentiPer(squadre, "finalisti")) visti.add(membro.email.trim().toLowerCase());
+    }
     for (const s of volute) {
       if (s.membri.length === 0) {
         nonInviabili.push({ rif: `progetto ${s.progettoId}`, nome: nomeSquadra(s), email: "", motivo: MOTIVO_SENZA_COMPONENTI });
@@ -1092,10 +1099,12 @@ export function preparaSquadre(
           messaggio: `Nel pannello ${finalistiDesignati(finalisti)} fra le squadre con il progetto consegnato, ne servono ${FINALISTI_ATTESI}. Designali nella console dei licei, scheda dei progetti. Finché non sono ${FINALISTI_ATTESI}, non parte né l'email ai finalisti né quella alle altre squadre, nemmeno da sola alle ${ANNUNCIO.ora}.`,
         };
       }
-      if (campagna === "annuncio_non_finalisti" && !stati.annuncio_finalisti.inviato_at) {
+      // Non basta la prenotazione: l'email ai finalisti deve essere partita
+      // davvero. Mentre è in corso, o se non ne è partita nessuna, si aspetta.
+      if (campagna === "annuncio_non_finalisti" && (stati.annuncio_finalisti.esito?.inviate ?? 0) === 0) {
         return {
           tipo: "attesa_finalisti",
-          messaggio: `Parte subito dopo l'email ai finalisti, mai prima. Alle ${ANNUNCIO.ora} il sistema le manda una dopo l'altra.`,
+          messaggio: `Si può inviare solo quando risulta partita l'email ai finalisti, mai prima. Il giro automatico delle ${ANNUNCIO.ora} le manda una dopo l'altra; se quella ai finalisti la mandi tu a mano, dopo manda anche questa.`,
         };
       }
       if (fase === "prima") {
@@ -1287,7 +1296,8 @@ export async function vistaComunicazioni(
       return { ...PROMEMORIA_AUTOMATICO, fase: faseDi(PROMEMORIA_AUTOMATICO) };
     }
     if (id === "annuncio_finalisti" || id === "annuncio_non_finalisti") {
-      return { ...ANNUNCIO_AUTOMATICO, fase: faseDi(ANNUNCIO_AUTOMATICO) };
+      // Un giro solo, a un'ora precisa: dopo le 8:37 non è più "programmata".
+      return { ...ANNUNCIO_AUTOMATICO, fase: faseGiroAutomatico(adesso, oggi) };
     }
     return null;
   };
@@ -1325,7 +1335,12 @@ export async function vistaComunicazioni(
       elenco: p.elenco ?? null,
       bloccata: stato.inviato_at ? null : (p.blocco?.messaggio ?? null),
       tipoBlocco: stato.inviato_at ? null : (p.blocco?.tipo ?? null),
-      programmata: automatico && !stato.inviato_at && automatico.fase !== "dopo" ? automatico.etichetta : null,
+      // I promemoria ci riprovano ogni mattina della finestra; le email delle
+      // 8:35 hanno un giro solo, e dopo quello non sono più programmate.
+      programmata:
+        automatico && !stato.inviato_at && (perSquadre(id) ? automatico.fase === "prima" : automatico.fase !== "dopo")
+          ? automatico.etichetta
+          : null,
       automatico,
       esempi,
     };

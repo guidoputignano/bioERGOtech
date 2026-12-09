@@ -13,7 +13,9 @@
  * Le due email delle 8:35 partono solo se i finalisti designati nel pannello
  * sono esattamente quanti salgono sul palco: con zero finalisti designati,
  * l'email ai "non finalisti" andrebbe a tutti, e non si potrebbe ritirare.
- * Quella ai non finalisti parte solo dopo quella ai finalisti.
+ * Quella ai non finalisti parte solo quando quella ai finalisti è partita
+ * davvero (non basta la prenotazione), e salta gli indirizzi che hanno
+ * ricevuto, o riceverebbero, quella ai finalisti.
  *
  * Solo i componenti confermati dal referente: chi è rimasto in attesa non è
  * nell'elenco della scuola, come per l'iscrizione d'ufficio dei finalisti.
@@ -52,7 +54,23 @@ export const ANNUNCIO = {
   finalistiDalle: "2026-12-10T08:30:00+01:00",
   /** L'ora del cron (/api/cron/licei-annuncio): deve restare allineata a vercel.json. */
   ora: "8:35",
+  /**
+   * Da qui il giro automatico delle 8:35 si considera passato: se un'email
+   * non risulta inviata, il pannello smette di dirla programmata e chiede di
+   * mandarla a mano.
+   */
+  giroPassatoDalle: "2026-12-10T08:37:00+01:00",
 } as const;
+
+/**
+ * Lo stato del giro automatico delle 8:35, per il pannello: "prima" fino
+ * alle 8:37 del 10 dicembre, "in_corso" il resto di quel giorno (doveva
+ * partire: se non è partita, va mandata a mano), "dopo" dall'11.
+ */
+export function faseGiroAutomatico(adesso: Date, oggiRoma: string): "prima" | "in_corso" | "dopo" {
+  if (oggiRoma > ANNUNCIO.giorno) return "dopo";
+  return adesso.getTime() < Date.parse(ANNUNCIO.giroPassatoDalle) ? "prima" : "in_corso";
+}
 
 /** L'email ai capigruppo si può ancora mandare: fino alle 8:00 del 10 dicembre. */
 export const capigruppoInTempo = (adesso: Date): boolean =>

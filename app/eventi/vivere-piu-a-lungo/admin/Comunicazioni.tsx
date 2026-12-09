@@ -109,19 +109,20 @@ type TestiCampagna = {
   /** A chi parte da sola, per le campagne programmate. */
   quellaMattina?: string;
   /**
-   * Per le campagne di un giorno solo, all'ora precisa: che cosa fare se
-   * non parte da sola. Prende il posto del "ci riprova ogni mattina".
+   * Per le campagne con un giro solo, a un'ora precisa: che cosa fare se non
+   * parte da sola, prima e dopo quell'ora. Prende il posto del "ci riprova
+   * ogni mattina".
    */
-  seNonParte?: string;
+  giroUnico?: { prima: string; dopo: string };
 };
 
 const TESTI_ANNUNCIO = {
   chi: studenti,
   riceverebbero: (n: number) => (n === 1 ? "studente la riceverebbe adesso" : "studenti la riceverebbero adesso"),
   altroModo: "a quegli studenti lo dice di persona il capogruppo o lo staff",
-  seNonParte:
-    "Se alle 8:37 qui non risulta inviata (premi «Aggiorna»), inviala tu con il pulsante, che dalle 8:30 è attivo. Non parte due volte: se il sistema arriva dopo, la trova già inviata.",
 };
+
+const NON_DUE_VOLTE = "Non parte due volte: se il sistema arriva dopo di te, la trova già inviata.";
 
 const TESTI_ISCRITTI = {
   chi: persone,
@@ -172,6 +173,10 @@ const TESTI: Record<CampagnaId, TestiCampagna> = {
     dopoErrori:
       "Le email non partite sono nei log di Vercel, con il riferimento «iscrizione» di ogni studente: a loro lo dice di persona il capogruppo o lo staff.",
     quellaMattina: "a ogni componente delle squadre finaliste",
+    giroUnico: {
+      prima: `Se alle 8:37 qui non risulta inviata (premi «Aggiorna»), inviala tu con il pulsante, che si attiva alle 8:30. ${NON_DUE_VOLTE}`,
+      dopo: `Il giro automatico delle 8:35 è passato: inviala tu con il pulsante. ${NON_DUE_VOLTE}`,
+    },
   },
   annuncio_non_finalisti: {
     ...TESTI_ANNUNCIO,
@@ -183,6 +188,10 @@ const TESTI: Record<CampagnaId, TestiCampagna> = {
     dopoErrori:
       "Le email non partite sono nei log di Vercel, con il riferimento «iscrizione» di ogni studente.",
     quellaMattina: "a ogni componente delle altre squadre, subito dopo quella ai finalisti",
+    giroUnico: {
+      prima: `Se alle 8:37 qui non risulta inviata (premi «Aggiorna»), inviala tu con il pulsante, che si attiva appena risulta partita quella ai finalisti. ${NON_DUE_VOLTE}`,
+      dopo: `Il giro automatico delle 8:35 è passato: inviala tu con il pulsante, che si attiva appena risulta partita quella ai finalisti. ${NON_DUE_VOLTE}`,
+    },
   },
   biglietto_aggiornato: {
     ...TESTI_ISCRITTI,
@@ -336,7 +345,15 @@ function PillStato({ c }: { c: VistaCampagna }) {
     );
   }
   if (c.tipoBlocco === "evento_concluso") return <span className="eva-pill eva-pill-neutro">Non più necessaria</span>;
-  if (c.bloccata && !(inAttesa(c) && c.programmata)) {
+  if (inAttesa(c) && !c.programmata) {
+    return (
+      <span className="eva-pill eva-pill-attesa">
+        <i className="fas fa-hourglass-start" aria-hidden="true" />{" "}
+        In attesa
+      </span>
+    );
+  }
+  if (c.bloccata && !inAttesa(c)) {
     return (
       <span className="eva-pill eva-pill-errore">
         <i className="fas fa-lock" aria-hidden="true" />{" "}
@@ -368,11 +385,17 @@ function NonInviabili({ c }: { c: VistaCampagna }) {
   if (senza > 0) {
     parti.push(senza === 1 ? "1 iscrizione non ha nessuna giornata" : `${numero(senza)} iscrizioni non hanno nessuna giornata`);
   }
+  // Ai capigruppo manca il capogruppo confermato; alle altre email, chiunque.
+  const soloCapo = c.id === "capigruppo_ingresso";
   if (vuote > 0) {
     parti.push(
-      vuote === 1
-        ? "1 squadra non ha nessuno di confermato a cui scrivere"
-        : `${numero(vuote)} squadre non hanno nessuno di confermato a cui scrivere`,
+      soloCapo
+        ? vuote === 1
+          ? "1 squadra non ha un capogruppo confermato"
+          : `${numero(vuote)} squadre non hanno un capogruppo confermato`
+        : vuote === 1
+          ? "1 squadra non ha nessun componente confermato"
+          : `${numero(vuote)} squadre non hanno nessun componente confermato`,
     );
   }
   const titolo = `${parti.join(" e ")}: ${
@@ -396,9 +419,9 @@ function NonInviabili({ c }: { c: VistaCampagna }) {
         )}
         {vuote > 0 && (
           <>
-            Il docente referente non ha confermato nessuno di quella squadra nella console del percorso dei licei:
-            non conta fra le email non partite. Se è un errore, i componenti si confermano dalla console, poi qui si
-            preme «Aggiorna».{" "}
+            {`Il docente referente non ha confermato ${soloCapo ? "il capogruppo" : "nessun componente"} ${
+              vuote === 1 ? "di quella squadra" : "di quelle squadre"
+            } nella console del percorso dei licei, quindi non c'è nessuno a cui scrivere: non conta fra le email non partite. Se è un errore, si conferma dalla console, poi qui si preme «Aggiorna».`}{" "}
           </>
         )}
         {senza > 0 && (
@@ -538,6 +561,8 @@ function SchedaCampagna({
 
   const etichettaInvia = `${testi.invia} ${testi.chi(n)}`;
   const automatico = c.automatico;
+  /** Un blocco vero, non un'attesa e non la fine dell'evento: va risolto. */
+  const bloccataDavvero = Boolean(c.bloccata) && c.tipoBlocco !== "evento_concluso" && !inAttesa(c);
 
   return (
     <article className="eva-box evc-campagna" aria-labelledby={idTitolo}>
@@ -624,10 +649,13 @@ function SchedaCampagna({
             <strong>
               Programmata per {automatico.etichetta}, verso le {automatico.ora}.
             </strong>{" "}
-            Parte da sola, {testi.quellaMattina ?? "a chi è iscritto quella mattina"}.{" "}
-            {testi.seNonParte ?? "Se la invii prima a mano, quel giorno non riparte."}{" "}
-            {c.bloccata && c.tipoBlocco !== "evento_concluso" && !inAttesa(c) && (
-              <>Il blocco qui sopra va risolto prima: finché c&apos;è, non parte neanche da sola.</>
+            {bloccataDavvero ? (
+              <>Ma finché c&apos;è il blocco qui sopra non parte, neanche da sola: va risolto prima.</>
+            ) : (
+              <>
+                Parte da sola, {testi.quellaMattina ?? "a chi è iscritto quella mattina"}.{" "}
+                {testi.giroUnico?.prima ?? "Se la invii prima a mano, quel giorno non riparte."}
+              </>
             )}
           </div>
         </div>
@@ -637,11 +665,12 @@ function SchedaCampagna({
           <i className="fas fa-clock" aria-hidden="true" />
           <div>
             <strong>Non risulta ancora inviata.</strong>{" "}
-            {testi.seNonParte ? (
-              <>
-                Il sistema la manda da solo verso le {automatico.ora}. {testi.seNonParte}
-                {c.bloccata && !inAttesa(c) && <> Prima va risolto il blocco qui sopra.</>}
-              </>
+            {testi.giroUnico ? (
+              bloccataDavvero ? (
+                <>Va risolto il blocco qui sopra, poi inviala tu con il pulsante: il giro automatico è già passato.</>
+              ) : (
+                testi.giroUnico.dopo
+              )
             ) : (
               <>
                 Il sistema prova a mandarla ogni mattina alle {automatico.ora} fino al 10 dicembre. Se il pulsante è

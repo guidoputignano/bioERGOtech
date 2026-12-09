@@ -2,6 +2,7 @@
 // quando possono partire e a chi. Dati finti.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   ANNUNCIO,
   capigruppoInTempo,
@@ -9,6 +10,7 @@ import {
   componentiPer,
   contaFinalisti,
   faseAnnuncio,
+  faseGiroAutomatico,
 } from "../lib/eventi/licei-annunci.ts";
 
 const membro = (id, ruolo) => ({ id, nome: `Nome${id}`, cognome: `Cognome${id}`, email: `${id}@example.org`, ruolo });
@@ -87,4 +89,25 @@ test("senza finalisti designati, l'elenco delle altre squadre sarebbe tutti: per
   assert.equal(contaFinalisti(squadre), 0);
   assert.equal(componentiPer(squadre, "non_finalisti").length, 2);
   assert.equal(componentiPer(squadre, "finalisti").length, 0);
+});
+
+test("dopo le 8:37 del 10 dicembre il pannello non dice più che parte da sola", () => {
+  assert.equal(faseGiroAutomatico(new Date("2026-12-09T20:30:00Z"), "2026-12-09"), "prima");
+  assert.equal(faseGiroAutomatico(new Date("2026-12-10T07:36:59Z"), "2026-12-10"), "prima", "8:36:59 a Roma");
+  assert.equal(faseGiroAutomatico(new Date("2026-12-10T07:37:00Z"), "2026-12-10"), "in_corso", "8:37 a Roma");
+  assert.equal(faseGiroAutomatico(new Date("2026-12-10T22:00:00Z"), "2026-12-10"), "in_corso");
+  assert.equal(faseGiroAutomatico(new Date("2026-12-10T23:00:00Z"), "2026-12-11"), "dopo");
+});
+
+test("il sito mostra i finalisti dalla stessa ora in cui si può mandare la sorpresa, non prima", () => {
+  const sorgente = readFileSync(new URL("../app/eventi/vivere-piu-a-lungo/licei/smistamento.ts", import.meta.url), "utf8");
+  const visibili = sorgente.match(/FINALISTI_VISIBILI_DAL = "([^"]+)"/)?.[1];
+  assert.equal(visibili, ANNUNCIO.finalistiDalle);
+});
+
+test("il cron in vercel.json è alle 7:35 UTC, cioè le 8:35 a Roma in dicembre", () => {
+  const vercel = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const cron = vercel.crons.find((c) => c.path === "/api/cron/licei-annuncio");
+  assert.equal(cron?.schedule, "35 7 * * *");
+  assert.equal(ANNUNCIO.ora, "8:35");
 });
