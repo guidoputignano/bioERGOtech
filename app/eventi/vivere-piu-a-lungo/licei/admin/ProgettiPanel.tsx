@@ -220,7 +220,7 @@ export function ProgettiPanel() {
   const iscriviFinalisti = async () => {
     if (
       !confirm(
-        "Iscrivi all'evento del 10 dicembre tutti i componenti confermati delle squadre finaliste? Chi risulta già iscritto viene lasciato dov'è.",
+        "Iscrivi all'evento del 10 dicembre tutti i componenti confermati delle squadre finaliste? Non parte nessuna email. Chi risulta già iscritto viene lasciato dov'è.",
       )
     )
       return;
@@ -367,6 +367,14 @@ export function ProgettiPanel() {
             style={{ fontSize: 13 }}
           >
             Schede per commissario
+          </a>
+          <a
+            href="/api/eventi/licei/admin/capigruppo/export"
+            className="btn-outline"
+            style={{ fontSize: 13 }}
+            title="Elenco dei capigruppo per l'ingresso del 10 dicembre: una riga per squadra, senza email. Da tenere allo staff."
+          >
+            Capigruppo (ingresso)
           </a>
         </div>
       </div>

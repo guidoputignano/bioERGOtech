@@ -20,9 +20,10 @@ const errore = (messaggio: string, status: number, extra: Record<string, unknown
   NextResponse.json({ error: messaggio, ...extra }, { status, headers: NESSUNA_CACHE });
 
 /**
- * Le email a tutti, per la scheda Comunicazioni del pannello: agli iscritti
- * (biglietto aggiornato, promemoria) e alle scuole (promemoria alle classi,
- * invito alle scuole del percorso).
+ * Le email a tutti, per la scheda Comunicazioni del pannello: alle squadre
+ * del percorso dei licei il 10 dicembre (capigruppo, finalisti, altre
+ * squadre), agli iscritti (biglietto aggiornato, promemoria) e alle scuole
+ * (promemoria alle classi, invito alle scuole del percorso).
  *
  * GET: per ogni campagna lo stato (inviata quando e con che esito, oppure
  * programmata), a quanti partirebbe adesso, se è bloccata e perché, e le
@@ -43,7 +44,7 @@ export async function GET() {
 }
 
 /**
- * POST { campagna: "biglietto_aggiornato" | "promemoria" | "promemoria_classi" | "invito_scuole",
+ * POST { campagna: una di CAMPAGNE_ID (lib/eventi/evento-comunicazioni.ts),
  *        azione: "prova" | "invia", esempio? }
  *
  * - prova: la campagna con la persona di esempio scelta, all'indirizzo

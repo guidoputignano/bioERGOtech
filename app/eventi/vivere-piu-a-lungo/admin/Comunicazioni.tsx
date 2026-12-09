@@ -1,10 +1,13 @@
 "use client";
 
 /**
- * Comunicazioni: le email a tutti. Agli iscritti il biglietto aggiornato e il
- * promemoria prima dell'evento; alle scuole il promemoria alle classi (parte
- * con quello degli iscritti, ma per conto suo) e l'invito alle scuole del
- * percorso dei licei che non hanno ancora prenotato una classe.
+ * Comunicazioni: le email a tutti. Alle squadre del percorso dei licei, il
+ * 10 dicembre: ai capigruppo l'ingresso dalla zona VIP (a mano, fino alle
+ * 8:00), poi alle 8:35 la sorpresa ai finalisti e il grazie alle altre
+ * squadre (da sole, o a mano dalle 8:30). Agli iscritti il biglietto
+ * aggiornato e il promemoria prima dell'evento; alle scuole il promemoria
+ * alle classi (parte con quello degli iscritti, ma per conto suo) e l'invito
+ * alle scuole del percorso dei licei che non hanno ancora prenotato una classe.
  *
  * Ogni scheda dice che cosa contiene l'email, a quante persone partirebbe
  * adesso, se è già partita (quando e con che esito) o se è programmata.
@@ -26,8 +29,10 @@ import type {
   CampagnaId,
   EsitoCampagna,
   RispostaComunicazioni,
+  TipoBlocco,
   VistaCampagna,
 } from "@/lib/eventi/evento-comunicazioni";
+import { LICEI } from "../licei/content";
 import { PERCORSO_PANNELLO, inviaJson, leggiJson, messaggioErrore } from "./PannelloComune";
 
 /* ── Formati ──────────────────────────────────────────────────────────── */
@@ -36,6 +41,14 @@ const numero = (n: number) => n.toLocaleString("it-IT");
 const persone = (n: number) => `${numero(n)} ${n === 1 ? "persona" : "persone"}`;
 const classi = (n: number) => `${numero(n)} ${n === 1 ? "classe" : "classi"}`;
 const scuole = (n: number) => `${numero(n)} ${n === 1 ? "scuola" : "scuole"}`;
+const squadre = (n: number) => `${numero(n)} ${n === 1 ? "squadra" : "squadre"}`;
+const studenti = (n: number) => `${numero(n)} ${n === 1 ? "studente" : "studenti"}`;
+
+/** I blocchi che sono un'attesa, non un problema: l'email è programmata. */
+const IN_ATTESA: readonly TipoBlocco[] = ["troppo_presto", "attesa_finalisti"];
+const inAttesa = (c: VistaCampagna) => c.tipoBlocco !== null && IN_ATTESA.includes(c.tipoBlocco);
+
+const FINALISTI = LICEI.progettiSulPalco;
 
 const FMT_QUANDO = new Intl.DateTimeFormat("it-IT", {
   timeZone: "Europe/Rome",
@@ -95,7 +108,21 @@ type TestiCampagna = {
   dopoErrori: string;
   /** A chi parte da sola, per le campagne programmate. */
   quellaMattina?: string;
+  /**
+   * Per le campagne con un giro solo, a un'ora precisa: che cosa fare se non
+   * parte da sola, prima e dopo quell'ora. Prende il posto del "ci riprova
+   * ogni mattina".
+   */
+  giroUnico?: { prima: string; dopo: string };
 };
+
+const TESTI_ANNUNCIO = {
+  chi: studenti,
+  riceverebbero: (n: number) => (n === 1 ? "studente la riceverebbe adesso" : "studenti la riceverebbero adesso"),
+  altroModo: "a quegli studenti lo dice di persona il capogruppo o lo staff",
+};
+
+const NON_DUE_VOLTE = "Non parte due volte: se il sistema arriva dopo di te, la trova già inviata.";
 
 const TESTI_ISCRITTI = {
   chi: persone,
@@ -116,6 +143,56 @@ const TESTI_ISCRITTI = {
 };
 
 const TESTI: Record<CampagnaId, TestiCampagna> = {
+  capigruppo_ingresso: {
+    icona: "fa-door-open",
+    descrizione:
+      "Prima dell'evento, al capogruppo di ogni squadra del percorso dei licei con il progetto consegnato, con il docente referente in copia: giovedì 10 dicembre entra dalla zona VIP di Via Venezia, dalle 7:45, e deve essere dentro entro le 8:00. Non dice niente dei finalisti. Una email per squadra, solo ai capigruppo confermati dal referente. Parte solo a mano, e si può inviare fino alle 8:00 del 10 dicembre.",
+    invia: "Invia ai capigruppo di",
+    chi: squadre,
+    riceverebbero: (n) =>
+      n === 1 ? "squadra: il capogruppo la riceverebbe adesso" : "squadre: i capigruppo la riceverebbero adesso",
+    ognuno: (n) =>
+      n === 1
+        ? "Il capogruppo riceve l'email con il nome della squadra, e il docente referente la riceve in copia."
+        : "Ogni capogruppo riceve la propria email, con il nome della sua squadra, e il docente referente la riceve in copia.",
+    anteprima: () =>
+      "Un esempio con dati finti (Maria, Squadra di esempio): ogni capogruppo riceve il proprio nome e quello della sua squadra. In fondo c'è la riga per il docente referente, che la riceve in copia.",
+    altroModo: "avvisalo tramite il docente referente, i cui contatti sono nella console del percorso dei licei",
+    dopoErrori:
+      "Le email non partite sono nei log di Vercel, con il riferimento «iscrizione» di ogni capogruppo. Da qui non si può rimandare: avvisa quei capigruppo tramite il docente referente (i contatti sono nella console del percorso dei licei). All'ingresso lo staff ha comunque l'elenco dei capigruppo.",
+  },
+  annuncio_finalisti: {
+    ...TESTI_ANNUNCIO,
+    icona: "fa-trophy",
+    descrizione: `Giovedì 10 dicembre alle 8:35, quando i ragazzi sono tutti dentro, a ogni componente confermato delle squadre finaliste: siete tra i ${FINALISTI} finalisti, il capogruppo è già nell'area riservata, il podio si annuncia alla fine della giornata. Parte da sola, e solo se i finalisti designati nella console dei licei sono esattamente ${FINALISTI}. Prima delle 8:30 non si può inviare, neanche a mano.`,
+    invia: "Invia ora a",
+    ognuno: (n) =>
+      `${n === 1 ? "Riceve" : "Ognuno riceve"} la propria email, con il nome della sua squadra. Subito dopo si può inviare quella alle altre squadre.`,
+    anteprima: () =>
+      "Un esempio con dati finti (Squadra di esempio): il capogruppo riceve la versione che gli dice che è già nell'area riservata, gli altri quella che lo dice di lui. Nessuna dice la posizione in classifica.",
+    dopoErrori:
+      "Le email non partite sono nei log di Vercel, con il riferimento «iscrizione» di ogni studente: a loro lo dice di persona il capogruppo o lo staff.",
+    quellaMattina: "a ogni componente delle squadre finaliste",
+    giroUnico: {
+      prima: `Se alle 8:37 qui non risulta inviata (premi «Aggiorna»), inviala tu con il pulsante, che si attiva alle 8:30. ${NON_DUE_VOLTE}`,
+      dopo: `Il giro automatico delle 8:35 è passato: inviala tu con il pulsante. ${NON_DUE_VOLTE}`,
+    },
+  },
+  annuncio_non_finalisti: {
+    ...TESTI_ANNUNCIO,
+    icona: "fa-hand-holding-heart",
+    descrizione: `Giovedì 10 dicembre, subito dopo l'email ai finalisti, a ogni componente confermato delle altre squadre: il grazie per il lavoro fatto e l'invito a restare per la giornata. Parte da sola dopo quella ai finalisti, mai prima, e solo se i finalisti designati sono esattamente ${FINALISTI}.`,
+    invia: "Invia ora a",
+    ognuno: (n) => `${n === 1 ? "Riceve" : "Ognuno riceve"} la propria email, con il nome della sua squadra.`,
+    anteprima: () => "Un esempio con dati finti (Maria, Squadra di esempio): ognuno riceve il proprio nome e quello della sua squadra.",
+    dopoErrori:
+      "Le email non partite sono nei log di Vercel, con il riferimento «iscrizione» di ogni studente.",
+    quellaMattina: "a ogni componente delle altre squadre, subito dopo quella ai finalisti",
+    giroUnico: {
+      prima: `Se alle 8:37 qui non risulta inviata (premi «Aggiorna»), inviala tu con il pulsante, che si attiva appena risulta partita quella ai finalisti. ${NON_DUE_VOLTE}`,
+      dopo: `Il giro automatico delle 8:35 è passato: inviala tu con il pulsante, che si attiva appena risulta partita quella ai finalisti. ${NON_DUE_VOLTE}`,
+    },
+  },
   biglietto_aggiornato: {
     ...TESTI_ISCRITTI,
     icona: "fa-ticket",
@@ -268,7 +345,15 @@ function PillStato({ c }: { c: VistaCampagna }) {
     );
   }
   if (c.tipoBlocco === "evento_concluso") return <span className="eva-pill eva-pill-neutro">Non più necessaria</span>;
-  if (c.bloccata) {
+  if (inAttesa(c) && !c.programmata) {
+    return (
+      <span className="eva-pill eva-pill-attesa">
+        <i className="fas fa-hourglass-start" aria-hidden="true" />{" "}
+        In attesa
+      </span>
+    );
+  }
+  if (c.bloccata && !inAttesa(c)) {
     return (
       <span className="eva-pill eva-pill-errore">
         <i className="fas fa-lock" aria-hidden="true" />{" "}
@@ -287,11 +372,12 @@ function PillStato({ c }: { c: VistaCampagna }) {
   return <span className="eva-pill eva-pill-neutro">Non ancora inviata</span>;
 }
 
-/** Chi non riceverà l'email: indirizzi scritti male e iscrizioni senza giornate. */
+/** Chi non riceverà l'email: indirizzi scritti male, iscrizioni senza giornate, squadre senza nessuno confermato. */
 function NonInviabili({ c }: { c: VistaCampagna }) {
   const testi = TESTI[c.id];
   const senza = c.senzaGiornata;
-  const indirizzi = c.nonInviabiliTotale - senza;
+  const vuote = c.squadreSenzaDestinatario;
+  const indirizzi = c.nonInviabiliTotale - senza - vuote;
   const parti: string[] = [];
   if (indirizzi > 0) {
     parti.push(indirizzi === 1 ? "1 indirizzo è scritto male" : `${numero(indirizzi)} indirizzi sono scritti male`);
@@ -299,8 +385,27 @@ function NonInviabili({ c }: { c: VistaCampagna }) {
   if (senza > 0) {
     parti.push(senza === 1 ? "1 iscrizione non ha nessuna giornata" : `${numero(senza)} iscrizioni non hanno nessuna giornata`);
   }
+  // Ai capigruppo manca il capogruppo confermato; alle altre email, chiunque.
+  const soloCapo = c.id === "capigruppo_ingresso";
+  if (vuote > 0) {
+    parti.push(
+      soloCapo
+        ? vuote === 1
+          ? "1 squadra non ha un capogruppo confermato"
+          : `${numero(vuote)} squadre non hanno un capogruppo confermato`
+        : vuote === 1
+          ? "1 squadra non ha nessun componente confermato"
+          : `${numero(vuote)} squadre non hanno nessun componente confermato`,
+    );
+  }
   const titolo = `${parti.join(" e ")}: ${
-    c.nonInviabiliTotale === 1 ? "questa persona non riceverà" : "queste persone non riceveranno"
+    vuote > 0 && indirizzi === 0 && senza === 0
+      ? vuote === 1
+        ? "questa squadra non riceverà"
+        : "queste squadre non riceveranno"
+      : c.nonInviabiliTotale === 1
+        ? "questa persona non riceverà"
+        : "queste persone non riceveranno"
   } l'email.`;
   return (
     <div className="eva-avviso eva-avviso-attenzione">
@@ -310,6 +415,13 @@ function NonInviabili({ c }: { c: VistaCampagna }) {
         {indirizzi > 0 && (
           <>
             {`${indirizzi === 1 ? "L'indirizzo sbagliato conta" : "Gli indirizzi sbagliati contano"} fra le email non partite. Conviene avvisare chi ha l'indirizzo sbagliato in un altro modo: ${testi.altroModo}.`}{" "}
+          </>
+        )}
+        {vuote > 0 && (
+          <>
+            {`Il docente referente non ha confermato ${soloCapo ? "il capogruppo" : "nessun componente"} ${
+              vuote === 1 ? "di quella squadra" : "di quelle squadre"
+            } nella console del percorso dei licei, quindi non c'è nessuno a cui scrivere: non conta fra le email non partite. Se è un errore, si conferma dalla console, poi qui si preme «Aggiorna».`}{" "}
           </>
         )}
         {senza > 0 && (
@@ -324,7 +436,8 @@ function NonInviabili({ c }: { c: VistaCampagna }) {
           <ul className="evc-elenco">
             {c.nonInviabili.map((x) => (
               <li key={x.rif}>
-                <strong>{x.nome || "Senza nome"}</strong>, {x.email}: {x.motivo}.
+                <strong>{x.nome || "Senza nome"}</strong>
+                {x.email ? `, ${x.email}` : ""}: {x.motivo}.
               </li>
             ))}
             {c.nonInviabiliTotale > c.nonInviabili.length && (
@@ -448,6 +561,8 @@ function SchedaCampagna({
 
   const etichettaInvia = `${testi.invia} ${testi.chi(n)}`;
   const automatico = c.automatico;
+  /** Un blocco vero, non un'attesa e non la fine dell'evento: va risolto. */
+  const bloccataDavvero = Boolean(c.bloccata) && c.tipoBlocco !== "evento_concluso" && !inAttesa(c);
 
   return (
     <article className="eva-box evc-campagna" aria-labelledby={idTitolo}>
@@ -491,15 +606,38 @@ function SchedaCampagna({
       {!inviata && c.bloccata && (
         <div
           id={idBlocco}
-          className={`eva-avviso ${c.tipoBlocco === "evento_concluso" ? "eva-avviso-info" : "eva-avviso-errore"}`}
+          className={`eva-avviso ${
+            c.tipoBlocco === "evento_concluso" || inAttesa(c) ? "eva-avviso-info" : "eva-avviso-errore"
+          }`}
         >
           <i
-            className={`fas ${c.tipoBlocco === "evento_concluso" ? "fa-flag-checkered" : "fa-lock"}`}
+            className={`fas ${
+              c.tipoBlocco === "evento_concluso" ? "fa-flag-checkered" : inAttesa(c) ? "fa-hourglass-start" : "fa-lock"
+            }`}
             aria-hidden="true"
           />
           <div>
             {c.tipoBlocco !== "evento_concluso" && <strong>Per ora non si può inviare. </strong>}
             {c.bloccata}
+          </div>
+        </div>
+      )}
+
+      {/* Le squadre finaliste, da controllare prima che parta. */}
+      {!inviata && c.elenco && c.tipoBlocco !== "evento_concluso" && c.tipoBlocco !== "lettura" && (
+        <div className="eva-avviso eva-avviso-info">
+          <i className="fas fa-list-check" aria-hidden="true" />
+          <div style={{ minWidth: 0 }}>
+            <strong>{c.elenco.titolo}</strong>
+            {c.elenco.voci.length > 0 ? (
+              <ol className="evc-elenco" style={{ listStyle: "decimal" }}>
+                {c.elenco.voci.map((v, i) => (
+                  <li key={`${i}-${v}`}>{v}</li>
+                ))}
+              </ol>
+            ) : (
+              <> Per ora nessuna.</>
+            )}
           </div>
         </div>
       )}
@@ -511,9 +649,13 @@ function SchedaCampagna({
             <strong>
               Programmata per {automatico.etichetta}, verso le {automatico.ora}.
             </strong>{" "}
-            Parte da sola, {testi.quellaMattina ?? "a chi è iscritto quella mattina"}. Se la invii prima a mano, quel giorno non riparte.{" "}
-            {c.bloccata && c.tipoBlocco !== "evento_concluso" && (
-              <>Il blocco qui sopra va risolto prima: finché c&apos;è, non parte neanche da sola.</>
+            {bloccataDavvero ? (
+              <>Ma finché c&apos;è il blocco qui sopra non parte, neanche da sola: va risolto prima.</>
+            ) : (
+              <>
+                Parte da sola, {testi.quellaMattina ?? "a chi è iscritto quella mattina"}.{" "}
+                {testi.giroUnico?.prima ?? "Se la invii prima a mano, quel giorno non riparte."}
+              </>
             )}
           </div>
         </div>
@@ -522,8 +664,19 @@ function SchedaCampagna({
         <div className="eva-avviso eva-avviso-attenzione">
           <i className="fas fa-clock" aria-hidden="true" />
           <div>
-            <strong>Non risulta ancora inviata.</strong> Il sistema prova a mandarla ogni mattina alle {automatico.ora}{" "}
-            fino al 10 dicembre. Se il pulsante è attivo, puoi inviarla ora.
+            <strong>Non risulta ancora inviata.</strong>{" "}
+            {testi.giroUnico ? (
+              bloccataDavvero ? (
+                <>Va risolto il blocco qui sopra, poi inviala tu con il pulsante: il giro automatico è già passato.</>
+              ) : (
+                testi.giroUnico.dopo
+              )
+            ) : (
+              <>
+                Il sistema prova a mandarla ogni mattina alle {automatico.ora} fino al 10 dicembre. Se il pulsante è
+                attivo, puoi inviarla ora.
+              </>
+            )}
           </div>
         </div>
       )}
@@ -781,7 +934,7 @@ export function Comunicazioni() {
 
       <div className="evc-testa">
         <div style={{ maxWidth: 680 }}>
-          <h2 className="eva-h2">Email agli iscritti e alle scuole</h2>
+          <h2 className="eva-h2">Email alle squadre, agli iscritti e alle scuole</h2>
           <p className="eva-sub">
             Ogni comunicazione si invia una volta sola. Prima di inviare guarda l&apos;anteprima e manda una prova a
             te.

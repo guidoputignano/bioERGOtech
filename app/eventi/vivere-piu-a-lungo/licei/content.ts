@@ -1174,7 +1174,7 @@ export const NOTA_VALUTAZIONE_INDIPENDENTE =
 export const SESSIONE_FINALISTI = "giorno-1";
 
 export const NOTA_ISCRIZIONE_UFFICIO =
-  "Iscrive all'evento del 10 dicembre tutti i componenti confermati delle squadre finaliste. L'operazione si può ripetere senza creare doppioni: chi risulta già iscritto viene lasciato dov'è.";
+  "Iscrive all'evento del 10 dicembre tutti i componenti confermati delle squadre finaliste, senza mandare nessuna email: i ragazzi lo scoprono alle 8:35 del 10 dicembre, con l'email della scheda Comunicazioni. L'operazione si può ripetere senza creare doppioni: chi risulta già iscritto viene lasciato dov'è.";
 
 /* ── Podio (art. 6) ───────────────────────────────────────────────────── */
 

@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
 import { requireAdmin } from "@/lib/auth/admin";
 import { generateCodice } from "@/lib/eventi/registration";
 import { escapeLike } from "@/lib/eventi/licei-docenti";
-import { finalistaEmailHtml, finalistaEmailSubject } from "@/lib/eventi/licei-email";
 import { SESSIONE_FINALISTI } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 
 /**
@@ -18,6 +16,11 @@ import { SESSIONE_FINALISTI } from "@/app/eventi/vivere-piu-a-lungo/licei/conten
  * compili e resti fuori dalla presentazione del proprio lavoro.
  *
  * L'operazione e ripetibile: chi risulta gia iscritto viene lasciato dov'e.
+ *
+ * Non manda nessuna email: i finalisti lo scoprono il 10 dicembre alle 8:35,
+ * con l'email della scheda Comunicazioni del pannello dell'evento
+ * (lib/eventi/evento-comunicazioni.ts). Un avviso da qui arriverebbe prima,
+ * appena si preme il bottone, e rovinerebbe la sorpresa.
  */
 export async function POST() {
   const guard = await requireAdmin();
@@ -66,15 +69,6 @@ export async function POST() {
     squadre: 0,
     saltati: [] as string[],
   };
-
-  const daAvvisare: {
-    nome: string;
-    email: string;
-    codice: string;
-    squadra: string;
-    titolo: string;
-    posizione: number | null;
-  }[] = [];
 
   for (const p of progetti) {
     const squadra = p.licei_squadre as unknown as { nome?: string } | null;
@@ -135,7 +129,7 @@ export async function POST() {
         continue;
       }
 
-      const risultato = rpcData as { registration_id: string; codice: string };
+      const risultato = rpcData as { registration_id: string };
 
       // Chi presenta dal palco non puo stare in lista d'attesa. La capienza
       // vale per il pubblico, non per chi e in programma: il posto glielo
@@ -146,46 +140,14 @@ export async function POST() {
         .eq("registration_id", risultato.registration_id)
         .eq("session_id", sessione.id);
 
-      if (gia) {
-        esito.gia_iscritti += 1;
-      } else {
-        esito.iscritti += 1;
-        daAvvisare.push({
-          nome: m.nome,
-          email: m.email,
-          codice: risultato.codice,
-          squadra: squadra?.nome ?? "",
-          titolo: p.titolo,
-          posizione: p.posizione,
-        });
-      }
+      if (gia) esito.gia_iscritti += 1;
+      else esito.iscritti += 1;
     }
 
     await client
       .from("licei_progetti")
       .update({ iscritti_evento_at: new Date().toISOString() })
       .eq("id", p.id);
-  }
-
-  /* ── Avviso ai nuovi iscritti ── */
-  // Solo a chi e stato iscritto adesso: chi c'era gia ha ricevuto la sua
-  // email a suo tempo e non deve riceverne una seconda a ogni ripetizione.
-  if (process.env.RESEND_API_KEY && daAvvisare.length > 0) {
-    try {
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      await Promise.all(
-        daAvvisare.map((d) =>
-          resend.emails.send({
-            from: "Fondazione bioERGOtech <noreply@bioergotech.org>",
-            to: d.email,
-            subject: finalistaEmailSubject(),
-            html: finalistaEmailHtml(d),
-          }),
-        ),
-      );
-    } catch (mailErr) {
-      console.error("Licei finalista email failed:", mailErr);
-    }
   }
 
   return NextResponse.json({ success: true, ...esito });
