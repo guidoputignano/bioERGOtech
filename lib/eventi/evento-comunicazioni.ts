@@ -385,7 +385,9 @@ export type TipoBlocco =
   /** I finalisti designati non sono quanti salgono sul palco. */
   | "finalisti_non_designati"
   /** L'email alle altre squadre aspetta quella ai finalisti. */
-  | "attesa_finalisti";
+  | "attesa_finalisti"
+  /** Quella ai finalisti risulta avviata ma senza esito: non si sblocca da sola. */
+  | "finalisti_da_verificare";
 
 export type Preparazione = {
   destinatari: Destinatario[];
@@ -1030,10 +1032,13 @@ export function preparaSquadre(
   } else {
     const quali = campagna === "annuncio_finalisti" ? "finalisti" : "non_finalisti";
     const volute = squadre.filter((s) => (quali === "finalisti" ? s.finalista : !s.finalista));
+    // Una sola email per indirizzo e per squadra: lo stesso indirizzo in due
+    // squadre ne riceve una per ciascuna, perché ognuna nomina la sua.
+    const esclusi = new Set<string>();
     if (quali === "non_finalisti") {
       // Un indirizzo che è anche di un finalista (lo stesso indirizzo di
       // famiglia in due scuole) riceve solo l'email ai finalisti.
-      for (const { membro } of componentiPer(squadre, "finalisti")) visti.add(membro.email.trim().toLowerCase());
+      for (const { membro } of componentiPer(squadre, "finalisti")) esclusi.add(membro.email.trim().toLowerCase());
     }
     for (const s of volute) {
       if (s.membri.length === 0) {
@@ -1048,8 +1053,10 @@ export function preparaSquadre(
         continue;
       }
       const email = membro.email.trim().toLowerCase();
-      if (visti.has(email)) continue;
-      visti.add(email);
+      if (esclusi.has(email)) continue;
+      const chiave = `${email} ${squadra.progettoId}`;
+      if (visti.has(chiave)) continue;
+      visti.add(chiave);
       destinatari.push({
         rif: `iscrizione ${membro.id}`,
         email,
@@ -1102,9 +1109,25 @@ export function preparaSquadre(
       // Non basta la prenotazione: l'email ai finalisti deve essere partita
       // davvero. Mentre è in corso, o se non ne è partita nessuna, si aspetta.
       if (campagna === "annuncio_non_finalisti" && (stati.annuncio_finalisti.esito?.inviate ?? 0) === 0) {
+        const avviata = stati.annuncio_finalisti.inviato_at;
+        // Un invio di poche decine di email finisce in pochi secondi: avviato
+        // da più di due minuti e ancora senza esito vuol dire che la funzione
+        // si è fermata a metà. Non si sblocca da solo.
+        if (avviata && !stati.annuncio_finalisti.esito && adesso.getTime() - Date.parse(avviata) > 2 * 60_000) {
+          return {
+            tipo: "finalisti_da_verificare",
+            messaggio:
+              "L'email ai finalisti risulta avviata ma non si sa quante ne sono partite: l'invio si è fermato a metà. Questa resta ferma e non si sblocca da sola. Controlla nei log di Vercel e su Resend se le email ai finalisti sono arrivate, prima di decidere.",
+          };
+        }
+        const giroPassato = faseGiroAutomatico(adesso, oggiRoma(adesso)) !== "prima";
         return {
           tipo: "attesa_finalisti",
-          messaggio: `Si può inviare solo quando risulta partita l'email ai finalisti, mai prima. Il giro automatico delle ${ANNUNCIO.ora} le manda una dopo l'altra; se quella ai finalisti la mandi tu a mano, dopo manda anche questa.`,
+          messaggio: avviata
+            ? "L'email ai finalisti sta partendo: appena risulta partita, si può inviare questa. Ricarica la pagina tra qualche secondo."
+            : giroPassato
+              ? `Il giro automatico delle ${ANNUNCIO.ora} non le ha mandate: manda prima quella ai finalisti, poi questa. Si può inviare solo quando risulta partita quella ai finalisti, mai prima.`
+              : `Si può inviare solo quando risulta partita l'email ai finalisti, mai prima. Il giro automatico delle ${ANNUNCIO.ora} le manda una dopo l'altra; se quella ai finalisti la mandi tu a mano, dopo manda anche questa.`,
         };
       }
       if (fase === "prima") {
@@ -1511,6 +1534,11 @@ async function prenota(
   return "gia_inviato";
 }
 
+/**
+ * Scrive l'esito, con due tentativi in più per un errore passeggero: l'email
+ * alle altre squadre aspetta l'esito di quella ai finalisti, e senza resta
+ * ferma.
+ */
 async function scriviEsito(
   client: SupabaseClient,
   chiaveEsito: string,
@@ -1518,11 +1546,15 @@ async function scriviEsito(
   autore: string | null,
   log: string,
 ): Promise<void> {
-  const { error } = await client.from("licei_config").upsert(
-    { chiave: chiaveEsito, valore: JSON.stringify(esito), aggiornato_at: esito.at, aggiornato_by: autore },
-    { onConflict: "chiave" },
-  );
-  if (error) console.error(`${log}: esito non registrato:`, error.message);
+  for (let tentativo = 0; tentativo < 3; tentativo++) {
+    if (tentativo > 0) await pausa(800 * tentativo);
+    const { error } = await client.from("licei_config").upsert(
+      { chiave: chiaveEsito, valore: JSON.stringify(esito), aggiornato_at: esito.at, aggiornato_by: autore },
+      { onConflict: "chiave" },
+    );
+    if (!error) return;
+    console.error(`${log}: esito non registrato (tentativo ${tentativo + 1} di 3):`, error.message);
+  }
 }
 
 export type RisultatoCampagna =
