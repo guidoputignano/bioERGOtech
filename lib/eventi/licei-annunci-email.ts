@@ -36,7 +36,7 @@ export function emailCapogruppo(input: EmailCapogruppoInput): EmailBiglietto {
   const arrivo =
     "Giovedì 10 dicembre, al PalaMazzola, ti chiediamo una cosa come capogruppo. Gli ingressi aprono alle 7:45. Tu entra dalla zona VIP, in Via Venezia, e da lì scendi nell'area riservata, dove ti accoglie il nostro staff. Di tutta la squadra passi di qui solo tu: gli altri entrano normalmente dall'ingresso principale.";
   const importante =
-    "Importante: come capogruppo devi essere già dentro entro le 8:00. Una volta sceso, sarai tu a raccontare il vostro progetto.";
+    "Importante: come capogruppo devi essere già dentro entro le 8:00. Una volta sceso, lo staff ti spiega come si svolge la mattinata.";
   const pratiche = [
     "arriva in tempo: dalle 7:45 puoi entrare, e alle 8:00 devi essere già dentro, passando dalla zona VIP di Via Venezia;",
     `all'ingresso lo staff ha l'elenco dei capigruppo: ti basta dire nome, cognome e squadra${squadra ? ` (${squadra})` : ""}. Tieni a portata di mano un documento.`,
