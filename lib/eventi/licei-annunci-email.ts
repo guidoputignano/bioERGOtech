@@ -22,6 +22,10 @@ const p = (html: string, margine = "0 0 16px") =>
 
 const firma = p("Fondazione bioERGOtech", "0");
 
+/** Il numero a cui i finalisti scrivono alle 8:35, per farsi rintracciare dalla Fondazione. */
+const TELEFONO_FINALISTI = "+39 340 525 8406";
+const WHATSAPP_FINALISTI = "https://wa.me/393405258406";
+
 /* ── Ai capigruppo, prima dell'evento ─────────────────────────────────── */
 
 export type EmailCapogruppoInput = { nome: string; squadra: string };
@@ -102,23 +106,49 @@ export function emailFinalista(input: EmailFinalistaInput): EmailBiglietto {
   const subject = `Ci siete: siete tra i ${FINALISTI} finalisti di «${NOME_BREVE}»`;
   const intro = `Ci siamo. La tua squadra, ${squadra}, è tra i ${FINALISTI} progetti finalisti del percorso «${NOME_BREVE}». Complimenti a te e a tutto il gruppo.`;
   const palco = input.eCapogruppo
-    ? "Oggi salite sul palco: presenterete il vostro progetto davanti alla Commissione e al pubblico. Tu, come capogruppo, sei già nell'area riservata. Lo staff ti dirà quando tocca a voi."
+    ? "Oggi salite sul palco: presenterete il vostro progetto davanti alla Commissione e al pubblico. Tu, come capogruppo, sei già nell'area riservata."
     : `Oggi salite sul palco: presenterete il vostro progetto davanti alla Commissione e al pubblico. ${
         capogruppo ? `${capogruppo}, il vostro capogruppo,` : "Il vostro capogruppo"
-      } è già nell'area riservata. Lo staff vi dirà quando tocca a voi.`;
+      } è già nell'area riservata.`;
+  // Chi è in platea resta dov'è: lo si rintraccia dal messaggio, non lo si
+  // cerca fra centinaia di ragazzi.
+  const contatto = input.eCapogruppo
+    ? `Adesso scrivi subito un messaggio WhatsApp al ${TELEFONO_FINALISTI} con nome, cognome e squadra: così ti rintracciamo e ti diciamo noi quando tocca a voi.`
+    : `Adesso resta al tuo posto e scrivi subito un messaggio WhatsApp al ${TELEFONO_FINALISTI} con nome, cognome e squadra: così ti rintracciamo e ti diciamo noi dove andare e quando tocca a voi.`;
   const podio =
     "Il podio, cioè i primi tre, si annuncia oggi stesso alla fine della giornata, dopo tutte le presentazioni. Quindi conta davvero come raccontate il vostro lavoro. In bocca al lupo.";
   const saluti = "A tra poco sul palco,";
 
   const corpo = `${p(escapeHtml(palco))}
+      ${p(
+        escapeHtml(contatto)
+          .replace("scrivi subito un messaggio WhatsApp", "<strong>scrivi subito un messaggio WhatsApp</strong>")
+          .replace(
+            TELEFONO_FINALISTI,
+            `<a href="${WHATSAPP_FINALISTI}" style="color:#008F6B;font-weight:700;text-decoration:underline;">${TELEFONO_FINALISTI}</a>`,
+          ),
+      )}
       ${p(escapeHtml(podio))}
       ${p(escapeHtml(saluti), "0 0 4px")}
       ${firma}`;
 
   const html = involucroHtml({ subject, saluto: `Ciao ${escapeHtml(nome)},`, intro, corpo });
-  const text = [`Ciao ${nome},`, "", intro, "", palco, "", podio, "", saluti, "Fondazione bioERGOtech", ...PIEDE_TESTO].join(
-    "\n",
-  );
+  const text = [
+    `Ciao ${nome},`,
+    "",
+    intro,
+    "",
+    palco,
+    "",
+    contatto,
+    `WhatsApp: ${WHATSAPP_FINALISTI}`,
+    "",
+    podio,
+    "",
+    saluti,
+    "Fondazione bioERGOtech",
+    ...PIEDE_TESTO,
+  ].join("\n");
   return { subject, html, text };
 }
 

@@ -164,7 +164,7 @@ const TESTI: Record<CampagnaId, TestiCampagna> = {
   annuncio_finalisti: {
     ...TESTI_ANNUNCIO,
     icona: "fa-trophy",
-    descrizione: `Giovedì 10 dicembre alle 8:35, quando i ragazzi sono tutti dentro, a ogni componente confermato delle squadre finaliste: siete tra i ${FINALISTI} finalisti, il capogruppo è già nell'area riservata, il podio si annuncia alla fine della giornata. Parte da sola, e solo se i finalisti designati nella console dei licei sono esattamente ${FINALISTI}. Prima delle 8:30 non si può inviare, neanche a mano.`,
+    descrizione: `Giovedì 10 dicembre alle 8:35, quando i ragazzi sono tutti dentro, a ogni componente confermato delle squadre finaliste: siete tra i ${FINALISTI} finalisti, il capogruppo è già nell'area riservata, chi è in platea resta al suo posto, e tutti scrivono subito un messaggio WhatsApp al numero della Fondazione per farsi rintracciare; il podio si annuncia alla fine della giornata. Parte da sola, e solo se i finalisti designati nella console dei licei sono esattamente ${FINALISTI}. Prima delle 8:30 non si può inviare, neanche a mano.`,
     invia: "Invia ora a",
     ognuno: (n) =>
       `${n === 1 ? "Riceve" : "Ognuno riceve"} la propria email, con il nome della sua squadra. Subito dopo si può inviare quella alle altre squadre.`,
