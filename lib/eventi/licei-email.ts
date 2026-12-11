@@ -34,6 +34,12 @@ import {
 import { SOCIAL, type PostInstagram } from "@/lib/social";
 import { luogoTalk, talkPath, type Talk } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
 import { GUIDA_COMMISSIONE_SLUG, PROGETTI_MAX_PER_GIUDICE, VIDEO_GIUDICI_ANCORA } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
+import {
+  RINGRAZIAMENTO_OGGETTO,
+  RINGRAZIAMENTO_PDF_PATH,
+  RINGRAZIAMENTO_TESTO,
+  mailtoConOggetto,
+} from "@/lib/eventi/licei-ringraziamento";
 
 export type LiceiEmailInput = {
   referente: string;
@@ -1326,6 +1332,69 @@ export function notizieStudentiEmailHtml(input: NotizieStudentiEmailInput): stri
       ${titolo(T.squadreTitolo)}
       <p style="${testo}margin:0 0 28px;">${T.squadre}</p>
       <p style="${testo}margin:0 0 8px;">${T.problemi}</p>
+      ${chiusura()}
+    </div>
+  </div>`;
+}
+
+/* ── Dopo l'evento: il ringraziamento agli studenti ──────────────────── */
+
+export function ringraziamentoStudentiEmailSubject(): string {
+  return RINGRAZIAMENTO_OGGETTO;
+}
+
+export type RingraziamentoStudentiEmailInput = {
+  /**
+   * La parte sui volontari per la prossima edizione: solo a chi ha scelto
+   * la newsletter e le future iniziative (`conVolontari`). La prova la ha.
+   */
+  volontari: boolean;
+};
+
+/**
+ * Il ringraziamento dopo l'evento, agli studenti con l'iscrizione
+ * confermata: le foto in arrivo, la call sul progetto, la prossima edizione
+ * (solo con `volontari`), i risultati del questionario e il pulsante per
+ * scaricare il riepilogo in PDF. Il testo e in `RINGRAZIAMENTO_TESTO`
+ * (`lib/eventi/licei-ringraziamento.ts`), lo stesso dell'anteprima nel
+ * pannello. Niente nome nel saluto: il testo approvato saluta tutti.
+ */
+export function ringraziamentoStudentiEmailHtml(input: RingraziamentoStudentiEmailInput): string {
+  const T = RINGRAZIAMENTO_TESTO;
+  const info = CONTATTI_LICEI.fondazione.email;
+  const testo = "color:#4A5568;font-size:15px;line-height:1.7;";
+  const p = (t: string, margine = "0 0 20px") => `<p style="${testo}margin:${margine};">${t}</p>`;
+  const titolo = (t: string) =>
+    `<h3 style="color:#0A1628;font-size:17px;margin:0 0 8px;font-weight:700;">${esc(t)}</h3>`;
+  const scrivici = (prima: string, oggetto: string, dopo: string) =>
+    p(
+      `${esc(prima)} <a href="${esc(mailtoConOggetto(info, oggetto))}" style="color:#008F6B;font-weight:700;">${esc(info)}</a> ${esc(dopo)}`,
+      "0 0 24px",
+    );
+  const pdfUrl = `${SITE_URL}${RINGRAZIAMENTO_PDF_PATH}`;
+  const punti = T.punti.map((x) => `<li style="margin:0 0 6px;">${esc(x)}</li>`).join("");
+
+  return `
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(T.anteprima)}</div>
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
+    ${INTESTAZIONE}
+    <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
+      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${esc(T.saluto)}</h2>
+      ${p(esc(T.grazie))}
+      ${p(esc(T.contributo), "0 0 28px")}
+      ${titolo(T.fotoTitolo)}
+      ${p(esc(T.foto), "0 0 24px")}
+      ${titolo(T.parereTitolo)}
+      ${scrivici(T.parere, T.parereOggetto, T.parereDopo)}
+      ${input.volontari ? `${titolo(T.volontariTitolo)}${scrivici(T.volontari, T.volontariOggetto, T.volontariDopo)}` : ""}
+      ${titolo(T.questionarioTitolo)}
+      ${p(esc(T.questionario), "0 0 8px")}
+      <ul style="${testo}margin:0 0 20px;padding-left:22px;">${punti}</ul>
+      ${p(esc(T.sintesi), "0 0 20px")}
+      <p style="margin:0 0 28px;">
+        <a href="${esc(pdfUrl)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">${esc(T.pdfBottone)}</a>
+      </p>
+      ${p(`${esc(T.saluti)}<br />${esc(T.firma)}`, "0 0 8px")}
       ${chiusura()}
     </div>
   </div>`;

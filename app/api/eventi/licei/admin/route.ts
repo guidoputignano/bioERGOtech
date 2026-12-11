@@ -23,6 +23,8 @@ import {
   avvisoTalkStudenti,
   notizieStudentiEmailHtml,
   notizieStudentiEmailSubject,
+  ringraziamentoStudentiEmailHtml,
+  ringraziamentoStudentiEmailSubject,
   type NotizieTalk,
 } from "@/lib/eventi/licei-email";
 import { TOTALE_LEZIONI, progressoPerUtenti } from "@/lib/eventi/licei-progresso";
@@ -39,6 +41,7 @@ import {
   statoColonnaRiflessioni,
   type StatoAvvisoRiflessioni,
   type StatoAvvisoNotizie,
+  type StatoAvvisoRingraziamento,
   type StatoAvvisoSquadre,
   type StatoAvvisoTalk,
 } from "@/lib/eventi/licei-server";
@@ -48,15 +51,24 @@ import {
   chiaveAvvisoTalk,
   chiaveEsitoAvvisoTalk,
   destinatariUnici,
+  emailConsensoIniziative,
   giaInviato,
   inviaAvvisoUnaVolta,
   righeDocentiAvviso,
   righeStudentiAvviso,
+  righeStudentiConfermati,
   statoAvviso,
   type DestinatariAvvisoTalk,
   type Destinatario,
   type RisultatoAvviso,
 } from "@/lib/eventi/licei-avvisi";
+import {
+  CHIAVE_AVVISO_RINGRAZIAMENTO,
+  CHIAVE_ESITO_AVVISO_RINGRAZIAMENTO,
+  conVolontari,
+  contaConVolontari,
+  insiemeConsensi,
+} from "@/lib/eventi/licei-ringraziamento";
 
 const STATI_VALIDI = new Set<string>(STATI_ADESIONE.map((s) => s.value));
 
@@ -144,7 +156,7 @@ export async function GET(request: Request) {
   // E se la colonna delle riflessioni condivise c'e: l'avviso agli
   // studenti non parte prima della migrazione.
   // E a quanti docenti partirebbe l'avviso sulle squadre.
-  const [progresso, docenti, colonnaRiflessioni, docentiAvviso] = await Promise.all([
+  const [progresso, docenti, colonnaRiflessioni, docentiAvviso, ringraziamento] = await Promise.all([
     progressoPerUtenti(
       client,
       righeStudenti.map((r) => r.user_id).filter((id): id is string => !!id),
@@ -160,6 +172,7 @@ export async function GET(request: Request) {
         console.error("Licei admin: destinatari dell'avviso ai docenti non letti:", err);
         return null;
       }),
+    contaRingraziamento(client),
   ]);
 
   const progressoPerIstituto: Record<
@@ -235,6 +248,10 @@ export async function GET(request: Request) {
         return t ? { titolo: t.titolo, relatore: t.relatore, giorno: t.giorno, quando: t.quando, luogo: t.luogo } : null;
       })(),
     } satisfies StatoAvvisoNotizie,
+    avviso_ringraziamento: {
+      ...statoAvviso(righeConfig, CHIAVE_AVVISO_RINGRAZIAMENTO, CHIAVE_ESITO_AVVISO_RINGRAZIAMENTO),
+      ...ringraziamento,
+    } satisfies StatoAvvisoRingraziamento,
   });
 }
 
@@ -245,11 +262,26 @@ type Client = NonNullable<Awaited<ReturnType<typeof requireAdmin>>["client"]>;
 /**
  * I controlli comuni prima di un avviso: percorso aperto, invio email
  * configurato, avviso non ancora partito. Null se si puo procedere.
+ *
+ * `dopoLaChiusura`: per il ringraziamento dopo l'evento, che ha senso anche
+ * a percorso chiuso (accessi spenti); si ferma solo se i dati del percorso
+ * sono gia stati cancellati.
  */
-async function primaDiUnAvviso(client: Client, chiave: string): Promise<NextResponse | null> {
+async function primaDiUnAvviso(
+  client: Client,
+  chiave: string,
+  opzioni: { dopoLaChiusura?: boolean } = {},
+): Promise<NextResponse | null> {
   const chiusura = await leggiChiusuraPercorso(client);
-  if (chiusura.chiusoAt) {
-    return NextResponse.json({ error: "Il percorso è chiuso: l'avviso non serve più." }, { status: 409 });
+  if (opzioni.dopoLaChiusura ? chiusura.cancellatiAt : chiusura.chiusoAt) {
+    return NextResponse.json(
+      {
+        error: opzioni.dopoLaChiusura
+          ? "I dati del percorso sono stati cancellati: non c'è più nessuno a cui scrivere."
+          : "Il percorso è chiuso: l'avviso non serve più.",
+      },
+      { status: 409 },
+    );
   }
   if (!process.env.RESEND_API_KEY) {
     return NextResponse.json({ error: "Invio email non configurato: manca RESEND_API_KEY." }, { status: 503 });
@@ -519,6 +551,66 @@ async function inviaNotizie(client: Client, autore: string, postGrezzi: unknown)
   );
 }
 
+/**
+ * Il ringraziamento: gli studenti con l'iscrizione confermata, un indirizzo
+ * per persona, e chi di loro ha scelto le future iniziative. Le due letture
+ * insieme: senza la seconda non si saprebbe a chi mandare la parte sui
+ * volontari.
+ */
+async function leggiRingraziamento(client: Client) {
+  const [righe, consensi] = await Promise.all([righeStudentiConfermati(client), emailConsensoIniziative(client)]);
+  return { righe, consensi: insiemeConsensi(consensi) };
+}
+
+/** A quanti partirebbe il ringraziamento, e quanti con la parte sui volontari. Null: non letti. */
+async function contaRingraziamento(
+  client: Client,
+): Promise<Pick<StatoAvvisoRingraziamento, "destinatari" | "conVolontari">> {
+  try {
+    const { righe, consensi } = await leggiRingraziamento(client);
+    const { destinatari } = destinatariUnici(righe, null);
+    return { destinatari: destinatari.length, conVolontari: contaConVolontari(destinatari, consensi) };
+  } catch (err) {
+    console.error("Licei admin: destinatari del ringraziamento non letti:", err);
+    return { destinatari: null, conVolontari: null };
+  }
+}
+
+/**
+ * Il ringraziamento dopo l'evento agli studenti con l'iscrizione
+ * confermata, una volta sola: le foto in arrivo, la call sul progetto, i
+ * risultati del questionario e il riepilogo in PDF; la parte sui volontari
+ * solo a chi ha scelto le future iniziative (`lib/eventi/licei-ringraziamento.ts`).
+ */
+async function inviaRingraziamento(client: Client, autore: string) {
+  const blocco = await primaDiUnAvviso(client, CHIAVE_AVVISO_RINGRAZIAMENTO, { dopoLaChiusura: true });
+  if (blocco) return blocco;
+
+  let letti: Awaited<ReturnType<typeof leggiRingraziamento>>;
+  try {
+    letti = await leggiRingraziamento(client);
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+  }
+  const { destinatari, scartate } = destinatariUnici(letti.righe, "ringraziamento studenti");
+  if (destinatari.length === 0) {
+    return NextResponse.json({ error: "Nessuno studente con l'iscrizione confermata a cui inviarlo." }, { status: 409 });
+  }
+
+  return rispostaAvviso(
+    await inviaAvvisoUnaVolta(client, new Resend(process.env.RESEND_API_KEY), {
+      chiave: CHIAVE_AVVISO_RINGRAZIAMENTO,
+      chiaveEsito: CHIAVE_ESITO_AVVISO_RINGRAZIAMENTO,
+      autore,
+      etichetta: "ringraziamento-studenti",
+      destinatari,
+      scartate,
+      subject: ringraziamentoStudentiEmailSubject(),
+      html: (d) => ringraziamentoStudentiEmailHtml({ volontari: conVolontari(d, letti.consensi) }),
+    }),
+  );
+}
+
 /** Istruttoria: stato dell'adesione e note interne. */
 export async function PATCH(request: Request) {
   const guard = await requireAdmin();
@@ -624,6 +716,11 @@ export async function PATCH(request: Request) {
  *   iscritti, con i post di Instagram incollati dallo staff. Una volta per
  *   edizione (`EDIZIONE_NOTIZIE`).
  * - `avviso_notizie_prova` `{ post }`: la stessa email, solo a chi la chiede.
+ * - `avviso_ringraziamento`: il ringraziamento dopo l'evento agli studenti
+ *   con l'iscrizione confermata, con i risultati del questionario. Una volta
+ *   sola, anche a percorso chiuso.
+ * - `avviso_ringraziamento_prova`: la stessa email, con la parte sui
+ *   volontari, solo a chi la chiede.
  */
 export async function POST(request: Request) {
   const guard = await requireAdmin();
@@ -660,6 +757,16 @@ export async function POST(request: Request) {
       notizieStudentiEmailSubject(talk),
       notizieStudentiEmailHtml({ nome: "", talk, post: letti.post }),
       "notizie studenti",
+    );
+  }
+
+  if (body.azione === "avviso_ringraziamento") return inviaRingraziamento(client, chiamante.id);
+  if (body.azione === "avviso_ringraziamento_prova") {
+    return inviaProva(
+      chiamante.email,
+      ringraziamentoStudentiEmailSubject(),
+      ringraziamentoStudentiEmailHtml({ volontari: true }),
+      "ringraziamento studenti",
     );
   }
 
