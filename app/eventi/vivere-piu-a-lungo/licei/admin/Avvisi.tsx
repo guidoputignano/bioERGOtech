@@ -793,6 +793,9 @@ export function AvvisoRingraziamento({
             <strong>{T.volontariTitolo}</strong> <em>(solo a chi ha scelto le future iniziative)</em>.{" "}
             {info(T.volontari, T.volontariDopo)}
           </p>
+          <p style={{ ...ANTEPRIMA_P, fontSize: 12.5 }}>
+            {T.revoca} info@bioergotech.org.
+          </p>
           <p style={ANTEPRIMA_P}>
             <strong>{T.questionarioTitolo}</strong>. {T.questionario}
           </p>

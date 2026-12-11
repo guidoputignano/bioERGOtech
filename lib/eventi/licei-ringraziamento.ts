@@ -17,7 +17,8 @@
  * scelto di ricevere "la newsletter e informazioni su future iniziative"
  * (la casella facoltativa dell'iscrizione, salvata in
  * `newsletter_subscribers`): l'informativa per gli studenti la tiene
- * separata dalle comunicazioni sul percorso.
+ * separata dalle comunicazioni sul percorso. Sotto, una riga dice perché
+ * arriva e come revocare la scelta.
  *
  * Il PDF non è un allegato: l'API di invio a blocchi di Resend non li
  * accetta. È un file del sito, e l'email ha un pulsante per scaricarlo.
@@ -62,6 +63,15 @@ export const RINGRAZIAMENTO_TESTO = {
   volontariDopo:
     "con oggetto «Volontari». Presentatevi in poche righe: chi siete, che cosa vi piacerebbe fare e quanto tempo potreste dedicarci.",
   volontariOggetto: "Volontari",
+  /**
+   * Sotto la parte sui volontari, che arriva per la scelta della newsletter
+   * e delle future iniziative: ogni invio basato su quella scelta deve dire
+   * come revocarla (README del percorso, "Instagram"), e il sito non ha un
+   * link di cancellazione. Prima dell'indirizzo email.
+   */
+  revoca:
+    "Questa parte arriva a chi ha scelto di ricevere la newsletter e informazioni su future iniziative della Fondazione. Per revocare la scelta in qualsiasi momento, basta scrivere a",
+  revocaOggetto: "Revoca newsletter",
   questionarioTitolo: "Che cosa ci hanno detto studenti e docenti",
   questionario:
     "Al questionario anonimo di fine percorso, chiuso prima dell'evento, hanno risposto 84 studenti, circa uno su quattro tra quelli delle squadre, e 14 docenti. Trovate il riepilogo completo nel PDF, che potete scaricare con il pulsante più in basso. In sintesi:",

@@ -1371,6 +1371,8 @@ export function ringraziamentoStudentiEmailHtml(input: RingraziamentoStudentiEma
       `${esc(prima)} <a href="${esc(mailtoConOggetto(info, oggetto))}" style="color:#008F6B;font-weight:700;">${esc(info)}</a> ${esc(dopo)}`,
       "0 0 24px",
     );
+  // Sotto la parte sui volontari, che arriva per una scelta facoltativa: perché, e come revocarla.
+  const revoca = `<p style="color:#718096;font-size:13px;line-height:1.6;margin:-12px 0 24px;">${esc(T.revoca)} <a href="${esc(mailtoConOggetto(info, T.revocaOggetto))}" style="color:#008F6B;">${esc(info)}</a>.</p>`;
   const pdfUrl = `${SITE_URL}${RINGRAZIAMENTO_PDF_PATH}`;
   const punti = T.punti.map((x) => `<li style="margin:0 0 6px;">${esc(x)}</li>`).join("");
 
@@ -1386,7 +1388,7 @@ export function ringraziamentoStudentiEmailHtml(input: RingraziamentoStudentiEma
       ${p(esc(T.foto), "0 0 24px")}
       ${titolo(T.parereTitolo)}
       ${scrivici(T.parere, T.parereOggetto, T.parereDopo)}
-      ${input.volontari ? `${titolo(T.volontariTitolo)}${scrivici(T.volontari, T.volontariOggetto, T.volontariDopo)}` : ""}
+      ${input.volontari ? `${titolo(T.volontariTitolo)}${scrivici(T.volontari, T.volontariOggetto, T.volontariDopo)}${revoca}` : ""}
       ${titolo(T.questionarioTitolo)}
       ${p(esc(T.questionario), "0 0 8px")}
       <ul style="${testo}margin:0 0 20px;padding-left:22px;">${punti}</ul>

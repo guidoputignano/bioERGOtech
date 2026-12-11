@@ -67,6 +67,15 @@ test("i link per scriverci hanno l'oggetto già scritto", () => {
   assert.match(RINGRAZIAMENTO_TESTO.volontariDopo, /«Volontari»/);
 });
 
+test("la parte sui volontari dice perché arriva e come revocare la scelta", () => {
+  assert.match(RINGRAZIAMENTO_TESTO.revoca, /newsletter e informazioni su future iniziative/);
+  assert.match(RINGRAZIAMENTO_TESTO.revoca, /revocare la scelta/);
+  assert.equal(
+    mailtoConOggetto("info@bioergotech.org", RINGRAZIAMENTO_TESTO.revocaOggetto),
+    "mailto:info@bioergotech.org?subject=Revoca%20newsletter",
+  );
+});
+
 test("il PDF del riepilogo è nel sito, ed è un PDF leggero", () => {
   const file = new URL(`../public${RINGRAZIAMENTO_PDF_PATH}`, import.meta.url);
   assert.ok(existsSync(file), `manca public${RINGRAZIAMENTO_PDF_PATH}`);
