@@ -142,6 +142,70 @@ export async function righeStudentiAvviso(client: SupabaseClient): Promise<Desti
 }
 
 /**
+ * Gli studenti con l'iscrizione confermata delle scuole del percorso (le
+ * adesioni che accettano iscrizioni): gli stessi a cui e andato il
+ * questionario di fine percorso. Per il ringraziamento dopo l'evento. A
+ * pagine, come sopra.
+ */
+export async function righeStudentiConfermati(client: SupabaseClient): Promise<Destinatario[]> {
+  const adesioni = new Set<string>();
+  for (let da = 0; ; da += PAGINA) {
+    const { data, error } = await client
+      .from("licei_adesioni")
+      .select("id")
+      .in("stato", [...STATI_ADESIONE_CHE_ACCETTANO])
+      .order("id", { ascending: true })
+      .range(da, da + PAGINA - 1);
+    if (error) throw new Error(`licei_adesioni: ${error.message}`);
+    for (const a of (data ?? []) as { id: string }[]) adesioni.add(String(a.id));
+    if ((data ?? []).length < PAGINA) break;
+  }
+
+  const righe: Destinatario[] = [];
+  for (let da = 0; ; da += PAGINA) {
+    const { data, error } = await client
+      .from("licei_iscrizioni")
+      .select("id, nome, email, adesione_id")
+      .eq("stato", "confermata")
+      .order("id", { ascending: true })
+      .range(da, da + PAGINA - 1);
+    if (error) throw new Error(`licei_iscrizioni: ${error.message}`);
+    const pagina = (data ?? []) as { id: string; nome: string | null; email: string | null; adesione_id: string }[];
+    for (const r of pagina) {
+      if (!adesioni.has(String(r.adesione_id))) continue;
+      righe.push({ rif: `iscrizione ${r.id}`, nome: r.nome ?? "", email: r.email ?? "" });
+    }
+    if (pagina.length < PAGINA) break;
+  }
+  return righe;
+}
+
+/**
+ * Gli indirizzi che hanno scelto di ricevere la newsletter e informazioni
+ * su future iniziative (`newsletter_subscribers`, iscrizioni attive), da
+ * qualsiasi modulo del sito. Senza la tabella, nessuno. A pagine.
+ */
+export async function emailConsensoIniziative(client: SupabaseClient): Promise<string[]> {
+  const email: string[] = [];
+  for (let da = 0; ; da += PAGINA) {
+    const { data, error } = await client
+      .from("newsletter_subscribers")
+      .select("email")
+      .eq("is_active", true)
+      .order("email", { ascending: true })
+      .range(da, da + PAGINA - 1);
+    if (error) {
+      if (erroreSchemaMancante(error, "tabella")) return [];
+      throw new Error(`newsletter_subscribers: ${error.message}`);
+    }
+    const pagina = (data ?? []) as { email: string | null }[];
+    email.push(...pagina.map((r) => r.email ?? ""));
+    if (pagina.length < PAGINA) break;
+  }
+  return email;
+}
+
+/**
  * I docenti a cui scrive l'avviso sulle squadre: i referenti delle adesioni
  * che accettano iscrizioni (confermate e attive) e i docenti del progetto di
  * quelle stesse adesioni, invitati o attivi. Prima i referenti, cosi chi e

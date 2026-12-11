@@ -1736,8 +1736,22 @@ l'anteprima: chi preme legge esattamente quello che parte).
     dietro le quinte e, a dicembre, l'evento finale": va tenuto vero.
 - **Avviso agli studenti sulle riflessioni**: vedi "Riflessioni e domande,
   da ora in avanti".
+- **Ringraziamento dopo l'evento, agli studenti**
+  (`avviso_ringraziamento_studenti_inviato_at` e `_esito`): agli studenti
+  con l'iscrizione confermata delle adesioni che accettano iscrizioni, gli
+  stessi del questionario (`righeStudentiConfermati`). Il grazie per le due
+  giornate, le foto in arrivo con un'email a parte, la call sul progetto, i
+  risultati del questionario e un pulsante per scaricare il riepilogo in
+  PDF (`public/assets/docs/licei-questionario-fine-percorso-2026.pdf`: solo
+  numeri complessivi e citazioni anonime). Non e un allegato perche l'API a
+  blocchi di Resend non li accetta. La parte sui volontari per la prossima
+  edizione va solo agli indirizzi attivi in `newsletter_subscribers`, con
+  sotto la riga per revocare la scelta. Testo e regole in
+  `lib/eventi/licei-ringraziamento.ts`, provati in
+  `tests/licei-ringraziamento.test.mjs`. E l'unico avviso che parte anche a
+  percorso chiuso: si ferma solo dopo la cancellazione dei dati.
 
-Non parte niente a percorso chiuso o senza `RESEND_API_KEY`. Per un nuovo
+Non parte niente a percorso chiuso (salvo il ringraziamento) o senza `RESEND_API_KEY`. Per un nuovo
 avviso: due chiavi in `licei-server.ts`, il testo in `content.ts`, il
 modello in `licei-email.ts`, un'azione nella rotta e una card in
 `Avvisi.tsx` sopra `AvvisoUnaTantum`.

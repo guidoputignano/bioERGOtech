@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * Le email una tantum dello staff, ognuna con il suo bottone: le notizie dal
- * percorso agli studenti, l'avviso ai docenti sulle squadre e l'avviso agli
- * studenti sulle riflessioni.
+ * Le email una tantum dello staff, ognuna con il suo bottone: il
+ * ringraziamento dopo l'evento agli studenti, le notizie dal percorso agli
+ * studenti, l'avviso ai docenti sulle squadre e l'avviso agli studenti sulle
+ * riflessioni.
  *
  * Ogni scheda dice a chi parte e quanti sono, mostra il testo esatto
  * dell'email prima di premere, chiede conferma e parte una volta sola: la
@@ -30,6 +31,7 @@ import {
 import type { EsitoAvviso, StatoAvviso } from "@/lib/eventi/licei-avvisi";
 import type {
   StatoAvvisoNotizie,
+  StatoAvvisoRingraziamento,
   StatoAvvisoRiflessioni,
   StatoAvvisoSquadre,
   StatoAvvisoTalk,
@@ -41,6 +43,12 @@ import {
   TITOLO_POST_MAX,
   leggiPostInstagram,
 } from "@/lib/social";
+// Solo testo e regole, senza rete: si puo importare anche qui.
+import {
+  RINGRAZIAMENTO_OGGETTO,
+  RINGRAZIAMENTO_PDF_PATH,
+  RINGRAZIAMENTO_TESTO,
+} from "@/lib/eventi/licei-ringraziamento";
 
 const dataOra = (iso: string): string =>
   new Date(iso).toLocaleString("it-IT", {
@@ -701,6 +709,110 @@ export function AvvisoNotizie({
             <strong>{T.squadreTitolo}</strong>. {T.squadre}
           </p>
           <p style={{ margin: 0 }}>{T.problemi}</p>
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * Il ringraziamento dopo l'evento, agli studenti con l'iscrizione
+ * confermata (gli stessi del questionario): le foto in arrivo, la call sul
+ * progetto, i risultati del questionario e il pulsante per scaricare il
+ * riepilogo in PDF. La parte sui volontari va solo a chi ha scelto la
+ * newsletter e le future iniziative. Si puo mandare anche a percorso chiuso.
+ */
+export function AvvisoRingraziamento({
+  stato,
+  onAggiornato,
+}: {
+  stato: StatoAvvisoRingraziamento | null;
+  onAggiornato: (s: StatoAvvisoRingraziamento) => void;
+}) {
+  if (!stato) return null;
+  const T = RINGRAZIAMENTO_TESTO;
+  const pdfUrl = `${SITE_URL}${RINGRAZIAMENTO_PDF_PATH}`;
+  const n = stato.destinatari;
+  const v = stato.conVolontari;
+  const volontari = v === null ? "" : v === 1 ? ", 1 con la parte sui volontari" : `, ${v} con la parte sui volontari`;
+  const info = (prima: string, dopo: string) => (
+    <>
+      {prima} info@bioergotech.org {dopo}
+    </>
+  );
+
+  return (
+    <AvvisoUnaTantum
+      titolo="Ringraziamento dopo l'evento, agli studenti"
+      descrizione={
+        <>
+          Il grazie per le due giornate, le foto in arrivo con un&apos;email a parte, la call sul
+          progetto e i risultati del questionario, con un pulsante per scaricare il{" "}
+          <a href={RINGRAZIAMENTO_PDF_PATH} target="_blank" rel="noreferrer" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+            riepilogo in PDF
+          </a>{" "}
+          (l&apos;invio a tutti non accetta allegati). Va agli studenti con l&apos;iscrizione
+          confermata, gli stessi del questionario. La parte sui volontari solo a chi ha scelto la
+          newsletter e le future iniziative, come dice l&apos;informativa. Parte una volta sola, anche a
+          percorso chiuso.
+        </>
+      }
+      stato={stato}
+      onStato={(p) => onAggiornato({ ...stato, ...p })}
+      azione="avviso_ringraziamento"
+      azioneProva="avviso_ringraziamento_prova"
+      conferma={`Inviare il ringraziamento a ${n ?? 0} studenti con l'iscrizione confermata${volontari}? Si può inviare una volta sola.`}
+      bottone="Invia il ringraziamento"
+      conteggio={
+        n === null
+          ? null
+          : n === 0
+            ? null
+            : `${n} ${n === 1 ? "studente" : "studenti"}, un'email per indirizzo${volontari}.`
+      }
+      vuoto={
+        n === null
+          ? "Non riesco a leggere i destinatari: ricarica il pannello."
+          : "Nessuno studente con l'iscrizione confermata."
+      }
+      anteprima={
+        <>
+          <p style={ANTEPRIMA_P}>
+            <strong>Oggetto:</strong> {RINGRAZIAMENTO_OGGETTO}
+          </p>
+          <p style={ANTEPRIMA_P}>{T.saluto}</p>
+          <p style={ANTEPRIMA_P}>{T.grazie}</p>
+          <p style={ANTEPRIMA_P}>{T.contributo}</p>
+          <p style={ANTEPRIMA_P}>
+            <strong>{T.fotoTitolo}</strong>. {T.foto}
+          </p>
+          <p style={ANTEPRIMA_P}>
+            <strong>{T.parereTitolo}</strong>. {info(T.parere, T.parereDopo)}
+          </p>
+          <p style={ANTEPRIMA_P}>
+            <strong>{T.volontariTitolo}</strong> <em>(solo a chi ha scelto le future iniziative)</em>.{" "}
+            {info(T.volontari, T.volontariDopo)}
+          </p>
+          <p style={{ ...ANTEPRIMA_P, fontSize: 12.5 }}>
+            {T.revoca} info@bioergotech.org.
+          </p>
+          <p style={ANTEPRIMA_P}>
+            <strong>{T.questionarioTitolo}</strong>. {T.questionario}
+          </p>
+          <ul style={{ margin: "0 0 8px", paddingLeft: 20, listStyle: "disc" }}>
+            {T.punti.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <p style={ANTEPRIMA_P}>{T.sintesi}</p>
+          <p style={{ ...ANTEPRIMA_P, overflowWrap: "anywhere" }}>
+            [{T.pdfBottone}] ({pdfUrl})
+          </p>
+          <p style={{ margin: 0 }}>
+            {T.saluti}
+            <br />
+            {T.firma}
+          </p>
         </>
       }
     />

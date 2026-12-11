@@ -946,6 +946,18 @@ export type StatoAvvisoNotizie = StatoAvviso & {
 };
 
 /**
+ * Il ringraziamento dopo l'evento agli studenti (chiavi e testo in
+ * `lib/eventi/licei-ringraziamento.ts`), come lo manda al pannello la rotta
+ * dello staff.
+ */
+export type StatoAvvisoRingraziamento = StatoAvviso & {
+  /** Studenti con l'iscrizione confermata, un indirizzo per persona. Null: non letti. */
+  destinatari: number | null;
+  /** Quanti di loro ricevono la parte sui volontari. Null: non letti. */
+  conVolontari: number | null;
+};
+
+/**
  * La colonna `condivisa_referente_at` c'e in questo database?
  *
  * `assente` prima della migrazione 20261215000000, e anche quando manca
