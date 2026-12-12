@@ -1449,6 +1449,43 @@ alle verifiche durante il percorso e non va conservato dopo la
 cancellazione: l'informativa promette che i dati del corso si cancellano
 entro un mese dalla conclusione.
 
+### Attestato dei docenti
+
+Deciso dal Presidente il 12 dicembre 2026. Un attestato di partecipazione,
+rilasciato dalla Fondazione con SafesPro, con lo stesso modello di quello
+degli studenti (`generaAttestatoDocentePdf` in `lib/eventi/attestato/pdf.ts`):
+sotto il nome il ruolo e l'istituto, poi il ruolo, il percorso, gli enti,
+l'anno scolastico e l'evento finale, le attivita (dagli impegni del bando e
+dalla dichiarazione con cui il referente indica un collega) e due numeri
+dell'istituto: gli studenti confermati e i progetti consegnati. **Senza
+ore**: il tempo dei docenti non e stato rilevato, e l'attestato non si
+presenta come formazione del personale riconosciuta ai sensi della
+Direttiva MIUR 170/2016; l'istituto valuta se e come riconoscerlo. Per una
+prossima edizione con ore riconosciute serve muoversi prima dell'avvio: le
+domande di accreditamento degli enti di formazione si presentano su
+S.O.F.I.A. entro il 15 ottobre di ogni anno.
+
+Lo ricevono il docente referente di ogni scuola che partecipa con almeno uno
+studente confermato e i docenti del progetto `attivo` della stessa scuola;
+non i revocati, ne chi non ha mai accettato le istruzioni. Un docente del
+progetto con l'email del referente non si ripete. La regola e i testi sono
+in `app/eventi/vivere-piu-a-lungo/licei/attestato/docenti.ts` (si provano da
+soli, `tests/licei-attestato-docenti.test.mjs`); letture, codice
+`BIA-2026-DOC-XXXXXX` e link firmato in `lib/eventi/licei-attestato-docenti.ts`,
+con chiavi proprie, diverse da quelle degli studenti.
+
+Il rilascio e un avviso una tantum del pannello («Adesioni e iscrizioni»,
+scheda «Attestato di partecipazione, ai docenti»): prima la prova a se
+stessi, con il pulsante che apre l'attestato di esempio, poi l'invio, una
+volta sola, anche a percorso chiuso. Ognuno riceve il suo link personale
+(`/api/eventi/licei/attestato/docente?t=`), che funziona fino alla
+cancellazione dei dati. Da quando l'email parte, l'attestato compare anche
+in cima all'area docenti («Il Suo attestato»,
+`/api/eventi/licei/referente/attestato`), finche l'accesso e attivo. Nella
+scheda «Attestati» dello staff: quanti, l'elenco CSV, le due anteprime e il
+PDF di una persona (`?referente=<adesione>`, `?docente=<id>`).
+L'informativa per scuole e docenti lo dice dal 12 dicembre 2026.
+
 ## Consegna tardiva, solo per le scuole indicate
 
 Deciso dalla Fondazione il 4 dicembre 2026 per una scuola che non era

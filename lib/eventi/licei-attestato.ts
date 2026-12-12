@@ -327,6 +327,9 @@ const chiave = (uso: string): Buffer | null => {
   return createHash("sha256").update(`licei-attestato-${uso}:v1:${base}`).digest();
 };
 
+/** La stessa derivazione per l'attestato dei docenti, con usi propri (`lib/eventi/licei-attestato-docenti.ts`). */
+export const chiaveAttestato = chiave;
+
 const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
 /**

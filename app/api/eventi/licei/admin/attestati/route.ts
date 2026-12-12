@@ -10,7 +10,18 @@ import {
   nomeFileAttestato,
   rispostaPdf,
 } from "@/lib/eventi/licei-attestato";
-import { ErroreStampaAttestato, generaAttestatoPdf } from "@/lib/eventi/attestato/pdf";
+import { ErroreStampaAttestato, generaAttestatoDocentePdf, generaAttestatoPdf } from "@/lib/eventi/attestato/pdf";
+import {
+  attestatiDocenti,
+  attestatoDocenteDi,
+  codiceAttestatoDocente,
+  datiPdfDocente,
+  nomeFileAttestatoDocente,
+} from "@/lib/eventi/licei-attestato-docenti";
+import {
+  CHIAVE_AVVISO_ATTESTATO_DOCENTI,
+  RUOLO_ATTESTATO_DOCENTE,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/docenti";
 import { chiavePasso } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
 import {
   ATTESTATO_DAL,
@@ -28,6 +39,15 @@ import {
  * - GET `?anteprima=1`: un attestato con dati di esempio.
  * - GET `?iscrizione=<id>`: l'attestato di uno studente, anche prima
  *   dell'apertura, per un controllo.
+ *
+ * I docenti (attestato senza ore, app/eventi/vivere-piu-a-lungo/licei/
+ * attestato/docenti.ts):
+ * - GET `?anteprima=referente` e `?anteprima=docente`: con dati di esempio.
+ * - GET `?referente=<adesione>` e `?docente=<id>`: l'attestato di una
+ *   persona, anche prima dell'email, per un controllo.
+ * - GET `?csv=docenti`: l'elenco dei docenti con l'attestato.
+ * - Nella GET senza parametri, `docenti`: quanti per ruolo, e quando e
+ *   partita l'email (da allora lo vede anche l'area docenti).
  */
 
 export const runtime = "nodejs";
@@ -63,6 +83,57 @@ export async function GET(request: Request) {
       });
       return rispostaPdf(pdf, "Attestato-anteprima.pdf");
     }
+    const ruoloAnteprima = q.get("anteprima");
+    if (ruoloAnteprima === "referente" || ruoloAnteprima === "docente") {
+      const pdf = generaAttestatoDocentePdf({
+        nome: ruoloAnteprima === "referente" ? "Maria Bianchi" : "Paolo Verdi",
+        ruolo: ruoloAnteprima,
+        istituto: "Liceo Scientifico di esempio, Taranto",
+        studenti: 24,
+        progetti: 3,
+        codice: "BIA-2026-DOC-ESEMPI",
+      });
+      return rispostaPdf(pdf, `Attestato-anteprima-${ruoloAnteprima}.pdf`);
+    }
+
+    for (const ruolo of ["referente", "docente"] as const) {
+      const idDocente = q.get(ruolo);
+      if (idDocente === null) continue;
+      if (!UUID.test(idDocente)) return NextResponse.json({ error: "Identificativo non valido." }, { status: 400, headers: NO_CACHE });
+      const r = await attestatoDocenteDi(client, ruolo, idDocente);
+      if (!r) return NextResponse.json({ error: "Per questa persona non risulta un attestato." }, { status: 404, headers: NO_CACHE });
+      const dati = datiPdfDocente(r);
+      if (!dati) return NextResponse.json({ error: "Codice non generabile: manca SUPABASE_SERVICE_ROLE_KEY." }, { status: 503, headers: NO_CACHE });
+      return rispostaPdf(generaAttestatoDocentePdf(dati), nomeFileAttestatoDocente(r));
+    }
+
+    if (q.get("csv") === "docenti") {
+      const intestazione = ["Istituto", "Ruolo", "Cognome", "Nome", "Studenti confermati", "Progetti consegnati", "Codice attestato"];
+      const corpo = (await attestatiDocenti(client))
+        .sort(
+          (a, b) =>
+            istitutoLeggibile(a).localeCompare(istitutoLeggibile(b), "it") ||
+            (a.ruolo === b.ruolo ? 0 : a.ruolo === "referente" ? -1 : 1) ||
+            a.cognome.localeCompare(b.cognome, "it"),
+        )
+        .map((r) => [
+          istitutoLeggibile(r),
+          RUOLO_ATTESTATO_DOCENTE[r.ruolo],
+          r.cognome,
+          r.nome,
+          r.studenti,
+          r.progetti,
+          codiceAttestatoDocente(r) ?? "",
+        ]);
+      const csv = "\ufeff" + [intestazione, ...corpo].map((r) => r.map(cella).join(",")).join("\r\n");
+      return new NextResponse(csv, {
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="licei-attestati-docenti-${new Date().toISOString().slice(0, 10)}.csv"`,
+          "Cache-Control": "private, no-store",
+        },
+      });
+    }
 
     const id = q.get("iscrizione");
     if (id) {
@@ -74,7 +145,14 @@ export async function GET(request: Request) {
       return rispostaPdf(generaAttestatoPdf(dati), nomeFileAttestato(r));
     }
 
-    const { lezioni_lette, righe } = await attestatiStudenti(client);
+    const [{ lezioni_lette, righe }, docenti] = await Promise.all([
+      attestatiStudenti(client),
+      // Senza i docenti la scheda resta utile: lo dice con null.
+      q.get("csv") ? Promise.resolve(null) : attestatiDocenti(client).catch((err) => {
+        console.error("Attestati licei admin, docenti:", err instanceof Error ? err.message : String(err));
+        return null;
+      }),
+    ]);
 
     if (q.get("csv") === "1") {
       // Senza lezioni lette l'elenco sarebbe vuoto, e sembrerebbe vero.
@@ -113,7 +191,7 @@ export async function GET(request: Request) {
     const { data: config } = await client
       .from("licei_config")
       .select("chiave, valore")
-      .in("chiave", [chiavePasso("attestato_annuncio"), chiavePasso("attestati")]);
+      .in("chiave", [chiavePasso("attestato_annuncio"), chiavePasso("attestati"), CHIAVE_AVVISO_ATTESTATO_DOCENTI]);
     const valore = (k: string) => (config ?? []).find((r) => r.chiave === k)?.valore || null;
     return NextResponse.json(
       {
@@ -129,6 +207,13 @@ export async function GET(request: Request) {
         },
         annuncio_at: valore(chiavePasso("attestato_annuncio")),
         rilascio_at: valore(chiavePasso("attestati")),
+        docenti: docenti
+          ? {
+              referenti: docenti.filter((r) => r.ruolo === "referente").length,
+              docenti: docenti.filter((r) => r.ruolo === "docente").length,
+              rilascio_at: valore(CHIAVE_AVVISO_ATTESTATO_DOCENTI),
+            }
+          : null,
       },
       { headers: NO_CACHE },
     );

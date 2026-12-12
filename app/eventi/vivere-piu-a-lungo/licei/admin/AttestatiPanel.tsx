@@ -4,6 +4,8 @@
  * La scheda «Attestati»: quanti studenti hanno i requisiti per l'attestato
  * di partecipazione, a quanti mancano lezioni o il progetto, lo stato degli
  * invii automatici (annuncio e rilascio), l'elenco in CSV e un'anteprima.
+ * Sotto, l'attestato dei docenti (senza ore): quanti, l'elenco, le due
+ * anteprime e se l'email con il link e partita.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -59,6 +61,8 @@ export function AttestatiPanel() {
   const n = dati?.numeri;
   const annuncio = quando(dati?.annuncio_at ?? null);
   const rilascio = quando(dati?.rilascio_at ?? null);
+  const docenti = dati?.docenti ?? null;
+  const rilascioDocenti = quando(docenti?.rilascio_at ?? null);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -123,6 +127,54 @@ export function AttestatiPanel() {
             <span>Rilascio, con il link personale per scaricare il PDF: {rilascio ?? "venerdì 11 dicembre, ore 8"}</span>
           </li>
         </ul>
+      </div>
+
+      <div className="card" style={{ padding: 18 }}>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div style={{ maxWidth: 640 }}>
+            <h2 className="font-semibold text-gray-800 mb-1" style={{ fontSize: 15 }}>Attestato dei docenti</h2>
+            <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: 0 }}>
+              Un attestato di partecipazione senza ore, con il ruolo, l&apos;istituto, il periodo, le attività e i numeri
+              dell&apos;istituto. Lo ricevono il docente referente di ogni scuola con almeno uno studente confermato e i
+              docenti del progetto attivi della stessa scuola; non i revocati, né chi non è mai entrato. L&apos;email con
+              il link personale si prova e si invia dalla scheda «Adesioni e iscrizioni», fra gli avvisi; da quel momento
+              l&apos;attestato compare anche nell&apos;area docenti. Si scarica fino alla cancellazione dei dati del
+              percorso.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a href="/api/eventi/licei/admin/attestati?csv=docenti" className="btn-primary" style={{ fontSize: 13 }}>
+              <i className="fas fa-file-csv" style={{ marginRight: 8 }} />
+              Elenco docenti
+            </a>
+            <a href="/api/eventi/licei/admin/attestati?anteprima=referente" className="btn-outline" style={{ fontSize: 13 }}>
+              <i className="fas fa-file-pdf" style={{ marginRight: 8 }} />
+              Anteprima referente
+            </a>
+            <a href="/api/eventi/licei/admin/attestati?anteprima=docente" className="btn-outline" style={{ fontSize: 13 }}>
+              <i className="fas fa-file-pdf" style={{ marginRight: 8 }} />
+              Anteprima docente del progetto
+            </a>
+          </div>
+        </div>
+        {dati && !docenti && (
+          <p role="status" style={{ color: "#75570F", fontSize: 13.5, margin: "12px 0 0" }}>
+            I docenti non si sono potuti leggere. Riprova con «Aggiorna».
+          </p>
+        )}
+        {docenti && (
+          <>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4" style={{ marginTop: 14 }}>
+              <Tessera n={docenti.referenti + docenti.docenti} etichetta="Docenti con l'attestato" colore="#0A7A66" />
+              <Tessera n={docenti.referenti} etichetta="Referenti" />
+              <Tessera n={docenti.docenti} etichetta="Docenti del progetto" />
+            </div>
+            <p className="flex flex-wrap items-center gap-2" style={{ fontSize: 14, margin: "14px 0 0" }}>
+              <span className="badge" style={rilascioDocenti ? OK : ATTESA}>{rilascioDocenti ? "Inviato" : "Non ancora inviato"}</span>
+              <span>Email con il link personale{rilascioDocenti ? `: ${rilascioDocenti}` : ""}</span>
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

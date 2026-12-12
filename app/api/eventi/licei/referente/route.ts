@@ -32,6 +32,7 @@ import { accountAltrui, correggiEmailIscrizione } from "@/lib/eventi/licei-corre
 import { talkPerStudentiIstituto } from "@/lib/eventi/talk-server";
 import { TALKS, etichettaTalk } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
 import { attestatiStudenti } from "@/lib/eventi/licei-attestato";
+import { mioAttestatoDocente } from "@/lib/eventi/licei-attestato-docenti";
 import { attestatoAperto } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
 import { finalistiVisibili } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
 import { progettoPerPartecipanti } from "@/lib/eventi/licei-squadre";
@@ -162,7 +163,7 @@ export async function GET() {
   // Con, in parallelo, le iscrizioni legate all'account di un altro: di
   // chi guarda, di un altro docente, o con un'altra email. Succedeva a chi
   // si iscriveva da un computer su cui era collegato il docente.
-  const [progresso, altriIstituti, altrui, attestati] = await Promise.all([
+  const [progresso, altriIstituti, altrui, attestati, mioAttestato] = await Promise.all([
     progressoPerUtenti(
       client,
       (data ?? []).map((r) => r.user_id).filter((id): id is string => !!id),
@@ -181,6 +182,12 @@ export async function GET() {
     // studente. Se non si legge, la sezione semplicemente non compare.
     attestatiStudenti(client, { adesioneId: ctx.adesione.id }).catch((err) => {
       console.error("Licei referente: attestati non letti:", err instanceof Error ? err.message : String(err));
+      return null;
+    }),
+    // L'attestato di chi guarda, dopo l'email dello staff. Se non si legge,
+    // la scheda non compare: il link dell'email resta.
+    mioAttestatoDocente(client, ctx).catch((err) => {
+      console.error("Licei referente: attestato del docente non letto:", err instanceof Error ? err.message : String(err));
       return null;
     }),
   ]);
@@ -253,6 +260,9 @@ export async function GET() {
     }),
     // Null se gli stati degli attestati non si sono potuti leggere.
     attestati: attestati ? { aperto: attestatoAperto(), lezioni_lette: attestati.lezioni_lette } : null,
+    // L'attestato di partecipazione di chi guarda (senza ore), dopo l'email
+    // dello staff. Null: non ancora, o non ne ha diritto.
+    mio_attestato: mioAttestato ? { ruolo: mioAttestato.ruolo, url: "/api/eventi/licei/referente/attestato" } : null,
     // I talk della serie, dal primo, con il nome breve dei badge.
     talk_elenco: [...TALKS]
       .sort((a, b) => new Date(a.inizio).getTime() - new Date(b.inizio).getTime())

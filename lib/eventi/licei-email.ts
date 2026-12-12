@@ -40,6 +40,11 @@ import {
   RINGRAZIAMENTO_TESTO,
   mailtoConOggetto,
 } from "@/lib/eventi/licei-ringraziamento";
+import {
+  ATTESTATO_DOCENTI_OGGETTO,
+  ATTESTATO_DOCENTI_TESTO,
+  type RuoloAttestatoDocente,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/docenti";
 
 export type LiceiEmailInput = {
   referente: string;
@@ -1397,6 +1402,52 @@ export function ringraziamentoStudentiEmailHtml(input: RingraziamentoStudentiEma
         <a href="${esc(pdfUrl)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">${esc(T.pdfBottone)}</a>
       </p>
       ${p(`${esc(T.saluti)}<br />${esc(T.firma)}`, "0 0 8px")}
+      ${chiusura()}
+    </div>
+  </div>`;
+}
+
+/* ── Dopo l'evento: l'attestato ai docenti ───────────────────────────── */
+
+export function attestatoDocenteEmailSubject(): string {
+  return ATTESTATO_DOCENTI_OGGETTO;
+}
+
+export type AttestatoDocenteEmailInput = {
+  /** Nome e cognome. Vuoto nella prova: "Gentile docente,". */
+  nome: string;
+  ruolo: RuoloAttestatoDocente;
+  /** Il link personale firmato (`linkAttestatoDocente`); nella prova, l'anteprima dello staff. */
+  url: string;
+};
+
+/**
+ * L'attestato di partecipazione al docente referente o al docente del
+ * progetto: il grazie, il ruolo, il pulsante con il link personale, perche
+ * non ci sono ore, fino a quando si scarica. Il testo e in
+ * `ATTESTATO_DOCENTI_TESTO` (app/eventi/vivere-piu-a-lungo/licei/attestato/
+ * docenti.ts), lo stesso dell'anteprima nel pannello. Registro: "Lei".
+ */
+export function attestatoDocenteEmailHtml(input: AttestatoDocenteEmailInput): string {
+  const T = ATTESTATO_DOCENTI_TESTO;
+  const testo = "color:#4A5568;font-size:15px;line-height:1.7;";
+  const p = (t: string, margine = "0 0 20px") => `<p style="${testo}margin:${margine};">${t}</p>`;
+  const nome = input.nome.trim();
+
+  return `
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(T.anteprima)}</div>
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
+    ${INTESTAZIONE}
+    <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
+      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${nome ? `Gentile ${esc(nome)},` : "Gentile docente,"}</h2>
+      ${p(esc(T.grazie))}
+      ${p(esc(T.rilascio(input.ruolo)), "0 0 24px")}
+      <p style="margin:0 0 28px;">
+        <a href="${esc(input.url)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">${esc(T.bottone)}</a>
+      </p>
+      ${p(esc(T.ore))}
+      ${p(esc(T.link), "0 0 24px")}
+      ${p(`${esc(T.saluti)}<br />${T.firma.map(esc).join("<br />")}`, "0 0 8px")}
       ${chiusura()}
     </div>
   </div>`;

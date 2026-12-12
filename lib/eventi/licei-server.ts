@@ -957,6 +957,15 @@ export type StatoAvvisoRingraziamento = StatoAvviso & {
   conVolontari: number | null;
 };
 
+/** L'email con l'attestato di partecipazione ai docenti: a quanti parte. Null: non letti. */
+export type StatoAvvisoAttestatoDocenti = StatoAvviso & {
+  /** Un indirizzo per persona. */
+  destinatari: number | null;
+  /** Le persone con l'attestato, per ruolo. */
+  referenti: number | null;
+  docenti: number | null;
+};
+
 /**
  * La colonna `condivisa_referente_at` c'e in questo database?
  *

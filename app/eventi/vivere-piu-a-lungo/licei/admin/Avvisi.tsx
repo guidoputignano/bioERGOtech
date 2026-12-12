@@ -2,7 +2,8 @@
 
 /**
  * Le email una tantum dello staff, ognuna con il suo bottone: il
- * ringraziamento dopo l'evento agli studenti, le notizie dal percorso agli
+ * ringraziamento dopo l'evento agli studenti, l'attestato ai docenti, le
+ * notizie dal percorso agli
  * studenti, l'avviso ai docenti sulle squadre e l'avviso agli studenti sulle
  * riflessioni.
  *
@@ -30,6 +31,7 @@ import {
 // Solo i tipi: i moduli sono del server.
 import type { EsitoAvviso, StatoAvviso } from "@/lib/eventi/licei-avvisi";
 import type {
+  StatoAvvisoAttestatoDocenti,
   StatoAvvisoNotizie,
   StatoAvvisoRingraziamento,
   StatoAvvisoRiflessioni,
@@ -49,6 +51,7 @@ import {
   RINGRAZIAMENTO_PDF_PATH,
   RINGRAZIAMENTO_TESTO,
 } from "@/lib/eventi/licei-ringraziamento";
+import { ATTESTATO_DOCENTI_OGGETTO, ATTESTATO_DOCENTI_TESTO } from "../attestato/docenti";
 
 const dataOra = (iso: string): string =>
   new Date(iso).toLocaleString("it-IT", {
@@ -812,6 +815,79 @@ export function AvvisoRingraziamento({
             {T.saluti}
             <br />
             {T.firma}
+          </p>
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * L'attestato di partecipazione ai docenti (senza ore), con il link
+ * personale: ai referenti delle scuole con almeno uno studente confermato e
+ * ai docenti del progetto attivi. Da quando parte, l'attestato compare anche
+ * nell'area docenti. Si puo mandare anche a percorso chiuso.
+ */
+export function AvvisoAttestatoDocenti({
+  stato,
+  onAggiornato,
+}: {
+  stato: StatoAvvisoAttestatoDocenti | null;
+  onAggiornato: (s: StatoAvvisoAttestatoDocenti) => void;
+}) {
+  if (!stato) return null;
+  const T = ATTESTATO_DOCENTI_TESTO;
+  const n = stato.destinatari;
+  const perRuolo =
+    stato.referenti === null || stato.docenti === null
+      ? ""
+      : ` (${stato.referenti} ${stato.referenti === 1 ? "referente" : "referenti"}, ${stato.docenti} ${stato.docenti === 1 ? "docente del progetto" : "docenti del progetto"})`;
+
+  return (
+    <AvvisoUnaTantum
+      titolo="Attestato di partecipazione, ai docenti"
+      descrizione={
+        <>
+          Il grazie e il link personale per scaricare l&apos;
+          <a href="/api/eventi/licei/admin/attestati?anteprima=referente" target="_blank" rel="noreferrer" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+            attestato di partecipazione
+          </a>
+          , senza ore. Va al docente referente di ogni scuola con almeno uno studente confermato e ai docenti del progetto
+          attivi della stessa scuola; non ai revocati, né a chi non è mai entrato. La prova arriva solo a te, con il
+          pulsante che apre l&apos;attestato di esempio. Da quando parte, l&apos;attestato compare anche nell&apos;area
+          docenti. Parte una volta sola, anche a percorso chiuso; il link funziona fino alla cancellazione dei dati.
+        </>
+      }
+      stato={stato}
+      onStato={(p) => onAggiornato({ ...stato, ...p })}
+      azione="avviso_attestato_docenti"
+      azioneProva="avviso_attestato_docenti_prova"
+      conferma={`Inviare l'attestato a ${n ?? 0} docenti${perRuolo}? Si può inviare una volta sola.`}
+      bottone="Invia l'attestato ai docenti"
+      conteggio={n === null || n === 0 ? null : `${n} ${n === 1 ? "docente" : "docenti"}, un'email per indirizzo${perRuolo}.`}
+      vuoto={n === null ? "Non riesco a leggere i docenti: ricarica il pannello." : "Nessun docente con l'attestato."}
+      anteprima={
+        <>
+          <p style={ANTEPRIMA_P}>
+            <strong>Oggetto:</strong> {ATTESTATO_DOCENTI_OGGETTO}
+          </p>
+          <p style={ANTEPRIMA_P}>Gentile [nome e cognome],</p>
+          <p style={ANTEPRIMA_P}>{T.grazie}</p>
+          <p style={ANTEPRIMA_P}>{T.rilascio("referente")}</p>
+          <p style={{ ...ANTEPRIMA_P, fontSize: 12.5 }}>
+            <em>Al docente del progetto:</em> {T.rilascio("docente")}
+          </p>
+          <p style={ANTEPRIMA_P}>[{T.bottone}] (link personale)</p>
+          <p style={ANTEPRIMA_P}>{T.ore}</p>
+          <p style={ANTEPRIMA_P}>{T.link}</p>
+          <p style={{ margin: 0 }}>
+            {T.saluti}
+            {T.firma.map((r) => (
+              <span key={r}>
+                <br />
+                {r}
+              </span>
+            ))}
           </p>
         </>
       }

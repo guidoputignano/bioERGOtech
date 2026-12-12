@@ -188,7 +188,7 @@ export const INFORMATIVA_SCUOLE: Documento = {
   occhiello: "Privacy",
   titolo: "Informativa privacy per scuole e docenti referenti",
   intro: `Percorso online «Biotecnologie e Intelligenza Artificiale». Il titolare del trattamento è ${TITOLARE} Tratta i dati delle scuole e dei docenti referenti per gestire l'adesione al percorso.`,
-  aggiornato: "2026-11-26",
+  aggiornato: "2026-12-12",
   sezioni: [
     {
       h: "Dati trattati",
@@ -207,6 +207,7 @@ export const INFORMATIVA_SCUOLE: Documento = {
       h: "Perché li trattiamo",
       p: [
         "Per verificare l'adesione dell'istituto, creare e gestire l'accesso personale del docente, comunicare informazioni organizzative e dare assistenza. La base giuridica è l'esecuzione delle attività richieste con l'adesione dell'istituto e il legittimo interesse della Fondazione a gestire in sicurezza il percorso.",
+        "Al termine del percorso, con nome, cognome, istituto e ruolo del docente e i numeri complessivi dell'istituto, la Fondazione rilascia al docente referente e ai docenti del progetto un attestato di partecipazione in PDF, con la stessa base giuridica. L'attestato si genera a ogni richiesta e non si conserva.",
         "Il questionario di fine percorso serve a valutare e migliorare il percorso: la base è il legittimo interesse della Fondazione, e rispondere è facoltativo.",
         "Se il docente sceglie di ricevere comunicazioni sulle iniziative per le scuole, la base è il suo consenso, facoltativo e revocabile.",
       ],

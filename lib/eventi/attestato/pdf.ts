@@ -1,5 +1,6 @@
 /**
- * Il PDF dell'attestato di partecipazione dei licei, A4 orizzontale.
+ * Il PDF dell'attestato di partecipazione dei licei, A4 orizzontale: quello
+ * degli studenti e, con lo stesso modello, quello dei docenti.
  *
  * Riproduce il modello approvato dalla Fondazione il 26 novembre 2026:
  * cornice teal, loghi di bioERGOtech e SafesPro, il nome in grande, le 80
@@ -21,6 +22,13 @@ import {
   POPPINS_600_TTF,
 } from "./asset";
 import { LUOGO_DATA_ATTESTATO, ORE_ATTESTATO } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
+import {
+  NOTA_ATTESTATO_DOCENTE,
+  RUOLO_ATTESTATO_DOCENTE,
+  numeriAttestatoDocente,
+  testoAttestatoDocente,
+  type RuoloAttestatoDocente,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/docenti";
 
 export type DatiAttestato = {
   /** Nome e cognome come li ha scritti lo studente. */
@@ -266,14 +274,14 @@ function firma(doc: jsPDF, img: string | null | undefined, cx: number, yRiga: nu
   doc.addImage(img, "PNG", cx - w / 2, yRiga - h + 1.5, w, h, undefined, "FAST");
 }
 
-export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
-  const doc = nuovoDocumento();
+/** Cornice, elica, loghi, occhiello e titolo: uguali per studenti e docenti. */
+function intestazione(doc: jsPDF, nome: string, codice: string) {
   doc.setProperties({
-    title: `Attestato di partecipazione . ${d.nome}`,
+    title: `Attestato di partecipazione . ${nome}`,
     subject: "Percorso «Biotecnologie e Intelligenza Artificiale»",
     author: "Fondazione bioERGOtech ETS",
     creator: "bioergotech.org",
-    keywords: d.codice,
+    keywords: codice,
   });
   doc.setLanguage("it");
 
@@ -301,11 +309,14 @@ export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
   spaziato(doc, "PERCORSO DI FORMAZIONE E ORIENTAMENTO", CX, 46.2, 1.76 * PT);
   stile(doc, "semibold", 24, SCURO);
   doc.text("Attestato di partecipazione", CX, 57.6, { align: "center" });
+}
 
-  // La persona. Il nome si impagina prima, perche su due righe sale verso
-  // l'alto e porta con se «Si attesta che»: il tratto teal resta sotto il nome.
+/** «Si attesta che», il nome in grande, il tratto teal e la riga sotto (classe o ruolo, e istituto). */
+function persona(doc: jsPDF, nomeGrezzo: string, sotto: string) {
+  // Il nome si impagina prima, perche su due righe sale verso l'alto e porta
+  // con se «Si attesta che»: il tratto teal resta sotto il nome.
   stile(doc, "semibold", 34, SCURO);
-  const nome = sicuro(doc, d.nome, true);
+  const nome = sicuro(doc, nomeGrezzo, true);
   let ptNome = adatta(doc, nome, 190, 34, 22);
   // Un margine sull'arrotondamento: un nome che entra per un soffio resta su una riga.
   let righe = doc.getTextWidth(nome) <= 190.5 ? [nome] : (doc.splitTextToSize(nome, 190) as string[]);
@@ -330,39 +341,21 @@ export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
   doc.roundedRect(CX - 17, 88.4, 34, 0.8, 0.4, 0.4, "F");
 
   stile(doc, "normal", 10.5, MEDIO);
-  const scuola = sicuro(doc, `${d.classe} · ${d.istituto}`);
-  adatta(doc, scuola, DX - SX, 10.5, 8);
-  doc.text(scuola, CX, 97.4, { align: "center" });
+  const riga = sicuro(doc, sotto);
+  adatta(doc, riga, DX - SX, 10.5, 8);
+  doc.text(riga, CX, 97.4, { align: "center" });
+}
 
-  // Il testo che la scuola registra: percorso, ente, anno, ore, progetto
-  const pezzi: Pezzo[] = [
-    { t: "ha partecipato al percorso online " },
-    { t: "«Biotecnologie e Intelligenza Artificiale»", grassetto: true },
-    {
-      t: ", promosso dalla Fondazione bioERGOtech ETS e organizzato da SafesPro nell’anno scolastico 2026/2027, per una durata complessiva di ",
-    },
-    { t: `${ORE_ATTESTATO} ore`, grassetto: true },
-    { t: ", e ha contribuito al progetto di squadra " },
-    { t: `«${sicuro(doc, d.progetto)}»`, grassetto: true },
-    {
-      t: d.finalista
-        ? ", selezionato dalla Commissione fra i dieci finalisti e presentato il 10 dicembre 2026 al PalaMazzola di Taranto."
-        : d.valutato === false
-          ? ", realizzato e consegnato nell’ambito del percorso."
-          : ", valutato dalla Commissione del percorso.",
-    },
-  ];
-  const fineTesto = paragrafo(doc, pezzi, { y: 109.6, max: 214, pt: 11, interlinea: 11 * 1.6 * PT });
+/** Il corpo del testo, centrato sotto la riga della persona. Torna la y dell'ultima riga. */
+const corpo = (doc: jsPDF, pezzi: Pezzo[]) => paragrafo(doc, pezzi, { y: 109.6, max: 214, pt: 11, interlinea: 11 * 1.6 * PT });
 
-  // I numeri
-  const yNum = fineTesto + 15.4;
-  const colonne: { grande: string; piccolo?: string; etichetta: string }[] = [
-    { grande: String(ORE_ATTESTATO), piccolo: "ore", etichetta: "complessive, tra lezioni, riflessioni scritte e progetto di squadra" },
-    { grande: String(d.lezioni), etichetta: "lezioni online completate, ciascuna con una riflessione scritta" },
-  ];
+type Colonna = { grande: string; piccolo?: string; etichetta: string };
+
+/** I numeri in grande con l'etichetta sotto: due colonne divise da un filo, o una sola al centro. */
+function numeri(doc: jsPDF, colonne: Colonna[], yNum: number) {
   let yFondo = yNum;
   colonne.forEach((c, i) => {
-    const cx = CX + (i === 0 ? -32 : 32);
+    const cx = colonne.length === 1 ? CX : CX + (i === 0 ? -32 : 32);
     stile(doc, "semibold", 22, TEAL_SCURO);
     const wG = doc.getTextWidth(c.grande);
     let wP = 0;
@@ -382,15 +375,18 @@ export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
     doc.text(righe, cx, yNum + 5.6, { align: "center", lineHeightFactor: 1.4 });
     yFondo = Math.max(yFondo, yNum + 5.6 + (righe.length - 1) * 8 * 1.4 * PT + 1.6);
   });
+  if (colonne.length < 2) return;
   doc.setDrawColor(...LINEA);
   doc.setLineWidth(0.3);
   doc.line(CX, yNum - 8.2, CX, yFondo);
+}
 
-  // Data, firme e nota
+/** Data, firme, nota e riga legale. */
+function piede(doc: jsPDF, firmeImg: DatiAttestato["firme"], nota: { conFirme: string; senzaFirme: string }, codiceAttestato: string) {
   const yRiga = 175.7;
   const firme: { img: string | null | undefined; cx: number; chi: string; ruolo: [string, string] }[] = [
-    { img: d.firme?.putignano, cx: 129 + 29, chi: "Dott. Guido Putignano", ruolo: ["Presidente", "Fondazione bioERGOtech ETS"] },
-    { img: d.firme?.leone, cx: 201 + 29, chi: "Avv. Domenica Leone", ruolo: ["Direttore", "SafesPro, Scuola di Alta Formazione"] },
+    { img: firmeImg?.putignano, cx: 129 + 29, chi: "Dott. Guido Putignano", ruolo: ["Presidente", "Fondazione bioERGOtech ETS"] },
+    { img: firmeImg?.leone, cx: 201 + 29, chi: "Avv. Domenica Leone", ruolo: ["Direttore", "SafesPro, Scuola di Alta Formazione"] },
   ];
   // Senza firme scansionate niente righe vuote, che sembrerebbero una bozza
   // non firmata: i nomi e i ruoli dei responsabili, e la nota lo dice.
@@ -411,16 +407,11 @@ export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
   stile(doc, "normal", 9.5, MEDIO);
   doc.text(LUOGO_DATA_ATTESTATO, SX, yRiga + 5.0);
   stile(doc, "normal", 7, CHIARO);
-  const nota = doc.splitTextToSize(
-    conFirme
-      ? "Attestato rilasciato ai fini dell’eventuale riconoscimento delle ore da parte dell’istituto scolastico di appartenenza."
-      : "Rilasciato in formato elettronico, ai fini dell’eventuale riconoscimento delle ore da parte dell’istituto scolastico.",
-    84,
-  ) as string[];
-  doc.text(nota, SX, yRiga + 10.4, { lineHeightFactor: 1.45 });
+  const righeNota = doc.splitTextToSize(conFirme ? nota.conFirme : nota.senzaFirme, 84) as string[];
+  doc.text(righeNota, SX, yRiga + 10.4, { lineHeightFactor: 1.45 });
 
   // Riga legale
-  const codice = `Attestato n. ${d.codice}`;
+  const codice = `Attestato n. ${codiceAttestato}`;
   const resto = " · Fondazione bioERGOtech ETS · Via Ciro Giovinazzi 70, 74123 Taranto · C.F. 90287640735 · bioergotech.org";
   doc.setFontSize(7);
   doc.setFont(F, "semibold");
@@ -432,6 +423,82 @@ export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
   doc.text(codice, x1, 195.2);
   stile(doc, "normal", 7, CHIARO);
   doc.text(resto, x1 + w1, 195.2);
+}
 
+export function generaAttestatoPdf(d: DatiAttestato): Uint8Array {
+  const doc = nuovoDocumento();
+  intestazione(doc, d.nome, d.codice);
+  persona(doc, d.nome, `${d.classe} · ${d.istituto}`);
+
+  // Il testo che la scuola registra: percorso, ente, anno, ore, progetto
+  const pezzi: Pezzo[] = [
+    { t: "ha partecipato al percorso online " },
+    { t: "«Biotecnologie e Intelligenza Artificiale»", grassetto: true },
+    {
+      t: ", promosso dalla Fondazione bioERGOtech ETS e organizzato da SafesPro nell’anno scolastico 2026/2027, per una durata complessiva di ",
+    },
+    { t: `${ORE_ATTESTATO} ore`, grassetto: true },
+    { t: ", e ha contribuito al progetto di squadra " },
+    { t: `«${sicuro(doc, d.progetto)}»`, grassetto: true },
+    {
+      t: d.finalista
+        ? ", selezionato dalla Commissione fra i dieci finalisti e presentato il 10 dicembre 2026 al PalaMazzola di Taranto."
+        : d.valutato === false
+          ? ", realizzato e consegnato nell’ambito del percorso."
+          : ", valutato dalla Commissione del percorso.",
+    },
+  ];
+  const fineTesto = corpo(doc, pezzi);
+
+  numeri(
+    doc,
+    [
+      { grande: String(ORE_ATTESTATO), piccolo: "ore", etichetta: "complessive, tra lezioni, riflessioni scritte e progetto di squadra" },
+      { grande: String(d.lezioni), etichetta: "lezioni online completate, ciascuna con una riflessione scritta" },
+    ],
+    fineTesto + 15.4,
+  );
+
+  piede(
+    doc,
+    d.firme,
+    {
+      conFirme: "Attestato rilasciato ai fini dell’eventuale riconoscimento delle ore da parte dell’istituto scolastico di appartenenza.",
+      senzaFirme: "Rilasciato in formato elettronico, ai fini dell’eventuale riconoscimento delle ore da parte dell’istituto scolastico.",
+    },
+    d.codice,
+  );
+
+  return new Uint8Array(doc.output("arraybuffer"));
+}
+
+export type DatiAttestatoDocente = {
+  /** Nome e cognome come risultano dall'adesione o dall'invito. */
+  nome: string;
+  ruolo: RuoloAttestatoDocente;
+  /** "Liceo Scientifico «...», Taranto". */
+  istituto: string;
+  /** Gli studenti dell'istituto con l'iscrizione confermata. */
+  studenti: number;
+  /** I progetti di squadra consegnati dagli studenti dell'istituto. */
+  progetti: number;
+  codice: string;
+  /** Come per gli studenti: senza, niente righe per firmare. */
+  firme?: DatiAttestato["firme"];
+};
+
+/**
+ * L'attestato di partecipazione di un docente del percorso: lo stesso
+ * modello di quello degli studenti, con il ruolo sotto il nome, il testo del
+ * ruolo e i numeri dell'istituto al posto di ore e lezioni. Senza ore: vedi
+ * app/eventi/vivere-piu-a-lungo/licei/attestato/docenti.ts.
+ */
+export function generaAttestatoDocentePdf(d: DatiAttestatoDocente): Uint8Array {
+  const doc = nuovoDocumento();
+  intestazione(doc, d.nome, d.codice);
+  persona(doc, d.nome, `${RUOLO_ATTESTATO_DOCENTE[d.ruolo]} · ${d.istituto}`);
+  const fineTesto = corpo(doc, testoAttestatoDocente(d.ruolo));
+  numeri(doc, numeriAttestatoDocente(d), fineTesto + 15.4);
+  piede(doc, d.firme, NOTA_ATTESTATO_DOCENTE, d.codice);
   return new Uint8Array(doc.output("arraybuffer"));
 }

@@ -66,6 +66,7 @@ import { SeguiInstagram } from "../SeguiInstagram";
 import { FiltroClasse } from "./FiltroClasse";
 import { QuadroSquadre } from "./QuadroSquadre";
 import { AttestatiReferente, type AttestatiDocente } from "./AttestatiReferente";
+import { MioAttestato, type MioAttestatoDocente } from "./MioAttestato";
 import { LinkRiflessioniStudenti, RiflessioniPerLezione, RiflessioniStudente } from "./RiflessioniReferente";
 import { MentorElenco } from "../../mentor/MentorElenco";
 import type { IscrizioneQuadroInput, SquadraQuadroInput } from "@/lib/eventi/licei-squadre";
@@ -180,6 +181,8 @@ export function ReferenteConsole({
   // diventerebbe falso senza che nessuno se ne accorga.
   const [totaleLezioni, setTotaleLezioni] = useState(0);
   const [attestati, setAttestati] = useState<AttestatiDocente>(null);
+  // L'attestato di partecipazione di chi guarda, dopo l'email dello staff.
+  const [mioAttestato, setMioAttestato] = useState<MioAttestatoDocente>(null);
   const [ruolo, setRuolo] = useState<Ruolo>("referente");
   const [io, setIo] = useState<Io>({ id: null, nome: "", cognome: "", classi: [] });
   const [docentiProgetto, setDocentiProgetto] = useState<DocentiRisposta | null>(null);
@@ -240,6 +243,7 @@ export function ReferenteConsole({
       setValoreFiltro((v) => v ?? filtroIniziale(ioNuovo.classi));
       setTotaleLezioni(data.totale_lezioni ?? 0);
       setAttestati(data.attestati ?? null);
+      setMioAttestato(data.mio_attestato ?? null);
       setRighe(data.iscrizioni ?? []);
       setAccessiNonLetti(data.accessi_non_letti === true);
       setTalkElenco(data.talk_elenco ?? []);
@@ -557,6 +561,9 @@ export function ReferenteConsole({
           </a>
         </p>
       </div>
+
+      {/* In cima, come nell'area dello studente: l'attestato di chi guarda. */}
+      <MioAttestato attestato={mioAttestato} />
 
       {/* Il cambio di regola delle squadre, finche e una novita. */}
       <NovitaSquadre registro="lei" />
