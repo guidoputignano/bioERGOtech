@@ -24,6 +24,7 @@ import {
 // Solo i tipi: i moduli sono del server.
 import type { DocenteProgettoVista } from "@/lib/eventi/licei-docenti";
 import type {
+  StatoAvvisoAttestatoDocenti,
   StatoAvvisoNotizie,
   StatoAvvisoRingraziamento,
   StatoAvvisoRiflessioni,
@@ -31,7 +32,14 @@ import type {
   StatoAvvisoTalk,
 } from "@/lib/eventi/licei-server";
 import { TalkStaffCard } from "../../talk/TalkStaffCard";
-import { AvvisoNotizie, AvvisoRingraziamento, AvvisoRiflessioni, AvvisoSquadre, AvvisoTalk } from "./Avvisi";
+import {
+  AvvisoAttestatoDocenti,
+  AvvisoNotizie,
+  AvvisoRingraziamento,
+  AvvisoRiflessioni,
+  AvvisoSquadre,
+  AvvisoTalk,
+} from "./Avvisi";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Adesione = any;
@@ -110,6 +118,7 @@ export function LiceiAdminPanel() {
   const [avvisoTalkStudenti, setAvvisoTalkStudenti] = useState<StatoAvvisoTalk | null>(null);
   const [avvisoNotizie, setAvvisoNotizie] = useState<StatoAvvisoNotizie | null>(null);
   const [avvisoRingraziamento, setAvvisoRingraziamento] = useState<StatoAvvisoRingraziamento | null>(null);
+  const [avvisoAttestatoDocenti, setAvvisoAttestatoDocenti] = useState<StatoAvvisoAttestatoDocenti | null>(null);
   const [loading, setLoading] = useState(true);
   const [errore, setErrore] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -142,6 +151,7 @@ export function LiceiAdminPanel() {
       setAvvisoTalkStudenti(data.avviso_talk_studenti ?? null);
       setAvvisoNotizie(data.avviso_notizie ?? null);
       setAvvisoRingraziamento(data.avviso_ringraziamento ?? null);
+      setAvvisoAttestatoDocenti(data.avviso_attestato_docenti ?? null);
       const mappa: Record<string, string> = {};
       for (const c of data.config ?? []) mappa[c.chiave] = c.valore ?? "";
       setConfig(mappa);
@@ -390,10 +400,11 @@ export function LiceiAdminPanel() {
         </div>
       </div>
 
-      {/* Le email una tantum: il ringraziamento dopo l'evento, le notizie
-          dal percorso agli studenti, ai docenti sulle squadre, agli
-          studenti sulle riflessioni lette dai docenti. */}
+      {/* Le email una tantum: il ringraziamento dopo l'evento, l'attestato
+          ai docenti, le notizie dal percorso agli studenti, ai docenti sulle
+          squadre, agli studenti sulle riflessioni lette dai docenti. */}
       <AvvisoRingraziamento stato={avvisoRingraziamento} onAggiornato={setAvvisoRingraziamento} />
+      <AvvisoAttestatoDocenti stato={avvisoAttestatoDocenti} onAggiornato={setAvvisoAttestatoDocenti} />
       <AvvisoTalk chi="docenti" stato={avvisoTalkDocenti} onAggiornato={setAvvisoTalkDocenti} />
       <AvvisoTalk chi="studenti" stato={avvisoTalkStudenti} onAggiornato={setAvvisoTalkStudenti} />
       <AvvisoNotizie stato={avvisoNotizie} onAggiornato={setAvvisoNotizie} />

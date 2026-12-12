@@ -25,6 +25,8 @@ import {
   notizieStudentiEmailSubject,
   ringraziamentoStudentiEmailHtml,
   ringraziamentoStudentiEmailSubject,
+  attestatoDocenteEmailHtml,
+  attestatoDocenteEmailSubject,
   type NotizieTalk,
 } from "@/lib/eventi/licei-email";
 import { TOTALE_LEZIONI, progressoPerUtenti } from "@/lib/eventi/licei-progresso";
@@ -42,6 +44,7 @@ import {
   type StatoAvvisoRiflessioni,
   type StatoAvvisoNotizie,
   type StatoAvvisoRingraziamento,
+  type StatoAvvisoAttestatoDocenti,
   type StatoAvvisoSquadre,
   type StatoAvvisoTalk,
 } from "@/lib/eventi/licei-server";
@@ -69,6 +72,12 @@ import {
   contaConVolontari,
   insiemeConsensi,
 } from "@/lib/eventi/licei-ringraziamento";
+import { attestatiDocenti, linkAttestatoDocente, type RigaAttestatoDocente } from "@/lib/eventi/licei-attestato-docenti";
+import {
+  CHIAVE_AVVISO_ATTESTATO_DOCENTI,
+  CHIAVE_ESITO_AVVISO_ATTESTATO_DOCENTI,
+  rifAttestatoDocente,
+} from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/docenti";
 
 const STATI_VALIDI = new Set<string>(STATI_ADESIONE.map((s) => s.value));
 
@@ -156,7 +165,7 @@ export async function GET(request: Request) {
   // E se la colonna delle riflessioni condivise c'e: l'avviso agli
   // studenti non parte prima della migrazione.
   // E a quanti docenti partirebbe l'avviso sulle squadre.
-  const [progresso, docenti, colonnaRiflessioni, docentiAvviso, ringraziamento] = await Promise.all([
+  const [progresso, docenti, colonnaRiflessioni, docentiAvviso, ringraziamento, attestatoDocenti] = await Promise.all([
     progressoPerUtenti(
       client,
       righeStudenti.map((r) => r.user_id).filter((id): id is string => !!id),
@@ -173,6 +182,7 @@ export async function GET(request: Request) {
         return null;
       }),
     contaRingraziamento(client),
+    contaAttestatoDocenti(client),
   ]);
 
   const progressoPerIstituto: Record<
@@ -252,6 +262,10 @@ export async function GET(request: Request) {
       ...statoAvviso(righeConfig, CHIAVE_AVVISO_RINGRAZIAMENTO, CHIAVE_ESITO_AVVISO_RINGRAZIAMENTO),
       ...ringraziamento,
     } satisfies StatoAvvisoRingraziamento,
+    avviso_attestato_docenti: {
+      ...statoAvviso(righeConfig, CHIAVE_AVVISO_ATTESTATO_DOCENTI, CHIAVE_ESITO_AVVISO_ATTESTATO_DOCENTI),
+      ...attestatoDocenti,
+    } satisfies StatoAvvisoAttestatoDocenti,
   });
 }
 
@@ -263,9 +277,9 @@ type Client = NonNullable<Awaited<ReturnType<typeof requireAdmin>>["client"]>;
  * I controlli comuni prima di un avviso: percorso aperto, invio email
  * configurato, avviso non ancora partito. Null se si puo procedere.
  *
- * `dopoLaChiusura`: per il ringraziamento dopo l'evento, che ha senso anche
- * a percorso chiuso (accessi spenti); si ferma solo se i dati del percorso
- * sono gia stati cancellati.
+ * `dopoLaChiusura`: per il ringraziamento dopo l'evento e per l'attestato
+ * ai docenti, che hanno senso anche a percorso chiuso (accessi spenti); si
+ * fermano solo se i dati del percorso sono gia stati cancellati.
  */
 async function primaDiUnAvviso(
   client: Client,
@@ -611,6 +625,84 @@ async function inviaRingraziamento(client: Client, autore: string) {
   );
 }
 
+/** Un docente con l'attestato come destinatario: `rif` dice ruolo e riga, per ritrovare il link. */
+const destinatarioAttestato = (r: RigaAttestatoDocente): Destinatario => ({
+  rif: rifAttestatoDocente(r),
+  nome: `${r.nome} ${r.cognome}`.trim(),
+  email: r.email,
+});
+
+/** A quanti partirebbe l'email con l'attestato ai docenti, e quanti per ruolo. Null: non letti. */
+async function contaAttestatoDocenti(
+  client: Client,
+): Promise<Pick<StatoAvvisoAttestatoDocenti, "destinatari" | "referenti" | "docenti">> {
+  try {
+    const righe = await attestatiDocenti(client);
+    return {
+      destinatari: destinatariUnici(righe.map(destinatarioAttestato), null).destinatari.length,
+      referenti: righe.filter((r) => r.ruolo === "referente").length,
+      docenti: righe.filter((r) => r.ruolo === "docente").length,
+    };
+  } catch (err) {
+    console.error("Licei admin: docenti con l'attestato non letti:", err instanceof Error ? err.message : String(err));
+    return { destinatari: null, referenti: null, docenti: null };
+  }
+}
+
+/**
+ * L'attestato di partecipazione ai docenti, una volta sola: ai referenti
+ * delle scuole con almeno uno studente confermato e ai docenti del progetto
+ * attivi, ognuno con il suo link personale firmato
+ * (app/eventi/vivere-piu-a-lungo/licei/attestato/docenti.ts). Anche a
+ * percorso chiuso: il link funziona fino alla cancellazione dei dati. Da
+ * quando parte, finche gli accessi sono attivi, l'attestato compare anche
+ * nell'area docenti; a percorso chiuso l'email non la nomina.
+ */
+async function inviaAttestatoDocenti(client: Client, autore: string) {
+  const blocco = await primaDiUnAvviso(client, CHIAVE_AVVISO_ATTESTATO_DOCENTI, { dopoLaChiusura: true });
+  if (blocco) return blocco;
+
+  let righe: RigaAttestatoDocente[];
+  let areaAttiva: boolean;
+  try {
+    // A percorso chiuso l'area docenti non si apre: l'email non la nomina.
+    const [lette, chiusura] = await Promise.all([attestatiDocenti(client), leggiChiusuraPercorso(client)]);
+    righe = lette;
+    areaAttiva = !chiusura.chiusoAt;
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+  }
+  const per = new Map(righe.map((r) => [rifAttestatoDocente(r), r]));
+  const link = new Map(righe.map((r) => [rifAttestatoDocente(r), linkAttestatoDocente(r)]));
+  if ([...link.values()].some((l) => !l)) {
+    return NextResponse.json({ error: "Link non firmati: manca SUPABASE_SERVICE_ROLE_KEY." }, { status: 503 });
+  }
+  // Un indirizzo per persona: chi fosse in due scuole riceve il link della prima.
+  const { destinatari, scartate } = destinatariUnici(righe.map(destinatarioAttestato), "attestato docenti");
+  if (destinatari.length === 0) {
+    return NextResponse.json({ error: "Nessun docente con l'attestato a cui inviarlo." }, { status: 409 });
+  }
+
+  return rispostaAvviso(
+    await inviaAvvisoUnaVolta(client, new Resend(process.env.RESEND_API_KEY), {
+      chiave: CHIAVE_AVVISO_ATTESTATO_DOCENTI,
+      chiaveEsito: CHIAVE_ESITO_AVVISO_ATTESTATO_DOCENTI,
+      autore,
+      etichetta: "attestato-docenti",
+      destinatari,
+      scartate,
+      subject: attestatoDocenteEmailSubject(),
+      html: (d) =>
+        attestatoDocenteEmailHtml({
+          nome: d.nome,
+          ruolo: per.get(d.rif)?.ruolo ?? "docente",
+          url: link.get(d.rif) ?? "",
+          areaAttiva,
+        }),
+    }),
+  );
+}
+
 /** Istruttoria: stato dell'adesione e note interne. */
 export async function PATCH(request: Request) {
   const guard = await requireAdmin();
@@ -721,6 +813,12 @@ export async function PATCH(request: Request) {
  *   sola, anche a percorso chiuso.
  * - `avviso_ringraziamento_prova`: la stessa email, con la parte sui
  *   volontari, solo a chi la chiede.
+ * - `avviso_attestato_docenti`: l'attestato di partecipazione ai docenti,
+ *   ognuno con il suo link personale. Una volta sola, anche a percorso
+ *   chiuso; da allora, finche gli accessi sono attivi, l'attestato compare
+ *   anche nell'area docenti.
+ * - `avviso_attestato_docenti_prova`: la stessa email, come al referente,
+ *   solo a chi la chiede; il pulsante apre l'attestato di esempio.
  */
 export async function POST(request: Request) {
   const guard = await requireAdmin();
@@ -767,6 +865,22 @@ export async function POST(request: Request) {
       ringraziamentoStudentiEmailSubject(),
       ringraziamentoStudentiEmailHtml({ volontari: true }),
       "ringraziamento studenti",
+    );
+  }
+
+  if (body.azione === "avviso_attestato_docenti") return inviaAttestatoDocenti(client, chiamante.id);
+  if (body.azione === "avviso_attestato_docenti_prova") {
+    const { chiusoAt } = await leggiChiusuraPercorso(client);
+    return inviaProva(
+      chiamante.email,
+      attestatoDocenteEmailSubject(),
+      attestatoDocenteEmailHtml({
+        nome: "",
+        ruolo: "referente",
+        url: `${SITE_URL}/api/eventi/licei/admin/attestati?anteprima=referente`,
+        areaAttiva: !chiusoAt,
+      }),
+      "attestato docenti",
     );
   }
 
