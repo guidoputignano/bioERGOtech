@@ -853,9 +853,10 @@ export function AvvisoAttestatoDocenti({
             attestato di partecipazione
           </a>
           , senza ore. Va al docente referente di ogni scuola con almeno uno studente confermato e ai docenti del progetto
-          attivi della stessa scuola; non ai revocati, né a chi non è mai entrato. La prova arriva solo a te, con il
-          pulsante che apre l&apos;attestato di esempio. Da quando parte, l&apos;attestato compare anche nell&apos;area
-          docenti. Parte una volta sola, anche a percorso chiuso; il link funziona fino alla cancellazione dei dati.
+          attivi della stessa scuola; non ai revocati, né a chi non ha accettato le istruzioni. La prova arriva solo a
+          te, con il pulsante che apre l&apos;attestato di esempio. Da quando parte, finché gli accessi sono attivi,
+          l&apos;attestato compare anche nell&apos;area docenti. Parte una volta sola, anche a percorso chiuso (allora
+          l&apos;email non nomina l&apos;area docenti); il link funziona fino alla cancellazione dei dati.
         </>
       }
       stato={stato}
@@ -879,7 +880,9 @@ export function AvvisoAttestatoDocenti({
           </p>
           <p style={ANTEPRIMA_P}>[{T.bottone}] (link personale)</p>
           <p style={ANTEPRIMA_P}>{T.ore}</p>
-          <p style={ANTEPRIMA_P}>{T.link}</p>
+          <p style={ANTEPRIMA_P}>
+            {T.area} <em>(solo se gli accessi sono ancora attivi)</em> {T.link}
+          </p>
           <p style={{ margin: 0 }}>
             {T.saluti}
             {T.firma.map((r) => (

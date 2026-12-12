@@ -164,6 +164,9 @@ test("l'email dice ruolo, link personale, scadenza e registro Lei", () => {
   assert.match(T.link, /Il link di questa email è personale/);
   assert.match(T.link, /non inoltrare/);
   assert.match(T.link, /cancellazione dei dati del percorso, entro un mese/);
+  // L'area docenti sta in una frase a parte: a percorso chiuso l'email la toglie.
+  assert.match(T.area, /area docenti, finché l'accesso resta attivo/);
+  assert.doesNotMatch(T.link, /area docenti/);
   assert.match(T.grazie, /Suoi studenti/);
   assert.doesNotMatch([T.grazie, T.ore, T.link].join(" "), /\b(tu|tuo|tuoi)\b/i);
 });

@@ -14,10 +14,11 @@
  * - lo ricevono il docente referente di ogni scuola del percorso con
  *   almeno uno studente confermato e i docenti del progetto attivi (hanno
  *   accettato le istruzioni) della stessa scuola; non i revocati, ne chi
- *   non e mai entrato;
- * - si scarica dall'area docenti e dal link personale dell'email, che lo
- *   staff manda dal pannello dopo una prova; fino alla cancellazione dei dati
- *   del percorso.
+ *   non ha accettato le istruzioni (stato `invitato`);
+ * - si scarica dal link personale dell'email, che lo staff manda dal
+ *   pannello dopo una prova, fino alla cancellazione dei dati del percorso;
+ *   e dall'area docenti finche gli accessi sono attivi (a percorso chiuso
+ *   l'email non la nomina).
  */
 
 export type RuoloAttestatoDocente = "referente" | "docente";
@@ -198,7 +199,9 @@ export const ATTESTATO_DOCENTI_TESTO = {
     `La Fondazione bioERGOtech e SafesPro Le rilasciano un attestato di partecipazione come ${ruoloInFrase(ruolo)}: indica il ruolo, l'istituto, il periodo e le attività svolte.`,
   bottone: "Scarica l'attestato (PDF)",
   ore: "L'attestato non indica ore, perché il percorso non ha rilevato il tempo dedicato dai docenti. Può presentarlo al Suo istituto, che valuterà se e come riconoscerlo.",
-  link: "Lo trova anche nell'area docenti, finché l'accesso resta attivo. Il link di questa email è personale e funziona fino alla cancellazione dei dati del percorso, entro un mese dalla sua conclusione. Le consigliamo quindi di scaricare l'attestato subito e di conservarlo, e La preghiamo di non inoltrare questa email.",
+  /** Solo se gli accessi sono ancora attivi quando l'email parte: a percorso chiuso l'area docenti non si apre. */
+  area: "Lo trova anche nell'area docenti, finché l'accesso resta attivo.",
+  link: "Il link di questa email è personale e funziona fino alla cancellazione dei dati del percorso, entro un mese dalla sua conclusione. Le consigliamo quindi di scaricare l'attestato subito e di conservarlo, e La preghiamo di non inoltrare questa email.",
   saluti: "Un saluto,",
   firma: ["Guido Putignano", "Fondazione bioERGOtech"],
 };

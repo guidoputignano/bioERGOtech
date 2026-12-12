@@ -1461,9 +1461,9 @@ dell'istituto: gli studenti confermati e i progetti consegnati. **Senza
 ore**: il tempo dei docenti non e stato rilevato, e l'attestato non si
 presenta come formazione del personale riconosciuta ai sensi della
 Direttiva MIUR 170/2016; l'istituto valuta se e come riconoscerlo. Per una
-prossima edizione con ore riconosciute serve muoversi prima dell'avvio: le
-domande di accreditamento degli enti di formazione si presentano su
-S.O.F.I.A. entro il 15 ottobre di ogni anno.
+prossima edizione con ore riconosciute, verificare per tempo, prima
+dell'avvio, modalita e scadenze di accreditamento e riconoscimento
+(Direttiva 170/2016, piattaforma S.O.F.I.A.).
 
 Lo ricevono il docente referente di ogni scuola che partecipa con almeno uno
 studente confermato e i docenti del progetto `attivo` della stessa scuola;
@@ -1480,7 +1480,8 @@ stessi, con il pulsante che apre l'attestato di esempio, poi l'invio, una
 volta sola, anche a percorso chiuso. Ognuno riceve il suo link personale
 (`/api/eventi/licei/attestato/docente?t=`), che funziona fino alla
 cancellazione dei dati. Da quando l'email parte, l'attestato compare anche
-in cima all'area docenti («Il Suo attestato»,
+in cima all'area docenti (a percorso chiuso l'email non la nomina, perche
+non si apre piu) («Il Suo attestato»,
 `/api/eventi/licei/referente/attestato`), finche l'accesso e attivo. Nella
 scheda «Attestati» dello staff: quanti, l'elenco CSV, le due anteprime e il
 PDF di una persona (`?referente=<adesione>`, `?docente=<id>`).

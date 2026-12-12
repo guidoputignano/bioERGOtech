@@ -1419,6 +1419,8 @@ export type AttestatoDocenteEmailInput = {
   ruolo: RuoloAttestatoDocente;
   /** Il link personale firmato (`linkAttestatoDocente`); nella prova, l'anteprima dello staff. */
   url: string;
+  /** Gli accessi sono ancora attivi: l'email dice che l'attestato e anche nell'area docenti. A percorso chiuso no. */
+  areaAttiva: boolean;
 };
 
 /**
@@ -1446,7 +1448,7 @@ export function attestatoDocenteEmailHtml(input: AttestatoDocenteEmailInput): st
         <a href="${esc(input.url)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">${esc(T.bottone)}</a>
       </p>
       ${p(esc(T.ore))}
-      ${p(esc(T.link), "0 0 24px")}
+      ${p(esc(input.areaAttiva ? `${T.area} ${T.link}` : T.link), "0 0 24px")}
       ${p(`${esc(T.saluti)}<br />${T.firma.map(esc).join("<br />")}`, "0 0 8px")}
       ${chiusura()}
     </div>

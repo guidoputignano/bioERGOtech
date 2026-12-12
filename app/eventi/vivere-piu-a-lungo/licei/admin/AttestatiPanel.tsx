@@ -136,10 +136,10 @@ export function AttestatiPanel() {
             <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: 0 }}>
               Un attestato di partecipazione senza ore, con il ruolo, l&apos;istituto, il periodo, le attività e i numeri
               dell&apos;istituto. Lo ricevono il docente referente di ogni scuola con almeno uno studente confermato e i
-              docenti del progetto attivi della stessa scuola; non i revocati, né chi non è mai entrato. L&apos;email con
-              il link personale si prova e si invia dalla scheda «Adesioni e iscrizioni», fra gli avvisi; da quel momento
-              l&apos;attestato compare anche nell&apos;area docenti. Si scarica fino alla cancellazione dei dati del
-              percorso.
+              docenti del progetto attivi della stessa scuola; non i revocati, né chi non ha accettato le istruzioni.
+              L&apos;email con il link personale si prova e si invia dalla scheda «Adesioni e iscrizioni», fra gli
+              avvisi; da quel momento, finché gli accessi sono attivi, l&apos;attestato compare anche nell&apos;area
+              docenti. Dal link si scarica fino alla cancellazione dei dati del percorso.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

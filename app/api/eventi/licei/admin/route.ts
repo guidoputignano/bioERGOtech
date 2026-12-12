@@ -655,15 +655,20 @@ async function contaAttestatoDocenti(
  * attivi, ognuno con il suo link personale firmato
  * (app/eventi/vivere-piu-a-lungo/licei/attestato/docenti.ts). Anche a
  * percorso chiuso: il link funziona fino alla cancellazione dei dati. Da
- * quando parte, l'attestato compare anche nell'area docenti.
+ * quando parte, finche gli accessi sono attivi, l'attestato compare anche
+ * nell'area docenti; a percorso chiuso l'email non la nomina.
  */
 async function inviaAttestatoDocenti(client: Client, autore: string) {
   const blocco = await primaDiUnAvviso(client, CHIAVE_AVVISO_ATTESTATO_DOCENTI, { dopoLaChiusura: true });
   if (blocco) return blocco;
 
   let righe: RigaAttestatoDocente[];
+  let areaAttiva: boolean;
   try {
-    righe = await attestatiDocenti(client);
+    // A percorso chiuso l'area docenti non si apre: l'email non la nomina.
+    const [lette, chiusura] = await Promise.all([attestatiDocenti(client), leggiChiusuraPercorso(client)]);
+    righe = lette;
+    areaAttiva = !chiusura.chiusoAt;
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
@@ -688,7 +693,12 @@ async function inviaAttestatoDocenti(client: Client, autore: string) {
       scartate,
       subject: attestatoDocenteEmailSubject(),
       html: (d) =>
-        attestatoDocenteEmailHtml({ nome: d.nome, ruolo: per.get(d.rif)?.ruolo ?? "docente", url: link.get(d.rif) ?? "" }),
+        attestatoDocenteEmailHtml({
+          nome: d.nome,
+          ruolo: per.get(d.rif)?.ruolo ?? "docente",
+          url: link.get(d.rif) ?? "",
+          areaAttiva,
+        }),
     }),
   );
 }
@@ -805,7 +815,8 @@ export async function PATCH(request: Request) {
  *   volontari, solo a chi la chiede.
  * - `avviso_attestato_docenti`: l'attestato di partecipazione ai docenti,
  *   ognuno con il suo link personale. Una volta sola, anche a percorso
- *   chiuso; da allora l'attestato compare anche nell'area docenti.
+ *   chiuso; da allora, finche gli accessi sono attivi, l'attestato compare
+ *   anche nell'area docenti.
  * - `avviso_attestato_docenti_prova`: la stessa email, come al referente,
  *   solo a chi la chiede; il pulsante apre l'attestato di esempio.
  */
@@ -859,6 +870,7 @@ export async function POST(request: Request) {
 
   if (body.azione === "avviso_attestato_docenti") return inviaAttestatoDocenti(client, chiamante.id);
   if (body.azione === "avviso_attestato_docenti_prova") {
+    const { chiusoAt } = await leggiChiusuraPercorso(client);
     return inviaProva(
       chiamante.email,
       attestatoDocenteEmailSubject(),
@@ -866,6 +878,7 @@ export async function POST(request: Request) {
         nome: "",
         ruolo: "referente",
         url: `${SITE_URL}/api/eventi/licei/admin/attestati?anteprima=referente`,
+        areaAttiva: !chiusoAt,
       }),
       "attestato docenti",
     );
