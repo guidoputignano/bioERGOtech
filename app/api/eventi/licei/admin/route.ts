@@ -25,6 +25,8 @@ import {
   notizieStudentiEmailSubject,
   ringraziamentoStudentiEmailHtml,
   ringraziamentoStudentiEmailSubject,
+  fotoEventoEmailHtml,
+  fotoEventoEmailSubject,
   attestatoDocenteEmailHtml,
   attestatoDocenteEmailSubject,
   type NotizieTalk,
@@ -44,6 +46,7 @@ import {
   type StatoAvvisoRiflessioni,
   type StatoAvvisoNotizie,
   type StatoAvvisoRingraziamento,
+  type StatoAvvisoFoto,
   type StatoAvvisoAttestatoDocenti,
   type StatoAvvisoSquadre,
   type StatoAvvisoTalk,
@@ -72,6 +75,12 @@ import {
   contaConVolontari,
   insiemeConsensi,
 } from "@/lib/eventi/licei-ringraziamento";
+import {
+  CHIAVE_AVVISO_FOTO,
+  CHIAVE_ESITO_AVVISO_FOTO,
+  contaDestinatariFoto,
+  leggiLinkFoto,
+} from "@/lib/eventi/licei-foto";
 import { attestatiDocenti, linkAttestatoDocente, type RigaAttestatoDocente } from "@/lib/eventi/licei-attestato-docenti";
 import {
   CHIAVE_AVVISO_ATTESTATO_DOCENTI,
@@ -165,7 +174,7 @@ export async function GET(request: Request) {
   // E se la colonna delle riflessioni condivise c'e: l'avviso agli
   // studenti non parte prima della migrazione.
   // E a quanti docenti partirebbe l'avviso sulle squadre.
-  const [progresso, docenti, colonnaRiflessioni, docentiAvviso, ringraziamento, attestatoDocenti] = await Promise.all([
+  const [progresso, docenti, colonnaRiflessioni, docentiAvviso, ringraziamento, foto, attestatoDocenti] = await Promise.all([
     progressoPerUtenti(
       client,
       righeStudenti.map((r) => r.user_id).filter((id): id is string => !!id),
@@ -182,6 +191,7 @@ export async function GET(request: Request) {
         return null;
       }),
     contaRingraziamento(client),
+    contaFoto(client),
     contaAttestatoDocenti(client),
   ]);
 
@@ -262,6 +272,11 @@ export async function GET(request: Request) {
       ...statoAvviso(righeConfig, CHIAVE_AVVISO_RINGRAZIAMENTO, CHIAVE_ESITO_AVVISO_RINGRAZIAMENTO),
       ...ringraziamento,
     } satisfies StatoAvvisoRingraziamento,
+    // Solo la data e i numeri: i link alle foto non si salvano.
+    avviso_foto: {
+      ...statoAvviso(righeConfig, CHIAVE_AVVISO_FOTO, CHIAVE_ESITO_AVVISO_FOTO),
+      ...foto,
+    } satisfies StatoAvvisoFoto,
     avviso_attestato_docenti: {
       ...statoAvviso(righeConfig, CHIAVE_AVVISO_ATTESTATO_DOCENTI, CHIAVE_ESITO_AVVISO_ATTESTATO_DOCENTI),
       ...attestatoDocenti,
@@ -277,9 +292,9 @@ type Client = NonNullable<Awaited<ReturnType<typeof requireAdmin>>["client"]>;
  * I controlli comuni prima di un avviso: percorso aperto, invio email
  * configurato, avviso non ancora partito. Null se si puo procedere.
  *
- * `dopoLaChiusura`: per il ringraziamento dopo l'evento e per l'attestato
- * ai docenti, che hanno senso anche a percorso chiuso (accessi spenti); si
- * fermano solo se i dati del percorso sono gia stati cancellati.
+ * `dopoLaChiusura`: per il ringraziamento dopo l'evento, le foto e
+ * l'attestato ai docenti, che hanno senso anche a percorso chiuso (accessi
+ * spenti); si fermano solo se i dati del percorso sono gia stati cancellati.
  */
 async function primaDiUnAvviso(
   client: Client,
@@ -625,6 +640,81 @@ async function inviaRingraziamento(client: Client, autore: string) {
   );
 }
 
+/**
+ * Le foto dell'evento: gli studenti con l'iscrizione confermata (gli stessi
+ * del ringraziamento, `righeStudentiConfermati`) e poi i docenti.
+ *
+ * I docenti sono quelli di `righeDocentiAvviso` con `soloAttivi`: i
+ * referenti delle adesioni che accettano iscrizioni e, di quelle adesioni,
+ * i docenti del progetto attivi. Senza gli invitati che non hanno mai
+ * accettato le istruzioni: le cartelle hanno foto di minori e si aprono
+ * con il solo link, quindi vanno a chi ha avuto davvero l'accesso, come
+ * l'attestato ai docenti (`attestatiDocenti`, solo attivi).
+ *
+ * Prima gli studenti: `destinatariUnici` tiene la prima riga di ogni
+ * indirizzo, quindi chi e in tutti e due i gruppi riceve un'email sola e
+ * conta fra gli studenti.
+ */
+async function leggiFoto(client: Client): Promise<Destinatario[]> {
+  const [studenti, docenti] = await Promise.all([
+    righeStudentiConfermati(client),
+    righeDocentiAvviso(client, { soloAttivi: true }),
+  ]);
+  return [...studenti, ...docenti];
+}
+
+/** A quanti partirebbero le foto: studenti, docenti e in tutto, un indirizzo per persona. Null: non letti. */
+async function contaFoto(client: Client): Promise<Pick<StatoAvvisoFoto, "studenti" | "docenti" | "totale">> {
+  try {
+    return contaDestinatariFoto(destinatariUnici(await leggiFoto(client), null).destinatari);
+  } catch (err) {
+    console.error("Licei admin: destinatari delle foto non letti:", err instanceof Error ? err.message : String(err));
+    return { studenti: null, docenti: null, totale: null };
+  }
+}
+
+/**
+ * Le foto dell'evento a studenti e docenti, una volta sola, anche a
+ * percorso chiuso: i due link scritti nel pannello, controllati di nuovo
+ * qui (`leggiLinkFoto`, `lib/eventi/licei-foto.ts`). Con un link sbagliato
+ * non parte niente. I link vanno solo nell'email: non si salvano, ne in
+ * `licei_config` (leggibile da chiunque, dove l'esito resta in soli numeri)
+ * ne nei log.
+ */
+async function inviaFoto(client: Client, autore: string, linkGrezzi: unknown) {
+  const link = leggiLinkFoto(linkGrezzi);
+  if ("errore" in link) return NextResponse.json({ error: link.errore }, { status: 400 });
+
+  const blocco = await primaDiUnAvviso(client, CHIAVE_AVVISO_FOTO, { dopoLaChiusura: true });
+  if (blocco) return blocco;
+
+  let righe: Destinatario[];
+  try {
+    righe = await leggiFoto(client);
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+  }
+  const { destinatari, scartate } = destinatariUnici(righe, "foto evento");
+  if (destinatari.length === 0) {
+    return NextResponse.json({ error: "Nessuno studente o docente a cui inviarle." }, { status: 409 });
+  }
+
+  // La stessa email per tutti: il testo non ha il nome.
+  const html = fotoEventoEmailHtml(link);
+  return rispostaAvviso(
+    await inviaAvvisoUnaVolta(client, new Resend(process.env.RESEND_API_KEY), {
+      chiave: CHIAVE_AVVISO_FOTO,
+      chiaveEsito: CHIAVE_ESITO_AVVISO_FOTO,
+      autore,
+      etichetta: "foto-evento",
+      destinatari,
+      scartate,
+      subject: fotoEventoEmailSubject(),
+      html: () => html,
+    }),
+  );
+}
+
 /** Un docente con l'attestato come destinatario: `rif` dice ruolo e riga, per ritrovare il link. */
 const destinatarioAttestato = (r: RigaAttestatoDocente): Destinatario => ({
   rif: rifAttestatoDocente(r),
@@ -813,6 +903,11 @@ export async function PATCH(request: Request) {
  *   sola, anche a percorso chiuso.
  * - `avviso_ringraziamento_prova`: la stessa email, con la parte sui
  *   volontari, solo a chi la chiede.
+ * - `avviso_foto` `{ dieci, undici }`: le foto dell'evento agli studenti con
+ *   l'iscrizione confermata e ai loro docenti, con i due link scritti nel
+ *   pannello (non si salvano). Una volta sola, anche a percorso chiuso.
+ * - `avviso_foto_prova` `{ dieci, undici }`: la stessa email, solo a chi la
+ *   chiede.
  * - `avviso_attestato_docenti`: l'attestato di partecipazione ai docenti,
  *   ognuno con il suo link personale. Una volta sola, anche a percorso
  *   chiuso; da allora, finche gli accessi sono attivi, l'attestato compare
@@ -825,7 +920,13 @@ export async function POST(request: Request) {
   if (guard.error !== null) return NextResponse.json({ error: guard.error }, { status: guard.status });
   const { client, chiamante } = guard;
 
-  const body = (await request.json().catch(() => ({}))) as { azione?: unknown; id?: unknown; post?: unknown };
+  const body = (await request.json().catch(() => ({}))) as {
+    azione?: unknown;
+    id?: unknown;
+    post?: unknown;
+    dieci?: unknown;
+    undici?: unknown;
+  };
 
   if (body.azione === "avviso_riflessioni") return inviaAvvisoRiflessioni(client, chiamante.id);
   if (body.azione === "avviso_squadre") return inviaAvvisoSquadre(client, chiamante.id);
@@ -866,6 +967,15 @@ export async function POST(request: Request) {
       ringraziamentoStudentiEmailHtml({ volontari: true }),
       "ringraziamento studenti",
     );
+  }
+
+  if (body.azione === "avviso_foto") {
+    return inviaFoto(client, chiamante.id, { dieci: body.dieci, undici: body.undici });
+  }
+  if (body.azione === "avviso_foto_prova") {
+    const link = leggiLinkFoto({ dieci: body.dieci, undici: body.undici });
+    if ("errore" in link) return NextResponse.json({ error: link.errore }, { status: 400 });
+    return inviaProva(chiamante.email, fotoEventoEmailSubject(), fotoEventoEmailHtml(link), "foto evento");
   }
 
   if (body.azione === "avviso_attestato_docenti") return inviaAttestatoDocenti(client, chiamante.id);

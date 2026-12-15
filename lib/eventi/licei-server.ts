@@ -957,6 +957,20 @@ export type StatoAvvisoRingraziamento = StatoAvviso & {
   conVolontari: number | null;
 };
 
+/**
+ * Le foto dell'evento a studenti e docenti (chiavi, testo e regole in
+ * `lib/eventi/licei-foto.ts`), come lo manda al pannello la rotta dello
+ * staff. Solo numeri: i link non si salvano. Null: non letti.
+ */
+export type StatoAvvisoFoto = StatoAvviso & {
+  /** Studenti con l'iscrizione confermata, un indirizzo per persona. */
+  studenti: number | null;
+  /** Referenti e docenti del progetto, senza chi è già fra gli studenti. */
+  docenti: number | null;
+  /** Le email che partono: un indirizzo per persona, fra i due gruppi. */
+  totale: number | null;
+};
+
 /** L'email con l'attestato di partecipazione ai docenti: a quanti parte. Null: non letti. */
 export type StatoAvvisoAttestatoDocenti = StatoAvviso & {
   /** Un indirizzo per persona. */

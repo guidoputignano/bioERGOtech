@@ -213,8 +213,15 @@ export async function emailConsensoIniziative(client: SupabaseClient): Promise<s
  * la tabella dei docenti del progetto (prima della migrazione
  * 20261215000000) restano i referenti. Le letture vanno a pagine: PostgREST
  * tronca oltre il suo tetto senza dirlo.
+ *
+ * `soloAttivi`: dei docenti del progetto solo quelli attivi, senza gli
+ * invitati che non hanno mai accettato le istruzioni (le foto dell'evento,
+ * come l'attestato ai docenti). I referenti restano tutti.
  */
-export async function righeDocentiAvviso(client: SupabaseClient): Promise<Destinatario[]> {
+export async function righeDocentiAvviso(
+  client: SupabaseClient,
+  opzioni: { soloAttivi?: boolean } = {},
+): Promise<Destinatario[]> {
   type Adesione = {
     id: string;
     referente_nome: string | null;
@@ -248,7 +255,7 @@ export async function righeDocentiAvviso(client: SupabaseClient): Promise<Destin
     const { data, error } = await client
       .from("licei_docenti")
       .select("id, adesione_id, nome, cognome, email")
-      .in("stato", ["invitato", "attivo"])
+      .in("stato", opzioni.soloAttivi ? ["attivo"] : ["invitato", "attivo"])
       .order("id", { ascending: true })
       .range(da, da + PAGINA - 1);
     if (error) {

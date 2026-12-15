@@ -2,8 +2,8 @@
 
 /**
  * Le email una tantum dello staff, ognuna con il suo bottone: il
- * ringraziamento dopo l'evento agli studenti, l'attestato ai docenti, le
- * notizie dal percorso agli
+ * ringraziamento dopo l'evento agli studenti, le foto dell'evento a
+ * studenti e docenti, l'attestato ai docenti, le notizie dal percorso agli
  * studenti, l'avviso ai docenti sulle squadre e l'avviso agli studenti sulle
  * riflessioni.
  *
@@ -32,6 +32,7 @@ import {
 import type { EsitoAvviso, StatoAvviso } from "@/lib/eventi/licei-avvisi";
 import type {
   StatoAvvisoAttestatoDocenti,
+  StatoAvvisoFoto,
   StatoAvvisoNotizie,
   StatoAvvisoRingraziamento,
   StatoAvvisoRiflessioni,
@@ -51,6 +52,16 @@ import {
   RINGRAZIAMENTO_PDF_PATH,
   RINGRAZIAMENTO_TESTO,
 } from "@/lib/eventi/licei-ringraziamento";
+import {
+  FOTO_CONTATTO,
+  FOTO_OGGETTO,
+  FOTO_TESTO,
+  GIORNI_FOTO,
+  GIORNO_FOTO_LABEL,
+  leggiLinkFoto,
+  leggiUnLinkFoto,
+  type GiornoFoto,
+} from "@/lib/eventi/licei-foto";
 import { ATTESTATO_DOCENTI_OGGETTO, ATTESTATO_DOCENTI_TESTO } from "../attestato/docenti";
 
 const dataOra = (iso: string): string =>
@@ -810,6 +821,164 @@ export function AvvisoRingraziamento({
           <p style={ANTEPRIMA_P}>{T.sintesi}</p>
           <p style={{ ...ANTEPRIMA_P, overflowWrap: "anywhere" }}>
             [{T.pdfBottone}] ({pdfUrl})
+          </p>
+          <p style={{ margin: 0 }}>
+            {T.saluti}
+            <br />
+            {T.firma}
+          </p>
+        </>
+      }
+    />
+  );
+}
+
+/** In evidenza nella scheda delle foto: il controllo da fare prima di premere. */
+const PROMEMORIA_FOTO =
+  "Prima di inviare, controlla le cartelle: non devono esserci studenti riconoscibili che nell'elenco della loro scuola non hanno la scelta A, e i link non devono portare a foto che non vuoi mostrare, come quelle della cena.";
+
+/**
+ * Le foto dell'evento, a studenti e docenti: i due link alle cartelle di
+ * Google Drive, uno per giornata, proposti con le due sottocartelle e
+ * controllati mentre si scrive (`leggiLinkFoto`, la stessa regola della
+ * rotta). Finche un link non va, i bottoni restano spenti. L'anteprima
+ * segue i campi, e la prova parte con i link scritti in quel momento. I
+ * link non si salvano. Si puo mandare anche a percorso chiuso.
+ */
+export function AvvisoFoto({
+  stato,
+  onAggiornato,
+}: {
+  stato: StatoAvvisoFoto | null;
+  onAggiornato: (s: StatoAvvisoFoto) => void;
+}) {
+  const [link, setLink] = useState<Record<GiornoFoto, string>>(() => ({ dieci: "", undici: "" }));
+  if (!stato) return null;
+
+  const T = FOTO_TESTO;
+  const bottoni: Record<GiornoFoto, string> = { dieci: T.bottoneDieci, undici: T.bottoneUndici };
+  const letti = leggiLinkFoto(link);
+  const errore = "errore" in letti ? letti.errore : null;
+  const perGiorno = Object.fromEntries(GIORNI_FOTO.map((g) => [g, leggiUnLinkFoto(link[g], g)])) as Record<
+    GiornoFoto,
+    ReturnType<typeof leggiUnLinkFoto>
+  >;
+
+  const { studenti: s, docenti: d, totale: n } = stato;
+  const contati = s !== null && d !== null && n !== null;
+  const quanti = (k: number, uno: string, piu: string) => `${k} ${k === 1 ? uno : piu}`;
+  const perGruppo = contati ? `${quanti(s, "studente", "studenti")} e ${quanti(d, "docente", "docenti")}` : "";
+
+  return (
+    <AvvisoUnaTantum
+      titolo="Le foto dell'evento, a studenti e docenti"
+      descrizione={
+        <>
+          Incolla qui sotto i link delle due sottocartelle di Google Drive, una per giornata: non quello della
+          cartella principale, che contiene anche le foto della cena. L&apos;email ha due pulsanti, uno per
+          giornata, poi una richiesta prima di
+          pubblicare sui social e come chiedere di togliere una foto. Va agli studenti con l&apos;iscrizione
+          confermata e ai loro docenti, i referenti e i docenti del progetto attivi: un&apos;email
+          per indirizzo, e chi è in tutti e due i gruppi la riceve una volta. I link non si salvano, partono solo
+          nell&apos;email. Prima puoi mandarne una prova a te. Parte una volta sola, anche a percorso chiuso.
+          <strong style={{ display: "block", marginTop: 8, color: "#8A6100" }}>{PROMEMORIA_FOTO}</strong>
+        </>
+      }
+      stato={stato}
+      onStato={(p) => onAggiornato({ ...stato, ...p })}
+      azione="avviso_foto"
+      azioneProva="avviso_foto_prova"
+      corpo={"errore" in letti ? link : letti}
+      pronto={errore === null}
+      conferma={`Inviare le foto a ${quanti(n ?? 0, "persona", "persone")} (${quanti(s ?? 0, "studente", "studenti")} e ${quanti(d ?? 0, "docente", "docenti")})? Si può inviare una volta sola.`}
+      bottone="Invia le foto"
+      conteggio={!contati || n === 0 ? null : `${quanti(n, "persona", "persone")}, un'email per indirizzo (${perGruppo}).`}
+      vuoto={
+        contati
+          ? "Nessuno studente con l'iscrizione confermata e nessun docente."
+          : "Non riesco a leggere i destinatari: ricarica il pannello."
+      }
+      campi={
+        <div style={{ display: "grid", gap: 12, marginBottom: 12 }}>
+          {GIORNI_FOTO.map((g) => {
+            const r = perGiorno[g];
+            const id = `foto-link-${g}`;
+            return (
+              <div key={g}>
+                <label
+                  htmlFor={id}
+                  className="text-sm"
+                  style={{ display: "block", fontWeight: 600, color: "var(--text-dark)", marginBottom: 4 }}
+                >
+                  Link alle foto di {GIORNO_FOTO_LABEL[g]}
+                </label>
+                <div className="flex items-center gap-3">
+                  <Input
+                    id={id}
+                    type="url"
+                    inputMode="url"
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="https://drive.google.com/drive/folders/..."
+                    aria-invalid={"errore" in r && link[g].trim() !== ""}
+                    aria-describedby={"errore" in r && link[g].trim() !== "" ? `${id}-errore` : undefined}
+                    value={link[g]}
+                    onChange={(e) => setLink((x) => ({ ...x, [g]: e.target.value }))}
+                  />
+                  {/* Si apre solo un link che ha passato il controllo. */}
+                  {"link" in r ? (
+                    <a
+                      href={r.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm"
+                      style={{ color: "var(--primary-dark)", fontWeight: 600, whiteSpace: "nowrap" }}
+                    >
+                      Apri
+                    </a>
+                  ) : (
+                    <span className="text-sm" aria-hidden="true" style={{ color: "var(--text-light)", whiteSpace: "nowrap" }}>
+                      Apri
+                    </span>
+                  )}
+                </div>
+                {"errore" in r && link[g].trim() !== "" && (
+                  <p id={`${id}-errore`} role="alert" style={{ color: "#B44A5E", fontSize: 13, margin: "4px 0 0" }}>
+                    {r.errore}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      }
+      anteprima={
+        <>
+          <p style={ANTEPRIMA_P}>
+            <strong>Oggetto:</strong> {FOTO_OGGETTO}
+          </p>
+          <p style={ANTEPRIMA_P}>{T.saluto}</p>
+          <p style={ANTEPRIMA_P}>{T.intro}</p>
+          {GIORNI_FOTO.map((g) => {
+            const r = perGiorno[g];
+            return (
+              <p key={g} style={{ ...ANTEPRIMA_P, overflowWrap: "anywhere" }}>
+                [{bottoni[g]}]{" "}
+                {"link" in r ? (
+                  <>({r.link})</>
+                ) : (
+                  <span style={{ color: "#B44A5E" }}>
+                    ({link[g].trim() === "" ? "link da incollare" : "link da correggere"})
+                  </span>
+                )}
+              </p>
+            );
+          })}
+          <p style={ANTEPRIMA_P}>
+            <strong>{T.richiestaTitolo}</strong>. {T.richiesta}
+          </p>
+          <p style={ANTEPRIMA_P}>
+            <strong>{T.rimozioneTitolo}</strong>. {T.rimozione} {FOTO_CONTATTO} {T.rimozioneDopo}
           </p>
           <p style={{ margin: 0 }}>
             {T.saluti}
