@@ -1786,10 +1786,43 @@ l'anteprima: chi preme legge esattamente quello che parte).
   edizione va solo agli indirizzi attivi in `newsletter_subscribers`, con
   sotto la riga per revocare la scelta. Testo e regole in
   `lib/eventi/licei-ringraziamento.ts`, provati in
-  `tests/licei-ringraziamento.test.mjs`. E l'unico avviso che parte anche a
-  percorso chiuso: si ferma solo dopo la cancellazione dei dati.
+  `tests/licei-ringraziamento.test.mjs`. Parte anche a percorso chiuso: si
+  ferma solo dopo la cancellazione dei dati.
+- **Le foto dell'evento, a studenti e docenti** (`avviso_foto_evento_inviato_at`
+  e `avviso_foto_evento_esito`): l'email con le foto promessa dal
+  ringraziamento. Due pulsanti, uno per giornata, che aprono le
+  sottocartelle di Google Drive del 10 dicembre (PalaMazzola) e dell'11
+  dicembre (Teatro Fusco), condivise con chiunque abbia il link; la richiesta di avere il consenso delle persone
+  riconoscibili prima di pubblicare; come chiedere di togliere una foto
+  (a `CONTATTO_PRIVACY`, con oggetto «Rimozione foto»).
+  - A chi: gli studenti con l'iscrizione confermata
+    (`righeStudentiConfermati`, gli stessi del ringraziamento) e i docenti:
+    i referenti delle adesioni che accettano iscrizioni e i docenti del
+    progetto attivi (`righeDocentiAvviso` con `soloAttivi`), senza gli
+    invitati che non hanno mai accettato le istruzioni, come per
+    l'attestato ai docenti.
+    Un'email per indirizzo: chi e in tutti e due i gruppi la riceve una
+    volta, e conta fra gli studenti.
+  - Una volta sola, anche a percorso chiuso, con la prova a se stessi prima.
+  - **I link non sono nel codice**: chi li ha vede foto di minori e il
+    repository e pubblico. Lo staff incolla nella scheda i link delle due
+    sottocartelle (non quello della cartella principale, che contiene anche
+    la cena), e passano da `leggiLinkFoto` sia nel pannello sia nella rotta: solo
+    `https:` su `drive.google.com`, `photos.google.com` o
+    `photos.app.goo.gl`, senza credenziali ne porta, al piu 500 caratteri.
+    Con un link sbagliato o mancante non parte niente, nemmeno la prova.
+  - **I link non si salvano**: vanno solo nell'email, non in `licei_config`
+    (leggibile da chiunque: li restano la data e i numeri dell'esito) ne
+    nei log.
+  - Prima di inviare, controllare le cartelle: nessuno studente
+    riconoscibile che nell'elenco della sua scuola non ha la scelta A
+    dell'informativa sulle immagini, e nessun link che porti a foto da non
+    mostrare, come quelle della cena (la cartella principale le contiene:
+    non va linkata).
+  - Testo e regole in `lib/eventi/licei-foto.ts`, provati in
+    `tests/licei-foto.test.mjs`.
 
-Non parte niente a percorso chiuso (salvo il ringraziamento) o senza `RESEND_API_KEY`. Per un nuovo
+Non parte niente a percorso chiuso (salvo il ringraziamento, le foto e l'attestato ai docenti) o senza `RESEND_API_KEY`. Per un nuovo
 avviso: due chiavi in `licei-server.ts`, il testo in `content.ts`, il
 modello in `licei-email.ts`, un'azione nella rotta e una card in
 `Avvisi.tsx` sopra `AvvisoUnaTantum`.

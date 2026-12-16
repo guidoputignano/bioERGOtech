@@ -25,6 +25,7 @@ import {
 import type { DocenteProgettoVista } from "@/lib/eventi/licei-docenti";
 import type {
   StatoAvvisoAttestatoDocenti,
+  StatoAvvisoFoto,
   StatoAvvisoNotizie,
   StatoAvvisoRingraziamento,
   StatoAvvisoRiflessioni,
@@ -34,6 +35,7 @@ import type {
 import { TalkStaffCard } from "../../talk/TalkStaffCard";
 import {
   AvvisoAttestatoDocenti,
+  AvvisoFoto,
   AvvisoNotizie,
   AvvisoRingraziamento,
   AvvisoRiflessioni,
@@ -118,6 +120,7 @@ export function LiceiAdminPanel() {
   const [avvisoTalkStudenti, setAvvisoTalkStudenti] = useState<StatoAvvisoTalk | null>(null);
   const [avvisoNotizie, setAvvisoNotizie] = useState<StatoAvvisoNotizie | null>(null);
   const [avvisoRingraziamento, setAvvisoRingraziamento] = useState<StatoAvvisoRingraziamento | null>(null);
+  const [avvisoFoto, setAvvisoFoto] = useState<StatoAvvisoFoto | null>(null);
   const [avvisoAttestatoDocenti, setAvvisoAttestatoDocenti] = useState<StatoAvvisoAttestatoDocenti | null>(null);
   const [loading, setLoading] = useState(true);
   const [errore, setErrore] = useState<string | null>(null);
@@ -151,6 +154,7 @@ export function LiceiAdminPanel() {
       setAvvisoTalkStudenti(data.avviso_talk_studenti ?? null);
       setAvvisoNotizie(data.avviso_notizie ?? null);
       setAvvisoRingraziamento(data.avviso_ringraziamento ?? null);
+      setAvvisoFoto(data.avviso_foto ?? null);
       setAvvisoAttestatoDocenti(data.avviso_attestato_docenti ?? null);
       const mappa: Record<string, string> = {};
       for (const c of data.config ?? []) mappa[c.chiave] = c.valore ?? "";
@@ -400,10 +404,12 @@ export function LiceiAdminPanel() {
         </div>
       </div>
 
-      {/* Le email una tantum: il ringraziamento dopo l'evento, l'attestato
-          ai docenti, le notizie dal percorso agli studenti, ai docenti sulle
-          squadre, agli studenti sulle riflessioni lette dai docenti. */}
+      {/* Le email una tantum: il ringraziamento dopo l'evento, le foto
+          dell'evento a studenti e docenti, l'attestato ai docenti, le
+          notizie dal percorso agli studenti, ai docenti sulle squadre, agli
+          studenti sulle riflessioni lette dai docenti. */}
       <AvvisoRingraziamento stato={avvisoRingraziamento} onAggiornato={setAvvisoRingraziamento} />
+      <AvvisoFoto stato={avvisoFoto} onAggiornato={setAvvisoFoto} />
       <AvvisoAttestatoDocenti stato={avvisoAttestatoDocenti} onAggiornato={setAvvisoAttestatoDocenti} />
       <AvvisoTalk chi="docenti" stato={avvisoTalkDocenti} onAggiornato={setAvvisoTalkDocenti} />
       <AvvisoTalk chi="studenti" stato={avvisoTalkStudenti} onAggiornato={setAvvisoTalkStudenti} />

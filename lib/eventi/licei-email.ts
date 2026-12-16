@@ -45,6 +45,7 @@ import {
   ATTESTATO_DOCENTI_TESTO,
   type RuoloAttestatoDocente,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/docenti";
+import { FOTO_CONTATTO, FOTO_OGGETTO, FOTO_TESTO, type LinkFoto } from "@/lib/eventi/licei-foto";
 
 export type LiceiEmailInput = {
   referente: string;
@@ -1401,6 +1402,60 @@ export function ringraziamentoStudentiEmailHtml(input: RingraziamentoStudentiEma
       <p style="margin:0 0 28px;">
         <a href="${esc(pdfUrl)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">${esc(T.pdfBottone)}</a>
       </p>
+      ${p(`${esc(T.saluti)}<br />${esc(T.firma)}`, "0 0 8px")}
+      ${chiusura()}
+    </div>
+  </div>`;
+}
+
+/* ── Dopo l'evento: le foto, a studenti e docenti ────────────────────── */
+
+export function fotoEventoEmailSubject(): string {
+  return FOTO_OGGETTO;
+}
+
+/**
+ * I due link, già passati da `leggiLinkFoto` (`lib/eventi/licei-foto.ts`):
+ * nella rotta, per l'invio e per la prova, prima di arrivare qui.
+ */
+export type FotoEventoEmailInput = LinkFoto;
+
+/**
+ * Le foto dell'evento, a studenti e docenti: due pulsanti, uno per
+ * giornata, la richiesta prima di pubblicare e come chiedere di togliere una
+ * foto. Il testo è in `FOTO_TESTO` (`lib/eventi/licei-foto.ts`), lo stesso
+ * dell'anteprima nel pannello. Niente nome nel saluto: il testo saluta
+ * tutti, come il ringraziamento, quindi l'email è la stessa per ognuno.
+ */
+export function fotoEventoEmailHtml(input: FotoEventoEmailInput): string {
+  const T = FOTO_TESTO;
+  const info = FOTO_CONTATTO;
+  const testo = "color:#4A5568;font-size:15px;line-height:1.7;";
+  const p = (t: string, margine = "0 0 20px") => `<p style="${testo}margin:${margine};">${t}</p>`;
+  const titolo = (t: string) =>
+    `<h3 style="color:#0A1628;font-size:17px;margin:0 0 8px;font-weight:700;">${esc(t)}</h3>`;
+  // Come il pulsante del PDF nel ringraziamento.
+  const bottone = (url: string, etichetta: string, margine: string) => `
+      <p style="margin:${margine};">
+        <a href="${esc(url)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">${esc(etichetta)}</a>
+      </p>`;
+
+  return `
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(T.anteprima)}</div>
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
+    ${INTESTAZIONE}
+    <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
+      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${esc(T.saluto)}</h2>
+      ${p(esc(T.intro), "0 0 24px")}
+      ${bottone(input.dieci, T.bottoneDieci, "0 0 12px")}
+      ${bottone(input.undici, T.bottoneUndici, "0 0 28px")}
+      ${titolo(T.richiestaTitolo)}
+      ${p(esc(T.richiesta), "0 0 24px")}
+      ${titolo(T.rimozioneTitolo)}
+      ${p(
+        `${esc(T.rimozione)} <a href="${esc(mailtoConOggetto(info, T.rimozioneOggetto))}" style="color:#008F6B;font-weight:700;">${esc(info)}</a> ${esc(T.rimozioneDopo)}`,
+        "0 0 24px",
+      )}
       ${p(`${esc(T.saluti)}<br />${esc(T.firma)}`, "0 0 8px")}
       ${chiusura()}
     </div>
