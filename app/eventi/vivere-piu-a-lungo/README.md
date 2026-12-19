@@ -50,6 +50,11 @@ archivio, che sta in `archivio.ts` (la legge anche la navbar):
   lossy 480x480 (circa 10 KB a foto). Se aggiungi un ritratto, convertilo con
   lo stesso formato prima di committarlo: i PNG a piena risoluzione pesano
   centinaia di volte tanto e finirebbero nel bundle statico.
+  Un relatore senza `img` (ritratto non ancora arrivato) compare lo stesso
+  nel suo panel, con le iniziali nel cerchio al posto della foto, e conta nel
+  contatore e nei dati strutturati; resta fuori solo dalle gallerie fatte di
+  soli volti (striscia "Sul palco" e home), che leggono `RELATORI_CON_FOTO`.
+  Quando arriva la foto basta aggiungere `img` e ricompare anche li'.
 - `PARTNER`: le realta coinvolte che compaiono con il loro logo nella sezione
   "Con la partecipazione di". I file stanno in
   `public/assets/images/eventi/vivere-piu-a-lungo/partner/`, webp con sfondo

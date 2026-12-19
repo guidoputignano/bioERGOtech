@@ -18,6 +18,8 @@ import {
   nomiVoce,
   relatoriVoce,
   RELATORI_PUBBLICI,
+  RELATORI_CON_FOTO,
+  iniziali,
   partnerVoce,
   MODERATRICE,
   STATS,
@@ -27,7 +29,7 @@ import {
   sessionBySlug,
   type EventSession,
   type ProgrammaVoce,
-  type Relatore,
+  type RelatoreConFoto,
 } from "./content";
 // Niente `statoCandidature()` qui: dipende dall'ora e congelerebbe questa
 // pagina statica allo stato del giorno della build. Per la stessa ragione la
@@ -93,8 +95,9 @@ export const metadata: Metadata = {
 /**
  * "Sul palco": i volti in cima alla pagina. Prima i nomi più noti, poi la
  * moderatrice, poi tutti gli altri nell'ordine del registro. Costruita su
- * RELATORI_PUBBLICI, quindi chi è nascosto o in attesa di autorizzazione non
- * compare. Ogni volto porta al panel in cui interviene.
+ * RELATORI_CON_FOTO, quindi chi è nascosto, in attesa di autorizzazione o
+ * ancora senza ritratto non compare (resta nel suo panel). Ogni volto porta
+ * al panel in cui interviene.
  */
 const IN_PRIMO_PIANO = ["vezzali", "montano", "bortuzzo", "abbagnale", "montervino"];
 
@@ -106,17 +109,17 @@ for (const v of PROGRAMMA_GIORNO1) {
 
 type Volto = { chiave: string; nome: string; ruolo: string; img: string; href: string };
 
-const volto = (r: Relatore): Volto => {
+const volto = (r: RelatoreConFoto): Volto => {
   const n = PANEL_DEL_RELATORE.get(r.id);
   return { chiave: r.id, nome: r.nome, ruolo: r.ruolo, img: r.img, href: n ? `#panel-${n}` : "#programma" };
 };
 
 const SUL_PALCO: Volto[] = [
-  ...IN_PRIMO_PIANO.map((id) => RELATORI_PUBBLICI.find((r) => r.id === id))
-    .filter((r): r is Relatore => Boolean(r))
+  ...IN_PRIMO_PIANO.map((id) => RELATORI_CON_FOTO.find((r) => r.id === id))
+    .filter((r): r is RelatoreConFoto => Boolean(r))
     .map(volto),
   { chiave: "moderatrice", nome: MODERATRICE.nome, ruolo: MODERATRICE.ruolo, img: MODERATRICE.img, href: "#moderatrice" },
-  ...RELATORI_PUBBLICI.filter((r) => !IN_PRIMO_PIANO.includes(r.id)).map(volto),
+  ...RELATORI_CON_FOTO.filter((r) => !IN_PRIMO_PIANO.includes(r.id)).map(volto),
 ];
 
 /** I percorsi dedicati, in fondo alla pagina. Etichette neutre: nessuna scadenza. */
@@ -153,7 +156,7 @@ const ALTRI_MODI = [
 /** I tre momenti dell'11 dicembre. */
 const MOMENTI_11 = [
   { icona: "fa-lightbulb", t: "Showcase di innovazione", d: "Startup, spin-off universitari, centri di ricerca e progetti del territorio in vetrina." },
-  { icona: "fa-trophy", t: "Premiazione", d: "Tre premi assegnati da una commissione dedicata." },
+  { icona: "fa-trophy", t: "Premiazione", d: "I tre premi dello Showcase e il podio dei progetti delle scuole superiori." },
   { icona: "fa-music", t: "Concerto", d: "Musica dal vivo per chiudere le due giornate." },
 ];
 
@@ -397,6 +400,7 @@ a.ev-chip:hover { border-color: var(--primary); }
 .ev-relatore-foto { position: relative; flex-shrink: 0; width: 40px; height: 40px; }
 .ev-relatore-nome { display: block; font-size: 13px; font-weight: 600; line-height: 1.25; color: #1F2937; }
 .ev-relatore-ruolo { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.35; color: #4B5563; }
+.ev-relatore-iniziali { border-radius: 50%; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
 @media (min-width: 640px) {
   .ev-tl-voce { gap: 20px; padding-bottom: 22px; }
   .ev-tl-linea { left: 22px; }
@@ -608,9 +612,17 @@ function VoceProgramma({ v }: { v: ProgrammaVoce }) {
           <ul className="ev-relatori">
             {relatori.map((r) => (
               <li key={r.id} className="ev-relatore">
-                <span className="ev-relatore-foto">
-                  <Image src={r.img} alt="" fill sizes="52px" className="rounded-full object-cover" />
-                </span>
+                {r.img ? (
+                  <span className="ev-relatore-foto">
+                    <Image src={r.img} alt="" fill sizes="52px" className="rounded-full object-cover" />
+                  </span>
+                ) : (
+                  // Ritratto non ancora arrivato: le iniziali, nello stesso
+                  // cerchio, così la riga resta allineata alle altre.
+                  <span className="icon-circle icon-circle-primary ev-relatore-foto ev-relatore-iniziali" aria-hidden="true">
+                    {iniziali(r.nome)}
+                  </span>
+                )}
                 <span>
                   <span className="ev-relatore-nome">{r.nome}</span>
                   <span className="ev-relatore-ruolo">{r.ruolo}</span>
@@ -929,8 +941,9 @@ export default function EventPage() {
               </h3>
               <p className="text-gray-700" style={{ margin: 0, fontSize: 15, lineHeight: 1.6 }}>
                 Tra un panel e l&apos;altro, dieci gruppi di ragazzi presentano i loro progetti in tre
-                blocchi: tre minuti a testa, due di pitch e uno di domande. Una commissione valuta le idee e
-                proclama il gruppo vincitore.
+                blocchi, con una breve presentazione e qualche domanda. Una commissione valuta i progetti e
+                le presentazioni: il podio si annuncia l&apos;{G11.etichetta} al {G11.luogoBreve}, durante la
+                premiazione.
               </p>
             </div>
           </div>
