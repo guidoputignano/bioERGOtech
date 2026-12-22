@@ -64,6 +64,12 @@ export const TEAM: Member[] = [
     img: "/assets/images/About-us/Saria-Miccoli.webp",
   },
   {
+    name: "Francesco Piantieri",
+    role: "Digital Growth Lead",
+    desc: "Engineer with a background in product and in scaling up companies.",
+    img: "/assets/images/About-us/Francesco-Piantieri.webp",
+  },
+  {
     name: "Olufemi Olusola",
     role: "Scientific Projects Lead",
     desc: "Biostatistician working at the intersection of agentic AI, clinical data, and digital twin therapeutics.",
