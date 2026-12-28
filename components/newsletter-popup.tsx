@@ -29,7 +29,7 @@ export default function NewsletterPopup() {
       const timer = setTimeout(() => {
         setIsOpen(true);
         localStorage.setItem("newsletter_popup_shown", "true");
-      }, 4000);
+      }, 18000);
 
       return () => clearTimeout(timer);
     }
@@ -97,12 +97,12 @@ export default function NewsletterPopup() {
         right: 24,
         width: 360,
         maxWidth: "calc(100vw - 32px)",
-        background: "#FFFFFF",
-        borderRadius: 16,
-        boxShadow: "0 16px 40px rgba(0,0,0,0.15)",
+        background: "#FAF7F0",
+        borderRadius: 6,
+        boxShadow: "0 12px 32px rgba(23,23,20,0.14)",
         padding: 20,
         zIndex: 9999,
-        border: "1px solid #E8EDF3",
+        border: "1px solid #DDD6C8",
       }}
     >
       <div
@@ -243,12 +243,12 @@ export default function NewsletterPopup() {
           style={{
             flex: 1,
             padding: "10px 12px",
-            borderRadius: 10,
+            borderRadius: 4,
             border: "none",
-            background: "#2EC4B6",
+            background: "#00665F",
             color: "#FFFFFF",
             cursor: loading ? "default" : "pointer",
-            fontWeight: 700,
+            fontWeight: 600,
             opacity: loading ? 0.7 : 1,
           }}
         >

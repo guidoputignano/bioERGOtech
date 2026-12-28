@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
@@ -10,7 +11,22 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        serif: ["var(--font-newsreader)", "Georgia", "serif"],
+        sans: ["var(--font-public-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-ibm-plex-mono)", "ui-monospace", "monospace"],
+      },
       colors: {
+        paper: "#F3EEE3",
+        "paper-warm": "#FAF7F0",
+        ink: "#171714",
+        "ink-muted": "#525049",
+        "ink-subtle": "#706D64",
+        rule: "#DDD6C8",
+        "teal-editorial": "#00665F",
+        "teal-editorial-dark": "#004E48",
+        "teal-dark-surface": "#2EC4B6",
+        terracotta: "#A33A20",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -22,7 +38,7 @@ export default {
           foreground: "hsl(var(--popover-foreground))",
         },
         primary: {
-          DEFAULT: "hsl(var(--primary))",
+          DEFAULT: "hsl(var(--primary-hsl))",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {
@@ -59,5 +75,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;

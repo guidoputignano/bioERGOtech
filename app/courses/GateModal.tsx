@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Lock, X } from "lucide-react";
 import { AvvisoStudentiLicei } from "./AvvisoStudentiLicei";
 
 interface GateModalProps {
@@ -16,123 +17,57 @@ export default function GateModal({ onClose }: GateModalProps) {
   return (
     <div
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(13,27,50,0.65)",
-        backdropFilter: "blur(4px)",
-        zIndex: 9999,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 24,
-      }}
+      className="fixed inset-0 bg-[#171714]/65 backdrop-blur-[2px] z-[9999] flex items-center justify-center p-6"
     >
       <div
-        style={{
-          background: "#fff",
-          borderRadius: 20,
-          padding: "48px 36px",
-          maxWidth: 440,
-          width: "100%",
-          // Con l'avviso per i licei il riquadro e piu alto: su un telefono
-          // piccolo scorre invece di uscire dallo schermo.
-          maxHeight: "calc(100svh - 48px)",
-          overflowY: "auto",
-          textAlign: "center",
-          boxShadow: "0 24px 64px rgba(0,0,0,0.18)",
-          position: "relative",
-          animation: "popIn 0.22s ease",
-        }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-modal-title"
+        className="bg-[#FAF7F0] border border-[#DDD6C8] rounded-[6px] px-8 py-10 max-w-[440px] w-full max-h-[calc(100svh-48px)] overflow-y-auto text-center shadow-xl relative"
       >
         <button
+          type="button"
           onClick={onClose}
-          style={{
-            position: "absolute",
-            top: 14,
-            right: 18,
-            background: "none",
-            border: "none",
-            fontSize: 22,
-            cursor: "pointer",
-            color: "#A0AEC0",
-            lineHeight: 1,
-          }}
+          aria-label="Close modal"
+          className="absolute top-3.5 right-3.5 bg-transparent border-0 p-1.5 text-[#6E6B62] hover:text-[#171714] cursor-pointer"
         >
-          ×
+          <X className="w-5 h-5" aria-hidden="true" />
         </button>
 
-        <div style={{ fontSize: 48, marginBottom: 14 }}>🔐</div>
+        <div className="w-12 h-12 rounded-[6px] bg-[#E3F1EF] text-[#00665F] flex items-center justify-center mx-auto mb-4">
+          <Lock className="w-5 h-5" aria-hidden="true" />
+        </div>
 
         <h2
-          style={{
-            fontSize: 21,
-            fontWeight: 800,
-            color: "#0D1B32",
-            fontFamily: "'Sora', sans-serif",
-            marginBottom: 10,
-          }}
+          id="gate-modal-title"
+          className="font-serif text-[1.5rem] font-medium text-[#171714] mb-2.5"
         >
-          Create a Free Account to Continue
+          Create a free account to continue
         </h2>
 
-        <p
-          style={{
-            fontSize: 15,
-            color: "#4A5568",
-            lineHeight: 1.65,
-            marginBottom: 28,
-          }}
-        >
-          Lesson 1.1 and beyond are available to enrolled members. Join the
+        <p className="text-[0.92rem] text-[#525049] leading-relaxed mb-7">
+          Lesson 1.1 and beyond are available to enrolled students. Join the
           program for free to access all 21+ lessons, mentor sessions, and your
-          completion certificate.
+          verified completion certificate.
         </p>
 
         <Link
           href={signUpHref}
-          style={{
-            display: "block",
-            background: "#00C4B4",
-            color: "#fff",
-            padding: 14,
-            borderRadius: 10,
-            fontSize: 15,
-            fontWeight: 700,
-            textDecoration: "none",
-            marginBottom: 10,
-          }}
+          className="block bg-[#00665F] hover:bg-[#004E48] text-white py-3.5 px-4 rounded-[4px] text-[0.92rem] font-semibold no-underline mb-2.5 transition-colors"
         >
-          🎓 Join the Program — It&apos;s Free
+          Join the program for free
         </Link>
 
         <Link
           href={loginHref}
-          style={{
-            display: "block",
-            background: "transparent",
-            color: "#4A5568",
-            padding: 13,
-            borderRadius: 10,
-            border: "1.5px solid #E2E8F0",
-            fontSize: 14,
-            fontWeight: 600,
-            textDecoration: "none",
-          }}
+          className="block bg-white hover:border-[#171714] text-[#171714] py-3 px-4 rounded-[4px] border border-[#C6BEB0] text-[0.88rem] font-semibold no-underline transition-colors"
         >
-          Already a member? Log in
+          Already enrolled? Log in
         </Link>
 
-        <div style={{ marginTop: 18 }}>
+        <div className="mt-5">
           <AvvisoStudentiLicei />
         </div>
-
-        <style>{`
-          @keyframes popIn {
-            from { opacity: 0; transform: translateY(18px) scale(0.97); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-          }
-        `}</style>
       </div>
     </div>
   );

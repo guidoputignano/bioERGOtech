@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Navbar } from '@/components/navbar';
+import { SiteFooter } from '@/components/site-footer';
+import { ArrowLeft, ArrowRight, Globe, Loader2, Mail, MapPin } from 'lucide-react';
 
 interface FormData {
   name: string;
@@ -92,188 +95,219 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F8FAFB] py-16 px-4">
-      <div className="max-w-2xl mx-auto">
+    <div className="min-h-screen bg-[#F3EEE3] text-[#171714]">
+      <Navbar />
 
-        {/* Header */}
-        <div className="mb-10">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm text-[#008F6B] hover:text-[#00C896] transition-colors mb-6"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to home
-          </Link>
-          <h1 className="text-4xl font-bold text-[#0A1628] mb-3">Get in Touch</h1>
-          <p className="text-[#4A5568] text-lg">
-            Have a question about the Agentic AI Program or a partnership inquiry? We'd love to hear from you.
-          </p>
-        </div>
+      <main className="pt-32 pb-20 px-6">
+        <div className="max-w-[740px] mx-auto">
+          {/* Header */}
+          <div className="mb-10">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-[0.86rem] font-semibold text-[#00665F] hover:underline mb-6"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Back to home</span>
+            </Link>
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-[#A33A20] mb-3">
+              Correspondence
+            </p>
+            <h1 className="font-serif text-[2.4rem] sm:text-[3rem] font-medium text-[#171714] leading-[1.1] mb-3">
+              Get in touch
+            </h1>
+            <p className="text-[1.02rem] text-[#525049] leading-relaxed m-0">
+              Questions about the Agentic AI course, student programmes, research
+              collaborations, or partnerships are all welcome.
+            </p>
+          </div>
 
-        {/* Contact Info Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-          {[
-            { icon: '✉️', label: 'Email', value: 'info@bioergotech.org' },
-            { icon: '🌐', label: 'Website', value: 'www.bioergotech.org' },
-            { icon: '📍', label: 'Location', value: 'Taranto, Italy' },
-          ].map((item) => (
-            <div key={item.label} className="bg-white rounded-xl p-4 border border-[#E2E8F0] flex items-start gap-3">
-              <span className="text-xl">{item.icon}</span>
-              <div>
-                <p className="text-xs font-semibold text-[#008F6B] uppercase tracking-wider">{item.label}</p>
-                <p className="text-sm text-[#0A1628] font-medium mt-0.5">{item.value}</p>
+          {/* Contact Info Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+            {[
+              { icon: Mail, label: 'Email', value: 'info@bioergotech.org' },
+              { icon: Globe, label: 'Website', value: 'www.bioergotech.org' },
+              { icon: MapPin, label: 'Location', value: 'Taranto, Italy' },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="bg-white rounded-[6px] p-4 border border-[#DDD6C8] flex items-start gap-3"
+                >
+                  <Icon className="w-4 h-4 text-[#00665F] shrink-0 mt-1" aria-hidden="true" />
+                  <div>
+                    <p className="font-mono text-[0.68rem] text-[#6E6B62] uppercase tracking-[0.06em] m-0">
+                      {item.label}
+                    </p>
+                    <p className="text-[0.88rem] text-[#171714] font-medium mt-0.5 mb-0">
+                      {item.value}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Form Card */}
+          <div className="bg-white rounded-[6px] border border-[#DDD6C8] p-7 sm:p-9">
+            <div className="space-y-6">
+              {/* Name + Email */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[0.84rem] font-semibold text-[#171714] mb-1.5">
+                    Full Name <span className="text-[#A33A20]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Your full name"
+                    className={`w-full px-3.5 py-2.5 rounded-[4px] border text-[#171714] placeholder-[#8C8980] text-[0.9rem] transition-colors outline-none focus:ring-2 focus:ring-[#00665F]/20 ${
+                      errors.name
+                        ? 'border-[#A33A20] bg-[#F9EAE5]/40'
+                        : 'border-[#C6BEB0] bg-[#FAF7F0]/50 focus:border-[#00665F] focus:bg-white'
+                    }`}
+                  />
+                  {errors.name && <p className="text-[#A33A20] text-xs mt-1">{errors.name}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-[0.84rem] font-semibold text-[#171714] mb-1.5">
+                    Email Address <span className="text-[#A33A20]">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="your@email.com"
+                    className={`w-full px-3.5 py-2.5 rounded-[4px] border text-[#171714] placeholder-[#8C8980] text-[0.9rem] transition-colors outline-none focus:ring-2 focus:ring-[#00665F]/20 ${
+                      errors.email
+                        ? 'border-[#A33A20] bg-[#F9EAE5]/40'
+                        : 'border-[#C6BEB0] bg-[#FAF7F0]/50 focus:border-[#00665F] focus:bg-white'
+                    }`}
+                  />
+                  {errors.email && <p className="text-[#A33A20] text-xs mt-1">{errors.email}</p>}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
 
-        {/* Form Card */}
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-8">
-          <div className="space-y-6">
-
-            {/* Name + Email */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              {/* Organisation */}
               <div>
-                <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
-                  Full Name <span className="text-red-500">*</span>
+                <label className="block text-[0.84rem] font-semibold text-[#171714] mb-1.5">
+                  Organisation / School{' '}
+                  <span className="text-[#6E6B62] font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
-                  name="name"
-                  value={formData.name}
+                  name="organisation"
+                  value={formData.organisation}
                   onChange={handleChange}
-                  placeholder="Your full name"
-                  className={`w-full px-4 py-3 rounded-lg border text-[#0A1628] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 ${
-                    errors.name ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#00C896]'
-                  }`}
+                  placeholder="Your school, university, or organisation"
+                  className="w-full px-3.5 py-2.5 rounded-[4px] border border-[#C6BEB0] bg-[#FAF7F0]/50 text-[#171714] placeholder-[#8C8980] text-[0.9rem] transition-colors outline-none focus:ring-2 focus:ring-[#00665F]/20 focus:border-[#00665F] focus:bg-white"
                 />
-                {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
               </div>
 
+              {/* Subject */}
               <div>
-                <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
-                  Email Address <span className="text-red-500">*</span>
+                <label className="block text-[0.84rem] font-semibold text-[#171714] mb-1.5">
+                  Subject <span className="text-[#A33A20]">*</span>
                 </label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
+                <select
+                  name="subject"
+                  value={formData.subject}
                   onChange={handleChange}
-                  placeholder="your@email.com"
-                  className={`w-full px-4 py-3 rounded-lg border text-[#0A1628] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 ${
-                    errors.email ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#00C896]'
+                  className={`w-full px-3.5 py-2.5 rounded-[4px] border text-[0.9rem] transition-colors outline-none focus:ring-2 focus:ring-[#00665F]/20 appearance-none bg-no-repeat ${
+                    formData.subject ? 'text-[#171714]' : 'text-[#8C8980]'
+                  } ${
+                    errors.subject
+                      ? 'border-[#A33A20] bg-[#F9EAE5]/40'
+                      : 'border-[#C6BEB0] bg-[#FAF7F0]/50 focus:border-[#00665F] focus:bg-white'
+                  }`}
+                  style={{
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236E6B62' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+                    backgroundPosition: 'right 12px center',
+                    paddingRight: '40px',
+                  }}
+                >
+                  <option value="" disabled>
+                    Select a subject
+                  </option>
+                  <option value="Agentic AI Course Enquiry">Agentic AI Course Enquiry</option>
+                  <option value="Student Enrolment">Student Enrolment</option>
+                  <option value="School / Institution Partnership">School / Institution Partnership</option>
+                  <option value="Research Collaboration">Research Collaboration</option>
+                  <option value="Media / Press Enquiry">Media / Press Enquiry</option>
+                  <option value="Technical Support">Technical Support</option>
+                  <option value="General Enquiry">General Enquiry</option>
+                </select>
+                {errors.subject && <p className="text-[#A33A20] text-xs mt-1">{errors.subject}</p>}
+              </div>
+
+              {/* Message */}
+              <div>
+                <label className="block text-[0.84rem] font-semibold text-[#171714] mb-1.5">
+                  Message <span className="text-[#A33A20]">*</span>
+                </label>
+                <textarea
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  rows={6}
+                  placeholder="Tell us how we can help..."
+                  className={`w-full px-3.5 py-2.5 rounded-[4px] border text-[#171714] placeholder-[#8C8980] text-[0.9rem] transition-colors outline-none focus:ring-2 focus:ring-[#00665F]/20 resize-none ${
+                    errors.message
+                      ? 'border-[#A33A20] bg-[#F9EAE5]/40'
+                      : 'border-[#C6BEB0] bg-[#FAF7F0]/50 focus:border-[#00665F] focus:bg-white'
                   }`}
                 />
-                {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                <div className="flex justify-between items-center mt-1">
+                  {errors.message ? (
+                    <p className="text-[#A33A20] text-xs">{errors.message}</p>
+                  ) : (
+                    <span />
+                  )}
+                  <p className="font-mono text-[0.72rem] text-[#6E6B62] ml-auto">
+                    {formData.message.length} characters
+                  </p>
+                </div>
               </div>
-            </div>
 
-            {/* Organisation */}
-            <div>
-              <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
-                Organisation / School <span className="text-[#A0AEC0] font-normal">(optional)</span>
-              </label>
-              <input
-                type="text"
-                name="organisation"
-                value={formData.organisation}
-                onChange={handleChange}
-                placeholder="Your school, university or organisation"
-                className="w-full px-4 py-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFB] text-[#0A1628] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 focus:border-[#00C896]"
-              />
-            </div>
-
-            {/* Subject */}
-            <div>
-              <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
-                Subject <span className="text-red-500">*</span>
-              </label>
-              <select
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                className={`w-full px-4 py-3 rounded-lg border text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 appearance-none bg-no-repeat ${
-                  formData.subject ? 'text-[#0A1628]' : 'text-[#A0AEC0]'
-                } ${
-                  errors.subject ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#00C896]'
-                }`}
-                style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A0AEC0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundPosition: 'right 12px center', paddingRight: '40px' }}
-              >
-                <option value="" disabled>Select a subject</option>
-                <option value="Agentic AI Course Enquiry">Agentic AI Course Enquiry</option>
-                <option value="Student Enrolment">Student Enrolment</option>
-                <option value="School / Institution Partnership">School / Institution Partnership</option>
-                <option value="Media / Press Enquiry">Media / Press Enquiry</option>
-                <option value="Technical Support">Technical Support</option>
-                <option value="General Enquiry">General Enquiry</option>
-              </select>
-              {errors.subject && <p className="text-red-500 text-xs mt-1">{errors.subject}</p>}
-            </div>
-
-            {/* Message */}
-            <div>
-              <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
-                Message <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                rows={6}
-                placeholder="Tell us how we can help you..."
-                className={`w-full px-4 py-3 rounded-lg border text-[#0A1628] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 resize-none ${
-                  errors.message ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#00C896]'
-                }`}
-              />
-              <div className="flex justify-between items-center mt-1">
-                {errors.message ? (
-                  <p className="text-red-500 text-xs">{errors.message}</p>
-                ) : (
-                  <span />
-                )}
-                <p className="text-xs text-[#A0AEC0] ml-auto">{formData.message.length} characters</p>
-              </div>
-            </div>
-
-            {/* Submit Error */}
-            {submitError && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <p className="text-red-600 text-sm">{submitError}</p>
-              </div>
-            )}
-
-            {/* Submit Button */}
-            <button
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-              className="w-full bg-[#0A1628] hover:bg-[#008F6B] text-white font-semibold py-3.5 px-6 rounded-lg transition-all duration-200 text-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {isSubmitting ? (
-                <>
-                  <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
-                  Sending your message...
-                </>
-              ) : (
-                <>
-                  Send Message
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </>
+              {/* Submit Error */}
+              {submitError && (
+                <div className="bg-[#F9EAE5] border border-[#A33A20]/30 rounded-[4px] p-4">
+                  <p className="text-[#A33A20] text-sm m-0">{submitError}</p>
+                </div>
               )}
-            </button>
 
-            <p className="text-xs text-[#A0AEC0] text-center">
-              We typically respond within 1–2 business days.
-            </p>
+              {/* Submit Button */}
+              <button
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                className="w-full bg-[#00665F] hover:bg-[#004E48] text-white font-semibold py-3.5 px-6 rounded-[4px] transition-colors text-[0.92rem] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Sending your message...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Send message</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+
+              <p className="font-mono text-[0.72rem] text-[#6E6B62] text-center m-0">
+                We typically respond within 1 to 2 business days.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+
+      <SiteFooter />
+    </div>
   );
 }

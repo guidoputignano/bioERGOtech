@@ -7,6 +7,7 @@ import { JsonLd, breadcrumbs } from "@/components/json-ld";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
 export function generateStaticParams() {
   return PROGRAMMES.map((p) => ({ slug: p.slug }));
@@ -32,7 +33,6 @@ export async function generateMetadata({
   };
 }
 
-/** A prose block under a heading. */
 function Block({
   title,
   paras,
@@ -44,28 +44,25 @@ function Block({
 }) {
   if (!paras.length) return null;
   return (
-    <section className="mt-11">
+    <section className="mt-10 pt-8 border-t border-[#DDD6C8]">
       <h2
-        className="text-xl font-bold mb-4"
-        style={{ color: tone === "limit" ? "#8A4B2A" : "#1A2B4A" }}
+        className={`font-serif text-[1.45rem] font-medium mb-4 ${
+          tone === "limit" ? "text-[#A33A20]" : "text-[#171714]"
+        }`}
       >
         {title}
       </h2>
       {paras.length === 1 ? (
-        <p className="text-gray-700 leading-relaxed text-lg">{paras[0]}</p>
+        <p className="text-[#383630] leading-relaxed text-[1.03rem] m-0">{paras[0]}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-3 list-none p-0 m-0">
           {paras.map((t) => (
-            <li key={t} className="flex gap-3 text-gray-700 leading-relaxed">
+            <li key={t} className="flex gap-3 text-[#383630] leading-relaxed text-[1rem]">
               <span
-                aria-hidden
-                className="flex-shrink-0 mt-2"
-                style={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: "50%",
-                  background: tone === "limit" ? "#C97A4E" : "var(--primary)",
-                }}
+                aria-hidden="true"
+                className={`shrink-0 mt-2.5 w-1.5 h-1.5 rounded-full ${
+                  tone === "limit" ? "bg-[#A33A20]" : "bg-[#00665F]"
+                }`}
               />
               <span>{t}</span>
             </li>
@@ -78,19 +75,25 @@ function Block({
 
 function Findings({ rows }: { rows: NonNullable<Programme["findings"]> }) {
   return (
-    <div className="mt-6 overflow-x-auto">
-      <table className="w-full text-left" style={{ borderCollapse: "collapse", minWidth: 480 }}>
+    <div className="mt-6 overflow-x-auto bg-white border border-[#DDD6C8] rounded-[6px] p-5">
+      <table className="w-full text-left border-collapse min-w-[460px]">
         <thead>
           <tr>
-            <th className="text-xs uppercase tracking-wider text-gray-500 pb-3 pr-6">Finding</th>
-            <th className="text-xs uppercase tracking-wider text-gray-500 pb-3">Value</th>
+            <th className="font-mono text-[0.7rem] uppercase tracking-[0.07em] text-[#6E6B62] pb-3 pr-6">
+              Finding
+            </th>
+            <th className="font-mono text-[0.7rem] uppercase tracking-[0.07em] text-[#6E6B62] pb-3">
+              Value
+            </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.label} style={{ borderTop: "1px solid #E2E8F0" }}>
-              <td className="py-3 pr-6 text-gray-700">{r.label}</td>
-              <td className="py-3 font-semibold text-gray-800">{r.value}</td>
+            <tr key={r.label} className="border-t border-[#E6E0D3]">
+              <td className="py-3 pr-6 text-[0.94rem] text-[#383630]">{r.label}</td>
+              <td className="py-3 font-mono text-[0.86rem] font-medium text-[#171714]">
+                {r.value}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -115,17 +118,13 @@ export default async function ProgrammePage({
   const people = (p.people ?? []).map(personBySlug).filter(Boolean);
 
   return (
-    <>
+    <div className="bg-[#F3EEE3] text-[#171714] min-h-screen">
       <JsonLd
         data={breadcrumbs([
           { name: "Research programmes", path: "/programmes" },
           { name: p.title, path: `/programmes/${p.slug}` },
         ])}
       />
-      {/* Only the published work gets an article node. Nothing here is a
-          SoftwareApplication: that type describes something on the market, and
-          declaring it for a research prototype would say in markup what the
-          page spends a section refusing to say in words. */}
       {paper && (
         <JsonLd
           data={{
@@ -141,60 +140,45 @@ export default async function ProgrammePage({
         />
       )}
       <Navbar />
-      <main className="min-h-screen">
-        <section className="section" style={{ paddingTop: 140, paddingBottom: 16 }}>
-          <div className="container mx-auto px-6 max-w-3xl">
+      <main>
+        <article className="pt-32 pb-20">
+          <div className="max-w-[780px] mx-auto px-6">
             <Link
               href="/programmes"
-              className="text-sm font-semibold"
-              style={{ color: "var(--primary)" }}
+              className="inline-flex items-center gap-1.5 text-[0.86rem] font-semibold text-[#00665F] hover:underline"
             >
-              ← Research programmes
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Research programmes</span>
             </Link>
 
             <div className="flex items-center gap-3 mt-7 flex-wrap">
-              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              <span className="font-mono text-[0.72rem] uppercase tracking-[0.07em] text-[#6E6B62]">
                 {p.field}
               </span>
               <span
-                className="text-xs font-bold px-3 py-1 rounded-full"
+                className="font-mono text-[0.7rem] font-medium px-2.5 py-0.5 rounded-[3px]"
                 style={{ background: badge.bg, color: badge.color }}
               >
                 {p.stage}
               </span>
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mt-4 leading-tight">
+            <h1 className="font-serif text-[2.2rem] sm:text-[3rem] font-medium text-[#171714] mt-4 mb-6 leading-[1.1] tracking-tight">
               {p.title}
             </h1>
 
             {p.regulatoryStatus && (
-              <p
-                className="text-sm leading-relaxed mt-6 p-4"
-                style={{
-                  background: "#FAFBFC",
-                  border: "1px solid #E2E8F0",
-                  borderLeft: "3px solid #C97A4E",
-                  borderRadius: "0 10px 10px 0",
-                  color: "#5A6B85",
-                }}
-              >
-                <strong style={{ color: "#8A4B2A" }}>Status.</strong> {p.regulatoryStatus}
-              </p>
+              <div className="p-4 bg-[#F9EAE5]/65 border border-[#A33A20]/25 border-l-[3px] border-l-[#A33A20] rounded-r-[4px] text-[0.9rem] leading-relaxed text-[#383630]">
+                <strong className="text-[#A33A20]">Regulatory status:</strong>{" "}
+                {p.regulatoryStatus}
+              </div>
             )}
-          </div>
-        </section>
 
-        <section className="section" style={{ paddingTop: 8, paddingBottom: 72 }}>
-          <div className="container mx-auto px-6 max-w-3xl">
             <Block title="The setting" paras={p.setting} />
             <Block title="What we did" paras={p.whatWeDid} />
 
             {p.pullQuote && (
-              <blockquote
-                className="mt-8 pl-6 text-lg leading-relaxed"
-                style={{ borderLeft: "3px solid var(--primary)", color: "#334155" }}
-              >
+              <blockquote className="mt-8 pl-5 py-1 border-l-[3px] border-[#00665F] font-serif italic text-[1.18rem] leading-relaxed text-[#171714]">
                 {p.pullQuote}
               </blockquote>
             )}
@@ -208,71 +192,66 @@ export default async function ProgrammePage({
             <Block title="Where it goes next" paras={p.whereNext} />
 
             {p.lookingFor && (
-              <section
-                className="mt-11 p-6"
-                style={{
-                  background: "var(--primary-light)",
-                  borderRadius: 14,
-                  border: "1px solid #BFE9E1",
-                }}
-              >
-                <h2 className="text-lg font-bold text-gray-800 mb-3">
+              <section className="mt-10 p-6 bg-[#E3F1EF] border border-[#00665F]/25 rounded-[6px]">
+                <h2 className="font-serif text-[1.3rem] font-medium text-[#171714] mb-2">
                   What we are looking for
                 </h2>
-                <p className="text-gray-700 leading-relaxed">{p.lookingFor}</p>
+                <p className="text-[0.95rem] text-[#383630] leading-relaxed mb-4">
+                  {p.lookingFor}
+                </p>
                 <Link
                   href="/contact"
-                  className="font-semibold mt-4 inline-block"
-                  style={{ color: "#0F6E56" }}
+                  className="inline-flex items-center gap-1.5 text-[0.88rem] font-semibold text-[#004E48] hover:underline"
                 >
-                  Get in touch →
+                  <span>Get in touch</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
               </section>
             )}
 
             {paper && (
-              <section className="mt-11">
-                <h2 className="text-xl font-bold text-gray-800 mb-4">Reference</h2>
-                <p className="text-gray-700 leading-relaxed">
+              <section className="mt-10 pt-8 border-t border-[#DDD6C8]">
+                <h2 className="font-serif text-[1.35rem] font-medium text-[#171714] mb-3">
+                  Reference
+                </h2>
+                <p className="text-[0.95rem] text-[#383630] leading-relaxed m-0">
                   {paper.authors}. <em>{paper.title}</em>. {paper.venue} {paper.year}.{" "}
                   <a
                     href={paper.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold"
-                    style={{ color: "var(--primary)" }}
+                    className="font-mono text-[0.82rem] font-medium text-[#00665F] inline-flex items-center gap-1 hover:underline"
                   >
                     doi:{paper.doi}
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </p>
               </section>
             )}
 
             {people.length > 0 && (
-              <section className="mt-11">
-                <h2 className="text-xl font-bold text-gray-800 mb-4">People on this work</h2>
+              <section className="mt-10 pt-8 border-t border-[#DDD6C8]">
+                <h2 className="font-serif text-[1.35rem] font-medium text-[#171714] mb-4">
+                  People on this work
+                </h2>
                 <div className="flex flex-wrap gap-3">
                   {people.map((person) => (
                     <Link
                       key={person!.slug}
                       href={`/people/${person!.slug}`}
-                      className="text-sm font-semibold px-4 py-2 rounded-full"
-                      style={{
-                        background: "#F3F5F8",
-                        color: "#334155",
-                        textDecoration: "none",
-                      }}
+                      className="inline-flex items-center gap-1.5 text-[0.86rem] font-semibold px-4 py-2 rounded-[4px] bg-white border border-[#DDD6C8] hover:border-[#00665F] text-[#171714] transition-colors"
                     >
-                      {person!.name} →
+                      <span>{person!.name}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#00665F]" aria-hidden="true" />
                     </Link>
                   ))}
                 </div>
               </section>
             )}
           </div>
-        </section>
+        </article>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

@@ -8,9 +8,12 @@ custom design system, and powered by Supabase for authentication and data.
 
 - **Framework:** [Next.js 16](https://nextjs.org) (App Router) with React 19
 - **Language:** TypeScript
-- **Styling:** [Tailwind CSS](https://tailwindcss.com) with a custom design
-  system in `app/globals.css` (Poppins font, teal primary `#2EC4B6`, and
-  `.card` / `.badge` / `.btn-primary` utilities)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com) with an editorial
+  scientific-journal design system in `app/globals.css` and
+  `tailwind.config.ts` (`Newsreader`, `Public Sans`, and `IBM Plex Mono` via
+  `next/font/google`, warm paper `#F3EEE3`, deep ink `#171714`, deep teal
+  `#00665F` on light surfaces, `#2EC4B6` on dark surfaces, and terracotta
+  `#A33A20` for metadata and callouts)
 - **UI components:** [shadcn/ui](https://ui.shadcn.com/) and
   [lucide-react](https://lucide.dev) icons
 - **Auth and database:** [Supabase](https://supabase.com) via `@supabase/ssr`
@@ -118,11 +121,18 @@ event archive switch.
 
 ## Design system
 
-The design system lives in `app/globals.css` and `tailwind.config.ts`. Keep the
-existing fonts, colors, spacing, and utilities. The primary color is teal
-`#2EC4B6`, used for CTAs, icons, and accents rather than large filled blocks.
-Project conventions, including the writing style for copy, are documented in
-`CLAUDE.md`.
+The editorial design system lives in `app/globals.css`, `tailwind.config.ts`,
+and `public/assets/css/main.css`. Typography is self-hosted via
+`next/font/google` in `app/layout.tsx`: `Newsreader` for headlines and
+editorial text, `Public Sans` for UI and body prose, and `IBM Plex Mono` for
+dates, figure labels, DOIs, and counts.
+
+The palette pairs warm paper `#F3EEE3` and crisp white `#FFFFFF` surfaces with
+deep ink `#171714`, hairline rules `#DDD6C8`, printable deep teal `#00665F`
+for WCAG AA+ interactive accents on light surfaces, original `#2EC4B6` strictly
+on dark `#171714` bands, and terracotta `#A33A20` for metadata and stated
+limits. Project conventions, including the no-em-dash rule and tone guidance,
+are documented in `CLAUDE.md`.
 
 ## Deployment
 

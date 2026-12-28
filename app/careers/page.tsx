@@ -1,118 +1,161 @@
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Careers",
-  description: "Join bioERGOtech Foundation as a builder. We hire for what you've built, what you want to build, and why it matters.",
+  description:
+    "Work with Fondazione bioERGOtech ETS across life-sciences research, AI engineering, student education, and operations.",
   alternates: { canonical: "/careers" },
 };
 
 export default function Careers() {
   return (
-    <>
+    <div className="bg-[#F3EEE3] text-[#171714] min-h-screen">
       <Navbar />
 
-      {/* Hero */}
-      <section className="hero bg-light-gray" style={{ paddingTop: "70px" }}>
-        <div className="container mx-auto px-6 pt-20 pb-12 relative z-10 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
-            Build a career that{" "}
-            <span style={{ color: "var(--primary)" }}>reaches patients</span>
-          </h1>
-          <p className="text-xl max-w-3xl mx-auto text-gray-700">
-            We don&apos;t just look at where you studied. We care about what you&apos;ve built, what you want to build next, and the patients your work could reach.
-          </p>
-        </div>
-      </section>
-
-      {/* Hiring Philosophy */}
-      <section className="section" id="philosophy">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="section-title">Our Hiring Philosophy</h2>
-              <p className="text-lg mb-6 text-gray-700">
-                bioERGOtech is built by people who combine deep technical expertise with a genuine commitment to impact. We look for individuals who are self-directed, intellectually curious, and driven by the opportunity to turn science into solutions that reach patients.
+      <main>
+        {/* Hero */}
+        <header className="pt-32 pb-16 border-b border-[#DDD6C8]">
+          <div className="max-w-[1240px] mx-auto px-6">
+            <div className="max-w-3xl">
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-[#A33A20] mb-4">
+                Careers &amp; Fellowships
               </p>
-              <p className="text-lg mb-6 text-gray-700">
-                We value demonstrated output over credentials. Show us what you&apos;ve shipped, published, built, or led, and tell us what you&apos;re determined to achieve next.
+              <h1 className="font-serif text-[2.4rem] sm:text-[3.5rem] font-medium leading-[1.08] tracking-tight text-[#171714] mb-6">
+                Build work that serves students and researchers.
+              </h1>
+              <p className="text-[1.08rem] text-[#525049] leading-relaxed m-0">
+                We care less about titles than about what you have built, studied,
+                taught, or shipped, and why the problem matters to you.
               </p>
-              <p className="text-lg text-gray-700 font-semibold" style={{ borderLeft: "4px solid var(--primary)", paddingLeft: "16px" }}>
-                &ldquo;We are looking for people who think like scientists and act like entrepreneurs.&rdquo;
-              </p>
-            </div>
-            <div className="flex justify-center">
-              <Image src="/assets/images/Careers/products.webp" alt="Careers at bioERGOtech" width={6000} height={4000} sizes="(max-width: 768px) 100vw, 448px" className="rounded-lg shadow-xl w-full h-auto max-w-md" />
             </div>
           </div>
-        </div>
-      </section>
+        </header>
 
-      {/* Commitment */}
-      <section className="section bg-light-gray" id="commitment">
-        <div className="container mx-auto px-6 max-w-4xl mx-auto text-center">
-          <h2 className="section-title block">Our Commitment to You</h2>
-          <p className="text-xl text-gray-700 mb-8">
-            We are committed to building an inclusive, diverse team that reflects the global nature of the challenges we are addressing. We believe that diverse perspectives make our science better and our solutions more robust.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left mt-8">
-            {[
-              { icon: "fa-globe", title: "International Environment", desc: "Work with colleagues across Europe, the Middle East, and beyond on challenges that matter globally." },
-              { icon: "fa-lightbulb", title: "Autonomy & Ownership", desc: "We trust our people. You will own your work and have the freedom to pursue breakthrough ideas." },
-              { icon: "fa-chart-line", title: "Growth & Development", desc: "Access to our global network of mentors, advisors, and partners to accelerate your professional growth." },
-            ].map((c) => (
-              <div key={c.title} className="card">
-                <div className="mb-4"><i className={`fas ${c.icon} text-3xl`} style={{ color: "var(--primary)" }} /></div>
-                <h3 className="text-xl font-semibold mb-2">{c.title}</h3>
-                <p className="text-gray-600">{c.desc}</p>
+        {/* Philosophy */}
+        <section className="py-20 bg-white border-b border-[#DDD6C8]" id="philosophy">
+          <div className="max-w-[1240px] mx-auto px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-6">
+                <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-[#A33A20] mb-3">
+                  How We Hire
+                </p>
+                <h2 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium text-[#171714] leading-[1.12] mb-6">
+                  Evidence of work over credentials
+                </h2>
+                <p className="text-[1rem] text-[#525049] leading-relaxed mb-5">
+                  Fondazione bioERGOtech ETS is a small, multidisciplinary team working
+                  across education, computational biology, clinical collaboration, and
+                  ecosystem operations.
+                </p>
+                <p className="text-[1rem] text-[#525049] leading-relaxed mb-6">
+                  Show us a paper you wrote, a tool you built, a course you ran, or a
+                  project you carried from idea to completion, and tell us what you want
+                  to take on next.
+                </p>
+                <blockquote className="font-serif italic text-[1.2rem] text-[#171714] pl-4 border-l-2 border-[#00665F] m-0">
+                  &ldquo;We look for people who think with scientific discipline and take
+                  responsibility for turning ideas into working programmes.&rdquo;
+                </blockquote>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Areas of Interest */}
-      <section className="section" id="areas">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title text-center block">Areas of Interest</h2>
-          <p className="text-lg text-gray-700 max-w-3xl mx-auto text-center mb-12">
-            We&apos;re always looking for exceptional talent in these areas. Even if we don&apos;t have a specific open role, we&apos;d love to hear from you.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {[
-              { icon: "fa-code", title: "Computer Scientists & AI Engineers", desc: "Build the AI systems, computational pipelines, and digital twin models that power our research platform. Expertise in ML, bioinformatics, or scientific computing." },
-              { icon: "fa-dna", title: "Biotech Entrepreneurs & Researchers", desc: "Scientists and innovators with expertise in synthetic biology, cell therapy, biomanufacturing, or multi-omics who want to translate research into real-world impact." },
-              { icon: "fa-cogs", title: "Technical Leaders & Project Managers", desc: "Experienced professionals who can lead cross-functional teams, manage complex research programs, and drive projects from concept to completion." },
-              { icon: "fa-handshake", title: "Partnership & Operations", desc: "Business development, communications, and operations professionals who can build relationships, manage partnerships, and ensure our organization runs effectively." },
-            ].map((a) => (
-              <div key={a.title} className="card">
-                <div className="flex items-start">
-                  <div className="mr-4 mt-1"><i className={`fas ${a.icon} text-2xl`} style={{ color: "var(--primary)" }} /></div>
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2">{a.title}</h3>
-                    <p className="text-gray-600">{a.desc}</p>
-                  </div>
+              <div className="lg:col-span-6">
+                <div className="overflow-hidden rounded-[6px] border border-[#DDD6C8]">
+                  <Image
+                    src="/assets/images/Careers/products.webp"
+                    alt="Working with Fondazione bioERGOtech ETS"
+                    width={6000}
+                    height={4000}
+                    sizes="(max-width: 1024px) 100vw, 560px"
+                    className="w-full h-auto"
+                  />
                 </div>
               </div>
-            ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="section bg-light-gray text-center">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title block">Interested?</h2>
-          <p className="text-xl max-w-3xl mx-auto text-gray-700 mb-8">
-            Send us your CV and a short note on what you&apos;ve built and what you want to build next. We read every application.
-          </p>
-          <a href="mailto:careers@bioergotech.org" className="btn-primary">Apply at careers@bioergotech.org</a>
-        </div>
-      </section>
+        {/* Areas of Interest */}
+        <section className="py-20 bg-[#FAF7F0] border-b border-[#DDD6C8]" id="areas">
+          <div className="max-w-[1240px] mx-auto px-6">
+            <div className="max-w-3xl mb-10">
+              <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-[#A33A20] mb-3">
+                Profiles We Welcome
+              </p>
+              <h2 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium text-[#171714] leading-[1.12] mb-3">
+                Areas of interest
+              </h2>
+              <p className="text-[0.98rem] text-[#525049] leading-relaxed m-0">
+                Even when a specific role is not listed, we welcome concise notes from
+                contributors in four areas.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {[
+                {
+                  code: "01",
+                  title: "AI Engineers and Computational Biologists",
+                  desc: "Build and evaluate research pipelines, agent workflows, and reproducible analytical tools alongside our investigators and students.",
+                },
+                {
+                  code: "02",
+                  title: "Life-Sciences Researchers and Educators",
+                  desc: "Design curriculum modules, mentor high-school and university teams, and contribute to collaborative research studies.",
+                },
+                {
+                  code: "03",
+                  title: "Programme Leads and Project Managers",
+                  desc: "Coordinate school partnerships, university tracks, mentor committees, and public scientific events with precision.",
+                },
+                {
+                  code: "04",
+                  title: "Partnerships, Grants, and Operations",
+                  desc: "Manage institutional relationships, European and national funding proposals, and non-profit governance.",
+                },
+              ].map((a) => (
+                <div key={a.title} className="p-6 bg-white border border-[#DDD6C8] rounded-[6px]">
+                  <span className="font-mono text-[0.72rem] text-[#A33A20] block mb-2">
+                    {a.code}
+                  </span>
+                  <h3 className="font-serif text-[1.35rem] font-medium text-[#171714] mb-2">
+                    {a.title}
+                  </h3>
+                  <p className="text-[0.9rem] text-[#525049] leading-relaxed m-0">
+                    {a.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="py-20 bg-white">
+          <div className="max-w-[820px] mx-auto px-6 text-center">
+            <h2 className="font-serif text-[2rem] sm:text-[2.5rem] font-medium text-[#171714] mb-4">
+              Send a short note
+            </h2>
+            <p className="text-[1rem] text-[#525049] leading-relaxed mb-8">
+              Email your CV and a few lines on what you have built and what you would like
+              to work on next. We read every application.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <a href="mailto:careers@bioergotech.org" className="btn-primary">
+                <span>careers@bioergotech.org</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+              <Link href="/about-us#team" className="btn-outline">
+                Meet the team
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <SiteFooter />
-    </>
+    </div>
   );
 }

@@ -1,38 +1,38 @@
+import { ChevronDown } from "lucide-react";
+
 /**
  * Homepage FAQ section with FAQPage structured data.
  *
  * The visible accordion and the JSON-LD are generated from the same FAQS
- * array, so the structured data always matches the on-page content (a Google
- * requirement for FAQ rich results). Answers target the questions a student,
- * a parent or a school asks before joining a programme or the event.
+ * array so structured data always matches on-page content.
  */
-const LINK = "color:#127A71;font-weight:600;text-decoration:underline";
+const LINK = "color:#00665F;font-weight:600;text-decoration:underline;text-underline-offset:3px";
 const EVENTO = "/eventi/vivere-piu-a-lungo";
 
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What is the bioERGOtech Foundation?",
-    a: `A non-profit foundation based in Taranto, Italy, working on biotechnology and AI for health. Our name says where we start: bio, ergo, tech. Biology, therefore technology. We train high-school and university students to build digital scientists: AI agents that read, test and explain science, with a person in charge. Our programmes are free, and the best projects of the students are presented on stage at <a href="${EVENTO}" style="${LINK}">Vivere più a lungo: sport e intelligenza artificiale</a>.`,
+    a: `Fondazione bioERGOtech ETS is a non-profit life-sciences research foundation based in Taranto, Italy. Our name states our starting point: bio, ergo, tech. Biology, therefore technology. We support researchers and strengthen the life-sciences ecosystem, and right now our primary active programmes are free education and training for high-school and university students.`,
   },
   {
     q: "What is a digital scientist?",
-    a: "An AI agent that does part of a scientist's work: it reads papers and data, runs an analysis or a simulation, and explains what it found and how sure it is. A person always stays in charge of the decision. Our students design one around a real question about health, sport or longevity.",
+    a: "A digital scientist is an AI agent that takes on part of a scientist's work: reading papers and data, running an analysis or check, and explaining its findings and uncertainty in plain language. A human expert always remains responsible for the decision. In our programmes, students design, build, and test one around a real question in health, sport, or longevity.",
   },
   {
-    q: "When and where is the event?",
-    a: `On 10 and 11 December 2026 in Taranto: day 1 at the PalaMazzola, from 9:00 to 16:00, and day 2 at the Teatro Fusco, from 9:00 to 13:00. Taking part is free, but registration is required because seats are limited: <a href="${EVENTO}#iscrizione" style="${LINK}">register here</a>.`,
+    q: "Who can join the student programmes?",
+    a: `Any high-school student can enrol in the free online <a href="/courses/agentic-ai" style="${LINK}">10-week Agentic AI course</a> with no prior coding experience required. Upper-secondary students in Taranto and its province take part through their school in the <a href="${EVENTO}/licei" style="${LINK}">school programme</a>, and university students can follow the <a href="${EVENTO}/universita" style="${LINK}">university track</a>.`,
   },
   {
-    q: "Who can take part in the programmes?",
-    a: `Students in the last three years of upper-secondary school in Taranto and its province, through their school (<a href="${EVENTO}/licei" style="${LINK}">school programme</a>); university students (<a href="${EVENTO}/universita" style="${LINK}">university track</a>); and any high-school student who wants to learn on their own with the free online <a href="/courses/agentic-ai" style="${LINK}">Agentic AI course</a>. No prior experience with AI is required.`,
+    q: "How much do the programmes cost?",
+    a: "Nothing. The online Agentic AI course, the Taranto school programme, the university track, the expert talks, and our public events are free for students, teachers, and families.",
   },
   {
-    q: "How much does it cost?",
-    a: "Nothing. The programmes, the course, the talks with experts and the event are free for students, schools and the public.",
+    q: "What happened at the December 2026 event in Taranto?",
+    a: `<a href="${EVENTO}" style="${LINK}">Vivere più a lungo: sport e intelligenza artificiale</a> took place on 10 and 11 December 2026 at PalaMazzola and Teatro Fusco in Taranto. Ten finalist high-school teams presented their projects on stage alongside athletes, clinicians, and researchers. Registrations are now closed, and the full programme remains available in the event archive.`,
   },
   {
-    q: "I am a researcher, doctor or professional. How can I help?",
-    a: `You can mentor a team, sit on the committee that evaluates the projects, or give a talk to the students. Write to <a href="mailto:info@bioergotech.org" style="${LINK}">info@bioergotech.org</a> and tell us what you would like to do.`,
+    q: "I am a researcher, clinician, or organisation. How can I collaborate?",
+    a: `You can mentor a student team, evaluate projects on a committee, give an online talk, collaborate on one of our <a href="/programmes" style="${LINK}">research programmes</a>, or explore funding options through our <a href="/navigator" style="${LINK}">Grant and Funding Navigator</a>. Write to <a href="mailto:info@bioergotech.org" style="${LINK}">info@bioergotech.org</a> or visit our <a href="/partner-with-us" style="${LINK}">Partner With Us</a> page.`,
   },
 ];
 
@@ -48,39 +48,53 @@ export function FaqSection() {
   };
 
   return (
-    <section className="section" id="faq">
+    <section className="py-20 bg-[#F3EEE3] border-t border-[#DDD6C8]" id="faq">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="container mx-auto px-6">
-        {/* main.css makes .section-title an inline block: the wrapper centres it. */}
-        <div style={{ textAlign: "center" }}>
-          <h2 className="section-title text-center" style={{ color: "var(--text-dark)" }}>
-            Frequently asked questions
-          </h2>
-        </div>
-        <div className="max-w-3xl mx-auto mt-8 space-y-4">
-          {FAQS.map((f) => (
-            <details
-              key={f.q}
-              className="card group"
-              style={{ padding: 0, overflow: "hidden" }}
-            >
-              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none p-6 font-semibold text-gray-800 [&::-webkit-details-marker]:hidden">
-                <span>{f.q}</span>
-                <i
-                  className="fas fa-chevron-down text-sm transition-transform group-open:rotate-180"
-                  style={{ color: "var(--primary)" }}
-                  aria-hidden="true"
+      <div className="max-w-[1240px] mx-auto px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-4">
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-[#A33A20] mb-3">
+              Reference · Questions
+            </p>
+            <h2 className="font-serif text-[2rem] sm:text-[2.4rem] font-medium text-[#171714] leading-[1.12] tracking-tight mb-4">
+              Frequently asked questions
+            </h2>
+            <p className="text-[0.95rem] text-[#525049] leading-relaxed">
+              Practical answers for students, teachers, parents, and researchers
+              considering our programmes.
+            </p>
+          </div>
+
+          <div className="lg:col-span-8 border-t border-[#DDD6C8]">
+            {FAQS.map((f, index) => (
+              <details
+                key={f.q}
+                className="group border-b border-[#DDD6C8]"
+              >
+                <summary className="flex items-start justify-between gap-4 cursor-pointer list-none py-5 text-left [&::-webkit-details-marker]:hidden">
+                  <div className="flex items-baseline gap-4">
+                    <span className="font-mono text-[0.72rem] text-[#6E6B62] shrink-0">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-serif text-[1.18rem] font-medium text-[#171714] group-hover:text-[#00665F] transition-colors">
+                      {f.q}
+                    </span>
+                  </div>
+                  <ChevronDown
+                    className="w-4 h-4 text-[#00665F] shrink-0 mt-1.5 transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div
+                  className="pl-9 pb-6 pr-6 text-[0.95rem] text-[#525049] leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: f.a }}
                 />
-              </summary>
-              <div
-                className="px-6 pb-6 text-gray-700 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: f.a }}
-              />
-            </details>
-          ))}
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>

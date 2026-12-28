@@ -299,10 +299,10 @@ export default function CookieBanner() {
         zIndex: 9999,
         maxWidth: 520,
         margin: "0 auto",
-        background: "#fff",
-        borderRadius: 20,
-        boxShadow: "0 8px 40px rgba(0,0,0,0.14)",
-        border: "1px solid #E8EDF3",
+        background: "#FAF7F0",
+        borderRadius: 8,
+        boxShadow: "0 8px 32px rgba(23,23,20,0.14)",
+        border: "1px solid #DDD6C8",
         padding: showDetails ? "28px" : "24px 28px",
         animation: "slideUpBanner 0.35s ease both",
       }}
@@ -367,7 +367,7 @@ export default function CookieBanner() {
       <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" as const }}>
         <button
           onClick={acceptAll}
-          style={{ flex: 2, padding: "10px 0", borderRadius: 12, border: "none", background: "linear-gradient(135deg, #2EC4B6, #1A9E92)", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Poppins', sans-serif", boxShadow: "0 2px 8px #2EC4B633" }}
+          style={{ flex: 2, padding: "10px 0", borderRadius: 4, border: "1px solid #00665F", background: "#00665F", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans)" }}
         >
           {t.accetta}
         </button>
@@ -375,14 +375,14 @@ export default function CookieBanner() {
         {showDetails ? (
           <button
             onClick={saveCustom}
-            style={{ flex: 2, padding: "10px 0", borderRadius: 12, border: "1.5px solid #2EC4B6", background: "#E8F8F6", color: "#1A9E92", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Poppins', sans-serif" }}
+            style={{ flex: 2, padding: "10px 0", borderRadius: 4, border: "1px solid #00665F", background: "#E3F1EF", color: "#004E48", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans)" }}
           >
             {t.salva}
           </button>
         ) : (
           <button
             onClick={() => setShowDetails(true)}
-            style={{ flex: 2, padding: "10px 0", borderRadius: 12, border: "1.5px solid #E8EDF3", background: "#F7F9FC", color: "#4A5568", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Poppins', sans-serif" }}
+            style={{ flex: 2, padding: "10px 0", borderRadius: 4, border: "1px solid #C6BEB0", background: "#FFFFFF", color: "#171714", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans)" }}
           >
             {t.gestisci}
           </button>
@@ -392,7 +392,7 @@ export default function CookieBanner() {
             Garante, 10 giugno 2021): stesso peso, stessa dimensione. */}
         <button
           onClick={rejectAll}
-          style={{ flex: 2, padding: "10px 0", borderRadius: 12, border: "1.5px solid #2EC4B6", background: "#fff", color: "#1A9E92", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Poppins', sans-serif" }}
+          style={{ flex: 2, padding: "10px 0", borderRadius: 4, border: "1px solid #171714", background: "#FFFFFF", color: "#171714", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans)" }}
         >
           {t.rifiuta}
         </button>

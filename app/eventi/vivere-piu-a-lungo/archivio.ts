@@ -12,4 +12,4 @@
  */
 
 /** Quando true, nasconde i moduli di iscrizione e gli inviti a iscriversi. */
-export const ARCHIVE_MODE = false;
+export const ARCHIVE_MODE = true;

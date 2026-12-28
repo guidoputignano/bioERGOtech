@@ -4,47 +4,37 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-// The tiny module, not content.ts: the navbar is on every page and must not
-// carry the whole event programme in its bundle.
+import { ArrowRight, Menu, X } from "lucide-react";
+// Keep the tiny module import so the navbar never pulls the full event bundle.
 import { ARCHIVE_MODE } from "@/app/eventi/vivere-piu-a-lungo/archivio";
 
-// The Foundation trains students to build digital scientists, and the menu
-// follows the programmes: the event first, then the school programme, the
-// course and the talks. The startup and research pages (Research, For
-// Innovators, For Partners, Careers, the grant navigator) are out of the
-// menu but still online, linked from the footer under "More": their URLs
-// are indexed and printed material may point to them.
+// Clear separation between active student training programmes and research
+// programmes, without renaming or removing any indexed route.
 const navLinks = [
-  { href: "/eventi/vivere-piu-a-lungo", label: "The Event" },
-  { href: "/eventi/vivere-piu-a-lungo/licei", label: "Schools" },
   { href: "/courses/agentic-ai", label: "AI Course" },
-  { href: "/eventi/vivere-piu-a-lungo/talk", label: "Talks" },
-  { href: "/about-us", label: "About Us" },
+  { href: "/eventi/vivere-piu-a-lungo/licei", label: "Schools" },
+  { href: "/programmes", label: "Research" },
+  { href: "/eventi/vivere-piu-a-lungo", label: "Events" },
+  { href: "/about-us", label: "About" },
   { href: "/articles", label: "Articles" },
 ];
 
-// A quiet link on the right: "Log in" for visitors (students, teachers and
-// judges sign in there and land in their area), the account for whoever is
-// already signed in, and their own area when they have one.
 const accesso = { href: "/auth/login", label: "Log in" };
 const account = { href: "/member-portal", label: "My account" };
-// The one call to action on every page: registering for the event. On the
-// event pages, which are in Italian, the same button speaks Italian. Once the
-// event is archived registrations are closed, so the button only leads to
-// the event page, without the #iscrizione anchor.
-const joinCta = ARCHIVE_MODE
-  ? { href: "/eventi/vivere-piu-a-lungo", label: "The event" }
-  : { href: "/eventi/vivere-piu-a-lungo#iscrizione", label: "Join the event" };
-const joinCtaEventi = { ...joinCta, label: ARCHIVE_MODE ? "L'evento" : "Iscriviti all'evento" };
+
+const primaryCtaEn = { href: "/courses/agentic-ai", label: "Start AI Course" };
+const primaryCtaEventi = ARCHIVE_MODE
+  ? { href: "/eventi/vivere-piu-a-lungo", label: "Archivio evento" }
+  : { href: "/eventi/vivere-piu-a-lungo#iscrizione", label: "Iscriviti all'evento" };
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname() ?? "";
-  const cta = pathname === "/eventi" || pathname.startsWith("/eventi/") ? joinCtaEventi : joinCta;
-  // Students of the programmes do not use the portal: they see "Student
-  // area", pointing to their area. Asked only when a Supabase session cookie
-  // is there, so visitors make no request; the server decides from the
-  // session (/api/account/area).
+  const isEventRoute = pathname === "/eventi" || pathname.startsWith("/eventi/");
+  const cta = isEventRoute ? primaryCtaEventi : primaryCtaEn;
+
+  // Students of the programmes see their own area when signed in. Checked
+  // only when a Supabase session cookie is present so visitors make no extra request.
   const [portale, setPortale] = useState(accesso);
 
   useEffect(() => {
@@ -54,7 +44,9 @@ export function Navbar() {
     fetch("/api/account/area", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { area?: { href: string; etichetta: string } | null } | null) => {
-        if (attivo && d?.area?.href?.startsWith("/")) setPortale({ href: d.area.href, label: d.area.etichetta });
+        if (attivo && d?.area?.href?.startsWith("/")) {
+          setPortale({ href: d.area.href, label: d.area.etichetta });
+        }
       })
       .catch(() => {});
     return () => {
@@ -62,179 +54,134 @@ export function Navbar() {
     };
   }, []);
 
+  const isLinkActive = (href: string) => {
+    if (href === "/eventi/vivere-piu-a-lungo") {
+      return pathname === href;
+    }
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
   return (
     <>
-      {/* Progress bar placeholder */}
-      <div id="progressBar" style={{ position: "fixed", top: 0, left: 0, height: "3px", background: "var(--primary)", zIndex: 9999, width: "0%", transition: "width 0.2s" }} />
+      <div
+        id="progressBar"
+        className="fixed top-0 left-0 h-[2px] bg-[#00665F] z-[9999] w-0 transition-[width] duration-200"
+      />
 
       <nav
-        className="navbar"
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
-          background: "rgba(255,255,255,0.97)",
-          backdropFilter: "blur(10px)",
-          boxShadow: "0 2px 20px rgba(0,0,0,0.08)",
-          transition: "all 0.3s ease",
-        }}
+        id="navbar"
+        aria-label="Primary"
+        className="navbar fixed top-0 left-0 right-0 z-[1000] bg-[#F3EEE3]/95 backdrop-blur-sm border-b border-[#DDD6C8]"
       >
-        <div className="container mx-auto px-6 flex items-center justify-between" style={{ height: "70px" }}>
-          {/* Logo */}
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}>
+        <div className="max-w-[1240px] mx-auto px-6 flex items-center justify-between h-[72px]">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 no-underline shrink-0"
+            aria-label="bioERGOtech Foundation home"
+          >
             <Image
               src="/assets/images/Logo/full_bioergotech.webp"
-              alt="bioERGOtech"
-              width={160}
-              height={36}
+              alt="bioERGOtech Foundation"
+              width={154}
+              height={34}
+              className="mix-blend-multiply"
               style={{ objectFit: "contain" }}
+              priority
             />
           </Link>
 
-          {/* Desktop nav */}
+          {/* Desktop navigation */}
           <div className="hidden lg:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                style={{
-                  padding: "8px 14px",
-                  borderRadius: "6px",
-                  color: "var(--dark)",
-                  fontWeight: 500,
-                  fontSize: "0.875rem",
-                  textDecoration: "none",
-                  transition: "color 0.2s, background 0.2s",
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.color = "var(--primary)";
-                  e.currentTarget.style.background = "rgba(19,214,176,0.08)";
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.color = "var(--dark)";
-                  e.currentTarget.style.background = "transparent";
-                }}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const active = isLinkActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`px-3.5 py-2 text-[0.875rem] font-medium transition-colors rounded-[4px] ${
+                    active
+                      ? "text-[#00665F] bg-[#E3F1EF]/70 font-semibold"
+                      : "text-[#171714] hover:text-[#00665F] hover:bg-[#E3F1EF]/40"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
 
-            {/* Log in, or the account / area of whoever is signed in */}
+            <span className="h-4 w-px bg-[#DDD6C8] mx-2" aria-hidden="true" />
+
             <Link
               key={portale.href}
               href={portale.href}
-              style={{
-                padding: "8px 14px",
-                borderRadius: "6px",
-                color: "var(--primary)",
-                fontWeight: 600,
-                fontSize: "0.875rem",
-                textDecoration: "none",
-                marginLeft: "4px",
-                transition: "background 0.2s",
-              }}
-              onMouseOver={(e) => (e.currentTarget.style.background = "rgba(19,214,176,0.08)")}
-              onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
+              className="px-3 py-2 text-[0.875rem] font-medium text-[#525049] hover:text-[#00665F] transition-colors"
             >
               {portale.label}
             </Link>
 
-            {/* Primary CTA: register for the event */}
             <Link
               key={cta.href}
               href={cta.href}
-              style={{
-                padding: "9px 20px",
-                borderRadius: "8px",
-                background: "var(--primary)",
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: "0.875rem",
-                textDecoration: "none",
-                marginLeft: "8px",
-                transition: "opacity 0.2s",
-              }}
-              onMouseOver={(e) => (e.currentTarget.style.opacity = "0.85")}
-              onMouseOut={(e) => (e.currentTarget.style.opacity = "1")}
+              className="ml-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[#00665F] hover:bg-[#004E48] text-white text-[0.85rem] font-semibold transition-colors"
             >
-              {cta.label} →
+              <span>{cta.label}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
 
-          {/* Mobile hamburger */}
+          {/* Mobile menu button */}
           <button
-            className="lg:hidden"
+            type="button"
+            className="lg:hidden inline-flex items-center justify-center p-2 rounded-[4px] text-[#171714] hover:bg-[#DDD6C8]/40 transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
-            style={{ background: "none", border: "none", cursor: "pointer", padding: "8px", color: "var(--dark)" }}
-            aria-label="Toggle menu"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
           >
-            <i className={`fas ${mobileOpen ? "fa-times" : "fa-bars"} text-xl`} />
+            {mobileOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            )}
           </button>
         </div>
 
-        {/* Mobile menu */}
+        {/* Mobile menu panel */}
         {mobileOpen && (
-          <div
-            style={{
-              background: "#fff",
-              borderTop: "1px solid rgba(0,0,0,0.08)",
-              padding: "16px 24px 24px",
-            }}
-          >
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                style={{
-                  display: "block",
-                  padding: "12px 0",
-                  color: "var(--dark)",
-                  fontWeight: 500,
-                  fontSize: "1rem",
-                  textDecoration: "none",
-                  borderBottom: "1px solid rgba(0,0,0,0.05)",
-                }}
-              >
-                {link.label}
-              </Link>
-            ))}
+          <div className="lg:hidden bg-[#FAF7F0] border-t border-[#DDD6C8] px-6 py-4">
+            <div className="flex flex-col divide-y divide-[#E6E0D3]">
+              {navLinks.map((link) => {
+                const active = isLinkActive(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`py-3 text-[0.95rem] font-medium transition-colors ${
+                      active ? "text-[#00665F] font-semibold" : "text-[#171714]"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
 
-            <Link
-              href={portale.href}
-              onClick={() => setMobileOpen(false)}
-              style={{
-                display: "block",
-                padding: "12px 0",
-                color: "var(--primary)",
-                fontWeight: 600,
-                fontSize: "1rem",
-                textDecoration: "none",
-                borderBottom: "1px solid rgba(0,0,0,0.05)",
-              }}
-            >
-              {portale.label}
-            </Link>
+              <Link
+                href={portale.href}
+                onClick={() => setMobileOpen(false)}
+                className="py-3 text-[0.95rem] font-semibold text-[#00665F]"
+              >
+                {portale.label}
+              </Link>
+            </div>
 
             <Link
               href={cta.href}
               onClick={() => setMobileOpen(false)}
-              style={{
-                display: "block",
-                textAlign: "center",
-                marginTop: "16px",
-                padding: "12px 0",
-                background: "var(--primary)",
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: "1rem",
-                textDecoration: "none",
-                borderRadius: "8px",
-              }}
+              className="mt-4 w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-[4px] bg-[#00665F] hover:bg-[#004E48] text-white font-semibold text-[0.95rem]"
             >
-              {cta.label} →
+              <span>{cta.label}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
         )}

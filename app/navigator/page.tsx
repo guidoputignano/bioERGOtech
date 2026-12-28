@@ -11,6 +11,7 @@ import {
   Mail,
   Landmark,
   CheckCircle2,
+  Check,
 } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
@@ -20,11 +21,8 @@ type Answers = Record<string, string | string[]>;
 type EligibleScheme = { scheme_name: string; scheme_description: string };
 
 const inputClass =
-  "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 bg-white outline-none transition-all duration-200 focus:border-teal-400 focus:ring-2 focus:ring-teal-100 placeholder:text-gray-400";
+  "w-full px-3.5 py-2.5 rounded-[4px] border border-[#C6BEB0] text-[0.9rem] text-[#171714] bg-[#FAF7F0]/50 outline-none transition-colors focus:border-[#00665F] focus:bg-white focus:ring-2 focus:ring-[#00665F]/15 placeholder:text-[#8C8980]";
 
-// One small icon per question topic — purely a wayfinding cue, no meaning
-// beyond "this is the org-type question" etc. Falls back to nothing if a
-// question id isn't mapped, so new questions never break.
 const QUESTION_ICONS: Record<string, typeof Building2> = {
   organisation_name: Building2,
   org_type: Landmark,
@@ -37,21 +35,17 @@ const QUESTION_ICONS: Record<string, typeof Building2> = {
   email: Mail,
 };
 
-// Approved scheme copy sometimes carries a trailing status caveat after an
-// em-dash or hyphen (e.g. "...for early-stage teams — application window
-// currently closed"). This only changes how that existing, unedited text is
-// laid out on screen (a distinct badge instead of blending into the
-// paragraph) — it never alters, removes, or adds a single word.
+// Approved scheme copy from the database may carry a trailing status caveat
+// after a dash. Split it into a distinct status badge on display without
+// altering the underlying scheme wording.
 const STATUS_HINTS = ["suspend", "closed", "paused", "reopen", "window", "currently"];
 function splitSchemeDescription(desc: string): { main: string; status: string | null } {
-  const parts = desc.split(/\s+[—-]\s+/);
+  const parts = desc.split(/\s+[\u2014-]\s+/);
   if (parts.length < 2) return { main: desc, status: null };
   const last = parts[parts.length - 1];
   const looksLikeStatus = STATUS_HINTS.some((hint) => last.toLowerCase().includes(hint));
   if (!looksLikeStatus) return { main: desc, status: null };
-  // Trailing sentence punctuation reads oddly inside a pill — trimmed for
-  // display only, the word content is untouched.
-  return { main: parts.slice(0, -1).join(" — "), status: last.replace(/\.$/, "") };
+  return { main: parts.slice(0, -1).join(", "), status: last.replace(/\.$/, "") };
 }
 
 export default function NavigatorPage() {
@@ -113,107 +107,111 @@ export default function NavigatorPage() {
   }
 
   return (
-    <>
+    <div className="bg-[#F3EEE3] text-[#171714] min-h-screen">
       <style>{`
-        @keyframes navStepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .nav-step-anim { animation: navStepIn 260ms ease-out; }
+        @keyframes navStepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-step-anim { animation: navStepIn 220ms ease-out; }
         @media (prefers-reduced-motion: reduce) {
           .nav-step-anim { animation: none; }
         }
       `}</style>
       <Navbar />
-      <div style={{ paddingTop: "70px" }}>
-        <section className="bg-light-gray" style={{ padding: "60px 0 40px" }}>
-          <div className="container mx-auto px-6 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4 text-gray-800">
-              Grant &amp; Funding Eligibility Navigator
+      <main>
+        <header className="pt-32 pb-12 border-b border-[#DDD6C8]">
+          <div className="max-w-[1240px] mx-auto px-6 text-center">
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-[#A33A20] mb-3">
+              Ecosystem Tool
+            </p>
+            <h1 className="font-serif text-[2.3rem] sm:text-[3.2rem] font-medium leading-[1.1] text-[#171714] mb-4">
+              Grant and Funding Eligibility Navigator
             </h1>
-            <p className="text-lg max-w-2xl mx-auto text-gray-600">
-              Answer a few questions about your organisation and get an instant, personalised readout
-              of which funding and grant schemes you may be eligible for.
+            <p className="text-[1.02rem] max-w-2xl mx-auto text-[#525049] leading-relaxed m-0">
+              Answer a few questions about your organisation to get an immediate readout
+              of Italian, regional, and European funding schemes you may be eligible for.
             </p>
           </div>
-        </section>
+        </header>
 
-        <section className="section" id="navigator">
-          <div className="container mx-auto px-6">
-            <div className="max-w-xl mx-auto">
-              <div className="card" style={{ borderRadius: 24, padding: 40 }}>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                    Step
+        <section className="py-16" id="navigator">
+          <div className="max-w-[660px] mx-auto px-6">
+            <div className="bg-white border border-[#DDD6C8] rounded-[6px] p-7 sm:p-10">
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-mono text-[0.7rem] uppercase tracking-[0.07em] text-[#6E6B62]">
+                  Step
+                </span>
+                <span className="font-mono text-[0.72rem] font-medium">
+                  <span className="text-[#00665F]">
+                    {String(stepIndex + 1).padStart(2, "0")}
                   </span>
-                  <span
-                    className="text-[11px] font-bold uppercase tracking-wider"
-                    style={{ fontFamily: "'DM Mono', monospace" }}
-                  >
-                    <span style={{ color: "var(--primary)" }}>{String(stepIndex + 1).padStart(2, "0")}</span>
-                    <span className="text-gray-300"> / {String(visibleQuestions.length).padStart(2, "0")}</span>
+                  <span className="text-[#A8A399]">
+                    {" "}
+                    / {String(visibleQuestions.length).padStart(2, "0")}
                   </span>
-                </div>
-                <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden mb-6">
-                  <div
-                    className="h-full rounded-full transition-all duration-500 ease-out motion-reduce:transition-none"
-                    style={{
-                      width: `${((stepIndex + 1) / visibleQuestions.length) * 100}%`,
-                      background: "linear-gradient(135deg, #2EC4B6, #1A9E92)",
-                    }}
+                </span>
+              </div>
+              <div className="h-1 bg-[#E6E0D3] overflow-hidden mb-7 rounded-[2px]">
+                <div
+                  className="h-full bg-[#00665F] transition-all duration-300 ease-out motion-reduce:transition-none"
+                  style={{
+                    width: `${((stepIndex + 1) / visibleQuestions.length) * 100}%`,
+                  }}
+                />
+              </div>
+
+              <div style={{ minHeight: 220 }}>
+                {currentQuestion && (
+                  <QuestionBlock
+                    key={currentQuestion.id}
+                    question={currentQuestion}
+                    value={answers[currentQuestion.id]}
+                    onChange={(v) => setAnswer(currentQuestion.id, v)}
                   />
-                </div>
-
-                <div style={{ minHeight: 220 }}>
-                  {currentQuestion && (
-                    <QuestionBlock
-                      key={currentQuestion.id}
-                      question={currentQuestion}
-                      value={answers[currentQuestion.id]}
-                      onChange={(v) => setAnswer(currentQuestion.id, v)}
-                    />
-                  )}
-                </div>
-
-                {error && (
-                  <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-100 text-sm text-red-700">
-                    {error}
-                  </div>
                 )}
+              </div>
 
-                <div className="flex justify-between items-center mt-8 pt-6 border-t border-gray-100">
-                  <button
-                    onClick={() => stepIndex > 0 && setStepIndex((i) => i - 1)}
-                    disabled={stepIndex === 0}
-                    className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-                    style={{
-                      background: stepIndex === 0 ? "#F3F5F8" : "#fff",
-                      border: "1.5px solid #E8EDF3",
-                      color: stepIndex === 0 ? "#C5CED8" : "#4A5568",
-                      cursor: stepIndex === 0 ? "default" : "pointer",
-                    }}
-                  >
-                    ← Back
-                  </button>
-                  <button
-                    onClick={handleNext}
-                    disabled={!canAdvance() || submitting}
-                    className="px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 flex items-center gap-2"
-                    style={{
-                      background:
-                        canAdvance() && !submitting ? "linear-gradient(135deg, #2EC4B6, #1A9E92)" : "#E8EDF3",
-                      color: canAdvance() && !submitting ? "#fff" : "#C5CED8",
-                      cursor: canAdvance() && !submitting ? "pointer" : "default",
-                      boxShadow: canAdvance() && !submitting ? "0 2px 8px #2EC4B633" : "none",
-                    }}
-                  >
-                    {submitting ? "Checking eligibility…" : isLastStep ? "See my results ✓" : "Next →"}
-                  </button>
+              {error && (
+                <div className="mt-4 p-3 rounded-[4px] bg-[#F9EAE5] border border-[#A33A20]/30 text-sm text-[#A33A20]">
+                  {error}
                 </div>
+              )}
+
+              <div className="flex justify-between items-center mt-8 pt-6 border-t border-[#E6E0D3]">
+                <button
+                  onClick={() => stepIndex > 0 && setStepIndex((i) => i - 1)}
+                  disabled={stepIndex === 0}
+                  className="px-5 py-2.5 rounded-[4px] text-sm font-semibold transition-colors"
+                  style={{
+                    background: stepIndex === 0 ? "#FAF7F0" : "#FFFFFF",
+                    border: "1px solid #DDD6C8",
+                    color: stepIndex === 0 ? "#A8A399" : "#171714",
+                    cursor: stepIndex === 0 ? "default" : "pointer",
+                  }}
+                >
+                  ← Back
+                </button>
+                <button
+                  onClick={handleNext}
+                  disabled={!canAdvance() || submitting}
+                  className="px-6 py-2.5 rounded-[4px] text-sm font-semibold transition-colors flex items-center gap-2"
+                  style={{
+                    background: canAdvance() && !submitting ? "#00665F" : "#E6E0D3",
+                    color: canAdvance() && !submitting ? "#FFFFFF" : "#8C8980",
+                    cursor: canAdvance() && !submitting ? "pointer" : "default",
+                  }}
+                >
+                  {submitting
+                    ? "Checking eligibility..."
+                    : isLastStep
+                      ? "See my results"
+                      : "Next →"}
+                </button>
               </div>
             </div>
           </div>
         </section>
-      </div>
+      </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
 
@@ -232,16 +230,17 @@ function QuestionBlock({
     <div className="flex flex-col gap-5 nav-step-anim">
       <div className="flex items-start gap-3">
         {Icon && (
-          <div
-            className="icon-circle icon-circle-primary flex-shrink-0"
-            style={{ width: 40, height: 40, borderRadius: 12 }}
-          >
-            <Icon size={19} strokeWidth={2} />
+          <div className="w-10 h-10 rounded-[6px] bg-[#E3F1EF] text-[#00665F] flex items-center justify-center shrink-0">
+            <Icon size={18} strokeWidth={2} />
           </div>
         )}
         <div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-1">{question.prompt}</h2>
-          {question.helpText && <p className="text-sm text-gray-500">{question.helpText}</p>}
+          <h2 className="font-serif text-[1.5rem] font-medium text-[#171714] mb-1 leading-snug">
+            {question.prompt}
+          </h2>
+          {question.helpText && (
+            <p className="text-[0.88rem] text-[#525049] m-0">{question.helpText}</p>
+          )}
         </div>
       </div>
 
@@ -254,25 +253,23 @@ function QuestionBlock({
                 key={opt.value}
                 type="button"
                 onClick={() => onChange(opt.value)}
-                className="flex items-center gap-3 text-left rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
+                className="flex items-center gap-3 text-left rounded-[4px] border px-4 py-3 text-[0.9rem] font-medium transition-colors"
                 style={{
-                  borderColor: selected ? "var(--primary)" : "#E8EDF3",
-                  background: selected ? "#E8F8F6" : "#fff",
-                  color: selected ? "#1A9E92" : "#1A2332",
-                  boxShadow: selected ? "0 0 0 3px #2EC4B620" : "none",
+                  borderColor: selected ? "#00665F" : "#DDD6C8",
+                  background: selected ? "#E3F1EF" : "#FFFFFF",
+                  color: selected ? "#004E48" : "#171714",
                 }}
               >
-                {/* Radio-style dot — signals "pick one, replaces the previous choice" */}
                 <span
-                  className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 border-2 transition-all duration-200"
-                  style={{ borderColor: selected ? "var(--primary)" : "#D5DAE3" }}
+                  className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 border-2 transition-colors"
+                  style={{ borderColor: selected ? "#00665F" : "#C6BEB0" }}
                 >
                   <span
-                    className="rounded-full transition-all duration-200"
+                    className="rounded-full transition-all"
                     style={{
                       width: selected ? 8 : 0,
                       height: selected ? 8 : 0,
-                      background: "var(--primary)",
+                      background: "#00665F",
                     }}
                   />
                 </span>
@@ -293,29 +290,27 @@ function QuestionBlock({
                 type="button"
                 onClick={() => {
                   const current = Array.isArray(value) ? value : [];
-                  onChange(selected ? current.filter((v) => v !== opt.value) : [...current, opt.value]);
+                  onChange(
+                    selected
+                      ? current.filter((v) => v !== opt.value)
+                      : [...current, opt.value]
+                  );
                 }}
-                className="flex items-center gap-3 text-left rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
+                className="flex items-center gap-3 text-left rounded-[4px] border px-4 py-3 text-[0.9rem] font-medium transition-colors"
                 style={{
-                  borderColor: selected ? "var(--primary)" : "#E8EDF3",
-                  background: selected ? "#E8F8F6" : "#fff",
-                  color: selected ? "#1A9E92" : "#1A2332",
+                  borderColor: selected ? "#00665F" : "#DDD6C8",
+                  background: selected ? "#E3F1EF" : "#FFFFFF",
+                  color: selected ? "#004E48" : "#171714",
                 }}
               >
-                {/* Checkbox — signals "pick any, adds to a set" */}
                 <span
-                  className="w-4 h-4 rounded flex items-center justify-center flex-shrink-0 transition-all duration-200"
+                  className="w-4 h-4 rounded-[3px] flex items-center justify-center shrink-0 transition-colors"
                   style={{
-                    background: selected ? "var(--primary)" : "#fff",
-                    border: selected ? "none" : "2px solid #D5DAE3",
-                    transform: selected ? "scale(1)" : "scale(0.92)",
+                    background: selected ? "#00665F" : "#FFFFFF",
+                    border: selected ? "none" : "1.5px solid #C6BEB0",
                   }}
                 >
-                  {selected && (
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  )}
+                  {selected && <Check className="w-3 h-3 text-white" aria-hidden="true" />}
                 </span>
                 {opt.label}
               </button>
@@ -330,7 +325,9 @@ function QuestionBlock({
           className={inputClass}
           value={typeof value === "string" ? value : ""}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={question.type === "email" ? "you@organisation.org" : "Type your answer"}
+          placeholder={
+            question.type === "email" ? "you@organisation.org" : "Type your answer"
+          }
         />
       )}
 
@@ -341,7 +338,7 @@ function QuestionBlock({
           onChange={(e) => onChange(e.target.value)}
         >
           <option value="" disabled>
-            Select a country…
+            Select a country...
           </option>
           {question.options.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -354,121 +351,112 @@ function QuestionBlock({
   );
 }
 
-function NavigatorResults({ schemes, email }: { schemes: EligibleScheme[]; email: string }) {
+function NavigatorResults({
+  schemes,
+  email,
+}: {
+  schemes: EligibleScheme[];
+  email: string;
+}) {
   const hasMatches = schemes.length > 0;
 
-  // Fire the Google Ads conversion exactly once, when the visitor actually
-  // reaches this screen after a successful submission — not on page load of
-  // /navigator, not on the button click. Reaching results is the meaningful
-  // completion regardless of whether any scheme matched, so this fires for
-  // both the populated and empty-match states (see `hasMatches` above,
-  // which only affects what's rendered below, not whether this fires).
-  //
-  // The `useRef` guard (on top of the empty dependency array) protects
-  // against React Strict Mode's dev-only double-invocation of effects,
-  // which would otherwise double-count this conversion in development.
+  // Fire Google Ads conversion once when the visitor reaches results after a
+  // successful submission, guarded by a ref against Strict Mode double calls.
   const hasFiredConversion = useRef(false);
   useEffect(() => {
     if (hasFiredConversion.current) return;
     hasFiredConversion.current = true;
 
     if (typeof window !== "undefined" && typeof window.gtag === "function") {
-      window.gtag("event", "conversion", { send_to: "AW-17391421551/WzWCCLW5-tEcEO-Q8ORA" });
+      window.gtag("event", "conversion", {
+        send_to: "AW-17391421551/WzWCCLW5-tEcEO-Q8ORA",
+      });
     } else if (process.env.NODE_ENV !== "production") {
-      console.warn("[Navigator] gtag is not available — conversion event was not sent.");
+      console.warn("[Navigator] gtag is not available; conversion event was not sent.");
     }
   }, []);
 
   return (
-    <>
+    <div className="bg-[#F3EEE3] text-[#171714] min-h-screen">
       <Navbar />
-      <div style={{ paddingTop: "70px" }}>
-        <section className="section bg-light-gray min-h-screen">
-          <div className="container mx-auto px-6">
-            <div className="max-w-2xl mx-auto nav-step-anim">
-              <div className="card" style={{ borderRadius: 24, padding: 40 }}>
-                <div className="text-center mb-8">
-                  <div
-                    className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
-                    style={{ background: hasMatches ? "#E8F8F6" : "#F3F5F8" }}
-                  >
-                    {hasMatches ? (
-                      <CheckCircle2 size={30} color="#2EC4B6" strokeWidth={2} />
-                    ) : (
-                      <Mail size={26} color="#8896A6" strokeWidth={2} />
-                    )}
-                  </div>
-                  <h1 className="text-3xl font-bold text-gray-800 mb-2">
-                    {hasMatches ? "Your results" : "No exact match today"}
-                  </h1>
-                  <p className="text-sm text-gray-500">
-                    {hasMatches
-                      ? `${schemes.length} scheme${schemes.length > 1 ? "s" : ""} matched your profile. We've also sent a copy to ${email}.`
-                      : `We've sent a copy of your answers to ${email}.`}
-                  </p>
-                </div>
-
+      <main className="pt-32 pb-20 px-6">
+        <div className="max-w-[740px] mx-auto nav-step-anim">
+          <div className="bg-white border border-[#DDD6C8] rounded-[6px] p-7 sm:p-10">
+            <div className="text-center mb-8">
+              <div
+                className="w-14 h-14 rounded-[6px] flex items-center justify-center mx-auto mb-5"
+                style={{ background: hasMatches ? "#E3F1EF" : "#FAF7F0" }}
+              >
                 {hasMatches ? (
-                  <div className="flex flex-col gap-4 text-left">
-                    {schemes.map((s) => {
-                      const { main, status } = splitSchemeDescription(s.scheme_description);
-                      return (
-                        <div
-                          key={s.scheme_name}
-                          className="rounded-2xl bg-white px-5 py-4 transition-shadow duration-200 hover:shadow-md"
-                          style={{ border: "1px solid #E8EDF3", borderLeft: "3px solid var(--primary)" }}
-                        >
-                          <div className="flex items-start gap-3">
-                            <div
-                              className="icon-circle icon-circle-primary flex-shrink-0"
-                              style={{ width: 36, height: 36, borderRadius: 10 }}
-                            >
-                              <Landmark size={17} strokeWidth={2} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="font-bold text-gray-800 text-base mb-1">{s.scheme_name}</div>
-                              <p className="text-sm text-gray-600 leading-relaxed">{main}</p>
-                              {status && (
-                                <span
-                                  className="inline-block mt-2 px-2.5 py-1 rounded-lg text-xs font-semibold"
-                                  style={{ background: "#FEF3E2", color: "#B5720A" }}
-                                >
-                                  {status}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <CheckCircle2 size={28} color="#00665F" strokeWidth={2} />
                 ) : (
-                  <div
-                    className="rounded-2xl px-5 py-5 text-left"
-                    style={{ background: "#F7F9FC", border: "1px solid #E8EDF3" }}
-                  >
-                    <p className="text-sm text-gray-700 leading-relaxed mb-3">
-                      Nothing in our current scheme list lines up with your answers, but that doesn&apos;t
-                      mean there&apos;s no fit — our team reviews every submission by hand.
-                    </p>
-                    <p className="text-sm text-gray-700 leading-relaxed">
-                      Reply directly to the email we just sent, or talk to us below, and we&apos;ll take a
-                      closer look at your specific situation.
-                    </p>
-                  </div>
+                  <Mail size={24} color="#6E6B62" strokeWidth={2} />
                 )}
-
-                <div className="text-center mt-8">
-                  <a href="/contact" className="btn-primary inline-block" style={{ textDecoration: "none" }}>
-                    Talk to our team
-                  </a>
-                </div>
               </div>
+              <h1 className="font-serif text-[2rem] font-medium text-[#171714] mb-2">
+                {hasMatches ? "Your results" : "No exact match today"}
+              </h1>
+              <p className="text-[0.9rem] text-[#525049]">
+                {hasMatches
+                  ? `${schemes.length} scheme${schemes.length > 1 ? "s" : ""} matched your profile. We have also sent a copy to ${email}.`
+                  : `We have sent a copy of your answers to ${email}.`}
+              </p>
+            </div>
+
+            {hasMatches ? (
+              <div className="flex flex-col gap-4 text-left">
+                {schemes.map((s) => {
+                  const { main, status } = splitSchemeDescription(s.scheme_description);
+                  return (
+                    <div
+                      key={s.scheme_name}
+                      className="rounded-[6px] bg-[#FAF7F0] px-5 py-4 border border-[#DDD6C8] border-l-[3px] border-l-[#00665F]"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="w-9 h-9 rounded-[4px] bg-[#E3F1EF] text-[#00665F] flex items-center justify-center shrink-0">
+                          <Landmark size={16} strokeWidth={2} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-serif text-[1.15rem] font-medium text-[#171714] mb-1">
+                            {s.scheme_name}
+                          </div>
+                          <p className="text-[0.88rem] text-[#525049] leading-relaxed m-0">
+                            {main}
+                          </p>
+                          {status && (
+                            <span className="inline-block mt-2 px-2.5 py-0.5 rounded-[3px] font-mono text-[0.7rem] bg-[#F9EAE5] text-[#A33A20]">
+                              {status}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-[6px] px-5 py-5 text-left bg-[#FAF7F0] border border-[#DDD6C8]">
+                <p className="text-[0.9rem] text-[#383630] leading-relaxed mb-3">
+                  Nothing in our current scheme list lines up with your answers, but that
+                  does not mean there is no fit. Our team reviews every submission by
+                  hand.
+                </p>
+                <p className="text-[0.9rem] text-[#383630] leading-relaxed m-0">
+                  Reply directly to the email we just sent, or talk to us below, and we
+                  will take a closer look at your specific situation.
+                </p>
+              </div>
+            )}
+
+            <div className="text-center mt-8">
+              <a href="/contact" className="btn-primary">
+                Talk to our team
+              </a>
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

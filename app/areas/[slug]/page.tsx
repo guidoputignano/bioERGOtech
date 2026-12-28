@@ -9,6 +9,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
 import type { Metadata } from "next";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
 export function generateStaticParams() {
   return areasWithPages().map((a) => ({ slug: a.id }));
@@ -45,7 +46,7 @@ export default async function AreaPage({
   const papers = pi ? publicationsFor(pi.slug) : [];
 
   return (
-    <>
+    <div className="bg-[#F3EEE3] text-[#171714] min-h-screen">
       <JsonLd
         data={breadcrumbs([
           { name: "Areas we work in", path: "/build-with-us" },
@@ -53,60 +54,53 @@ export default async function AreaPage({
         ])}
       />
       <Navbar />
-      <main className="min-h-screen">
-        {/* ── Header ── */}
-        <section className="section" style={{ paddingTop: 140, paddingBottom: 40 }}>
-          <div className="container mx-auto px-6">
+      <main>
+        <header className="pt-32 pb-12 border-b border-[#DDD6C8]">
+          <div className="max-w-[1240px] mx-auto px-6">
             <Link
               href="/build-with-us#ventures"
-              className="text-sm font-semibold"
-              style={{ color: "var(--primary)" }}
+              className="inline-flex items-center gap-1.5 text-[0.86rem] font-semibold text-[#00665F] hover:underline"
             >
-              ← Areas we work in
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Areas we work in</span>
             </Link>
-            <div className="flex items-start gap-5 mt-6">
-              <span
-                className="icon-circle icon-circle-primary flex-shrink-0"
-                style={{ width: 64, height: 64 }}
-              >
-                <i className={`fas ${area.icon} text-2xl`} />
-              </span>
-              <div>
-                <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
-                  {area.label}
-                </h1>
-                <p className="text-xl text-gray-700 max-w-3xl leading-relaxed">
-                  {lead}
-                </p>
-              </div>
-            </div>
+            <p className="font-mono text-[0.72rem] uppercase tracking-[0.08em] text-[#A33A20] mt-6 mb-3">
+              Research Area
+            </p>
+            <h1 className="font-serif text-[2.4rem] sm:text-[3.4rem] font-medium text-[#171714] leading-[1.08] tracking-tight mb-5">
+              {area.label}
+            </h1>
+            <p className="text-[1.08rem] text-[#525049] max-w-3xl leading-relaxed m-0">
+              {lead}
+            </p>
           </div>
-        </section>
+        </header>
 
-        {/* ── Figure from the area's own published work ── */}
         {figure && (
-          <section className="section" style={{ paddingTop: 0, paddingBottom: 60 }}>
-            <div className="container mx-auto px-6">
-              <figure className="max-w-5xl">
-                <Image
-                  src={figure.src}
-                  alt={figure.alt}
-                  width={figure.width}
-                  height={figure.height}
-                  sizes="(max-width: 1024px) 100vw, 1000px"
-                  className="w-full h-auto rounded-xl shadow-lg"
-                  priority
-                />
-                <figcaption className="mt-4 text-gray-600 leading-relaxed">
+          <section className="py-12 bg-white border-b border-[#DDD6C8]">
+            <div className="max-w-[1240px] mx-auto px-6">
+              <figure className="max-w-5xl m-0">
+                <div className="overflow-hidden rounded-[6px] border border-[#DDD6C8]">
+                  <Image
+                    src={figure.src}
+                    alt={figure.alt}
+                    width={figure.width}
+                    height={figure.height}
+                    sizes="(max-width: 1024px) 100vw, 1000px"
+                    className="w-full h-auto"
+                    priority
+                  />
+                </div>
+                <figcaption className="mt-4 text-[0.9rem] text-[#525049] leading-relaxed">
                   {figure.caption}{" "}
                   <a
                     href={figure.creditHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold whitespace-nowrap"
-                    style={{ color: "var(--primary)" }}
+                    className="font-mono text-[0.8rem] font-medium text-[#00665F] inline-flex items-center gap-0.5 hover:underline whitespace-nowrap"
                   >
-                    {figure.credit}{" "}&#8599;
+                    {figure.credit}
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </figcaption>
               </figure>
@@ -114,13 +108,14 @@ export default async function AreaPage({
           </section>
         )}
 
-        {/* ── What we work on ── */}
-        <section className="section bg-light-gray">
-          <div className="container mx-auto px-6">
-            <h2 className="section-title">What we work on</h2>
+        <section className="py-16 bg-[#FAF7F0] border-b border-[#DDD6C8]">
+          <div className="max-w-[1240px] mx-auto px-6">
+            <h2 className="font-serif text-[2rem] font-medium text-[#171714] mb-6">
+              What we work on
+            </h2>
             <div className="max-w-3xl flex flex-col gap-5">
               {focus.map((para) => (
-                <p key={para.slice(0, 24)} className="text-lg text-gray-700 leading-relaxed">
+                <p key={para.slice(0, 24)} className="text-[1.02rem] text-[#525049] leading-relaxed m-0">
                   {para}
                 </p>
               ))}
@@ -128,39 +123,48 @@ export default async function AreaPage({
           </div>
         </section>
 
-        {/* ── Methods ── */}
-        <section className="section">
-          <div className="container mx-auto px-6">
-            <h2 className="section-title">Methods</h2>
-            <p className="text-lg text-gray-700 max-w-3xl mb-12">{methodsNote}</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <section className="py-16 bg-white border-b border-[#DDD6C8]">
+          <div className="max-w-[1240px] mx-auto px-6">
+            <h2 className="font-serif text-[2rem] font-medium text-[#171714] mb-4">
+              Methods
+            </h2>
+            <p className="text-[1rem] text-[#525049] max-w-3xl mb-10 leading-relaxed">
+              {methodsNote}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-12">
               {methods.map((m) => (
-                <div key={m.name} className="card-sm" style={{ padding: 26 }}>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">{m.name}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{m.useFor}</p>
+                <div key={m.name} className="p-6 bg-[#FAF7F0] border border-[#DDD6C8] rounded-[6px]">
+                  <h3 className="font-serif text-[1.25rem] font-medium text-[#171714] mb-2">
+                    {m.name}
+                  </h3>
+                  <p className="text-[0.9rem] text-[#525049] leading-relaxed m-0">
+                    {m.useFor}
+                  </p>
                 </div>
               ))}
             </div>
             {methodsFigure && (
-              <figure className="max-w-4xl">
-                <Image
-                  src={methodsFigure.src}
-                  alt={methodsFigure.alt}
-                  width={methodsFigure.width}
-                  height={methodsFigure.height}
-                  sizes="(max-width: 1024px) 100vw, 850px"
-                  className="w-full h-auto rounded-xl shadow-lg"
-                />
-                <figcaption className="mt-4 text-gray-600 leading-relaxed">
+              <figure className="max-w-4xl m-0">
+                <div className="overflow-hidden rounded-[6px] border border-[#DDD6C8]">
+                  <Image
+                    src={methodsFigure.src}
+                    alt={methodsFigure.alt}
+                    width={methodsFigure.width}
+                    height={methodsFigure.height}
+                    sizes="(max-width: 1024px) 100vw, 850px"
+                    className="w-full h-auto"
+                  />
+                </div>
+                <figcaption className="mt-4 text-[0.9rem] text-[#525049] leading-relaxed">
                   {methodsFigure.caption}{" "}
                   <a
                     href={methodsFigure.creditHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold whitespace-nowrap"
-                    style={{ color: "var(--primary)" }}
+                    className="font-mono text-[0.8rem] font-medium text-[#00665F] inline-flex items-center gap-0.5 hover:underline whitespace-nowrap"
                   >
-                    {methodsFigure.credit}{" "}&#8599;
+                    {methodsFigure.credit}
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </figcaption>
               </figure>
@@ -168,33 +172,40 @@ export default async function AreaPage({
           </div>
         </section>
 
-        {/* ── Principal investigator ── */}
         {pi && (
-          <section className="section bg-light-gray">
-            <div className="container mx-auto px-6">
-              <h2 className="section-title">Principal investigator</h2>
+          <section className="py-16 bg-[#FAF7F0] border-b border-[#DDD6C8]">
+            <div className="max-w-[1240px] mx-auto px-6">
+              <h2 className="font-serif text-[2rem] font-medium text-[#171714] mb-6">
+                Principal investigator
+              </h2>
               <Link
                 href={`/people/${pi.slug}`}
-                className="card block max-w-3xl"
-                style={{ padding: 32 }}
+                className="p-7 bg-white border border-[#DDD6C8] hover:border-[#00665F] rounded-[6px] block max-w-3xl transition-colors no-underline"
               >
                 <div className="flex flex-col sm:flex-row items-start gap-6">
                   <Image
                     src={pi.photo}
                     alt={`${pi.name}, ${pi.role}`}
-                    width={224}
-                    height={224}
-                    sizes="112px"
-                    className="w-28 h-28 rounded-full object-cover flex-shrink-0"
+                    width={112}
+                    height={112}
+                    sizes="96px"
+                    className="w-24 h-24 rounded-[6px] border border-[#DDD6C8] object-cover shrink-0"
                   />
                   <div>
-                    <h3 className="text-2xl font-semibold text-gray-800">{pi.name}</h3>
-                    <p className="font-semibold mb-3" style={{ color: "var(--primary)" }}>
+                    <h3 className="font-serif text-[1.45rem] font-medium text-[#171714] mb-1">
+                      {pi.name}
+                    </h3>
+                    <p className="font-mono text-[0.72rem] uppercase tracking-[0.06em] text-[#00665F] mb-3">
                       {pi.role}
                     </p>
-                    <p className="text-gray-600 mb-4">{pi.summary}</p>
-                    <span className="font-semibold text-sm" style={{ color: "var(--primary)" }}>
-                      {papers.length} {papers.length === 1 ? "publication" : "publications"}, and what he works on →
+                    <p className="text-[0.92rem] text-[#525049] mb-4 leading-relaxed">
+                      {pi.summary}
+                    </p>
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[0.86rem] text-[#00665F]">
+                      <span>
+                        {papers.length} {papers.length === 1 ? "publication" : "publications"}, and research focus
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
                   </div>
                 </div>
@@ -203,54 +214,63 @@ export default async function AreaPage({
           </section>
         )}
 
-        {/* ── People ── */}
         {team.length > 0 && (
-          <section className="section">
-            <div className="container mx-auto px-6">
-              <h2 className="section-title">People in this area</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <section className="py-16 bg-white border-b border-[#DDD6C8]">
+            <div className="max-w-[1240px] mx-auto px-6">
+              <h2 className="font-serif text-[2rem] font-medium text-[#171714] mb-6">
+                People in this area
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {team.map((m) => {
                   const body = (
                     <>
-                      <Image
-                        src={m.img}
-                        alt={`${m.name}, ${m.role}`}
-                        width={192}
-                        height={192}
-                        sizes="96px"
-                        className="w-24 h-24 rounded-full object-cover mb-4"
-                      />
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-lg font-semibold text-gray-800">{m.name}</h3>
-                        {m.group && (
-                          <span
-                            className="badge flex-shrink-0"
-                            style={{ background: "#EEF1F5", color: "#5A6B7B" }}
-                          >
-                            {m.group}
-                          </span>
-                        )}
+                      <div className="flex items-center gap-4 mb-4">
+                        <Image
+                          src={m.img}
+                          alt={`${m.name}, ${m.role}`}
+                          width={72}
+                          height={72}
+                          sizes="64px"
+                          className="w-16 h-16 rounded-[4px] border border-[#DDD6C8] object-cover shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <h3 className="font-serif text-[1.2rem] font-medium text-[#171714] m-0">
+                            {m.name}
+                          </h3>
+                          <p className="font-mono text-[0.7rem] uppercase tracking-[0.05em] text-[#00665F] mt-1 mb-0">
+                            {m.role}
+                          </p>
+                        </div>
                       </div>
-                      <p className="font-semibold text-sm mb-3" style={{ color: "var(--primary)" }}>
-                        {m.role}
+                      {m.group && (
+                        <span className="inline-block font-mono text-[0.68rem] uppercase tracking-[0.06em] px-2 py-0.5 rounded-[3px] bg-[#FAF7F0] border border-[#DDD6C8] text-[#6E6B62] mb-3">
+                          {m.group}
+                        </span>
+                      )}
+                      <p className="text-[0.88rem] text-[#525049] leading-relaxed m-0">
+                        {m.desc}
                       </p>
-                      <p className="text-gray-600 text-sm">{m.desc}</p>
                       {m.href && (
-                        <span
-                          className="font-semibold text-sm inline-block mt-3"
-                          style={{ color: "var(--primary)" }}
-                        >
-                          Research and publications →
+                        <span className="inline-flex items-center gap-1 font-semibold text-[0.82rem] text-[#00665F] mt-4">
+                          Research and publications
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </span>
                       )}
                     </>
                   );
                   return m.href ? (
-                    <Link key={m.name} href={m.href} className="card-sm block" style={{ padding: 28 }}>
+                    <Link
+                      key={m.name}
+                      href={m.href}
+                      className="p-6 bg-[#FAF7F0] border border-[#DDD6C8] hover:border-[#00665F] rounded-[6px] block transition-colors no-underline"
+                    >
                       {body}
                     </Link>
                   ) : (
-                    <div key={m.name} className="card-sm" style={{ padding: 28 }}>
+                    <div
+                      key={m.name}
+                      className="p-6 bg-[#FAF7F0] border border-[#DDD6C8] rounded-[6px]"
+                    >
                       {body}
                     </div>
                   );
@@ -260,24 +280,24 @@ export default async function AreaPage({
           </section>
         )}
 
-        {/* ── Next ── */}
-        <section className="section" style={{ background: "var(--primary-light)" }}>
-          <div className="container mx-auto px-6 text-center">
-            <h2 className="text-3xl font-bold text-gray-800 mb-4 max-w-2xl mx-auto">
+        <section className="py-16 bg-[#E3F1EF]">
+          <div className="max-w-[820px] mx-auto px-6 text-center">
+            <h2 className="font-serif text-[2rem] font-medium text-[#171714] mb-4">
               Working on something close to this?
             </h2>
-            <p className="text-lg text-gray-700 mb-8 max-w-2xl mx-auto">
-              We are looking for collaborators, not customers. If one of the
-              questions above is one you are already working on, write to us.
+            <p className="text-[1rem] text-[#383630] mb-7 leading-relaxed">
+              We are looking for collaborators, not customers. If one of the questions
+              above is one you are already working on, write to us.
             </p>
             <Link href="/contact" className="btn-primary">
-              Start a conversation →
+              <span>Start a conversation</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
         </section>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
 
