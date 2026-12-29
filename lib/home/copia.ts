@@ -108,15 +108,15 @@ export const SURVEY = {
     figure: "4.2",
     of: "/ 5",
     title: "Student rating",
-    caption: "74 of 84 students rated it 4 or 5.",
-    /** How many students gave each mark, from 1 to 5. */
-    counts: [0, 2, 8, 43, 31],
+    caption: "88% rated it 4 or 5.",
+    /** Percentage of students who gave each mark, from 1 to 5. */
+    shares: [0, 2, 10, 51, 37],
   },
   recommend: {
     figure: "8.4",
     of: "/ 10",
     title: "Student recommendation",
-    caption: "39 of 84 gave 9 or 10; none below 5.",
+    caption: "46% gave 9 or 10; none below 5.",
     value: 8.4,
     lowest: 5,
   },
@@ -124,22 +124,23 @@ export const SURVEY = {
     figure: "4.6",
     of: "/ 5",
     title: "Usefulness rated by teachers",
-    caption: "Average across 14 teachers surveyed.",
+    caption: "Average teacher rating.",
     value: 4.6,
   },
   repeat: {
-    figure: "10",
-    of: "of 14",
+    figure: "71%",
+    of: "yes",
     title: "Teachers ready to repeat",
-    caption: "10 answered yes, 4 maybe, 0 no.",
-    yes: 10,
-    maybe: 4,
+    caption: "29% maybe, 0% no.",
+    /** Percentages of the teachers' answers. */
+    yes: 71,
+    maybe: 29,
     no: 0,
   },
 } as const;
 
 export const SURVEY_SOURCE =
-  "Anonymous end-of-programme survey, closed on 5 December 2026. Answered by 84 students and 14 teachers.";
+  "Anonymous end-of-programme survey, December 2026.";
 
 /** `short` is the text on the homepage, `text` the one on /about-us. */
 export const TIMELINE = [

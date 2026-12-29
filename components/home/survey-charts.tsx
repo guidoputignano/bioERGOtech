@@ -50,21 +50,21 @@ function Chart({
   );
 }
 
-/** How many students gave each mark. */
+/** The percentage of students who gave each mark. */
 function Rating() {
-  const { counts, ...text } = SURVEY.rating;
+  const { shares, ...text } = SURVEY.rating;
   const base = 142;
   const tallest = 112;
-  const pitch = W / counts.length;
+  const pitch = W / shares.length;
   const width = 44;
-  const max = Math.max(...counts);
+  const max = Math.max(...shares);
   return (
     <Chart
       {...text}
       height={186}
-      label={`Bar chart of the marks given by 84 students, from 1 to 5. ${counts.map((c, i) => `Mark ${i + 1}: ${c}`).join(". ")}.`}
+      label={`Bar chart of the marks students gave, from 1 to 5. ${shares.map((c, i) => `Mark ${i + 1}: ${c}%`).join(". ")}.`}
     >
-      {counts.map((c, i) => {
+      {shares.map((c, i) => {
         const x = i * pitch + (pitch - width) / 2;
         const bar = (c / max) * tallest;
         return (
@@ -77,7 +77,7 @@ function Rating() {
               />
             )}
             <text className={h.tickStrong} x={x + width / 2} y={base - bar - 8}>
-              {c}
+              {c}%
             </text>
             <text className={h.tick} x={x + width / 2} y={base + 20}>
               {i + 1}
@@ -87,7 +87,7 @@ function Rating() {
       })}
       <path className={h.axis} d={`M0 ${base}H${W}`} />
       <text className={h.tick} x={W / 2} y={base + 41}>
-        Students who gave each mark, 1 to 5
+        Share of students giving each mark, 1 to 5
       </text>
     </Chart>
   );
@@ -103,7 +103,7 @@ function Recommend() {
     <Chart
       {...text}
       height={132}
-      label={`Scale from 0 to 10. The average is ${value}. The answers of the 84 students fall between ${lowest} and 10.`}
+      label={`Scale from 0 to 10. The average is ${value}. All student answers fall between ${lowest} and 10.`}
     >
       <rect className={h.inkMint} x={x(lowest)} y={y - 12} width={x(10) - x(lowest)} height={24} rx={4} />
       <path className={h.axis} d={`M${x(0)} ${y}H${x(10)}`} />
@@ -162,32 +162,34 @@ function Usefulness() {
   );
 }
 
-/** One dot for every teacher, in the wells of the plate above. */
+/** The teachers' answers as shares of one bar. */
 function Repeat() {
   const { yes, maybe, no, ...text } = SURVEY.repeat;
-  const pitch = W / 7;
   const keys = [
-    { name: "Yes", n: yes, tone: h.dotYes },
-    { name: "Maybe", n: maybe, tone: h.dotMaybe },
-    { name: "No", n: no, tone: h.dotNo },
+    { name: "Yes", share: yes, start: 0, tone: h.dotYes },
+    { name: "Maybe", share: maybe, start: yes, tone: h.dotMaybe },
+    { name: "No", share: no, start: yes + maybe, tone: h.dotNo },
   ];
   return (
-    <Chart {...text} height={146} label={`Fourteen dots, one for each teacher. Yes: ${yes}. Maybe: ${maybe}. No: ${no}.`}>
-      {Array.from({ length: yes + maybe }, (_, i) => (
-        <circle
-          key={i}
-          className={`${i < yes ? h.dotYes : h.dotMaybe} ${h.dot}`}
-          style={delay(i * 45)}
-          cx={(i % 7) * pitch + pitch / 2}
-          cy={Math.floor(i / 7) * pitch + pitch / 2}
-          r={17}
-        />
-      ))}
+    <Chart {...text} height={146} label={`Bar of the teachers' answers. Yes: ${yes}%. Maybe: ${maybe}%. No: ${no}%.`}>
+      {keys.map((k, i) =>
+        k.share > 0 ? (
+          <rect
+            key={k.name}
+            className={`${k.tone} ${h.span}`}
+            style={delay(i * 200)}
+            x={(k.start / 100) * W}
+            y={40}
+            width={(k.share / 100) * W}
+            height={44}
+          />
+        ) : null,
+      )}
       {keys.map((k, i) => (
         <g key={k.name}>
-          <circle className={k.tone} cx={12 + i * 96} cy={125} r={6} />
-          <text className={`${h.tick} ${h.tickStart}`} x={25 + i * 96} y={130}>
-            {k.name} {k.n}
+          <circle className={k.tone} cx={12 + i * 112} cy={125} r={6} />
+          <text className={`${h.tick} ${h.tickStart}`} x={25 + i * 112} y={130}>
+            {k.name} {k.share}%
           </text>
         </g>
       ))}
