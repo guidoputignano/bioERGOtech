@@ -47,6 +47,14 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === " " || e.key === "Enter") {
+      const focusedRegion = (e.target as SVGPathElement).dataset.region;
+      if (focusedRegion) {
+        e.preventDefault();
+        choose(focusedRegion);
+      }
+      return;
+    }
     const i = ITALIAN_REGIONS.findIndex((r) => r.name === chosen);
     const n = ITALIAN_REGIONS.length;
     const next = {
@@ -131,6 +139,7 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
                 paths.current[r.name] = el;
               }}
               d={r.d}
+              data-region={r.name}
               role="radio"
               aria-checked={r.name === chosen}
               aria-label={`${r.name}, ${r.macro}`}

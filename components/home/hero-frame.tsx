@@ -17,12 +17,13 @@ const EVERY = 4500;
  */
 export function HeroFrame({ photos, focus }: { photos: Photo[]; /** object-position of each photograph */ focus: string[] }) {
   const [index, setIndex] = useState(0);
-  const [held, setHeld] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   // Only the first photograph is in the page the server sends: the others are
   // fetched once it is on screen.
   const [ready, setReady] = useState(false);
   const still = useStill();
-  const running = !still && !held;
+  const running = !still && !hovered && !focused;
 
   useEffect(() => setReady(true), []);
 
@@ -33,7 +34,15 @@ export function HeroFrame({ photos, focus }: { photos: Photo[]; /** object-posit
   }, [running, index, photos.length]);
 
   return (
-    <div className={h.frame} onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
+    <div
+      className={h.frame}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
+    >
       {photos.map((p, i) => {
         if (i > 0 && !ready) return null;
         const on = i === index;
