@@ -15,12 +15,6 @@ export const MACRO_REGIONS: MacroRegion[] = ["North-West", "North-East", "Centre
 
 export const ITALY_VIEWBOX = "0 0 558 656";
 
-/** Two places in the Foundation's story, in map coordinates. */
-export const ITALY_PLACES = [
-  { name: "Rome", x: 274.8, y: 338.9 },
-  { name: "Taranto", x: 494.1, y: 426.4 },
-] as const;
-
 export const ITALIAN_REGIONS: ItalianRegion[] = [
   { name: "Aosta Valley", macro: "North-West", d: "M25.8,111.6L28.4,108.7L32.1,110.4L40.1,107.8L43.7,104.5L47.5,103.5L53.3,105.2L56.9,105.2L62.9,102.6L64.4,100.4L64.5,93.6L62.9,92.5L61.5,80.3L61.5,80.3L60.6,82L54.3,81L52,78.5L47.3,77.3L45.5,79.2L39,82.4L35.5,82L30.8,84.2L25.4,83.6L23.4,81.2L20.9,84.9L13.1,87.8L12.3,89.9L12.9,95L15.1,97.3L20.6,100.1L20.2,103.7L21.5,108.6Z" },
   { name: "Liguria", macro: "North-West", d: "M161.8,203.5L163.2,200.8L163.2,200.6L163,200.2L159.6,196.8L156,193.8L153.8,190.4L153.1,189.8L149.1,187L146.3,183.7L144.5,180.5L142.1,179.2L134.6,179.7L137.2,173.8L137.1,170.9L133.6,168.4L130.7,169.1L128.4,167.6L123.8,167.1L121.3,169.2L119.1,167.1L112.6,162.7L111.9,162.5L110.7,162.8L108.8,165.4L108.7,165.8L110.2,170L107.3,170.5L106.4,170.7L103.7,172.6L101.8,169.4L101.2,169.1L97.5,168.7L96.6,168.8L96.3,169.1L94.4,173.4L90.3,173.3L87.5,173.4L87,173.5L86.3,174L85,175.7L79.9,172.2L79.3,172.4L78.6,173.3L77.5,175.7L77.3,176.5L77.9,179.5L76.2,180.7L71.6,186.9L71.6,192.2L72,194.7L68.4,196.2L67.8,196.9L67.6,197.2L67.5,197.6L67.8,199.4L58,197.5L57.2,197.4L56.9,197.6L54,200.9L54.1,202.3L51.4,207.1L48,210.2L44.3,215.2L45.4,220L54.4,220L58.5,218.1L66.5,216.1L71.5,213.3L76.1,209.5L75.5,207.7L78.4,203.8L79.2,200L82.8,196.4L86.6,195L89.9,187.2L101.8,179.4L106.5,179.2L120.5,183.3L124.2,187.1L125.1,184L131.4,187.8L134.6,191.3L136.8,191.1L143.1,197.2L145.4,197.7L152.2,202.6L153.4,199.7L158.8,203.8L160,202.9Z" },
@@ -45,3 +39,60 @@ export const ITALIAN_REGIONS: ItalianRegion[] = [
 ];
 
 export const regionsOf = (macro: MacroRegion) => ITALIAN_REGIONS.filter((r) => r.macro === macro);
+
+export const regionByName = (name: string) => ITALIAN_REGIONS.find((r) => r.name === name);
+
+/** The centre of each region's mainland, in map coordinates: the nodes of the network. */
+export const REGION_CENTRES: Record<string, readonly [number, number]> = {
+  "Aosta Valley": [39.5, 94.1],
+  "Liguria": [99.7, 189.4],
+  "Lombardy": [150.2, 101.1],
+  "Piedmont": [64.4, 137.5],
+  "Emilia-Romagna": [208.0, 172.6],
+  "Friuli-Venezia Giulia": [301.0, 65.8],
+  "Trentino-Alto Adige": [219.7, 46.9],
+  "Veneto": [246.0, 98.4],
+  "Lazio": [287.3, 333.3],
+  "Marche": [304.8, 247.8],
+  "Tuscany": [212.8, 240.7],
+  "Umbria": [275.2, 272.3],
+  "Abruzzo": [337.6, 318.3],
+  "Apulia": [464.9, 394.6],
+  "Basilicata": [440.4, 424.6],
+  "Calabria": [453.1, 509.8],
+  "Campania": [383.2, 402.2],
+  "Molise": [372.2, 352.1],
+  "Sardinia": [116.0, 448.8],
+  "Sicily": [351.9, 597.1],
+};
+
+/** Lines between neighbouring regions, drawn over the map. A drawing of the network, not a road map. */
+export const REGION_LINKS: readonly (readonly [string, string])[] = [
+  ["Aosta Valley", "Piedmont"],
+  ["Piedmont", "Lombardy"],
+  ["Piedmont", "Liguria"],
+  ["Lombardy", "Trentino-Alto Adige"],
+  ["Lombardy", "Veneto"],
+  ["Lombardy", "Emilia-Romagna"],
+  ["Trentino-Alto Adige", "Veneto"],
+  ["Veneto", "Friuli-Venezia Giulia"],
+  ["Veneto", "Emilia-Romagna"],
+  ["Liguria", "Tuscany"],
+  ["Emilia-Romagna", "Tuscany"],
+  ["Emilia-Romagna", "Marche"],
+  ["Tuscany", "Umbria"],
+  ["Umbria", "Marche"],
+  ["Umbria", "Lazio"],
+  ["Marche", "Abruzzo"],
+  ["Lazio", "Abruzzo"],
+  ["Lazio", "Sardinia"],
+  ["Lazio", "Campania"],
+  ["Abruzzo", "Molise"],
+  ["Molise", "Campania"],
+  ["Molise", "Apulia"],
+  ["Campania", "Basilicata"],
+  ["Apulia", "Basilicata"],
+  ["Basilicata", "Calabria"],
+  ["Calabria", "Sicily"],
+  ["Sardinia", "Sicily"],
+];

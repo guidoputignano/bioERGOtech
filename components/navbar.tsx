@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Arrow } from "@/components/site/arrow";
 import c from "@/components/site/chrome.module.css";
 
 // The menu follows the Foundation's positioning: the mission first, then what
@@ -99,7 +100,7 @@ export function Navbar() {
     <header className={c.header}>
       <nav className={c.bar} aria-label="Main">
         <Link href="/" className={c.logo}>
-          <Image src="/assets/images/Logo/full_bioergotech.webp" alt="bioERGOtech, home" width={155} height={38} priority />
+          <Image src="/assets/images/Logo/full_bioergotech_nobg.webp" alt="bioERGOtech, home" width={155} height={38} priority />
         </Link>
 
         <div className={c.desktop}>
@@ -113,6 +114,7 @@ export function Navbar() {
           </Link>
           <Link href={azione.href} className={c.cta}>
             {azione.label}
+            <Arrow />
           </Link>
         </div>
 
@@ -152,6 +154,7 @@ export function Navbar() {
             </Link>
             <Link href={azione.href} className={c.cta}>
               {azione.label}
+              <Arrow />
             </Link>
           </div>
         )}

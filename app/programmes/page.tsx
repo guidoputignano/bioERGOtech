@@ -1,7 +1,6 @@
-import { Navbar } from "@/components/navbar";
-import { SiteFooter } from "@/components/site-footer";
-import { Reveal } from "@/components/home/reveal";
-import { Figure, PageHero, PHOTOS } from "@/components/site/parts";
+import { EditorialPage } from "@/components/site/editorial-page";
+import { Display } from "@/components/site/display";
+import { Arrow, Figure, PageHero, PHOTOS, SectionHead } from "@/components/site/parts";
 import s from "@/components/site/editorial.module.css";
 import { PROGRAMMES, STAGE_STYLE } from "@/lib/programmes";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
@@ -60,112 +59,108 @@ const STUDENT_PROGRAMMES = [
 
 export default function ProgrammesPage() {
   return (
-    <div className={s.page}>
+    <EditorialPage>
       <JsonLd data={breadcrumbs([{ name: "Programmes", path: "/programmes" }])} />
-      <Navbar />
-      <main>
-        <PageHero
-          eyebrow="Programmes"
-          title="Learn the life sciences by working in them"
-          lead="Students work in teams on real projects, alongside researchers and companies. Every programme for students is free."
-          photo={PHOTOS.keynote}
-        >
-          <a href="#students" className={s.btn}>
-            Programmes for students
-          </a>
-          <a href="#research" className={s.btnLine}>
-            Research programmes
-          </a>
-        </PageHero>
+      <PageHero
+        eyebrow="Programmes"
+        title="Learn the life sciences by *working in them*."
+        lead="Students work in teams on real projects, alongside researchers and companies. Every programme for students is free."
+        photo={PHOTOS.keynote}
+      >
+        <a href="#students" className={s.btn}>
+          Programmes for students
+          <Arrow />
+        </a>
+        <a href="#research" className={s.btnLine}>
+          Research programmes
+        </a>
+      </PageHero>
 
-        <section className={s.band} id="students">
-          <div className={s.wrap}>
-            <div className={s.split}>
-              <h2 className={s.h2}>For students, always free</h2>
-              <p className={s.lead}>
-                Each programme can be followed on its own. The pages for schools, students and families are in Italian.
-              </p>
-            </div>
-            <ul className={s.rows}>
-              {STUDENT_PROGRAMMES.map((p) => (
-                <li key={p.href}>
-                  <Link href={p.href} className={s.row}>
+      <section className={s.band} id="students">
+        <div className={s.wrap}>
+          <SectionHead n="01" label="For students" title="For students, *always free*.">
+            <p className={s.lead}>
+              Each programme can be followed on its own. The pages for schools, students and families are in Italian.
+            </p>
+          </SectionHead>
+          <ul className={s.rows}>
+            {STUDENT_PROGRAMMES.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href} className={s.row}>
+                  <div>
+                    <h3>{p.title}</h3>
+                    <p className={s.small}>{p.who}</p>
+                  </div>
+                  <p>{p.text}</p>
+                  <span className={s.rowGo}>
+                    <Arrow />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className={s.photoRow}>
+            <Figure photo={PHOTOS.spotlight} sizes="(max-width: 860px) 100vw, 530px" />
+            <Figure photo={PHOTOS.bigScreen} sizes="(max-width: 860px) 100vw, 420px" />
+            <Figure photo={PHOTOS.fireside} sizes="(max-width: 860px) 100vw, 320px" />
+          </div>
+        </div>
+      </section>
+
+      <section className={s.bandSoft} id="research">
+        <div className={s.wrap}>
+          <SectionHead n="02" label="Research" title="Research, with its *real stage*.">
+            <p className={s.lead}>
+              Each one starts from a problem somebody already had. Each page says what exists, what it does not do, and
+              what has not been established, because a reader cannot tell those apart from the outside.
+            </p>
+            <p className={s.text}>
+              The stage label is the real one. One programme is published, one is waiting on a regional approval and is
+              not in use in care, and one has nothing built yet.
+            </p>
+          </SectionHead>
+          <ul className={s.rows}>
+            {PROGRAMMES.map((p) => {
+              const badge = STAGE_STYLE[p.stage];
+              return (
+                <li key={p.slug}>
+                  <Link href={`/programmes/${p.slug}`} className={s.row}>
                     <div>
                       <h3>{p.title}</h3>
-                      <p className={s.small}>{p.who}</p>
+                      <p className={s.small}>{p.field}</p>
                     </div>
-                    <p>{p.text}</p>
-                    <span className={s.link}>Learn more</span>
+                    <p>{p.summary}</p>
+                    <span className={s.stage} style={{ background: badge.bg, color: badge.color }}>
+                      {p.stage}
+                    </span>
                   </Link>
                 </li>
-              ))}
-            </ul>
-            <div className={s.gallery}>
-              <Figure photo={PHOTOS.spotlight} sizes="(max-width: 860px) 100vw, 400px" className={s.galleryThird} />
-              <Figure photo={PHOTOS.bigScreen} sizes="(max-width: 860px) 100vw, 400px" className={s.galleryThird} />
-              <Figure photo={PHOTOS.fireside} sizes="(max-width: 860px) 100vw, 400px" className={s.galleryThird} />
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <section className={s.bandDark} id="contact">
+        <div className={`${s.wrap} ${s.head}`}>
+          <Display text="Bring us *a problem*." />
+          <div>
+            <p className={s.lead}>
+              Every research programme began with somebody who owned the problem and could not solve it. If that is
+              you, the useful first message is the question itself rather than a proposal.
+            </p>
+            <div className={s.actions}>
+              <Link href="/contact" className={s.btn}>
+                Start a conversation
+                <Arrow />
+              </Link>
+              <Link href="/agents" className={s.btnLine}>
+                See the software we have built
+              </Link>
             </div>
           </div>
-        </section>
-
-        <section className={s.bandSoft} id="research">
-          <div className={s.wrap}>
-            <Reveal className={s.split}>
-              <h2 className={s.h2}>Research programmes</h2>
-              <div>
-                <p className={s.lead}>
-                  Each one starts from a problem somebody already had. Each page says what exists, what it does not do,
-                  and what has not been established, because a reader cannot tell those apart from the outside.
-                </p>
-                <p className={s.text}>
-                  The stage label is the real one. One programme is published, one is waiting on a regional approval and
-                  is not in use in care, and one has nothing built yet.
-                </p>
-              </div>
-            </Reveal>
-            <ul className={s.rows}>
-              {PROGRAMMES.map((p) => {
-                const badge = STAGE_STYLE[p.stage];
-                return (
-                  <li key={p.slug}>
-                    <Link href={`/programmes/${p.slug}`} className={s.row}>
-                      <div>
-                        <h3>{p.title}</h3>
-                        <p className={s.small}>{p.field}</p>
-                      </div>
-                      <p>{p.summary}</p>
-                      <span className={s.stage} style={{ background: badge.bg, color: badge.color }}>
-                        {p.stage}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-
-        <section className={s.bandSlate} id="contact">
-          <div className={`${s.wrap} ${s.split}`}>
-            <h2 className={s.h2}>Bringing us a problem</h2>
-            <div>
-              <p className={s.lead}>
-                Every research programme began with somebody who owned the problem and could not solve it. If that is
-                you, the useful first message is the question itself rather than a proposal.
-              </p>
-              <div className={s.actions}>
-                <Link href="/contact" className={s.btn}>
-                  Start a conversation
-                </Link>
-                <Link href="/agents" className={s.btnLine}>
-                  See the software we have built
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
+        </div>
+      </section>
+    </EditorialPage>
   );
 }

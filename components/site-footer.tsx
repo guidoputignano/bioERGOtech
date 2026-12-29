@@ -47,6 +47,13 @@ export function SiteFooter() {
   return (
     <footer className={c.footer}>
       <div className={c.footerWrap}>
+        {/* The name, read as the sentence it hides. */}
+        <div className={c.signature}>
+          <p className={c.signatureName}>
+            bio, <em lang="la">ergo</em>, tech.
+          </p>
+          <p className={c.signatureText}>Biology, therefore technology.</p>
+        </div>
         <div className={c.footerTop}>
           <div className={c.footerBrand}>
             <Link href="/" className={c.brand}>

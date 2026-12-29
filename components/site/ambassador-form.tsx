@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { MACRO_REGIONS, regionsOf } from "@/lib/italy-regions";
-import { REGION_EVENT } from "./regional-network";
+import { MACRO_REGIONS, regionByName, regionsOf } from "@/lib/italy-regions";
+import { REGION_EVENT } from "./network-map";
+import { Arrow } from "./arrow";
 import s from "./editorial.module.css";
 
 const ABROAD = "Another European country";
@@ -44,8 +45,11 @@ export function AmbassadorForm() {
   const form = useRef<HTMLFormElement | null>(null);
   const done = useRef<HTMLDivElement | null>(null);
 
-  // A region chosen in the list above arrives here already selected.
+  // A region chosen on the map arrives here already selected: in the address
+  // when the visitor comes from the homepage, as an event on this page.
   useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("region") ?? "";
+    if (regionByName(asked)) setFields((f) => ({ ...f, region: f.region || asked }));
     const choose = (e: Event) => {
       setFields((f) => ({ ...f, region: String((e as CustomEvent).detail) }));
       setErrors((x) => ({ ...x, region: undefined }));
@@ -181,7 +185,8 @@ export function AmbassadorForm() {
       )}
       <div className={s.fieldWide}>
         <button type="submit" className={s.btn} disabled={state === "sending"}>
-          {state === "sending" ? "Sending your application" : "Send your application"}
+          {state === "sending" ? "Sending your application…" : "Send your application"}
+          <Arrow />
         </button>
         <p className={s.small} style={{ marginTop: 16 }}>
           We use these details only to handle your application. Read the{" "}

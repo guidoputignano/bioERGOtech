@@ -13,6 +13,9 @@
  * (app/articles/newsletter-june-2026), the launch in Rome
  * (app/articles/[slug], launch-event), the first members (app/articles).
  *
+ * Words between *asterisks* in a headline are set in emerald italic by
+ * components/site/display.tsx.
+ *
  * The survey answers were in Italian: the quotes are translations and say so.
  * They stay anonymous, as promised to whoever answered.
  */
@@ -21,15 +24,47 @@
 export const MISSION =
   "The bioERGOtech Foundation brings young people closer to biotechnology and the life sciences, through hands-on projects alongside researchers and companies. For students, it is always free.";
 
-export const IMPACT = [
-  { number: "2,800+", label: "Students reached to date", detail: "Target: 20,000 in 2027" },
-  { number: "82", label: "Student projects delivered in 2026", detail: "From 86 teams across the first school edition" },
-  { number: "4.2 / 5", label: "Student rating", detail: "8.4/10 recommendation, 4.6/5 teacher usefulness" },
-  { number: "100%", label: "Free for students and schools", detail: "Courses, mentorship, talks and events" },
+/** The line under the hero. */
+export const PROOF = [
+  { number: "2,800+", label: "Students reached" },
+  { number: "20,000", label: "2027 target" },
+  { number: "100%", label: "Always free" },
 ] as const;
 
-export const IMPACT_NOTE =
-  "Ratings from the anonymous end-of-programme survey of the 2026 school programme, answered by 84 students and 14 teachers.";
+/** The band that runs below the hero: verified results only. */
+export const TICKER = [
+  { figure: "82", text: "student projects delivered in 2026" },
+  { figure: "4.2/5", text: "student rating" },
+  { figure: "8.4/10", text: "student recommendation" },
+  { figure: "4.6/5", text: "teacher usefulness" },
+  { text: "Launched at Palazzo Montecitorio" },
+  { figure: "100%", text: "free for students" },
+  { figure: "20", text: "Italian regions opening for 2027" },
+] as const;
+
+/**
+ * Places and organisations in the Foundation's story, each with what it is.
+ * Priver and Predict Healthcare are member companies. SafesPro is the body
+ * that organises the December event with the Foundation, not a member.
+ */
+export const LANDMARKS = [
+  { name: "Palazzo Montecitorio", role: "Launch in Rome, 2025" },
+  { name: "Priver", role: "Member company" },
+  { name: "Predict Healthcare", role: "Member company" },
+  { name: "SafesPro", role: "Event organiser" },
+  { name: "PalaMazzola", role: "School finals, 2026" },
+  { name: "Teatro Fusco", role: "Innovation Showcase, 2026" },
+] as const;
+
+/** Three points of growth. `reached` is how many of `count` have been reached so far. */
+export const GROWTH = [
+  { year: "2024", count: 1200, reached: 1200, suffix: "+", text: "participants at the first Biotech Days" },
+  { year: "2026", count: 2800, reached: 2800, suffix: "+", text: "students reached to date, with 82 projects delivered" },
+  { year: "2027", count: 20000, reached: 2800, suffix: "", text: "students, our target across Italy" },
+] as const;
+
+export const SURVEY_NOTE =
+  "The same survey, answered by 84 students and 14 teachers, is the source of the ratings on this page.";
 
 export const PILLARS = [
   {
@@ -94,7 +129,17 @@ export const QUOTES = [
   "Discovering the ethical questions around the use of AI.",
 ] as const;
 
-export const QUOTE_SOURCE = "Anonymous student, December 2026 end-of-programme survey. Translated from Italian.";
+export const QUOTE_SOURCE = "Anonymous students, December 2026 end-of-programme survey. Translated from Italian.";
+
+/** The same journey in six short stops, for the homepage. */
+export const MILESTONES = [
+  { when: "Oct 2024", title: "Biotech Days", text: "Over 1,200 participants meet researchers and innovators." },
+  { when: "Apr 2025", title: "ETS founded", text: "The Foundation is formally established." },
+  { when: "Oct 2025", title: "Palazzo Montecitorio", text: "The official launch, in Rome." },
+  { when: "May 2026", title: "First members", text: "Priver and Predict Healthcare join." },
+  { when: "Dec 2026", title: "Finals & Showcase", text: "Ten school teams and two days on stage." },
+  { when: "2027", title: "A national network", text: "Ambassadors across Italy, and a target of 20,000 students." },
+] as const;
 
 /** The four guarantees of the strategy: what makes the model credible for schools and families. */
 export const GUARANTEES = [
@@ -121,10 +166,10 @@ export const COPIA_ABOUT = {
   metaTitle: "About us | bioERGOtech Foundation",
   metaDescription:
     "Fondazione bioERGOtech ETS is a non-profit life science foundation. It connects students, schools, universities, researchers and member companies across Italy, with European expansion ahead.",
-  heroTitle: "A foundation for the life sciences, starting with students",
+  heroTitle: "A foundation for the *life sciences*, starting with students.",
   heroIntro:
     "Fondazione bioERGOtech ETS is a non-profit foundation. We support the life sciences broadly, and we begin where they begin: with young people who get to work on something real.",
-  statement: "Students are the first step, not the only one.",
+  statement: "Students are the *first step*, not the only one.",
   narrative: [
     "Supporting the life sciences means supporting the people who will carry them forward. We bring young people closer to biotechnology through hands-on projects, alongside researchers and companies. For students, it is always free.",
     "Around them, the Foundation connects schools, universities, research centres, member companies and institutions. Each brings something the others need: time and ideas, method and expertise, real questions from the field.",

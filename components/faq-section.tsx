@@ -6,6 +6,7 @@
  * requirement for FAQ rich results). Answers target what a student, a parent,
  * a school, a researcher or a company asks first.
  */
+import { Display } from "@/components/site/display";
 import s from "@/components/site/editorial.module.css";
 
 const EVENTO = "/eventi/vivere-piu-a-lungo";
@@ -59,7 +60,9 @@ export function FaqSection() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className={`${s.wrap} ${s.split}`}>
-        <h2 className={s.h2}>Questions we are often asked</h2>
+        <div className={s.sticky}>
+          <Display text="Questions we are *often asked*." className={s.h2Small} />
+        </div>
         <div className={s.faq}>
           {FAQS.map((f) => (
             <details key={f.q}>

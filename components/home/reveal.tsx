@@ -1,81 +1,70 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { motion, useInView } from "framer-motion";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+
+export const EASE = [0.2, 0.7, 0.2, 1] as const;
 
 /**
- * Fades its content in when it scrolls into view. The server renders it
- * visible: without JavaScript, for search engines and for screenshots,
- * nothing is hidden. Only content that is still below the fold when the
- * page loads gets hidden and then revealed, so nothing on screen flickers.
- * With "reduce motion" on, nothing moves.
+ * True while an element is waiting below the fold. The server renders every
+ * element visible: without JavaScript, for search engines and in print,
+ * nothing is hidden. Only what is still below the fold when the page loads
+ * gets hidden and then revealed. With "reduce motion" on, nothing is hidden.
  */
-export function Reveal({
-  children,
-  ritardo = 0,
-  className,
-  style,
-  as: Tag = "div",
-}: {
-  children: ReactNode;
-  /** Delay in ms, to stagger cards in a row. */
-  ritardo?: number;
-  className?: string;
-  style?: CSSProperties;
-  as?: "div" | "section" | "li" | "article";
-}) {
-  const ref = useRef<HTMLElement | null>(null);
-  const [stato, setStato] = useState<"fermo" | "nascosto" | "visibile">("fermo");
+export function useHidden(ref: RefObject<HTMLElement | SVGElement | null>) {
+  const [armed, setArmed] = useState(false);
+  const seen = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    // Printing shows everything, even what has not scrolled into view yet.
-    const stampa = () => setStato("fermo");
-    window.addEventListener("beforeprint", stampa);
-    const fine = () => window.removeEventListener("beforeprint", stampa);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return fine;
-    if (!("IntersectionObserver" in window)) return fine;
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight * 0.92) return fine; // already on screen: leave it alone
-    setStato("nascosto");
-    const io = new IntersectionObserver(
-      (voci) => {
-        if (voci.some((v) => v.isIntersecting)) {
-          setStato("visibile");
-          io.disconnect();
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      fine();
-    };
-  }, []);
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+    setArmed(true);
+    const print = () => setArmed(false);
+    window.addEventListener("beforeprint", print);
+    return () => window.removeEventListener("beforeprint", print);
+  }, [ref]);
 
-  const stile: CSSProperties =
-    stato === "fermo"
-      ? {}
-      : {
-          opacity: stato === "visibile" ? 1 : 0,
-          transform: stato === "visibile" ? "none" : "translateY(28px)",
-          transition: `opacity 0.8s cubic-bezier(.2,.7,.2,1) ${ritardo}ms, transform 0.8s cubic-bezier(.2,.7,.2,1) ${ritardo}ms`,
-          willChange: "opacity, transform",
-        };
+  return armed && !seen;
+}
+
+const TAGS = { div: motion.div, li: motion.li, figure: motion.figure };
+
+/**
+ * Brings its content in when it scrolls into view.
+ *   rise  text and rows: a short rise and a fade
+ *   wipe  photographs: uncovered from the bottom edge, like a print
+ */
+export function Reveal({
+  children,
+  delay = 0,
+  kind = "rise",
+  className,
+  style,
+  as = "div",
+}: {
+  children: ReactNode;
+  /** Delay in seconds, to stagger a group. */
+  delay?: number;
+  kind?: "rise" | "wipe";
+  className?: string;
+  style?: CSSProperties;
+  as?: keyof typeof TAGS;
+}) {
+  const ref = useRef<HTMLDivElement & HTMLLIElement>(null);
+  const hidden = useHidden(ref);
+  const Tag = TAGS[as] as typeof motion.div;
+  const off = kind === "rise" ? { opacity: 0, y: 22 } : { opacity: 1, clipPath: "inset(100% 0% 0% 0% round 24px)" };
+  const on = kind === "rise" ? { opacity: 1, y: 0 } : { opacity: 1, clipPath: "inset(0% 0% 0% 0% round 0px)" };
 
   return (
     <Tag
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ref={ref as any}
-      data-reveal=""
+      ref={ref}
       className={className}
-      style={{ ...style, ...stile }}
-      // Once in place, the inline transform and transition go away, so the
-      // card's own hover effects (lift, shadow) work again.
-      onTransitionEnd={(e: React.TransitionEvent) => {
-        if (e.target === e.currentTarget && stato === "visibile") setStato("fermo");
-      }}
+      style={style}
+      initial={false}
+      animate={hidden ? off : on}
+      transition={hidden ? { duration: 0 } : { duration: kind === "rise" ? 0.7 : 1, delay, ease: EASE }}
     >
       {children}
     </Tag>

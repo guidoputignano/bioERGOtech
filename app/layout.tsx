@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Newsreader, Plus_Jakarta_Sans, Poppins } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans, Poppins } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import CookieBanner from "@/components/cookie-banner";
 import NewsletterPopup from "@/components/newsletter-popup";
@@ -11,6 +11,7 @@ import "./globals.css";
 // layout shift. Each one is a CSS variable, so every stylesheet can use it.
 //   --font-sans     Plus Jakarta Sans, the text font of the whole site
 //   --font-display  Newsreader, headlines and quotes of the editorial pages
+//   --font-mono     JetBrains Mono, section indices, photo tags and the ticker
 //   --font-poppins  the previous font, still named by the portal stylesheet
 //                   and a few older components. Not preloaded: the browser
 //                   fetches it only on the pages that use it.
@@ -24,6 +25,11 @@ const newsreader = Newsreader({
   style: ["normal", "italic"],
   axes: ["opsz"],
   variable: "--font-display",
+  display: "swap",
+});
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
   display: "swap",
 });
 const poppins = Poppins({
@@ -74,6 +80,9 @@ export const metadata: Metadata = {
   },
 };
 
+// The browser chrome takes the warm paper of the header.
+export const viewport: Viewport = { themeColor: "#F8F5EE" };
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -106,7 +115,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="/assets/css/main.css" />
         <link rel="stylesheet" href="/assets/css/article.css" />
       </head>
-      <body className={`antialiased ${jakarta.variable} ${newsreader.variable} ${poppins.variable}`}>
+      <body className={`antialiased ${jakarta.variable} ${newsreader.variable} ${jetbrains.variable} ${poppins.variable}`}>
         <StructuredData />
         <ThemeProvider
           attribute="class"

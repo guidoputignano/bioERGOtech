@@ -4,7 +4,9 @@ import { cloneElement, isValidElement, useId, useState, useEffect, useRef } from
 import Link from "next/link";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
-import { PageHero } from "@/components/site/parts";
+import { Display } from "@/components/site/display";
+import { EditorialPage } from "@/components/site/editorial-page";
+import { Arrow, Index, PageHero } from "@/components/site/parts";
 import s from "@/components/site/editorial.module.css";
 
 type Step = 0 | 1 | 2 | 3 | 4;
@@ -118,10 +120,10 @@ function StepIndicator({ current }: { current: Step }) {
         return (
           <div key={s.num} className="flex items-center">
             <div className="flex flex-col items-center gap-1.5">
-              <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300" style={{ background: done || active ? "#0F7A70" : "#E8EDF3", color: done || active ? "#fff" : "#56657A", boxShadow: active ? "none" : "none" }}>
+              <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300" style={{ background: done || active ? "#0A675E" : "#E8EDF3", color: done || active ? "#fff" : "#4B5B59", boxShadow: active ? "none" : "none" }}>
                 {done ? (<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>) : (s.num + 1)}
               </div>
-              <span className="text-xs font-semibold hidden sm:block" style={{ color: active ? "#0F7A70" : "#56657A" }}>{s.label}</span>
+              <span className="text-xs font-semibold hidden sm:block" style={{ color: active ? "#0A675E" : "#4B5B59" }}>{s.label}</span>
             </div>
             {i < STEPS.length - 1 && (<div className="w-16 h-0.5 mx-1 mb-5 transition-all duration-300" style={{ background: done ? "var(--primary)" : "#E8EDF3" }} />)}
           </div>
@@ -138,27 +140,27 @@ function Field({ label, required, children, hint }: { label: string; required?: 
   const control = isValidElement<{ id?: string }>(children) && typeof children.type === "string" && ["input", "select", "textarea"].includes(children.type);
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={control ? id : undefined} className="text-sm font-semibold text-gray-700">{label}{required && <span style={{ color: "#0F7A70" }}> *</span>}</label>
+      <label htmlFor={control ? id : undefined} className="text-sm font-semibold text-gray-700">{label}{required && <span style={{ color: "#0A675E" }}> *</span>}</label>
       {control ? cloneElement(children, { id }) : children}
       {hint && <p className="text-xs text-gray-500">{hint}</p>}
     </div>
   );
 }
 
-const inputClass = "w-full px-4 py-2.5 rounded border border-gray-200 text-sm text-gray-800 bg-white outline-none transition-all duration-200 focus:border-teal-400 focus:ring-2 focus:ring-teal-100 placeholder:text-gray-500";
+const inputClass = "w-full px-4 py-3 rounded-xl border border-gray-400 text-sm text-gray-800 bg-white outline-none transition-all duration-200 focus:border-teal-400 focus:ring-2 focus:ring-teal-100 placeholder:text-gray-500";
 
 function Step0({ data, onChange }: { data: FormData; onChange: (k: keyof FormData, v: string) => void; }) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-1">How would you like to take part?</h2>
+        <h2 className="text-3xl text-gray-800 mb-1">How would you like to take part?</h2>
         <p className="text-sm text-gray-500">Three ways for an organisation to join, and one for individuals.</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {PARTNERSHIP_TYPES.map((type) => {
           const selected = data.partnership_type === type.value;
           return (
-            <button key={type.value} type="button" aria-pressed={selected} onClick={() => onChange("partnership_type", type.value)} className="text-left rounded-md border p-5 transition-all duration-200" style={{ borderColor: selected ? "var(--primary)" : "#E8EDF3", background: selected ? "#E8F8F6" : "#fff", boxShadow: selected ? "none" : "none" }}>
+            <button key={type.value} type="button" aria-pressed={selected} onClick={() => onChange("partnership_type", type.value)} className="flex flex-col text-left rounded-2xl border p-5 transition-all duration-200" style={{ borderColor: selected ? "var(--primary)" : "#E8EDF3", background: selected ? "#E8F8F6" : "#fff" }}>
               <div className="text-lg font-bold text-gray-800 mb-2">{type.label}</div>
               <div className="text-sm text-gray-600 leading-6">{type.desc}</div>
             </button>
@@ -167,7 +169,7 @@ function Step0({ data, onChange }: { data: FormData; onChange: (k: keyof FormDat
       </div>
       {/* Ambassadors are people, not organisations: they have their own form,
           which does not open a membership application. */}
-      <Link href="/ambassadors#apply" className="block rounded-md border p-5" style={{ borderColor: "#C5D0DC", background: "#F6F8F9" }}>
+      <Link href="/ambassadors#apply" className="block rounded-2xl border p-5" style={{ borderColor: "rgba(15, 26, 25, 0.28)", background: "#F8F5EE" }}>
         <span className="block text-lg font-bold text-gray-800 mb-2">Ambassador</span>
         <span className="block text-sm text-gray-600 leading-6">
           Represent the Foundation in your region, as an individual.{" "}
@@ -182,7 +184,7 @@ function Step1({ data, onChange }: { data: FormData; onChange: (k: keyof FormDat
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-1">Tell us about yourself</h2>
+        <h2 className="text-3xl text-gray-800 mb-1">Tell us about yourself</h2>
         <p className="text-sm text-gray-500">Who will be the primary contact for this application?</p>
       </div>
       <Field label="Full Name" required>
@@ -249,7 +251,7 @@ function OrgSearch({ data, onSelectOrg, onChange }: { data: FormData; onSelectOr
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-1">Your Organisation</h2>
+        <h2 className="text-3xl text-gray-800 mb-1">Your Organisation</h2>
         <p className="text-sm text-gray-500">Search for your organisation or add a new one.</p>
       </div>
       <Field label="Organisation Name" required>
@@ -278,7 +280,7 @@ function OrgSearch({ data, onSelectOrg, onChange }: { data: FormData; onSelectOr
         <>
           <Field label="Organisation Type" required>
             <select className={inputClass} value={data.organisation_type} onChange={(e) => onChange("organisation_type", e.target.value)} disabled={!!data.organisation_id}>
-              <option value="">Select a type...</option>
+              <option value="">Select a type…</option>
               {ORG_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </Field>
@@ -299,7 +301,7 @@ function Step3({ data, onTogglePillar, onChange }: { data: FormData; onTogglePil
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-1">Your Interests & Contribution</h2>
+        <h2 className="text-3xl text-gray-800 mb-1">Your Interests & Contribution</h2>
         <p className="text-sm text-gray-500">Help us understand where your work meets ours.</p>
       </div>
       <Field label="Areas of Interest" required hint="Select one or more areas relevant to your interest in the Foundation.">
@@ -307,7 +309,7 @@ function Step3({ data, onTogglePillar, onChange }: { data: FormData; onTogglePil
           {SCIENTIFIC_PILLARS.map((p) => {
             const selected = data.areas_of_interest.includes(p.value);
             return (
-              <button key={p.value} type="button" aria-pressed={selected} onClick={() => onTogglePillar(p.value)} className="flex items-start gap-3 px-4 py-3 rounded border text-left transition-all duration-200" style={{ borderColor: selected ? "var(--primary)" : "#E8EDF3", background: selected ? "#E8F8F6" : "#fff", color: selected ? "#0F7A70" : "#334155" }}>
+              <button key={p.value} type="button" aria-pressed={selected} onClick={() => onTogglePillar(p.value)} className="flex items-start gap-3 px-4 py-3 rounded-xl border text-left transition-all duration-200" style={{ borderColor: selected ? "var(--primary)" : "#E8EDF3", background: selected ? "#E8F8F6" : "#fff", color: selected ? "#0A675E" : "#4B5B59" }}>
                 <div className="w-4 h-4 rounded flex items-center justify-center flex-shrink-0 mt-0.5 transition-all" style={{ background: selected ? "var(--primary)" : "#E8EDF3" }}>
                   {selected && (<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>)}
                 </div>
@@ -350,14 +352,14 @@ function Step4({ data, onToggleNewsletter }: { data: FormData; onToggleNewslette
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-1">Review your application</h2>
+        <h2 className="text-3xl text-gray-800 mb-1">Review your application</h2>
         <p className="text-sm text-gray-500">Please check everything is correct before submitting.</p>
       </div>
-      <div className="rounded-md border border-gray-100 bg-gray-50 px-5 py-2">
+      <div className="rounded-2xl border border-gray-100 bg-gray-50 px-5 py-2">
         <p className="text-xs font-bold text-gray-500 uppercase tracking-wider pt-3 pb-1">Partnership</p>
         <Row label="Type" value={partnershipLabel} />
       </div>
-      <div className="rounded-md border border-gray-100 bg-gray-50 px-5 py-2">
+      <div className="rounded-2xl border border-gray-100 bg-gray-50 px-5 py-2">
         <p className="text-xs font-bold text-gray-500 uppercase tracking-wider pt-3 pb-1">Contact</p>
         <Row label="Name" value={data.full_name} />
         <Row label="Role" value={data.contact_role} />
@@ -365,26 +367,26 @@ function Step4({ data, onToggleNewsletter }: { data: FormData; onToggleNewslette
         {data.referred_by && <Row label="Referral Code" value={data.referred_by} />}
         {data.partnership_type === "strategic_partner" && (<><Row label="Mobile Phone" value={data.mobile_phone} /><Row label="Additional Email" value={data.strategic_email} /><Row label="Codice Fiscale / P.IVA" value={data.tax_id} /></>)}
       </div>
-      <div className="rounded-md border border-gray-100 bg-gray-50 px-5 py-2">
+      <div className="rounded-2xl border border-gray-100 bg-gray-50 px-5 py-2">
         <p className="text-xs font-bold text-gray-500 uppercase tracking-wider pt-3 pb-1">Organisation</p>
         <Row label="Name" value={data.organisation_name} />
         <Row label="Type" value={orgLabel} />
         <Row label="Location" value={[data.city, data.country].filter(Boolean).join(", ")} />
         <Row label="Website" value={data.organisation_website} />
       </div>
-      <div className="rounded-md border border-gray-100 bg-gray-50 px-5 py-2">
+      <div className="rounded-2xl border border-gray-100 bg-gray-50 px-5 py-2">
         <p className="text-xs font-bold text-gray-500 uppercase tracking-wider pt-3 pb-1">Interests & Contribution</p>
         <Row label="Areas of Interest" value={pillars.join(", ") || "Not provided"} />
         <Row label="What you bring" value={data.what_you_bring} />
         <Row label="What you seek" value={data.what_you_seek} />
         {data.partnership_type === "strategic_partner" && (<><Row label="Strategic Contribution" value={data.collaboration_type} /><Row label="Timeline" value={data.expected_timeline} /></>)}
       </div>
-      <button type="button" role="checkbox" aria-checked={data.newsletter_consent} className="flex items-start gap-3 p-4 rounded border cursor-pointer transition-all text-left w-full" style={{ borderColor: data.newsletter_consent ? "#2EC4B6" : "#E8EDF3", background: data.newsletter_consent ? "#E8F8F6" : "#FAFBFC" }} onClick={() => onToggleNewsletter(!data.newsletter_consent)}>
+      <button type="button" role="checkbox" aria-checked={data.newsletter_consent} className="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all text-left w-full" style={{ borderColor: data.newsletter_consent ? "#2EC4B6" : "#E8EDF3", background: data.newsletter_consent ? "#E8F8F6" : "#FAFBFC" }} onClick={() => onToggleNewsletter(!data.newsletter_consent)}>
         <div className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0 mt-0.5 transition-all" style={{ background: data.newsletter_consent ? "var(--primary)" : "#E8EDF3", border: `2px solid ${data.newsletter_consent ? "var(--primary)" : "#D1D5DB"}` }}>
           {data.newsletter_consent && (<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>)}
         </div>
         <div>
-          <p className="text-sm font-semibold" style={{ color: data.newsletter_consent ? "#0F7A70" : "#4A5568" }}>Subscribe to bioERGOtech newsletter</p>
+          <p className="text-sm font-semibold" style={{ color: data.newsletter_consent ? "#0A675E" : "#4B5B59" }}>Subscribe to bioERGOtech newsletter</p>
           <p className="text-xs text-gray-500 mt-0.5">Receive updates, news and insights from the Foundation. You can unsubscribe at any time.</p>
         </div>
       </button>
@@ -457,24 +459,29 @@ export default function JoinUs() {
   }
 
   return (
-    <div className={s.page}>
-      <Navbar />
-      <main>
+    <EditorialPage>
         <PageHero
           eyebrow="Get involved"
-          title="Find your way to take part"
+          title="Find *your way* to take part."
           lead="Students, schools, researchers, companies and institutions each have a place in the Foundation. Choose yours."
         />
-        <section className={s.band} id="ways">
+        <section className={s.band} id="ways" aria-labelledby="ways-title">
           <div className={s.wrap}>
-            <ul className={s.columns} style={{ marginTop: 0 }}>
+            <div style={{ marginBottom: 56 }}>
+              <Index n="01">Where you come in</Index>
+              <h2 id="ways-title" className={s.h2Small}>Four ways in, for <em>people and schools</em>.</h2>
+            </div>
+            <ul className={s.rows} style={{ marginTop: 0 }}>
               {WAYS_IN.map((w) => (
-                <li key={w.title} className={s.column}>
-                  <h2 className={s.h3}>{w.title}</h2>
-                  <p>{w.text}</p>
-                  <div className={s.columnFoot}>
-                    <Link href={w.href} className={s.link}>{w.cta}</Link>
-                  </div>
+                <li key={w.title}>
+                  <Link href={w.href} className={s.row}>
+                    <h3>{w.title}</h3>
+                    <div>
+                      <p>{w.text}</p>
+                      <p style={{ marginTop: 10 }}><span className={s.link}>{w.cta}</span></p>
+                    </div>
+                    <span className={s.rowGo}><Arrow /></span>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -482,9 +489,10 @@ export default function JoinUs() {
         </section>
         <section className={s.bandSoft} id="apply">
           <div className={`${s.wrap} ${s.split}`}>
-            <div>
-              <h2 className={s.h2}>Join as a company or an institution</h2>
-              <p className={s.lead} style={{ marginTop: 24 }}>
+            <div className={s.sticky}>
+              <Index n="02">Membership</Index>
+              <Display text="Join as a company or *an institution*." className={s.h2Small} />
+              <p className={s.lead} style={{ marginTop: 28 }}>
                 Apply for membership of the bioERGOtech Foundation. We review every application personally and aim to respond within 5 business days.
               </p>
               <p className={s.text} style={{ marginTop: 18 }}>
@@ -492,7 +500,7 @@ export default function JoinUs() {
               </p>
             </div>
             <div>
-              <div style={{ background: "#fff", border: "1px solid #E2E8F0", borderRadius: 4, padding: "clamp(20px, 4vw, 40px)" }}>
+              <div className={s.sheet}>
                 <StepIndicator current={step} />
                 <div style={{ minHeight: 340 }}>
                   {step === 0 && <Step0 data={form} onChange={update} />}
@@ -503,12 +511,12 @@ export default function JoinUs() {
                 </div>
                 {error && <div className="mt-4 p-3 rounded bg-red-50 border border-red-100 text-sm text-red-700">{error}</div>}
                 <div className="flex justify-between items-center mt-8 pt-6 border-t border-gray-100">
-                  <button onClick={() => { if (step > 0) setStep((s) => (s - 1) as Step); }} disabled={step === 0} className="px-5 py-2.5 rounded text-sm font-semibold transition-all" style={{ background: step === 0 ? "#F3F5F8" : "#fff", border: "1.5px solid #E8EDF3", color: step === 0 ? "#C5CED8" : "#4A5568", cursor: step === 0 ? "default" : "pointer" }}>Back</button>
+                  <button onClick={() => { if (step > 0) setStep((s) => (s - 1) as Step); }} disabled={step === 0} className="px-6 py-3 rounded-full text-sm font-semibold transition-all" style={{ background: step === 0 ? "#F3F5F8" : "#fff", border: "1.5px solid #E8EDF3", color: step === 0 ? "#C5CED8" : "#4B5B59", cursor: step === 0 ? "default" : "pointer" }}>Back</button>
                   <span className="text-xs text-gray-500 font-medium">Step {step + 1} of 5</span>
                   {step < 4 ? (
-                    <button onClick={() => { if (step < 4) setStep((s) => (s + 1) as Step); }} disabled={!canAdvance()} className="px-6 py-2.5 rounded text-sm font-bold text-white transition-all" style={{ background: canAdvance() ? "#0B192C" : "#E8EDF3", color: canAdvance() ? "#fff" : "#56657A", cursor: canAdvance() ? "pointer" : "default", boxShadow: canAdvance() ? "none" : "none" }}>Continue</button>
+                    <button onClick={() => { if (step < 4) setStep((s) => (s + 1) as Step); }} disabled={!canAdvance()} className="px-7 py-3 rounded-full text-sm font-bold text-white transition-all" style={{ background: canAdvance() ? "#0C1817" : "#E8EDF3", color: canAdvance() ? "#fff" : "#4B5B59", cursor: canAdvance() ? "pointer" : "default" }}>Continue</button>
                   ) : (
-                    <button onClick={handleSubmit} disabled={submitting} className="px-6 py-2.5 rounded text-sm font-bold text-white transition-all flex items-center gap-2" style={{ background: submitting ? "#E8EDF3" : "#0B192C", color: submitting ? "#56657A" : "#fff", cursor: submitting ? "default" : "pointer", boxShadow: submitting ? "none" : "none" }}>{submitting ? "Submitting..." : "Submit application"}</button>
+                    <button onClick={handleSubmit} disabled={submitting} className="px-7 py-3 rounded-full text-sm font-bold text-white transition-all flex items-center gap-2" style={{ background: submitting ? "#E8EDF3" : "#0C1817", color: submitting ? "#4B5B59" : "#fff", cursor: submitting ? "default" : "pointer" }}>{submitting ? "Submitting…" : "Submit application"}</button>
                   )}
                 </div>
               </div>
@@ -516,8 +524,6 @@ export default function JoinUs() {
             </div>
           </div>
         </section>
-      </main>
-      <SiteFooter />
-    </div>
+    </EditorialPage>
   );
 }
