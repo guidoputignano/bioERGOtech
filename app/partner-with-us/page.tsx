@@ -156,11 +156,11 @@ export default function PartnerWithUs() {
               </Link>
             </li>
             <li className={s.member}>
-              <MemberLogo name="Predict Life Care" />
-              <h3>Predict Life Care</h3>
+              <MemberLogo name="Predict Healthcare" />
+              <h3>Predict Healthcare</h3>
               <p>In-vivo diagnostics and medical imaging, in Bari.</p>
               <Link href="/articles/news-predict-healthcare-joins-2026" className={s.link}>
-                Why Predict Life Care joined
+                Why Predict Healthcare joined
               </Link>
             </li>
           </ul>

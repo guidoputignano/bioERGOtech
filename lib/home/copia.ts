@@ -53,7 +53,7 @@ export const PROOF = [
  */
 export const LOGOS = [
   { name: "Priver", src: "/assets/images/Members/priver.webp", file: [800, 300], width: 138, ink: 0.715 },
-  { name: "Predict Life Care", src: "/assets/images/Members/predict-life-care.webp", file: [800, 300], width: 168, ink: 0.536 },
+  { name: "Predict Healthcare", src: "/assets/images/Members/predict-life-care.webp", file: [800, 300], width: 168, ink: 0.536 },
   { name: "G-Gravity", src: "/assets/images/Members/g-gravity.webp", file: [800, 300], width: 132, ink: 0.711 },
   { name: "SafesPro", src: "/assets/images/Members/safespro.webp", file: [800, 300], width: 196, ink: 0.85 },
   { name: "Giffoni Experience", src: "/assets/images/eventi/vivere-piu-a-lungo/partner/giffoni.webp", file: [440, 440], width: 112, ink: 1 },
@@ -164,8 +164,8 @@ export const TIMELINE = [
   {
     when: "May 2026",
     title: "The first member companies",
-    text: "Priver and Predict Life Care join as the Foundation's first members.",
-    short: "Priver and Predict Life Care join.",
+    text: "Priver and Predict Healthcare join as the Foundation's first members.",
+    short: "Priver and Predict Healthcare join.",
   },
   {
     when: "July to September 2026",

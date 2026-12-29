@@ -69,7 +69,7 @@ const AUDIENCES: Audience[] = [
     title: "Give students a real question from your field.",
     brings: "Support for the Foundation, professional expertise and ideas for challenges.",
     receives: "A choice among the programme's fields, and the opportunity to propose projects and give lessons.",
-    proof: { figure: "2", text: "first member companies since May 2026: Priver and Predict Life Care" },
+    proof: { figure: "2", text: "first member companies since May 2026: Priver and Predict Healthcare" },
     cta: { href: "/partner-with-us", label: "Become a member company" },
     photo: PHOTOS.fireside,
     focus: "62% 50%",
