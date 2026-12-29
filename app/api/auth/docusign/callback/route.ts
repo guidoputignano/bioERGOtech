@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
 
   const html = `
     <html>
-    <head><title>DocuSign Connected — bioERGOtech</title></head>
+    <head><title>DocuSign Connected: bioERGOtech</title></head>
     <body style="font-family:'Segoe UI',sans-serif;padding:40px;max-width:700px;margin:0 auto;background:#f0f4f8">
       <div style="background:#fff;border-radius:16px;padding:32px;box-shadow:0 2px 12px rgba(0,0,0,0.08)">
         <div style="color:#2EC4B6;font-size:28px;margin-bottom:8px">✓</div>
@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
         </div>
 
         <div style="background:#fff8e6;border:1px solid #e89c1a40;border-radius:8px;padding:14px;font-size:13px;color:#9a6500;margin-top:16px">
-          <strong>Important:</strong> Copy all three values before closing this page — the refresh token is only shown once.
+          <strong>Important:</strong> Copy all three values before closing this page: the refresh token is only shown once.
           After adding to Vercel, redeploy for the DocuSign button to work in the portal.
         </div>
       </div>

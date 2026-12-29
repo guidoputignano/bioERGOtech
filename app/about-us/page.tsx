@@ -1,11 +1,12 @@
-import { Navbar } from "@/components/navbar";
-import { SiteFooter } from "@/components/site-footer";
+import { EditorialPage } from "@/components/site/editorial-page";
+import { Figure, Index, Ledger, PageHero, PHOTOS, SectionHead, Timeline } from "@/components/site/parts";
+import s from "@/components/site/editorial.module.css";
 import { PUBLICATIONS } from "@/lib/publications";
-import { TEAM, ADVISORS } from "@/lib/team";
+import { TEAM, ADVISORS, type Member } from "@/lib/team";
+import { COPIA_ABOUT } from "@/lib/home/copia";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { COPIA_ABOUT } from "@/lib/home/copia";
 
 export const metadata: Metadata = {
   title: { absolute: COPIA_ABOUT.metaTitle },
@@ -13,226 +14,191 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about-us" },
 };
 
+const VALUES = [
+  { title: "Servant Ambition", desc: "We pursue breakthroughs to serve humanity, matching our ambition with humility." },
+  { title: "Intelligent Agency", desc: "We act with autonomy and responsibility to solve problems and seize opportunities." },
+  { title: "Sustainable Impact", desc: "We build solutions that are both scientifically sound and economically viable." },
+  { title: "Generous Excellence", desc: "We share knowledge freely while demanding the highest standards from ourselves." },
+  { title: "Proximity to Genius", desc: "We bring together exceptional people to spark breakthrough discoveries." },
+  { title: "Adaptive Resilience", desc: "We reframe every setback as a redirection toward a better solution." },
+];
+
+const COMMUNITY = [
+  { title: "Our partners", desc: "Schools, universities, hospitals and companies that mentor students and evaluate their projects." },
+  { title: "Our supporters", desc: "Advisory board members, industry mentors, institutional endorsers, and key community voices." },
+  { title: "Our donors", desc: "Founding donors, institutional funders, and individual contributors who fuel our mission." },
+];
+
+function People({ list }: { list: Member[] }) {
+  return (
+    <ul className={s.people}>
+      {list.map((p) => (
+        <li key={p.name} className={s.person}>
+          <div className={s.personPhoto}>
+            <Image src={p.img} alt={`${p.name}, ${p.role}`} fill sizes="(max-width: 620px) 45vw, (max-width: 1080px) 30vw, 290px" />
+          </div>
+          <h4>{p.name}</h4>
+          <b>{p.role}</b>
+          <p>{p.desc}</p>
+          {p.href && (
+            <Link href={p.href} className={`${s.link} ${s.small}`}>
+              Research and publications
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function AboutUs() {
   return (
-    <>
-      <Navbar />
+    <EditorialPage>
+      <PageHero eyebrow="About the Foundation" title={COPIA_ABOUT.heroTitle} lead={COPIA_ABOUT.heroIntro} photo={PHOTOS.press} />
 
-      {/* Hero */}
-      <section className="hero bg-light-gray" id="home" style={{ paddingTop: "70px" }}>
-        <div className="container mx-auto px-6 pt-20 pb-12 relative z-10 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
-            {COPIA_ABOUT.heroTitle}
-          </h1>
-          <p className="text-xl max-w-3xl mx-auto text-gray-700">{COPIA_ABOUT.heroIntro}</p>
-        </div>
-      </section>
-
-      {/* Published record. Counters describing our own size used to sit here.
-          A journal name is checkable; "4 active programmes" is not. */}
-      <section className="section" id="record">
-        <div className="container mx-auto px-6">
-          <p className="text-sm uppercase tracking-widest font-semibold text-gray-500 text-center mb-8">
-            Where our work has been published
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {PUBLICATIONS.map((pub) => (
-              <a
-                key={pub.doi}
-                href={pub.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-center block"
-              >
-                <span
-                  className="block text-xl md:text-2xl font-bold leading-tight mb-1"
-                  style={{ color: "var(--primary)", fontFamily: "'Sora', sans-serif" }}
-                >
-                  {pub.venue}
-                </span>
-                <span className="block text-sm text-gray-500 mb-2">{pub.year}</span>
-                <span className="block text-xs text-gray-500">doi:{pub.doi} &#8599;</span>
-              </a>
-            ))}
-          </div>
-          <p className="text-sm text-gray-500 text-center mt-10">
-            Taranto, operational. Zurich, from 2027. Riyadh, from 2027.
-          </p>
-        </div>
-      </section>
-
-      {/* Why We Exist */}
-      <section className="section bg-light-gray" id="mission">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+      <section className={s.bandSoft} id="mission">
+        <div className={s.wrap}>
+          <SectionHead n="01" label="The mission" title={COPIA_ABOUT.statement} />
+          <div className={`${s.split} ${s.spaced}`}>
+            <Figure photo={PHOTOS.president} sizes="(max-width: 860px) 100vw, 560px" />
             <div>
-              <h2 className="section-title">Why We Exist</h2>
-              <p className="text-lg mb-6 text-gray-700">
-                The healthcare industry faces a critical gap: while groundbreaking research happens in laboratories worldwide, too many life-saving innovations never reach the patients who need them. Promising technologies remain trapped in academic settings instead of transforming lives.
+              <p className={s.lead} style={{ color: "var(--slate)" }}>
+                {COPIA_ABOUT.narrative[0]}
               </p>
-              <p className="text-lg mb-6 text-gray-700">
-                bioERGOtech was founded to close that gap. We advance <strong>Engineered Living Systems</strong>, turning cells into predictable, manufacturable, and controllable living medicines, through four integrated scientific pillars: digital twin therapeutics, synthetic biology, automated biomanufacturing, and multi-omics analytics.
-              </p>
-              <p className="text-lg text-gray-700 font-semibold">
-                We believe breakthrough science must become breakthrough medicine.
-              </p>
-            </div>
-            <div className="flex justify-center">
-              <Image src="/assets/images/About-us/1.png" alt="Researchers at work in a bioERGOtech synthetic biology lab" width={1920} height={1080} sizes="(max-width: 768px) 100vw, 448px" className="rounded-lg shadow-xl w-full h-auto max-w-md" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How We Work */}
-      <section className="section" id="how-we-work">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div className="order-2 md:order-1">
-              <h2 className="section-title">How We Work</h2>
-              <p className="text-lg mb-6 text-gray-700" style={{ borderLeft: "4px solid var(--primary)", paddingLeft: "16px" }}>
-                {COPIA_ABOUT.howWeWorkLead}
-              </p>
-              <ul className="space-y-4 text-lg text-gray-700">
-                {COPIA_ABOUT.howWeWorkBullets.map((b) => (
-                  <li key={b.title} className="flex items-start">
-                    <i className="fas fa-check-circle mt-1 mr-3" style={{ color: "var(--primary)" }} />
-                    <span>
-                      <strong>{b.title}:</strong> {b.text}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="order-1 md:order-2 flex justify-center">
-              <Image src="/assets/images/Join-us/Community.webp" alt="Young people at the Taranto Biotech Days 2024" width={6052} height={4035} sizes="(max-width: 768px) 100vw, 448px" className="rounded-lg shadow-xl w-full h-auto max-w-md" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Founder Quote */}
-      <section className="section bg-light-gray" id="founder">
-        <div className="container mx-auto px-6">
-          <div className="max-w-4xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 items-center">
-              <div className="md:col-span-1 flex justify-center">
-                <Image src="/assets/images/About-us/Guido-Putignano.webp" width={160} height={160} className="w-40 h-40 rounded-full shadow-lg object-cover" alt="Guido Putignano" />
-              </div>
-              <div className="md:col-span-3">
-                <i className="fas fa-quote-left text-3xl mb-4 block opacity-50" style={{ color: "var(--primary)" }} />
-                <p className="text-xl md:text-2xl text-gray-700 italic leading-relaxed mb-4">
-                  We founded bioERGOtech because we saw too many life-saving innovations trapped between the lab bench and the patient bedside. Our mission is not to make research incrementally better. It is to make it fundamentally smarter, so that breakthroughs reach the people who need them most.
+              {COPIA_ABOUT.narrative.slice(1).map((p) => (
+                <p key={p.slice(0, 24)} className={s.text}>
+                  {p}
                 </p>
-                <p className="text-lg font-semibold text-gray-800">Guido Putignano</p>
-                <p style={{ color: "var(--primary)" }}>President &amp; Founder, bioERGOtech Foundation</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Core Values */}
-      <section className="section" id="values">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title text-center block">Our 6 Core Values</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-            {[
-              { icon: "fa-heart", title: "Servant Ambition", desc: "We pursue breakthroughs to serve humanity, matching our ambition with humility." },
-              { icon: "fa-lightbulb", title: "Intelligent Agency", desc: "We act with autonomy and responsibility to solve problems and seize opportunities." },
-              { icon: "fa-seedling", title: "Sustainable Impact", desc: "We build solutions that are both scientifically sound and economically viable." },
-              { icon: "fa-handshake", title: "Generous Excellence", desc: "We share knowledge freely while demanding the highest standards from ourselves." },
-              { icon: "fa-brain", title: "Proximity to Genius", desc: "We bring together exceptional people to spark breakthrough discoveries." },
-              { icon: "fa-water", title: "Adaptive Resilience", desc: "We reframe every setback as a redirection toward a better solution." },
-            ].map((v) => (
-              <div key={v.title} className="card text-center">
-                <div className="mb-4"><i className={`fas ${v.icon} text-4xl`} style={{ color: "var(--primary)" }} /></div>
-                <h3 className="text-2xl font-semibold mb-2">{v.title}</h3>
-                <p className="text-gray-600">{v.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Who We Are */}
-      <section className="section bg-light-gray" id="team">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title">Who We Are</h2>
-
-          {/* Leadership */}
-          <div className="mb-16">
-            <h3 className="text-3xl font-bold text-center text-gray-800 mb-8">Leadership</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {TEAM.map((p) => (
-                <div key={p.name} className="card text-center">
-                  <Image src={p.img} width={128} height={128} className="w-32 h-32 rounded-full mx-auto mb-4 object-cover" alt={`${p.name}, ${p.role}`} />
-                  <h4 className="text-xl font-semibold">{p.name}</h4>
-                  <p style={{ color: "var(--primary)" }}>{p.role}</p>
-                  <p className="text-gray-600 mt-2">{p.desc}</p>
-                  {p.href && (
-                    <Link href={p.href} className="font-semibold text-sm inline-block mt-3" style={{ color: "var(--primary)" }}>
-                      Research and publications →
-                    </Link>
-                  )}
-                </div>
               ))}
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Advisory Board */}
-          <div className="mb-16">
-            <h3 className="text-3xl font-bold text-center text-gray-800 mb-8">Advisory Board</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {ADVISORS.map((p) => (
-                <div key={p.name} className="card text-center">
-                  <Image src={p.img} width={128} height={128} className="w-32 h-32 rounded-full mx-auto mb-4 object-cover" alt={`${p.name}, ${p.role}`} />
-                  <h4 className="text-xl font-semibold">{p.name}</h4>
-                  <p style={{ color: "var(--primary)" }}>{p.role}</p>
-                  <p className="text-gray-600 mt-2">{p.desc}</p>
-                  {p.href && (
-                    <Link href={p.href} className="font-semibold text-sm inline-block mt-3" style={{ color: "var(--primary)" }}>
-                      Research and publications →
-                    </Link>
-                  )}
-                </div>
-              ))}
+      <section className={s.bandDark} id="how-we-work">
+        <div className={s.wrap}>
+          <SectionHead n="02" label="The method" title="How we work." />
+          <div className={s.spaced}>
+            <Ledger items={COPIA_ABOUT.howWeWork} />
+          </div>
+        </div>
+      </section>
+
+      <section className={s.band} id="story">
+        <div className={`${s.wrap} ${s.split}`}>
+          <div className={s.sticky}>
+            <Index n="03">2024 to 2027</Index>
+            <h2 className={s.h2}>The Foundation, year by year.</h2>
+          </div>
+          <Timeline />
+        </div>
+      </section>
+
+      {/* The founder's own words, as published: a quote is not rewritten. */}
+      <section className={s.bandSoft} id="founder">
+        <div className={s.wrap}>
+          <figure className={s.statement}>
+            <Image
+              src="/assets/images/About-us/Guido-Putignano.webp"
+              width={400}
+              height={400}
+              sizes="200px"
+              className={s.statementPhoto}
+              alt="Guido Putignano"
+            />
+            <div>
+              <blockquote>
+                &ldquo;We founded bioERGOtech because we saw too many life-saving innovations trapped between the lab
+                bench and the patient bedside. Our mission is not to make research incrementally better. It is to make
+                it fundamentally smarter, so that breakthroughs reach the people who need them most.&rdquo;
+              </blockquote>
+              <figcaption>
+                <strong style={{ color: "var(--slate)" }}>Guido Putignano</strong>
+                <br />
+                President and Founder, bioERGOtech Foundation
+              </figcaption>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      {/* A journal name is checkable; a counter describing our own size is not. */}
+      <section className={s.band} id="record">
+        <div className={s.wrap}>
+          <SectionHead n="04" label="Research" title="Our research, published.">
+            <p className={s.lead}>
+              The Foundation also carries out its own research, with clinicians and scientists, from oncology and
+              rheumatology to rare disease. Each programme states its stage and its limits.
+            </p>
+            <p className={s.text}>
+              <Link href="/programmes#research" className={s.link}>
+                See the research programmes
+              </Link>
+            </p>
+          </SectionHead>
+          <div className={s.spaced}>
+            <Ledger
+              items={PUBLICATIONS.map((pub) => ({
+                title: `${pub.venue}, ${pub.year}`,
+                text: (
+                  <>
+                    <p>{pub.title}</p>
+                    <p>
+                      <a href={pub.href} target="_blank" rel="noopener noreferrer" className={s.link}>
+                        doi:{pub.doi}
+                      </a>
+                    </p>
+                  </>
+                ),
+              }))}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className={s.bandSoft} id="values">
+        <div className={s.wrap}>
+          <Index n="05">What guides us</Index>
+          <h2 className={s.h2}>Our six core values.</h2>
+          <div className={s.spaced}>
+            <Ledger two items={VALUES.map((v) => ({ title: v.title, text: v.desc }))} />
+          </div>
+        </div>
+      </section>
+
+      <section className={s.band} id="team">
+        <div className={s.wrap}>
+          <Index n="06">The people</Index>
+          <h2 className={s.h2}>Who we are.</h2>
+          <h3 className={s.subhead}>Leadership and team</h3>
+          <People list={TEAM} />
+          <h3 className={s.subhead}>Advisory Board</h3>
+          <People list={ADVISORS} />
+          <div className={s.spaced}>
+            <Ledger items={COMMUNITY.map((c) => ({ title: c.title, text: c.desc }))} />
+          </div>
+        </div>
+      </section>
+
+      <section className={s.bandDark} id="get-involved">
+        <div className={`${s.wrap} ${s.head}`}>
+          <h2 className={s.h2}>Take part in the Foundation&rsquo;s work.</h2>
+          <div>
+            <p className={s.lead}>
+              We work with companies, universities, research centres and schools. We also welcome people ready to represent
+              the Foundation in their region.
+            </p>
+            <div className={s.actions}>
+              <Link href="/partner-with-us" className={s.btn}>
+                Partner with us
+              </Link>
+              <Link href="/ambassadors" className={s.btnLine}>
+                Become an Ambassador
+              </Link>
             </div>
           </div>
-
-          {/* Partners, Supporters, Donors */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            {[
-              { icon: "fa-handshake", title: "Our Partners", desc: "Schools, universities, hospitals and companies that mentor students and evaluate their projects." },
-              { icon: "fa-users", title: "Our Supporters", desc: "Advisory board members, industry mentors, institutional endorsers, and key community voices." },
-              { icon: "fa-hand-holding-heart", title: "Our Donors", desc: "Founding donors, institutional funders, and individual contributors who fuel our mission." },
-            ].map((item) => (
-              <div key={item.title}>
-                <div className="mb-4"><i className={`fas ${item.icon} text-3xl`} style={{ color: "var(--primary)" }} /></div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-4">{item.title}</h3>
-                <p className="text-gray-600">{item.desc}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
-
-      {/* CTA */}
-      <section className="section text-center" id="get-involved">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title block">Be Part of What We&apos;re Building</h2>
-          <p className="text-xl max-w-3xl mx-auto text-gray-700 mb-8">
-            Whether you are a student, a teacher, a researcher or a supporter, there is a place for you in our programmes.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <Link href="/eventi/vivere-piu-a-lungo#iscrizione" className="btn-primary">Join the event</Link>
-            <Link href="/courses/agentic-ai" className="btn-outline">Start the course</Link>
-            <Link href="/partner-with-us" className="btn-outline">Support our work</Link>
-          </div>
-        </div>
-      </section>
-
-      <SiteFooter />
-    </>
+    </EditorialPage>
   );
 }

@@ -76,8 +76,8 @@ export async function POST(req: NextRequest) {
       `[Navigator] Submitted ${new Date().toLocaleDateString("en-GB")}`,
       ...(answers.italy_subregion ? [`Italy sub-region: ${answers.italy_subregion}`] : []),
       `Stage: ${answers.stage}`,
-      `Interests: ${interestLabels.join(", ") || "—"}`,
-      `Goals: ${goalLabels.join(", ") || "—"}`,
+      `Interests: ${interestLabels.join(", ") || "n/a"}`,
+      `Goals: ${goalLabels.join(", ") || "n/a"}`,
       `Existing grants/incentives: ${answers.existing_support}${answers.existing_support_detail ? ` (${answers.existing_support_detail})` : ""}`,
       `Eligible schemes shown: ${eligible.map((s) => s.scheme_name).join(", ") || "none matched"}`,
     ];
@@ -117,9 +117,9 @@ async function sendResultsEmail(toEmail: string, eligible: EligibleScheme[]) {
 
   const schemesHtml = eligible.length
     ? `<ul>${eligible
-        .map((s) => `<li><strong>${s.scheme_name}</strong> — ${s.scheme_description}</li>`)
+        .map((s) => `<li><strong>${s.scheme_name}</strong>: ${s.scheme_description}</li>`)
         .join("")}</ul>`
-    : `<p>Based on your answers, we didn't find an exact match today — but our team may still be able to help. Reply to this email and we'll take a closer look.</p>`;
+    : `<p>Based on your answers, we didn't find an exact match today, but our team may still be able to help. Reply to this email and we'll take a closer look.</p>`;
 
   const html = `
     <div style="font-family: Poppins, Arial, sans-serif; color: #1A2332;">

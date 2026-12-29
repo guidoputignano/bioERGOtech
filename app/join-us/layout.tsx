@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Join Us",
+  title: "Get involved",
   description:
-    "Join the bioERGOtech biotech ecosystem in Southern Italy. Whether you are a startup, company, hospital, or investor, see what you can access and how to become a member.",
+    "Take part in the bioERGOtech Foundation as a student, a school, a researcher, an Ambassador or a member company. Every way to join, on one page.",
   alternates: { canonical: "/join-us" },
 };
 

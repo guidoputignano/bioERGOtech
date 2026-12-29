@@ -166,7 +166,7 @@ function SignUpFormInner({ className, ...props }: React.ComponentPropsWithoutRef
                 {generatedPassword && (
                   <div style={{ padding: "10px 14px", borderRadius: 10, background: "#E8F8F6", border: "1px solid #B2E8E2", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
                     <div>
-                      <div style={{ fontSize: 11, color: "#1A9E92", fontWeight: 600, marginBottom: 3 }}>Generated password — save this somewhere safe</div>
+                      <div style={{ fontSize: 11, color: "#1A9E92", fontWeight: 600, marginBottom: 3 }}>Generated password. Save this somewhere safe</div>
                       <div style={{ fontSize: 13, color: "#1A2332", fontFamily: "monospace", letterSpacing: "0.05em" }}>{generatedPassword}</div>
                     </div>
                     <button type="button" onClick={handleCopy} style={{ padding: "5px 12px", borderRadius: 8, border: "1px solid #2EC4B6", background: copied ? "#2EC4B6" : "#fff", color: copied ? "#fff" : "#2EC4B6", fontSize: 12, fontWeight: 700, cursor: "pointer", flexShrink: 0, transition: "all 0.2s" }}>{copied ? "Copied!" : "Copy"}</button>
@@ -227,7 +227,7 @@ function SignUpFormInner({ className, ...props }: React.ComponentPropsWithoutRef
               </div>
 
               <div style={{ padding: "10px 14px", borderRadius: 10, background: "#F7F9FC", border: "1px solid #E8EDF3", fontSize: 12, color: "#8896A6", lineHeight: 1.5 }}>
-                After signing up you can complete your profile — add your photo, organisation, research area, LinkedIn and more.
+                After signing up you can complete your profile: add your photo, organisation, research area, LinkedIn and more.
               </div>
 
               {error && <p className="text-sm text-red-500">{error}</p>}

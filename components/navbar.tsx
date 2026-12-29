@@ -3,49 +3,42 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-// The tiny module, not content.ts: the navbar is on every page and must not
-// carry the whole event programme in its bundle.
-import { ARCHIVE_MODE } from "@/app/eventi/vivere-piu-a-lungo/archivio";
+import { useEffect, useRef, useState } from "react";
+import c from "@/components/site/chrome.module.css";
 
-// The Foundation trains students to build digital scientists, and the menu
-// follows the programmes: the event first, then the school programme, the
-// course and the talks. The startup and research pages (Research, For
-// Innovators, For Partners, Careers, the grant navigator) are out of the
-// menu but still online, linked from the footer under "More": their URLs
-// are indexed and printed material may point to them.
+// The menu follows the Foundation's positioning: the mission first, then what
+// it offers and how to take part. The event, the course, the talks and the
+// pages from the years with startups are out of the menu but still online,
+// linked from the footer and from /programmes: their URLs are indexed and
+// printed material points to them.
 const navLinks = [
-  { href: "/eventi/vivere-piu-a-lungo", label: "The Event" },
-  { href: "/eventi/vivere-piu-a-lungo/licei", label: "Schools" },
-  { href: "/courses/agentic-ai", label: "AI Course" },
-  { href: "/eventi/vivere-piu-a-lungo/talk", label: "Talks" },
-  { href: "/about-us", label: "About Us" },
-  { href: "/articles", label: "Articles" },
+  { href: "/about-us", label: "Mission" },
+  { href: "/programmes", label: "Programmes" },
+  { href: "/ambassadors", label: "Ambassadors" },
+  { href: "/partner-with-us", label: "Partner with us" },
+  { href: "/articles", label: "Stories" },
 ];
 
-// A quiet link on the right: "Log in" for visitors (students, teachers and
-// judges sign in there and land in their area), the account for whoever is
+// A quiet link on the right: "Portal" for visitors, the account for whoever is
 // already signed in, and their own area when they have one.
-const accesso = { href: "/auth/login", label: "Log in" };
+const portal = { href: "/member-portal", label: "Portal" };
 const account = { href: "/member-portal", label: "My account" };
-// The one call to action on every page: registering for the event. On the
-// event pages, which are in Italian, the same button speaks Italian. Once the
-// event is archived registrations are closed, so the button only leads to
-// the event page, without the #iscrizione anchor.
-const joinCta = ARCHIVE_MODE
-  ? { href: "/eventi/vivere-piu-a-lungo", label: "The event" }
-  : { href: "/eventi/vivere-piu-a-lungo#iscrizione", label: "Join the event" };
-const joinCtaEventi = { ...joinCta, label: ARCHIVE_MODE ? "L'evento" : "Iscriviti all'evento" };
+const cta = { href: "/join-us", label: "Get involved" };
+// The event pages are in Italian, and so is their button: it leads to the
+// event page, which says on its own whether registrations are open.
+const ctaEventi = { href: "/eventi/vivere-piu-a-lungo", label: "L'evento" };
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement | null>(null);
+  const drawer = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname() ?? "";
-  const cta = pathname === "/eventi" || pathname.startsWith("/eventi/") ? joinCtaEventi : joinCta;
+  const azione = pathname === "/eventi" || pathname.startsWith("/eventi/") ? ctaEventi : cta;
   // Students of the programmes do not use the portal: they see "Student
   // area", pointing to their area. Asked only when a Supabase session cookie
   // is there, so visitors make no request; the server decides from the
   // session (/api/account/area).
-  const [portale, setPortale] = useState(accesso);
+  const [portale, setPortale] = useState(portal);
 
   useEffect(() => {
     if (!document.cookie.includes("-auth-token")) return;
@@ -62,183 +55,107 @@ export function Navbar() {
     };
   }, []);
 
+  // The open menu covers the page: the page behind it does not scroll, and
+  // Escape closes it and gives the focus back to the button.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prima = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    drawer.current?.querySelector<HTMLElement>("a, button")?.focus();
+    const chiudi = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        toggle.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab" || !drawer.current) return;
+      const items = Array.from(drawer.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    // Turning a tablet to landscape brings the desktop menu back.
+    const largo = window.matchMedia("(min-width: 1024px)");
+    const allargato = () => largo.matches && setMobileOpen(false);
+    document.addEventListener("keydown", chiudi);
+    largo.addEventListener("change", allargato);
+    return () => {
+      document.body.style.overflow = prima;
+      document.removeEventListener("keydown", chiudi);
+      largo.removeEventListener("change", allargato);
+    };
+  }, [mobileOpen]);
+
+  const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? ("page" as const) : undefined);
+
   return (
-    <>
-      {/* Progress bar placeholder */}
-      <div id="progressBar" style={{ position: "fixed", top: 0, left: 0, height: "3px", background: "var(--primary)", zIndex: 9999, width: "0%", transition: "width 0.2s" }} />
+    <header className={c.header}>
+      <nav className={c.bar} aria-label="Main">
+        <Link href="/" className={c.logo}>
+          <Image src="/assets/images/Logo/full_bioergotech_nobg.webp" alt="bioERGOtech, home" width={155} height={38} priority />
+        </Link>
 
-      <nav
-        className="navbar"
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
-          background: "rgba(255,255,255,0.97)",
-          backdropFilter: "blur(10px)",
-          boxShadow: "0 2px 20px rgba(0,0,0,0.08)",
-          transition: "all 0.3s ease",
-        }}
-      >
-        <div className="container mx-auto px-6 flex items-center justify-between" style={{ height: "70px" }}>
-          {/* Logo */}
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}>
-            <Image
-              src="/assets/images/Logo/full_bioergotech.webp"
-              alt="bioERGOtech"
-              width={160}
-              height={36}
-              style={{ objectFit: "contain" }}
-            />
+        <div className={c.desktop}>
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href} className={c.link} aria-current={current(link.href)}>
+              {link.label}
+            </Link>
+          ))}
+          <Link href={portale.href} className={`${c.link} ${c.quiet}`} aria-current={current(portale.href)}>
+            {portale.label}
           </Link>
-
-          {/* Desktop nav */}
-          <div className="hidden lg:flex items-center gap-1">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                style={{
-                  padding: "8px 14px",
-                  borderRadius: "6px",
-                  color: "var(--dark)",
-                  fontWeight: 500,
-                  fontSize: "0.875rem",
-                  textDecoration: "none",
-                  transition: "color 0.2s, background 0.2s",
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.color = "var(--primary)";
-                  e.currentTarget.style.background = "rgba(19,214,176,0.08)";
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.color = "var(--dark)";
-                  e.currentTarget.style.background = "transparent";
-                }}
-              >
-                {link.label}
-              </Link>
-            ))}
-
-            {/* Log in, or the account / area of whoever is signed in */}
-            <Link
-              key={portale.href}
-              href={portale.href}
-              style={{
-                padding: "8px 14px",
-                borderRadius: "6px",
-                color: "var(--primary)",
-                fontWeight: 600,
-                fontSize: "0.875rem",
-                textDecoration: "none",
-                marginLeft: "4px",
-                transition: "background 0.2s",
-              }}
-              onMouseOver={(e) => (e.currentTarget.style.background = "rgba(19,214,176,0.08)")}
-              onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
-            >
-              {portale.label}
-            </Link>
-
-            {/* Primary CTA: register for the event */}
-            <Link
-              key={cta.href}
-              href={cta.href}
-              style={{
-                padding: "9px 20px",
-                borderRadius: "8px",
-                background: "var(--primary)",
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: "0.875rem",
-                textDecoration: "none",
-                marginLeft: "8px",
-                transition: "opacity 0.2s",
-              }}
-              onMouseOver={(e) => (e.currentTarget.style.opacity = "0.85")}
-              onMouseOut={(e) => (e.currentTarget.style.opacity = "1")}
-            >
-              {cta.label} →
-            </Link>
-          </div>
-
-          {/* Mobile hamburger */}
-          <button
-            className="lg:hidden"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            style={{ background: "none", border: "none", cursor: "pointer", padding: "8px", color: "var(--dark)" }}
-            aria-label="Toggle menu"
-          >
-            <i className={`fas ${mobileOpen ? "fa-times" : "fa-bars"} text-xl`} />
-          </button>
+          <Link href={azione.href} className={c.cta}>
+            {azione.label}
+          </Link>
         </div>
 
-        {/* Mobile menu */}
+        <button
+          ref={toggle}
+          type="button"
+          className={c.toggle}
+          onClick={() => setMobileOpen((o) => !o)}
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            {mobileOpen ? <path d="M5 5l14 14M19 5L5 19" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
+          </svg>
+        </button>
+
+        {/* Inside the same nav and right after its button, so the keyboard
+            goes straight from one to the other. */}
         {mobileOpen && (
           <div
-            style={{
-              background: "#fff",
-              borderTop: "1px solid rgba(0,0,0,0.08)",
-              padding: "16px 24px 24px",
-            }}
+            id="mobile-menu"
+            ref={drawer}
+            className={c.drawer}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Main menu"
+            onClick={(e) => (e.target as HTMLElement).closest("a") && setMobileOpen(false)}
           >
             {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                style={{
-                  display: "block",
-                  padding: "12px 0",
-                  color: "var(--dark)",
-                  fontWeight: 500,
-                  fontSize: "1rem",
-                  textDecoration: "none",
-                  borderBottom: "1px solid rgba(0,0,0,0.05)",
-                }}
-              >
+              <Link key={link.href} href={link.href} aria-current={current(link.href)}>
                 {link.label}
               </Link>
             ))}
-
-            <Link
-              href={portale.href}
-              onClick={() => setMobileOpen(false)}
-              style={{
-                display: "block",
-                padding: "12px 0",
-                color: "var(--primary)",
-                fontWeight: 600,
-                fontSize: "1rem",
-                textDecoration: "none",
-                borderBottom: "1px solid rgba(0,0,0,0.05)",
-              }}
-            >
+            <Link href={portale.href} aria-current={current(portale.href)}>
               {portale.label}
             </Link>
-
-            <Link
-              href={cta.href}
-              onClick={() => setMobileOpen(false)}
-              style={{
-                display: "block",
-                textAlign: "center",
-                marginTop: "16px",
-                padding: "12px 0",
-                background: "var(--primary)",
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: "1rem",
-                textDecoration: "none",
-                borderRadius: "8px",
-              }}
-            >
-              {cta.label} →
+            <Link href={azione.href} className={c.cta}>
+              {azione.label}
             </Link>
           </div>
         )}
       </nav>
-    </>
+    </header>
   );
 }

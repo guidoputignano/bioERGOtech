@@ -113,7 +113,7 @@ async function api<T = Record<string, unknown>>(url: string, method = "GET", bod
   if (!r.ok || d.error) throw Object.assign(new Error(String(d.error || r.statusText)), { data: d });
   return d as T;
 }
-const fmtDate = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—");
+const fmtDate = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "n/a");
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const pill = (text: string, bg: string, color: string) => (
   <span style={{ padding: "2px 9px", borderRadius: 20, fontSize: 10, fontWeight: 600, background: bg, color, whiteSpace: "nowrap" }}>{text}</span>
@@ -121,7 +121,7 @@ const pill = (text: string, bg: string, color: string) => (
 const statusPill = (s: string) => { const c = STATUS_COLOR[s] || STATUS_COLOR.discovered; return pill(STATUS_TEXT[s as keyof typeof STATUS_TEXT] || s, c.bg, c.color); };
 const priorityPill = (p: string | null) => p
   ? pill(p, p === "A" ? "#D0F5EA" : p === "B" ? "#FDF3DD" : "#F0F0F0", p === "A" ? "#007A5A" : p === "B" ? AMBER : "#6B6B6B")
-  : pill("—", "#F3F5F8", TEXT_LIGHT);
+  : pill("n/a", "#F3F5F8", TEXT_LIGHT);
 
 const cardStyle: React.CSSProperties = { background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 20, boxShadow: SHADOW };
 const inputStyle: React.CSSProperties = { width: "100%", padding: "8px 12px", borderRadius: 10, border: `1px solid ${BORDER}`, fontSize: 13, color: TEXT, fontFamily: "'DM Sans', sans-serif", outline: "none", background: "#FAFBFC", boxSizing: "border-box" };
@@ -373,7 +373,7 @@ function DrillMessageRow({ m, onOpen }: { m: Message; onOpen: (id: string) => vo
     <div style={{ borderTop: `1px solid ${BORDER}`, padding: "8px 4px" }}>
       <div onClick={() => setOpen(!open)} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", cursor: "pointer" }}>
         <span style={{ fontSize: 11, color: TEXT_LIGHT, width: 14 }}>{open ? "▾" : "▸"}</span>
-        <span style={{ fontWeight: 700, color: TEXT, fontSize: 13 }}>{m.rc_institutions?.name || "—"}</span>
+        <span style={{ fontWeight: 700, color: TEXT, fontSize: 13 }}>{m.rc_institutions?.name || "n/a"}</span>
         {pill(m.direction === "inbound" ? "Reply received" : STEP_TEXT[m.step] || m.step, "#F3F5F8", m.direction === "inbound" ? GREEN : TEXT_MID)}
         {label && pill(REPLY_LABEL_TEXT[label as keyof typeof REPLY_LABEL_TEXT] || label, "#E6F9F4", GREEN)}
         {m.delivery_status && m.delivery_status !== "delivered" && pill(m.delivery_status, "#FDECEA", RED)}
@@ -555,12 +555,12 @@ function InstitutionsTable({ institutions, onOpen, onCreated, notify }: { instit
                     <div style={{ fontWeight: 600, color: TEXT }}>{i.name}</div>
                     <div style={{ fontSize: 11, color: TEXT_LIGHT }}>{[i.city, i.state].filter(Boolean).join(", ")}{i.previous_outreach ? " · contacted before" : ""}{i.followups_paused ? " · follow-ups paused" : ""}</div>
                   </td>
-                  <td style={{ padding: "9px 10px", color: TEXT_MID }}>{i.cluster || "—"}</td>
+                  <td style={{ padding: "9px 10px", color: TEXT_MID }}>{i.cluster || "n/a"}</td>
                   <td style={{ padding: "9px 10px" }}>{statusPill(i.status)}</td>
                   <td style={{ padding: "9px 10px", color: TEXT_MID }}>{i.rc_contacts.length} · {verified} verified · {approved} approved</td>
                   <td style={{ padding: "9px 10px", color: TEXT_MID }}>{i.activity.sent} sent · {i.activity.inbound} in{i.activity.drafts ? ` · ${i.activity.drafts} draft` : ""}</td>
-                  <td style={{ padding: "9px 10px", color: TEXT_MID }}>{i.owner || "—"}</td>
-                  <td style={{ padding: "9px 10px", color: TEXT_MID, maxWidth: 260 }}>{i.next_action || "—"}</td>
+                  <td style={{ padding: "9px 10px", color: TEXT_MID }}>{i.owner || "n/a"}</td>
+                  <td style={{ padding: "9px 10px", color: TEXT_MID, maxWidth: 260 }}>{i.next_action || "n/a"}</td>
                 </tr>
               );
             })}
@@ -663,7 +663,7 @@ function InstitutionDrawer({ inst, campaign, onClose, onChanged, notify }: { ins
             <div><span style={labelStyle}>Stage</span>
               <select style={inputStyle} value={form.status} onChange={(e) => set("status", e.target.value)}>{INSTITUTION_STATUSES.map((k) => <option key={k} value={k}>{STATUS_TEXT[k]}</option>)}</select></div>
             <div><span style={labelStyle}>Priority</span>
-              <select style={inputStyle} value={form.priority || ""} onChange={(e) => set("priority", e.target.value || null)}><option value="">—</option><option>A</option><option>B</option><option>C</option></select></div>
+              <select style={inputStyle} value={form.priority || ""} onChange={(e) => set("priority", e.target.value || null)}><option value="">Not set</option><option>A</option><option>B</option><option>C</option></select></div>
             {field("owner", "Responsible Foundation staff member")}
             {field("next_action", "Next action")}
             <div><span style={labelStyle}>Next action due</span><input type="date" style={inputStyle} value={form.next_action_due || ""} onChange={(e) => set("next_action_due", e.target.value || null)} /></div>
@@ -729,7 +729,7 @@ function ContactsPanel({ inst, onChanged, notify }: { inst: Institution; onChang
               {c.email && <div>✉ {c.email}</div>}
               {c.phone_e164 && <div>☎ {c.phone_e164} {c.timezone ? `· ${c.timezone}` : ""}</div>}
               {c.contact_form_url && <div>Form: <a href={c.contact_form_url} target="_blank" rel="noreferrer" style={{ color: TEAL }}>open</a></div>}
-              {c.source_url && <div>Source: <a href={c.source_url} target="_blank" rel="noreferrer" style={{ color: TEAL }}>{c.source_url.slice(0, 60)}</a> · checked {c.verified_on || "—"}</div>}
+              {c.source_url && <div>Source: <a href={c.source_url} target="_blank" rel="noreferrer" style={{ color: TEAL }}>{c.source_url.slice(0, 60)}</a> · checked {c.verified_on || "n/a"}</div>}
               {ref && <div>Referred by {ref.person_name || ref.email}</div>}
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "stretch", minWidth: 210 }}>
@@ -979,7 +979,7 @@ function CostsPanel({ instId, costs, reload, notify }: { instId: string; costs: 
           <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse" }}>
             <tbody>{costs.map((x) => (
               <tr key={x.id} style={{ borderTop: `1px solid ${BORDER}` }}>
-                <td style={{ padding: 6 }}>{CAT[x.category]}</td><td style={{ fontFamily: "'DM Mono', monospace" }}>{x.amount !== null ? `${x.amount} ${x.currency}` : "—"}</td>
+                <td style={{ padding: 6 }}>{CAT[x.category]}</td><td style={{ fontFamily: "'DM Mono', monospace" }}>{x.amount !== null ? `${x.amount} ${x.currency}` : "n/a"}</td>
                 <td>{x.basis?.replace("_", " ")}</td><td style={{ color: TEXT_MID }}>{x.description}</td>
                 <td style={{ textAlign: "right" }}><button style={{ ...btn("ghost"), color: RED }} onClick={async () => { await api("/api/admin/research/costs", "DELETE", { id: x.id }); reload(); }}>✕</button></td>
               </tr>
@@ -1252,7 +1252,7 @@ function TasksView({ tasks, onChanged, notify, onOpen }: { tasks: Task[]; onChan
               {pill(TYPE[t.task_type] || t.task_type, "#F3F5F8", TEXT_MID)}
               <span onClick={() => onOpen(t.institution_id)} style={{ fontWeight: 700, color: TEAL, cursor: "pointer", fontSize: 13 }}>{t.rc_institutions?.name}</span>
               <span style={{ fontSize: 11, color: TEXT_LIGHT }}>{[t.rc_institutions?.city, t.rc_institutions?.state].filter(Boolean).join(", ")}</span>
-              <span style={{ marginLeft: "auto", fontSize: 12, color: overdue ? RED : TEXT_LIGHT, fontFamily: "'DM Mono', monospace" }}>due {t.due_date || "—"}</span>
+              <span style={{ marginLeft: "auto", fontSize: 12, color: overdue ? RED : TEXT_LIGHT, fontFamily: "'DM Mono', monospace" }}>due {t.due_date || "n/a"}</span>
             </div>
             <div style={{ fontSize: 12, color: TEXT_MID, marginTop: 6, lineHeight: 1.6 }}>
               {t.objective && <div>Objective: {t.objective}</div>}

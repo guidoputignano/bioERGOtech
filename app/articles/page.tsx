@@ -52,7 +52,7 @@ const articles = [
     img: "/assets/images/Home/News/Guido_Walter.webp",
     date: "February 16, 2026",
     title: "GenoGra Closes €1M Pre-Seed Round and Launches First Pangenomic Analysis Platform",
-    desc: "The Italian startup targets the non-human market first before expanding into clinical genomics applications — a bold, strategic bet on where genomics goes next.",
+    desc: "The Italian startup targets the non-human market first before expanding into clinical genomics applications, a bold, strategic bet on where genomics goes next.",
     author: "bioERGOtech Foundation",
     readTime: "5 min read",
   },
