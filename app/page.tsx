@@ -1,17 +1,20 @@
 import { FaqSection } from "@/components/faq-section";
 import { AudienceStage, type Audience } from "@/components/home/audience-stage";
+import { EditionFlow } from "@/components/home/edition-flow";
 import { HelixField } from "@/components/home/helix-field";
 import { HeroFrame } from "@/components/home/hero-frame";
 import { LogoWall } from "@/components/home/logo-wall";
 import { Milestones } from "@/components/home/milestones";
+import { SurveyCharts } from "@/components/home/survey-charts";
 import { Trajectory } from "@/components/home/trajectory";
+import { Voices } from "@/components/home/voices";
 import { Display } from "@/components/site/display";
 import { EditorialPage } from "@/components/site/editorial-page";
 import { NetworkMap } from "@/components/site/network-map";
-import { Figure, Guarantees, Index, PHOTOS, SectionHead } from "@/components/site/parts";
+import { Figure, Index, PHOTOS, SectionHead } from "@/components/site/parts";
 import h from "@/components/home/home.module.css";
 import s from "@/components/site/editorial.module.css";
-import { EDITION_2026, HERO, IMPROVING, PROOF, QUOTES, QUOTE_SOURCE, SITE, STEPS, SURVEY, SURVEY_SOURCE } from "@/lib/home/copia";
+import { FOR_SCHOOLS, HERO, IMPROVING, PROOF, SITE, STEPS } from "@/lib/home/copia";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -72,24 +75,6 @@ const AUDIENCES: Audience[] = [
     focus: "62% 50%",
   },
 ];
-
-/** Figures set as a printed table: the label on the left, the number on the right. */
-function Figures({ title, rows, note }: { title: string; rows: readonly { figure: string; label: string }[]; note?: string }) {
-  return (
-    <div>
-      <h3 className={s.h3}>{title}</h3>
-      <dl className={h.figures}>
-        {rows.map((x) => (
-          <div key={x.label}>
-            <dt>{x.label}</dt>
-            <dd>{x.figure}</dd>
-          </div>
-        ))}
-      </dl>
-      {note && <p className={h.note}>{note}</p>}
-    </div>
-  );
-}
 
 export default function Home() {
   return (
@@ -166,10 +151,8 @@ export default function Home() {
             </p>
           </SectionHead>
           <Trajectory />
-          <div className={h.record}>
-            <Figures title="The first school edition, 2026" rows={EDITION_2026} />
-            <Figures title="What participants told us" rows={SURVEY} note={SURVEY_SOURCE} />
-          </div>
+          <EditionFlow />
+          <SurveyCharts />
         </div>
       </section>
 
@@ -213,8 +196,8 @@ export default function Home() {
           </SectionHead>
           <div className={h.essay}>
             <Figure photo={PHOTOS.hero} sizes="(max-width: 860px) 100vw, 850px" />
-            <Figure photo={PHOTOS.panel} sizes="(max-width: 860px) 100vw, 420px" />
-            <Figure photo={PHOTOS.keynote} sizes="(max-width: 860px) 100vw, 420px" />
+            <Figure photo={PHOTOS.panel} sizes="(max-width: 760px) 115vw, 640px" />
+            <Figure photo={PHOTOS.spotlight} sizes="(max-width: 760px) 140vw, 740px" />
             <Figure photo={PHOTOS.press} sizes="(max-width: 860px) 100vw, 740px" />
           </div>
           <h3 className={`${s.h2Small} ${h.journeyTitle}`}>The Foundation, year by year.</h3>
@@ -227,25 +210,39 @@ export default function Home() {
         <div className={s.wrap}>
           <Index n="06">In their words</Index>
           <h2 className={s.h2}>What students told us.</h2>
-          <figure className={h.voices}>
-            {QUOTES.map((q) => (
-              <blockquote key={q}>&ldquo;{q}&rdquo;</blockquote>
-            ))}
-            <figcaption>{QUOTE_SOURCE}</figcaption>
-          </figure>
+          <div className={h.spread}>
+            <Figure photo={PHOTOS.keynote} sizes="(max-width: 960px) 115vw, 860px" />
+            <Voices />
+          </div>
           <p className={h.improving}>{IMPROVING}</p>
         </div>
       </section>
 
-      {/* ── 07 Governance ── */}
-      <section className={s.band} id="guarantees">
+      {/* ── 07 For schools and principals ── */}
+      <section className={`${s.band} ${h.schools}`} id="schools">
         <div className={s.wrap}>
-          <SectionHead n="07" label="Governance" title="Four guarantees for schools and families.">
-            <p className={s.lead}>These rules apply to every member company and every programme.</p>
+          <SectionHead n="07" label="For schools and principals" title="Bring the programme to your school.">
+            <p className={s.lead}>
+              The Foundation runs the programme from the first lesson to the December event. The school brings its
+              students and one teacher who follows them.
+            </p>
+            <div className={`${s.actions} ${h.schoolsActions}`}>
+              <Link href="/eventi/vivere-piu-a-lungo/licei" className={s.btn}>
+                Programme for high schools
+              </Link>
+              <Link href="/contact" className={s.link}>
+                Contact us for 2027
+              </Link>
+            </div>
           </SectionHead>
-          <div className={s.spaced}>
-            <Guarantees />
-          </div>
+          <ul className={h.reasons}>
+            {FOR_SCHOOLS.map((x) => (
+              <li key={x.title}>
+                <h3 className={s.h3}>{x.title}</h3>
+                <p>{x.text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

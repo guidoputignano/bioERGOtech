@@ -7,7 +7,8 @@
  * target. Teams, projects, ratings and quotes come from the report on the
  * anonymous end-of-programme survey (closed on 5 December 2026: 84 students
  * and 14 teachers answered). The founding, the launch in Rome and the first
- * members are documented in app/articles.
+ * members are documented in app/articles. The conditions for the certificate are
+ * those of the school programme (app/eventi/vivere-piu-a-lungo/licei/attestato).
  *
  * Words between *asterisks* are set in teal italic by
  * components/site/display.tsx. Only the h1 of a page uses them.
@@ -87,19 +88,55 @@ export const GROWTH = [
   { when: "By December 2026", figure: "2,800+", text: "students reached to date", wells: 28 },
 ] as const;
 
+/**
+ * The school edition of 2026, step by step. `size` puts the four steps on one
+ * scale, in students: 346 students formed the 86 teams, so from the second
+ * step on a team counts as 346 / 86 students, about four.
+ */
+export const STUDENTS_IN_TEAMS = 346;
+export const TEAMS_FORMED = 86;
 export const EDITION_2026 = [
-  { figure: "479", label: "students enrolled" },
-  { figure: "86", label: "teams formed" },
-  { figure: "82", label: "projects delivered" },
-  { figure: "10", label: "finalist teams on stage" },
+  { count: 479, unit: "student", label: "students enrolled", note: "Open to high schools from July 2026" },
+  { count: 86, unit: "team", label: "teams formed", note: "346 students in teams" },
+  { count: 82, unit: "team", label: "projects delivered", note: "95% of teams delivered" },
+  { count: 10, unit: "team", label: "finalist teams on stage", note: "10 December 2026" },
 ] as const;
 
-export const SURVEY = [
-  { figure: "4.2 / 5", label: "average student rating" },
-  { figure: "8.4 / 10", label: "how likely students are to recommend the programme" },
-  { figure: "4.6 / 5", label: "usefulness for students, rated by teachers" },
-  { figure: "10 of 14", label: "teachers ready to repeat the programme" },
-] as const;
+/** The four results of the survey, each drawn in components/home/survey-charts.tsx. */
+export const SURVEY = {
+  rating: {
+    figure: "4.2",
+    of: "/ 5",
+    title: "Student rating",
+    caption: "74 of 84 students rated it 4 or 5.",
+    /** How many students gave each mark, from 1 to 5. */
+    counts: [0, 2, 8, 43, 31],
+  },
+  recommend: {
+    figure: "8.4",
+    of: "/ 10",
+    title: "Student recommendation",
+    caption: "39 of 84 gave 9 or 10; none below 5.",
+    value: 8.4,
+    lowest: 5,
+  },
+  usefulness: {
+    figure: "4.6",
+    of: "/ 5",
+    title: "Usefulness rated by teachers",
+    caption: "Average across 14 teachers surveyed.",
+    value: 4.6,
+  },
+  repeat: {
+    figure: "10",
+    of: "of 14",
+    title: "Teachers ready to repeat",
+    caption: "10 answered yes, 4 maybe, 0 no.",
+    yes: 10,
+    maybe: 4,
+    no: 0,
+  },
+} as const;
 
 export const SURVEY_SOURCE =
   "Anonymous end-of-programme survey, closed on 5 December 2026. Answered by 84 students and 14 teachers.";
@@ -151,17 +188,34 @@ export const TIMELINE = [
 ] as const;
 
 export const QUOTES = [
-  "I enjoyed turning an idea into a real project.",
-  "Working on subjects that are often not covered in class.",
-  "Discovering the ethical problems linked to the use of AI.",
+  { topic: "Project work", text: "I enjoyed turning an idea into a real project." },
+  { topic: "Beyond the curriculum", text: "Working on subjects that are often not covered in class." },
+  { topic: "Ethics of AI", text: "Discovering the ethical problems linked to the use of AI." },
 ] as const;
 
-export const QUOTE_SOURCE = "Anonymous students, end-of-programme survey, December 2026. Translated from Italian.";
+export const QUOTE_SOURCE = "Anonymous student · End\u2011of\u2011programme survey, December 2026";
+export const QUOTE_NOTE = "Answers were voluntary and anonymous. Translated from Italian.";
 
 export const IMPROVING =
   "Students and teachers also asked for more time and a schedule better suited to the school year. We are using their answers to plan the 2027 edition.";
 
-/** The four guarantees: what makes the model credible for schools and families. */
+/** What a head teacher asks first. The full guarantees are on /partner-with-us. */
+export const FOR_SCHOOLS = [
+  {
+    title: "Zero cost, full structure",
+    text: "Always free for schools, students and families. Online lessons, team mentorship from active researchers and evaluation by the Commission are already organised.",
+  },
+  {
+    title: "Built for the school calendar",
+    text: "One referent teacher accompanies the school’s teams. For 2027, the schedule is being planned earlier and closer to the school year, as teachers requested. Students who complete the lessons and deliver a team project receive a certificate of participation, for the school’s recognition of hours.",
+  },
+  {
+    title: "Independent and safe for minors",
+    text: "The programme and its evaluation remain entirely with the Foundation and its Commission. Company challenges are approved for their educational value, student work is never commissioned, and no student data is ever shared with member companies.",
+  },
+] as const;
+
+/** The four guarantees, in full on /partner-with-us: what makes the model credible for schools and families. */
 export const GUARANTEES = [
   {
     title: "Independent evaluation",
