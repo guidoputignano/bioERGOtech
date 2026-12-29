@@ -2,151 +2,107 @@ import Link from "next/link";
 import Image from "next/image";
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import { SOCIAL } from "@/lib/social";
+import c from "@/components/site/chrome.module.css";
+
+const EVENTO = "/eventi/vivere-piu-a-lungo";
+
+/** Every public section of the site, so that nothing online is out of reach. */
+const COLUMNS = [
+  {
+    title: "Foundation",
+    links: [
+      { href: "/about-us", label: "Mission" },
+      { href: "/people", label: "Researchers" },
+      { href: "/articles", label: "Stories" },
+      { href: "/taranto", label: "Taranto" },
+      { href: "/careers", label: "Careers" },
+      { href: "/contact", label: "Contact us" },
+    ],
+  },
+  {
+    title: "Programmes",
+    links: [
+      { href: "/programmes", label: "All programmes" },
+      { href: `${EVENTO}/licei`, label: "High-school programme" },
+      { href: `${EVENTO}/universita`, label: "University track" },
+      { href: "/courses/agentic-ai", label: "Online course" },
+      { href: `${EVENTO}/talk`, label: "Talks with experts" },
+      { href: EVENTO, label: "Vivere più a lungo, the event" },
+    ],
+  },
+  {
+    title: "Network",
+    links: [
+      { href: "/ambassadors", label: "Ambassadors" },
+      { href: "/partner-with-us", label: "Partner with us" },
+      { href: "/join-us", label: "Get involved" },
+      { href: "/member-portal", label: "Portal" },
+      { href: "/build-with-us", label: "Build with us" },
+      { href: "/navigator", label: "Grant and funding navigator" },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
-    <footer style={{ background: "var(--dark)", color: "#fff", padding: "60px 0 30px" }}>
-      <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
-          {/* Brand */}
-          <div className="md:col-span-1">
-            <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", marginBottom: "16px" }}>
-              <Image
-                src="/assets/images/Logo/short_logo.webp"
-                alt="bioERGOtech"
-                width={36}
-                height={36}
-                style={{ objectFit: "contain" }}
-              />
-              <span style={{ fontWeight: 700, fontSize: "1.1rem", color: "#fff" }}>bioERGOtech</span>
+    <footer className={c.footer}>
+      <div className={c.footerWrap}>
+        <div className={c.footerTop}>
+          <div className={c.footerBrand}>
+            <Link href="/" className={c.brand}>
+              <Image src="/assets/images/Logo/short_logo.webp" alt="" width={36} height={31} />
+              bioERGOtech Foundation
             </Link>
-            <p style={{ color: "rgba(255,255,255,0.65)", fontSize: "0.875rem", lineHeight: 1.7 }}>
-              Biotechnology and AI for health: we train students to build digital scientists.
+            <p className={c.brandText}>
+              Advancing the life sciences, starting with the next generation. For students, it is always free.
             </p>
-            <div style={{ marginTop: "16px", display: "flex", gap: "10px" }}>
+            <div className={c.social}>
               {[
                 { href: SOCIAL.linkedin, icon: "fab fa-linkedin-in", label: "bioERGOtech on LinkedIn" },
                 { href: SOCIAL.instagram, icon: "fab fa-instagram", label: "bioERGOtech on Instagram" },
               ].map((s) => (
-                <a
-                  key={s.href}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={s.label}
-                  title={s.label}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "38px",
-                    height: "38px",
-                    borderRadius: "50%",
-                    background: "rgba(255,255,255,0.1)",
-                    color: "#fff",
-                    textDecoration: "none",
-                    transition: "background 0.2s",
-                  }}
-                >
+                <a key={s.href} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}>
                   <i className={s.icon} aria-hidden="true" />
                 </a>
               ))}
             </div>
           </div>
 
-          {/* Navigation */}
-          <div>
-            <h4 style={{ fontWeight: 700, fontSize: "0.9rem", color: "#fff", marginBottom: "16px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              Explore
-            </h4>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {[
-                { href: "/eventi/vivere-piu-a-lungo", label: "Vivere più a lungo: the event" },
-                { href: "/eventi/vivere-piu-a-lungo/licei", label: "School programme" },
-                { href: "/eventi/vivere-piu-a-lungo/universita", label: "University track" },
-                { href: "/courses/agentic-ai", label: "Agentic AI course" },
-                { href: "/eventi/vivere-piu-a-lungo/talk", label: "Talks with experts" },
-                { href: "/about-us", label: "About Us" },
-                { href: "/articles", label: "Articles" },
-              ].map((l) => (
-                <li key={l.href} style={{ marginBottom: "10px" }}>
-                  <Link href={l.href} style={{ color: "rgba(255,255,255,0.65)", textDecoration: "none", fontSize: "0.9rem", transition: "color 0.2s" }}>
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Get Involved */}
-          <div>
-            <h4 style={{ fontWeight: 700, fontSize: "0.9rem", color: "#fff", marginBottom: "16px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              More
-            </h4>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {[
-                { href: "/taranto", label: "Taranto" },
-                { href: "/programmes", label: "Research" },
-                { href: "/member-portal", label: "Research Portal" },
-                { href: "/join-us", label: "Join Us" },
-                { href: "/partner-with-us", label: "Partner With Us" },
-                { href: "/build-with-us", label: "Build With Us" },
-                { href: "/navigator", label: "Grant & Funding Navigator" },
-                { href: "/careers", label: "Careers" },
-              ].map((l) => (
-                <li key={l.href} style={{ marginBottom: "10px" }}>
-                  <Link href={l.href} style={{ color: "rgba(255,255,255,0.65)", textDecoration: "none", fontSize: "0.9rem", transition: "color 0.2s" }}>
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 style={{ fontWeight: 700, fontSize: "0.9rem", color: "#fff", marginBottom: "16px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              Contact
-            </h4>
-            <div style={{ color: "rgba(255,255,255,0.65)", fontSize: "0.9rem", lineHeight: 1.7 }}>
-              <p style={{ marginBottom: "8px" }}>
-                <i className="fas fa-envelope" style={{ marginRight: "8px", color: "var(--primary)" }} />
-                <Link href="/contact" style={{ color: "rgba(255,255,255,0.65)", textDecoration: "none" }}>
-                  Contact Us
-                </Link>
-              </p>
-              <p style={{ marginBottom: "8px" }}>
-                <i className="fas fa-envelope" style={{ marginRight: "8px", color: "var(--primary)" }} />
-                <a href="mailto:info@bioergotech.org" style={{ color: "rgba(255,255,255,0.65)", textDecoration: "none" }}>
-                  info@bioergotech.org
-                </a>
-              </p>
-              <p>
-                <i className="fas fa-map-marker-alt" style={{ marginRight: "8px", color: "var(--primary)" }} />
-                Via Ciro Giovinazzi 70,<br />
-                <span style={{ paddingLeft: "22px" }}>74123 Taranto, Italy</span>
-              </p>
+          {COLUMNS.map((col) => (
+            <div key={col.title}>
+              <h2>{col.title}</h2>
+              <ul>
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href}>{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
             </div>
+          ))}
+
+          <div>
+            <h2>Legal &amp; Privacy</h2>
+            <ul>
+              <li>
+                <Link href="/legal/privacy">Privacy policy</Link>
+              </li>
+              <li>
+                <Link href="/cookie-policy">Cookie policy</Link>
+              </li>
+              <li>
+                <CookieSettingsButton label="Cookie settings" />
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "24px", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", textAlign: "center" }}>
-          <p style={{ color: "rgba(255,255,255,0.45)", fontSize: "0.8rem" }}>
-            &copy; 2025 bioERGOtech Foundation. All rights reserved.
+        <div className={c.registration}>
+          <p>
+            Fondazione bioERGOtech ETS, C.F. 90287640735. Via Ciro Giovinazzi 70, 74123 Taranto, Italy.{" "}
+            <a href="mailto:info@bioergotech.org">info@bioergotech.org</a>
           </p>
-          <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", justifyContent: "center" }}>
-            <Link href="/legal/privacy" style={{ color: "rgba(255,255,255,0.45)", fontSize: "0.8rem", textDecoration: "none" }}>
-              Privacy Policy
-            </Link>
-            <Link href="/cookie-policy" style={{ color: "rgba(255,255,255,0.45)", fontSize: "0.8rem", textDecoration: "none" }}>
-              Cookie Policy
-            </Link>
-            <CookieSettingsButton
-              label="Cookie settings"
-              style={{ color: "rgba(255,255,255,0.45)", fontSize: "0.8rem" }}
-            />
-          </div>
+          <p>&copy; {new Date().getFullYear()} bioERGOtech Foundation. All rights reserved.</p>
         </div>
       </div>
     </footer>

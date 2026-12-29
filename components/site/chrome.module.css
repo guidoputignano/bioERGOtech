@@ -1,0 +1,209 @@
+/*
+ * The header and the footer. They sit on every page of the site, including
+ * the ones that keep the previous design, so every colour is set here and
+ * nothing is read from the page around them.
+ */
+
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 1000;
+  height: 70px;
+  background: #fff;
+  border-bottom: 1px solid #E2E8F0;
+  font-family: var(--font-sans), sans-serif;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.logo { display: flex; align-items: center; flex-shrink: 0; }
+
+.desktop { display: flex; align-items: center; gap: 28px; height: 100%; }
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  border-bottom: 2px solid transparent;
+  border-top: 2px solid transparent;
+  font-size: 0.93rem;
+  font-weight: 500;
+  color: #0B192C;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.link:hover { color: #0F7A70; }
+.link[aria-current="page"] { border-bottom-color: #149E92; }
+
+.quiet { color: #56657A; font-weight: 500; }
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 20px;
+  border-radius: 4px;
+  background: #0B192C;
+  color: #fff;
+  font-size: 0.93rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.cta:hover { background: #0F7A70; color: #fff; }
+
+.header a:focus-visible,
+.header button:focus-visible {
+  outline: 3px solid #149E92;
+  outline-offset: 3px;
+}
+
+.toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-right: -11px;
+  background: none;
+  border: 0;
+  color: #0B192C;
+}
+
+.drawer {
+  position: fixed;
+  inset: 70px 0 0 0;
+  overflow-y: auto;
+  background: #fff;
+  padding: 12px 24px 40px;
+}
+
+.drawer a:not(.cta) {
+  display: block;
+  padding: 18px 0;
+  border-bottom: 1px solid #E2E8F0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #0B192C;
+  text-decoration: none;
+}
+
+.drawer a[aria-current="page"]:not(.cta) { color: #0F7A70; }
+
+.drawer .cta { width: 100%; min-height: 52px; margin-top: 28px; font-size: 1.02rem; }
+
+@media (max-width: 1023px) {
+  .desktop { display: none; }
+  .toggle { display: inline-flex; }
+}
+
+@media (min-width: 1024px) {
+  .drawer { display: none; }
+}
+
+@media print {
+  .header { display: none; }
+}
+
+/* ─── Footer ─── */
+
+.footer {
+  background: #0B192C;
+  color: rgba(255, 255, 255, 0.72);
+  padding: 80px 0 36px;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.93rem;
+  line-height: 1.65;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footerWrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+.footerTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+  gap: 48px 36px;
+}
+
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 1.12rem; text-decoration: none; }
+.brandText { margin: 18px 0 22px; max-width: 34ch; }
+
+.social { display: flex; gap: 10px; }
+
+.social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 4px;
+  color: #fff;
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+
+.social a:hover { border-color: #2EC4B6; }
+
+.footer h2 {
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 16px;
+}
+
+.footer ul { list-style: none; margin: 0; padding: 0; }
+.footer li { margin-bottom: 10px; }
+
+.footer li a,
+.footer li button,
+.registration a {
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  text-align: left;
+  transition: color 0.2s ease;
+}
+
+.footer li a:hover,
+.footer li button:hover,
+.registration a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+
+.footer a:focus-visible,
+.footer button:focus-visible { outline: 3px solid #2EC4B6; outline-offset: 3px; }
+
+.registration {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 40px;
+  margin-top: 64px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.86rem;
+}
+
+.registration p { margin: 0; }
+
+@media (max-width: 1023px) {
+  .footerTop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footerBrand { grid-column: 1 / -1; }
+}
+
+@media (max-width: 420px) {
+  .footerTop { grid-template-columns: minmax(0, 1fr); }
+}

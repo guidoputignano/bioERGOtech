@@ -1,57 +1,76 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Newsreader, Plus_Jakarta_Sans, Poppins } from "next/font/google";
 import { ThemeProvider } from "next-themes";
-
-// Self-host Poppins via next/font: removes the render-blocking Google Fonts
-// request and prevents layout shift. Exposed as a CSS variable so the existing
-// stylesheets can keep referencing it.
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-poppins",
-  display: "swap",
-});
 import CookieBanner from "@/components/cookie-banner";
 import NewsletterPopup from "@/components/newsletter-popup";
 import { StructuredData } from "@/components/structured-data";
 import { SCRIPT_TRADUTTORI } from "@/lib/traduttori";
 import "./globals.css";
 
+// Self-hosted via next/font: no render-blocking Google Fonts request and no
+// layout shift. Each one is a CSS variable, so every stylesheet can use it.
+//   --font-sans     Plus Jakarta Sans, the text font of the whole site
+//   --font-display  Newsreader, headlines and quotes of the editorial pages
+//   --font-poppins  the previous font, still named by the portal stylesheet
+//                   and a few older components. Not preloaded: the browser
+//                   fetches it only on the pages that use it.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-display",
+  display: "swap",
+});
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-poppins",
+  display: "swap",
+  preload: false,
+});
+
+const TITLE = "bioERGOtech Foundation: advancing the life sciences";
+const DESCRIPTION =
+  "The bioERGOtech Foundation brings young people closer to biotechnology and the life sciences, through hands-on projects alongside researchers and companies. For students, it is always free.";
+const OG_IMAGE = "https://www.bioergotech.org/assets/images/og-foundation-2027.jpg";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.bioergotech.org"),
   title: {
-    default: "bioERGOtech Foundation: biotechnology and AI for health",
+    default: TITLE,
     template: "%s | bioERGOtech Foundation",
   },
-  description:
-    "bioERGOtech Foundation trains high-school and university students in biotechnology and AI: they build digital scientists, AI agents for health, sport and longevity. Free programmes in Taranto and online.",
+  description: DESCRIPTION,
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
     apple: "/favicon.png",
   },
   openGraph: {
-    title: "bioERGOtech Foundation: biotechnology and AI for health",
-    description:
-      "bioERGOtech Foundation trains high-school and university students in biotechnology and AI: they build digital scientists, AI agents for health, sport and longevity. Free programmes in Taranto and online.",
+    title: TITLE,
+    description: DESCRIPTION,
     url: "https://www.bioergotech.org",
     siteName: "bioERGOtech Foundation",
     images: [
       {
-        url: "https://www.bioergotech.org/assets/images/og-brand.jpg",
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "bioERGOtech Foundation: we train students to build digital scientists",
+        alt: "bioERGOtech Foundation: advancing the life sciences, starting with the next generation",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "bioERGOtech Foundation: biotechnology and AI for health",
-    description:
-      "bioERGOtech Foundation trains high-school and university students in biotechnology and AI: they build digital scientists, AI agents for health, sport and longevity. Free programmes in Taranto and online.",
-    images: ["https://www.bioergotech.org/assets/images/og-brand.jpg"],
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [OG_IMAGE],
   },
 };
 
@@ -76,7 +95,7 @@ export default function RootLayout({
 
         {/* =========================================
             ICONS & STYLES
-            Poppins is now self-hosted via next/font. Leaflet CSS is
+            Fonts are self-hosted via next/font (above). Leaflet CSS is
             scoped to the member map component that uses it.
         ========================================= */}
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
@@ -87,7 +106,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="/assets/css/main.css" />
         <link rel="stylesheet" href="/assets/css/article.css" />
       </head>
-      <body className={`antialiased ${poppins.variable}`}>
+      <body className={`antialiased ${jakarta.variable} ${newsreader.variable} ${poppins.variable}`}>
         <StructuredData />
         <ThemeProvider
           attribute="class"

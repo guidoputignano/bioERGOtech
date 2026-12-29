@@ -16,7 +16,7 @@ const organisation = {
   url: BASE,
   logo: `${BASE}/favicon.png`,
   description:
-    "bioERGOtech Foundation trains high-school and university students in biotechnology and AI: they build digital scientists, AI agents for health, sport and longevity. Its programmes are free, and the best projects of the students are presented at the event Vivere più a lungo: sport e intelligenza artificiale, in Taranto.",
+    "The bioERGOtech Foundation is a non-profit life science foundation. It brings young people closer to biotechnology and the life sciences, through hands-on projects alongside researchers and companies. For students, it is always free. It connects students, schools, universities, researchers and member companies across Italy, with European expansion ahead.",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Taranto",
@@ -34,16 +34,15 @@ const organisation = {
     areaServed: "Europe",
   },
   knowsAbout: [
+    "Life sciences",
     "Biotechnology",
+    "Science education",
     "Computational biology",
     "Artificial intelligence in health",
-    "Agentic AI",
-    "AI agents for science",
-    "Artificial intelligence education",
     "Sport and health",
     "Longevity",
   ],
-  areaServed: "Europe",
+  areaServed: ["Italy", "Europe"],
   sameAs: [SOCIAL.linkedin, SOCIAL.instagram],
 };
 
