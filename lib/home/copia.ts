@@ -55,7 +55,7 @@ export const LOGOS = [
   { name: "Predict Life Care", src: "/assets/images/Members/predict-life-care.webp", file: [800, 300], width: 168, ink: 0.536 },
   { name: "G-Gravity", src: "/assets/images/Members/g-gravity.webp", file: [800, 300], width: 132, ink: 0.711 },
   { name: "SafesPro", src: "/assets/images/Members/safespro.webp", file: [800, 300], width: 196, ink: 0.85 },
-  { name: "Giffoni Experience", src: "/assets/images/eventi/vivere-piu-a-lungo/partner/giffoni.webp", file: [440, 440], width: 140, ink: 1 },
+  { name: "Giffoni Experience", src: "/assets/images/eventi/vivere-piu-a-lungo/partner/giffoni.webp", file: [440, 440], width: 112, ink: 1 },
 ] as const;
 
 export const STEPS = [
