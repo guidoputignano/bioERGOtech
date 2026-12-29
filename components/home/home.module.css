@@ -160,7 +160,7 @@
 
 /* The files have wide margins: each one is centred and cropped to its mark. */
 .logosRow li { position: relative; overflow: hidden; width: calc(var(--w) * var(--size, 1)); height: 72px; }
-.logosRow img { position: absolute; top: 50%; left: 50%; width: calc(var(--file) * var(--size, 1)); max-width: none; height: auto; transform: translate(-50%, -50%); }
+.logosRow img { position: absolute; top: 50%; left: 50%; width: calc(var(--file) * var(--size, 1)); max-width: none; max-height: 72px; height: auto; object-fit: contain; transform: translate(-50%, -50%); }
 
 /* ─── 01 How it works ─── */
 
