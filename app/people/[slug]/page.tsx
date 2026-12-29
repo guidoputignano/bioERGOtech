@@ -1,12 +1,12 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { PEOPLE, personBySlug } from "../people";
 import { publicationsFor } from "@/lib/publications";
-import Image from "next/image";
-import Link from "next/link";
-import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
-import type { Metadata } from "next";
+import r from "@/app/ribbon.module.css";
 
 export function generateStaticParams() {
   return PEOPLE.map((p) => ({ slug: p.slug }));
@@ -37,7 +37,6 @@ export default async function PersonPage({
   if (!person) notFound();
 
   const papers = publicationsFor(person.slug);
-
   const BASE = "https://www.bioergotech.org";
   const personLd = {
     "@context": "https://schema.org",
@@ -53,8 +52,6 @@ export default async function PersonPage({
       "@type": "Organization",
       name: a,
     })),
-    // Only papers this person is actually on. The join is by author slug, so
-    // a page cannot claim a publication somebody else wrote.
     ...(papers.length
       ? {
           subjectOf: papers.map((pub) => ({
@@ -71,7 +68,7 @@ export default async function PersonPage({
   };
 
   return (
-    <>
+    <div className={r.surface}>
       <JsonLd data={personLd} />
       <JsonLd
         data={breadcrumbs([
@@ -80,120 +77,103 @@ export default async function PersonPage({
         ])}
       />
       <Navbar />
-      <main className="min-h-screen">
-        {/* ── Header ── */}
-        <section className="section" style={{ paddingTop: 140 }}>
-          <div className="container mx-auto px-6">
-            <Link
-              href="/people"
-              className="text-sm font-semibold"
-              style={{ color: "var(--primary)" }}
-            >
+
+      <main>
+        <section className={r.heroCompact}>
+          <div className={r.wrap}>
+            <Link href="/people" className={r.backLink}>
               ← People
             </Link>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-10 items-start mt-6">
-              <div className="md:col-span-1">
-                <Image
-                  src={person.photo}
-                  alt={`${person.name}, ${person.role} at the bioERGOtech Foundation`}
-                  width={320}
-                  height={320}
-                  sizes="(max-width: 768px) 60vw, 260px"
-                  className="w-full max-w-[260px] rounded-xl object-cover shadow-lg"
-                  priority
-                />
+            <div className={r.splitReverse} style={{ alignItems: "start" }}>
+              <div style={{ maxWidth: 280 }}>
+                <div className={r.photoFrame} style={{ aspectRatio: "1 / 1" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={person.photo}
+                    alt={`${person.name}, ${person.role} at the bioERGOtech Foundation`}
+                  />
+                </div>
               </div>
-              <div className="md:col-span-3">
-                <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-2">
+
+              <div>
+                <h1 className={r.h1} style={{ fontSize: "clamp(40px, 4.8vw, 68px)" }}>
                   {person.name}
                 </h1>
-                <p
-                  className="text-lg font-semibold mb-6"
-                  style={{ color: "var(--primary)" }}
-                >
+                <p style={{ fontSize: 19, fontWeight: 500, color: "#007d74", marginTop: 10 }}>
                   {person.role}
                 </p>
-                <ul className="flex flex-col gap-1 mb-8">
+                <ul style={{ listStyle: "none", padding: 0, margin: "20px 0 0", display: "flex", flexDirection: "column", gap: 6 }}>
                   {person.affiliations.map((a) => (
-                    <li key={a} className="text-gray-600">
+                    <li key={a} className={r.meta} style={{ fontSize: 16 }}>
                       {a}
                     </li>
                   ))}
                 </ul>
                 {person.email && (
-                  <a
-                    href={`mailto:${person.email}`}
-                    className="btn-outline inline-block"
-                  >
-                    {person.email}
-                  </a>
+                  <div style={{ marginTop: 24 }}>
+                    <a href={`mailto:${person.email}`} className={r.altLink}>
+                      {person.email}
+                    </a>
+                  </div>
                 )}
               </div>
             </div>
           </div>
         </section>
 
-        {/* ── What I work on ── */}
-        <section className="section bg-light-gray">
-          <div className="container mx-auto px-6">
-            <h2 className="section-title">Research focus</h2>
-            <div className="max-w-3xl flex flex-col gap-5">
-              {person.focus.map((para, i) => (
-                <p
-                  key={para.slice(0, 24)}
-                  className={
-                    i === 0
-                      ? "text-xl text-gray-800 leading-relaxed"
-                      : "text-lg text-gray-700 leading-relaxed"
-                  }
-                >
-                  {para}
-                </p>
-              ))}
+        <section className={r.bandMist}>
+          <div className={r.wrap}>
+            <div style={{ maxWidth: 820 }}>
+              <h2 className={r.h2}>Research focus</h2>
+              <div style={{ marginTop: 26, display: "flex", flexDirection: "column", gap: 18 }}>
+                {person.focus.map((para) => (
+                  <p key={para.slice(0, 24)} className={r.prose}>
+                    {para}
+                  </p>
+                ))}
+              </div>
+              <div style={{ marginTop: 28 }}>
+                <Link href="/programmes" className={r.altLink}>
+                  See the Foundation&apos;s research programmes
+                </Link>
+              </div>
             </div>
-            <Link
-              href="/programmes"
-              className="font-semibold inline-block mt-8"
-              style={{ color: "var(--primary)" }}
-            >
-              The Foundation&apos;s research programmes →
-            </Link>
           </div>
         </section>
 
-        {/* ── Publications ── */}
         {papers.length > 0 && (
-          <section className="section">
-            <div className="container mx-auto px-6">
-              <h2 className="section-title">Publications</h2>
-              <div className="flex flex-col gap-4 max-w-4xl">
+          <section className={r.band}>
+            <div className={r.wrap}>
+              <h2 className={r.h2}>Publications</h2>
+              <div className={r.ledger} style={{ marginTop: 36 }}>
                 {papers.map((pub) => (
                   <a
                     key={pub.doi}
                     href={pub.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="card-sm block"
-                    style={{ padding: 24, borderLeft: "3px solid var(--primary)" }}
+                    className={r.ledgerRow}
+                    style={{ gridTemplateColumns: "240px minmax(0, 1fr) 150px 24px" }}
                   >
-                    <div className="flex flex-wrap items-baseline gap-x-3 mb-2">
-                      <span
-                        className="font-semibold"
-                        style={{ color: "var(--primary-dark)" }}
-                      >
+                    <div>
+                      <span style={{ display: "block", fontFamily: "var(--font-familjen), sans-serif", fontSize: 22, color: "#007d74" }}>
                         {pub.venue}
                       </span>
-                      <span className="text-sm text-gray-500">{pub.year}</span>
+                      <span className={r.meta}>{pub.year}</span>
                     </div>
-                    <h3 className="text-base font-semibold text-gray-800 leading-snug mb-2">
-                      {pub.title}
-                    </h3>
-                    <p className="text-xs text-gray-500 mb-3">{pub.authors}</p>
-                    <span
-                      className="text-xs font-semibold"
-                      style={{ color: "var(--primary)" }}
-                    >
-                      doi:{pub.doi} ↗
+                    <div>
+                      <span className={r.ledgerTitle} style={{ fontSize: 21, display: "block" }}>
+                        {pub.title}
+                      </span>
+                      <span className={r.meta} style={{ display: "block", marginTop: 6 }}>
+                        {pub.authors}
+                      </span>
+                    </div>
+                    <span className={r.ledgerStage} style={{ fontSize: 13 }}>
+                      doi:{pub.doi}
+                    </span>
+                    <span className={r.ledgerArrow} aria-hidden="true">
+                      ↗
                     </span>
                   </a>
                 ))}
@@ -202,7 +182,8 @@ export default async function PersonPage({
           </section>
         )}
       </main>
+
       <SiteFooter />
-    </>
+    </div>
   );
 }

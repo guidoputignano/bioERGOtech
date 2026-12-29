@@ -17,6 +17,9 @@ node_modules/
 .env.local
 .env*.local
 
+# gridlines local alignment captures
+.gridlines/
+
 # vercel
 .vercel
 

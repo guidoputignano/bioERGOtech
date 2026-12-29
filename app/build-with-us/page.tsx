@@ -1,261 +1,252 @@
-import { Navbar } from "@/components/navbar";
-import { AREAS } from "@/lib/areas";
-import { SiteFooter } from "@/components/site-footer";
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Navbar } from "@/components/navbar";
+import { SiteFooter } from "@/components/site-footer";
+import { AREAS } from "@/lib/areas";
+import r from "@/app/ribbon.module.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Build With Us | Biotech Startup Support in Southern Italy" },
-  description: "Build a biotech or deeptech startup with the bioERGOtech Foundation. Shared lab infrastructure, a clinical validation network, EU and regional funding support, and mentorship in Southern Italy.",
+  title: { absolute: "Build With Us | Ecosystem Support for Life-Sciences Teams" },
+  description:
+    "Support for early-stage life-sciences researchers and teams from Fondazione bioERGOtech ETS: clinical feedback, grant navigation, mentorship and ecosystem connections.",
   alternates: { canonical: "/build-with-us" },
 };
 
+const STAGES = [
+  {
+    title: "Validate",
+    duration: "3 to 6 months",
+    desc: "Test whether a research finding addresses a real clinical or operational need before committing to company formation.",
+    items: [
+      "Clinical need review with healthcare advisors",
+      "Technical and regulatory boundary check",
+      "Grant and regional funding mapping",
+      "Feedback from domain researchers and mentors",
+    ],
+  },
+  {
+    title: "Build",
+    duration: "6 to 12 months",
+    desc: "Develop a working prototype with mentoring, early regulatory awareness and targeted introductions to partners.",
+    items: [
+      "Connections to partner facilities and mentors",
+      "Biotech and computational architecture feedback",
+      "Early regulatory and compliance orientation",
+      "Introductions to regional and European investors",
+    ],
+  },
+  {
+    title: "Scale",
+    duration: "12+ months",
+    desc: "Support teams moving toward clinical pilots, institutional partnerships and international follow-on funding.",
+    items: [
+      "Introductions to hospitals and industry partners",
+      "Joint European and regional grant applications",
+      "Ecosystem access across Taranto and international partners",
+      "Pilot design and evaluation framing",
+    ],
+  },
+] as const;
+
+const PORTFOLIO = [
+  {
+    name: "OncoTarget",
+    type: "Diagnostics",
+    desc: "UZH Zurich spin-off developing organoid-based cancer diagnostics.",
+  },
+  {
+    name: "CranioTech",
+    type: "Medical devices",
+    desc: "Italian startup developing physiological pattern measurement technology.",
+  },
+  {
+    name: "Xperbot",
+    type: "Robotics and physical AI",
+    desc: "European distributor for robotics technology and physical AI development.",
+  },
+] as const;
+
 export default function BuildWithUs() {
   return (
-    <>
+    <div className={r.surface}>
       <Navbar />
 
-      {/* Hero */}
-      <section className="hero bg-light-gray" style={{ paddingTop: "70px" }}>
-        <div className="container mx-auto px-6 pt-20 pb-12 relative z-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div className="order-2 md:order-1">
-              <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
-                Go from idea to company,{" "}
-                <span style={{ color: "var(--primary)" }}>without going it alone</span>
-              </h1>
-              <p className="text-xl mb-4 text-gray-700">
-                Shared infrastructure, a clinical network to validate your work, hands-on funding support and mentorship, so you can focus on the science while we help carry the rest.
-              </p>
-              <p className="text-lg mb-8 text-gray-600 italic">
-                Nothing is too early stage. If you have an idea that can improve patient lives, we&apos;re all ears.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <a href="mailto:build@bioergotech.org" className="btn-primary text-center">Apply Now</a>
-                <Link href="/contact" className="btn-outline text-center">Talk to the team</Link>
-              </div>
-            </div>
-            <div className="order-1 md:order-2 flex justify-center">
-              <div className="order-1 md:order-2 flex justify-center">
-  <div style={{ width: "100%", maxWidth: "520px" }}>
-    <div className="order-1 md:order-2 flex justify-center">
-  <div style={{ width: "100%", maxWidth: "520px" }}>
-    <Image
-      src="/assets/images/Build-with-us/Build_with_us.webp"
-      alt="Build a biotech startup with the bioERGOtech Foundation"
-      width={6240}
-      height={4160}
-      priority
-      sizes="(max-width: 768px) 100vw, 520px"
-      className="rounded-lg shadow-xl w-full h-auto object-cover"
-    />
-  </div>
-</div>
-  </div>
-</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Staged Programs */}
-      <section className="section" id="programs">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title text-center block">Your Journey With Us</h2>
-          <p className="text-lg text-gray-700 max-w-3xl mx-auto text-center mb-12">
-            A staged progression from idea to company. Enter at whatever stage matches where you are today.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                num: "1", title: "Validate", duration: "3 to 6 months",
-                desc: "Test your concept against real clinical needs. We help you determine whether your idea solves a meaningful problem before you commit to building a company.",
-                items: ["Clinical need assessment with our healthcare network", "Technical feasibility review by our scientific team", "Market landscape analysis and competitive positioning", "Mentorship from domain experts and entrepreneurs"],
-                note: "For: researchers with promising ideas, academics exploring commercialization, teams at concept stage.",
-              },
-              {
-                num: "2", title: "Incubate", duration: "6 to 12 months",
-                desc: "Build your company with dedicated resources. We provide the infrastructure, team, and strategic support to go from validated concept to minimum viable product.",
-                items: ["Access to laboratory facilities and technical infrastructure", "Dedicated mentorship from biotech and AI experts", "Regulatory and compliance guidance", "Introductions to our investor network", "Spin-off support and company formation"],
-                note: "For: validated teams ready to build, spin-offs from our research partnerships, BioShot competition winners.",
-              },
-              {
-                num: "3", title: "Accelerate", duration: "12+ months",
-                desc: "Scale to market with strategic partnerships and follow-on funding. We help portfolio companies expand internationally and reach commercial milestones.",
-                items: ["Strategic partnerships with hospitals and pharma companies", "Follow-on funding support from VCs and strategic investors", "International expansion across our hub network", "Clinical validation and pilot programme facilitation"],
-                note: "For: portfolio companies with product-market fit, ventures seeking scale and international expansion.",
-              },
-            ].map((stage) => (
-              <div key={stage.num} className="card" style={{ borderTop: "4px solid var(--primary)" }}>
-                <div className="flex items-center mb-4">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center mr-3" style={{ background: "var(--primary)", color: "#fff" }}>
-                    <span className="font-bold">{stage.num}</span>
-                  </div>
-                  <h3 className="text-2xl font-bold text-gray-800">{stage.title}</h3>
+      <main>
+        <section className={r.hero}>
+          <div className={r.wrap}>
+            <div className={r.splitCenter}>
+              <div>
+                <h1 className={r.h1}>Move from a scientific question to a validated project.</h1>
+                <p className={r.lead} style={{ marginTop: 24 }}>
+                  Alongside our free student programmes, Fondazione bioERGOtech ETS supports
+                  researchers and early teams through clinical feedback, grant navigation,
+                  mentorship and ecosystem introductions.
+                </p>
+                <div className={r.actions} style={{ marginTop: 32 }}>
+                  <a href="mailto:build@bioergotech.org" className={r.cta}>
+                    <span>Write to build@bioergotech.org</span>
+                    <span className={r.ctaArrow} aria-hidden="true">
+                      <svg viewBox="0 0 20 20" fill="none">
+                        <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" />
+                      </svg>
+                    </span>
+                  </a>
+                  <Link href="/navigator" className={r.altLink}>
+                    Grant and Funding Navigator
+                  </Link>
                 </div>
-                <p className="text-sm font-semibold mb-3" style={{ color: "var(--primary)" }}>{stage.duration}</p>
-                <p className="text-gray-600 mb-4">{stage.desc}</p>
-                <ul className="space-y-2 text-gray-700">
-                  {stage.items.map((item) => (
-                    <li key={item} className="flex items-start">
-                      <i className="fas fa-check mt-1 mr-2 text-sm" style={{ color: "var(--primary)" }} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-sm text-gray-500 italic mt-4">{stage.note}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* What We Provide */}
-      <section className="section bg-light-gray" id="support">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div className="flex justify-center">
-              <Image src="/assets/images/Build-with-us/Acceleration_Program.webp" alt="The bioERGOtech acceleration program for biotech startups" width={3464} height={2309} sizes="(max-width: 768px) 100vw, 448px" className="rounded-lg shadow-xl w-full h-auto max-w-md" />
-            </div>
-            <div>
-              <h2 className="section-title">What We Provide</h2>
-              <div className="space-y-6">
-                {[
-                  { icon: "fa-building", title: "Infrastructure", desc: "Access to our Taranto hub, with laboratory space, automated systems, and co-working facilities. Zurich and Riyadh from 2027." },
-                  { icon: "fa-user-tie", title: "Mentorship", desc: "Direct guidance from biotech industry veterans, successful entrepreneurs, AI and biotechnology experts, and regulatory specialists." },
-                  { icon: "fa-coins", title: "Funding Access", desc: "Seed funding for promising ventures, connections to our investor network across Europe, US, and Asia, and support securing follow-on capital." },
-                  { icon: "fa-network-wired", title: "Strategic Network", desc: "Introductions to hospitals, pharmaceutical companies, universities, and healthcare systems." },
-                ].map((item) => (
-                  <div key={item.title}>
-                    <h3 className="text-xl font-semibold text-gray-800 mb-1">
-                      <i className={`fas ${item.icon} mr-2`} style={{ color: "var(--primary)" }} /> {item.title}
-                    </h3>
-                    <p className="text-gray-600">{item.desc}</p>
-                  </div>
-                ))}
+              <div className={r.photoFrame} style={{ aspectRatio: "3 / 2" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/images/home-ribbon/22-partners-stage-md.webp"
+                  alt="Founders and institutional partners collaborating at bioERGOtech"
+                />
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Portfolio */}
-      <section className="section" id="portfolio">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title text-center block">Our Portfolio</h2>
-          <p className="text-lg text-gray-700 max-w-3xl mx-auto text-center mb-12">
-            Three companies across diagnostics, medical devices, and robotics.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            {[
-              { icon: "fa-microscope", name: "OncoTarget", type: "Diagnostics", desc: "UZH Zurich spin-off targeting Asian markets with organoid-based cancer diagnostics." },
-              { icon: "fa-brain", name: "CranioTech", type: "Medical Devices", desc: "Italian startup developing physiological pattern measurement technology." },
-              { icon: "fa-robot", name: "Xperbot", type: "Robotics & Physical AI", desc: "European distributor for robotics technology and Physical AI development." },
-            ].map((c) => (
-              <div key={c.name} className="card text-center">
-                <div className="mb-3"><i className={`fas ${c.icon} text-3xl`} style={{ color: "var(--primary)" }} /></div>
-                <h3 className="text-xl font-semibold mb-1">{c.name}</h3>
-                <p className="text-sm font-semibold mb-2" style={{ color: "var(--primary)" }}>{c.type}</p>
-                <p className="text-gray-600 text-sm">{c.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* What We Look For */}
-      <section className="section bg-light-gray" id="looking-for">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="section-title">What We Look For</h2>
-              <ul className="space-y-4 text-lg text-gray-700">
-                {[
-                  { title: "Patient-Focused Innovation", desc: "Solutions that directly improve patient outcomes or healthcare delivery." },
-                  { title: "Strong Technical Foundation", desc: "Proven technology with clear competitive advantages and scientific rigour." },
-                  { title: "Committed Founders", desc: "Teams ready to commit fully to building something meaningful." },
-                  { title: "Scalable Models", desc: "Ventures with potential for significant growth and multi-market impact." },
-                ].map((item) => (
-                  <li key={item.title} className="flex items-start">
-                    <i className="fas fa-check-circle mt-1 mr-3" style={{ color: "var(--primary)" }} />
-                    <span><strong>{item.title}:</strong> {item.desc}</span>
-                  </li>
-                ))}
-              </ul>
+        {/* Stages */}
+        <section className={r.band} id="programs">
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <h2 className={r.h2}>Enter at the stage that matches your work.</h2>
+              <p className={r.prose}>
+                Support is structured around realistic milestones rather than fixed cohorts.
+              </p>
             </div>
-            <div className="flex justify-center">
-              <Image src="/assets/images/Build-with-us/ventures.jpg" alt="Types of biotech ventures supported by bioERGOtech" width={1920} height={1080} sizes="(max-width: 768px) 100vw, 448px" className="rounded-lg shadow-xl w-full h-auto max-w-md" />
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Areas we work in */}
-      <section className="section" id="ventures">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title text-center block">Areas we work in</h2>
-          <p className="text-lg text-gray-700 max-w-3xl mx-auto text-center mt-4">
-            One of these has a page describing the work behind it and the people
-            doing it. The others are directions we work in and have not been
-            written up yet, which is why only one of the cards opens.
-          </p>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mt-12 text-center">
-            {AREAS.map((a) => {
-              /* An area without a page is not a broken link, and saying so is
-                 cheaper than writing a page with nothing to put in it. */
-              const card = (
-                <>
-                  <div className="mb-3">
-                    <i
-                      className={`fas ${a.icon} text-2xl`}
-                      style={{ color: a.page ? "var(--primary)" : "#94A3B8" }}
-                    />
-                  </div>
-                  <p className={a.page ? "font-semibold text-gray-800" : "font-semibold text-gray-500"}>
-                    {a.label}
+            <div className={r.cols3} style={{ marginTop: 52 }}>
+              {STAGES.map((stage) => (
+                <div key={stage.title} className={r.ruleItem}>
+                  <span style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74" }}>
+                    {stage.duration}
+                  </span>
+                  <h3 className={r.h3} style={{ fontSize: 30 }}>
+                    {stage.title}
+                  </h3>
+                  <p className={r.prose} style={{ fontSize: 15.5 }}>
+                    {stage.desc}
                   </p>
-                  <p
-                    className="text-sm font-semibold mt-3"
-                    style={{ color: a.page ? "var(--primary)" : "#94A3B8" }}
+                  <ul
+                    style={{
+                      margin: "10px 0 0",
+                      paddingLeft: 18,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 7,
+                    }}
                   >
-                    {a.page ? "Read more →" : "Not yet written up"}
-                  </p>
-                </>
-              );
-              return a.page ? (
-                <Link key={a.id} href={`/areas/${a.id}`} className="card py-6 block">
-                  {card}
-                </Link>
-              ) : (
-                <div
-                  key={a.id}
-                  className="card py-6"
-                  style={{ background: "#FAFBFC", boxShadow: "none" }}
-                >
-                  {card}
+                    {stage.items.map((item) => (
+                      <li key={item} className={r.meta} style={{ lineHeight: 1.45 }}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="section bg-light-gray text-center" id="apply">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title block">Ready to Build?</h2>
-          <p className="text-xl max-w-3xl mx-auto text-gray-700 mb-8">
-            Email us at <a href="mailto:build@bioergotech.org" className="font-semibold" style={{ color: "var(--primary)" }}>build@bioergotech.org</a>{" "}with your background, the problem you&apos;re solving, your current stage, and why you want to build this breakthrough. We review every submission personally.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <a href="mailto:build@bioergotech.org" className="btn-primary">Apply Now</a>
-            <Link href="/join-us" className="btn-outline">Not ready yet? Join our community first →</Link>
+        {/* Ecosystem companies */}
+        <section className={r.bandMist} id="portfolio">
+          <div className={r.wrap}>
+            <h2 className={r.h2}>Teams in our network</h2>
+            <div className={r.cols3} style={{ marginTop: 44 }}>
+              {PORTFOLIO.map((c) => (
+                <div key={c.name} className={r.ruleItem}>
+                  <span style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74" }}>
+                    {c.type}
+                  </span>
+                  <h3 className={r.h3} style={{ fontSize: 26 }}>
+                    {c.name}
+                  </h3>
+                  <p className={r.prose} style={{ fontSize: 15.5 }}>
+                    {c.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* Areas we work in */}
+        <section className={r.band} id="ventures">
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <h2 className={r.h2}>Areas we work in</h2>
+              <p className={r.prose}>
+                One area currently has a written page describing the work and people behind it. The
+                others are directions we work in and have not been written up yet.
+              </p>
+            </div>
+
+            <div className={r.ledger} style={{ marginTop: 44 }}>
+              {AREAS.map((a) =>
+                a.page ? (
+                  <Link
+                    key={a.id}
+                    href={`/areas/${a.id}`}
+                    className={r.ledgerRow}
+                    style={{ gridTemplateColumns: "minmax(0, 1fr) 160px 24px" }}
+                  >
+                    <span className={r.ledgerTitle}>{a.label}</span>
+                    <span className={r.ledgerStage}>Read area page</span>
+                    <span className={r.ledgerArrow} aria-hidden="true">
+                      →
+                    </span>
+                  </Link>
+                ) : (
+                  <div
+                    key={a.id}
+                    className={r.ledgerRow}
+                    style={{ gridTemplateColumns: "minmax(0, 1fr) 160px 24px", opacity: 0.62 }}
+                  >
+                    <span className={r.ledgerTitle}>{a.label}</span>
+                    <span className={r.meta} style={{ textAlign: "right" }}>
+                      Not yet written up
+                    </span>
+                    <span />
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Closing */}
+        <section className={r.bandDark} id="apply">
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <div>
+                <h2 className={r.h2Dark}>Tell us what you are working on.</h2>
+                <p className={r.leadDark} style={{ marginTop: 18 }}>
+                  Email build@bioergotech.org with the problem, your current stage and what remains
+                  unproven. Every note is read personally.
+                </p>
+              </div>
+              <div className={r.actions}>
+                <a href="mailto:build@bioergotech.org" className={`${r.cta} ${r.ctaOnDark}`}>
+                  <span>Write to us</span>
+                  <span className={r.ctaArrow} aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" />
+                    </svg>
+                  </span>
+                </a>
+                <Link href="/join-us" className={r.altOnDark}>
+                  Join the Foundation
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <SiteFooter />
-    </>
+    </div>
   );
 }

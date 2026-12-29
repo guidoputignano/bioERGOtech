@@ -25,82 +25,78 @@ export default async function MemberPortal() {
 
   if (!user || authError) {
     return (
-      <>
+      <div style={{ minHeight: "100vh", background: "#fcfdfd", color: "#0b1f1e" }}>
         <Navbar />
-        <div style={{ paddingTop: "70px" }}>
-          <section className="bg-light-gray" style={{ padding: "60px 0 40px" }}>
-            <div className="container mx-auto px-6 text-center">
-              <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-800">
-                Research Portal
-              </h1>
-              <p className="text-lg max-w-2xl mx-auto text-gray-600">
-                Where the work is documented. Programmes, methods, facilities,
-                and the people running them.
-              </p>
+        <div style={{ paddingTop: "76px" }}>
+          <section className="bg-light-gray" style={{ padding: "64px 0 44px", borderBottom: "1px solid rgba(11,31,30,0.12)" }}>
+            <div className="container">
+              <div style={{ maxWidth: 680 }}>
+                <h1 style={{ fontSize: "clamp(2.4rem, 4.6vw, 3.6rem)", letterSpacing: "-0.04em", marginBottom: 14 }}>
+                  Research Portal
+                </h1>
+                <p style={{ fontSize: 18, color: "var(--text-mid)", lineHeight: 1.55 }}>
+                  Where the work is documented. Programmes, methods, facilities,
+                  and the people running them.
+                </p>
+              </div>
             </div>
           </section>
 
-          <section className="section" style={{ paddingTop: "60px", paddingBottom: "60px" }}>
-            <div className="max-w-md mx-auto px-6">
-              <div className="card">
-                <h2 className="text-2xl font-bold text-gray-800 mb-2 text-center">
-                  Welcome Back
-                </h2>
-                <p className="text-gray-600 mb-8 text-center">
-                  Sign in to access your portal dashboard.
-                </p>
-                <div className="flex flex-col gap-4">
-                  <Link
-                    href="/auth/login"
-                    className="btn-primary text-center w-full block"
-                    style={{ textDecoration: "none" }}
-                  >
-                    <i className="fas fa-sign-in-alt mr-2" /> Sign In
-                  </Link>
-                  <div className="flex items-center gap-3 my-2">
-                    <div className="flex-1 h-px bg-gray-200" />
-                    <span className="text-sm text-gray-500">or</span>
-                    <div className="flex-1 h-px bg-gray-200" />
+          <section className="section" style={{ paddingTop: "56px", paddingBottom: "72px" }}>
+            <div className="container">
+              <div style={{ maxWidth: 520 }}>
+                <div className="card">
+                  <h2 style={{ fontSize: 28, marginBottom: 8 }}>
+                    Sign in
+                  </h2>
+                  <p style={{ color: "var(--text-mid)", marginBottom: 24 }}>
+                    Access your bioERGOtech Foundation portal dashboard.
+                  </p>
+                  <div className="flex flex-col gap-3">
+                    <Link
+                      href="/auth/login"
+                      className="btn-primary text-center w-full"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/auth/sign-up"
+                      className="btn-outline text-center w-full"
+                    >
+                      Create an account
+                    </Link>
                   </div>
-                  <Link
-                    href="/auth/sign-up"
-                    className="btn-outline text-center w-full block"
-                    style={{ textDecoration: "none" }}
-                  >
-                    <i className="fas fa-user-plus mr-2" /> Create an account
-                  </Link>
+                  <p style={{ fontSize: 14, color: "var(--text-light)", marginTop: 20 }}>
+                    <Link href="/auth/forgot-password" style={{ color: "#007d74", textDecoration: "underline", textUnderlineOffset: "3px" }}>
+                      First time, or forgot your password?
+                    </Link>
+                  </p>
                 </div>
-                <p className="text-center text-sm text-gray-500 mt-6">
-                  <Link href="/auth/forgot-password" style={{ color: "var(--primary)" }}>
-                    First time, or forgot your password?
-                  </Link>
-                </p>
-              </div>
 
-              <div className="mt-10">
-                <h3 className="text-lg font-bold text-gray-800 mb-4 text-center">
-                  What is inside
-                </h3>
-                <div className="space-y-3">
-                  {[
-                    { icon: "fa-project-diagram", label: "Programmes, with pillar, phase and lead" },
-                    { icon: "fa-book", label: "Methods and evidence: protocols, reports, shared documents" },
-                    { icon: "fa-flask", label: "Facilities, and how to request instrument use" },
-                    { icon: "fa-address-book", label: "People, and what each is working on" },
-                    { icon: "fa-calendar", label: "Events" },
-                  ].map((b) => (
-                    <div key={b.label} className="flex items-center gap-3 text-gray-700">
-                      <i className={`fas ${b.icon}`} style={{ color: "var(--primary)", width: "20px" }} />
-                      <span>{b.label}</span>
-                    </div>
-                  ))}
+                <div style={{ marginTop: 40 }}>
+                  <h3 style={{ fontSize: 22, marginBottom: 16 }}>
+                    What is inside
+                  </h3>
+                  <div style={{ borderTop: "1px solid rgba(11,31,30,0.12)" }}>
+                    {[
+                      "Programmes, with pillar, phase and lead",
+                      "Methods and evidence: protocols, reports, shared documents",
+                      "Facilities, and how to request instrument use",
+                      "People, and what each is working on",
+                      "Events",
+                    ].map((label) => (
+                      <div key={label} style={{ padding: "12px 0", borderBottom: "1px solid rgba(11,31,30,0.12)", color: "var(--text-mid)", fontSize: 15.5 }}>
+                        {label}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </section>
         </div>
         <SiteFooter />
-      </>
+      </div>
     );
   }
 

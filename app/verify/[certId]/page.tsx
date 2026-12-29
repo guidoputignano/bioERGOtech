@@ -83,91 +83,93 @@ export default async function VerifyPage({ params }: Props) {
   const valid = !!cert && !cert.revoked_at;
 
   return (
-    <>
+    <div style={{ minHeight: "100vh", background: "#fcfdfd", color: "#0b1f1e" }}>
       <Navbar />
-      <main className="section bg-light-gray" style={{ minHeight: "70vh" }}>
-        <div className="container" style={{ maxWidth: 720 }}>
-          <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--primary-dark, #1FA89C)" }}>
-            Certificate verification
-          </p>
-          <h1 className="section-title" style={{ fontSize: "clamp(1.6rem, 4vw, 2.25rem)" }}>
-            {valid
-              ? "This certificate is valid"
-              : cert
-                ? "This certificate has been revoked"
-                : pending
-                  ? "This certificate is being confirmed"
-                  : lookupFailed
-                    ? "We could not check this certificate right now"
-                    : "Certificate not found"}
-          </h1>
+      <main style={{ padding: "128px 0 84px", minHeight: "72vh" }}>
+        <div className="container">
+          <div style={{ maxWidth: 760 }}>
+            <p style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74", marginBottom: 12 }}>
+              Certificate verification
+            </p>
+            <h1 style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", lineHeight: 1.04, letterSpacing: "-0.04em", marginBottom: 28 }}>
+              {valid
+                ? "This certificate is valid"
+                : cert
+                  ? "This certificate has been revoked"
+                  : pending
+                    ? "This certificate is being confirmed"
+                    : lookupFailed
+                      ? "We could not check this certificate right now"
+                      : "Certificate not found"}
+            </h1>
 
-          <div className="card-sm" style={{ padding: 28, borderLeft: `4px solid ${valid ? "#2EC4B6" : "#E67E22"}` }}>
-            {cert ? (
-              <dl style={{ display: "grid", gridTemplateColumns: "minmax(110px, auto) 1fr", gap: "10px 20px", margin: 0, fontSize: 15 }}>
-                <dt style={{ color: "var(--text-mid)" }}>Awarded to</dt>
-                <dd style={{ margin: 0, fontWeight: 700 }}>{cert.recipient_name}</dd>
-                <dt style={{ color: "var(--text-mid)" }}>Programme</dt>
-                <dd style={{ margin: 0 }}>{cert.course_title}</dd>
-                <dt style={{ color: "var(--text-mid)" }}>Issued</dt>
-                <dd style={{ margin: 0 }}>
-                  {new Date(cert.issued_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
-                </dd>
-                <dt style={{ color: "var(--text-mid)" }}>Certificate ID</dt>
-                <dd style={{ margin: 0, fontFamily: "monospace", overflowWrap: "anywhere" }}>{cert.cert_id}</dd>
-                {cert.student_id && (
-                  <>
-                    <dt style={{ color: "var(--text-mid)" }}>Student ID</dt>
-                    <dd style={{ margin: 0, fontFamily: "monospace" }}>{cert.student_id}</dd>
-                  </>
-                )}
-                {valid && cert.project_url && (
-                  <>
-                    <dt style={{ color: "var(--text-mid)" }}>Final project</dt>
-                    <dd style={{ margin: 0, overflowWrap: "anywhere" }}>
-                      <a href={cert.project_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary-dark, #1FA89C)", fontWeight: 600 }}>
-                        {cert.project_url.replace(/^https:\/\//, "")}
-                      </a>
-                    </dd>
-                  </>
-                )}
-                {cert.revoked_at && (
-                  <>
-                    <dt style={{ color: "var(--text-mid)" }}>Revoked</dt>
-                    <dd style={{ margin: 0 }}>
-                      {new Date(cert.revoked_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
-                    </dd>
-                  </>
-                )}
-              </dl>
-            ) : lookupFailed ? (
-              <p style={{ margin: 0, fontSize: 15, color: "var(--text-mid)", lineHeight: 1.7 }}>
-                The verification service is temporarily unavailable. Please try again in a few minutes, or write to
-                info@bioergotech.org to confirm certificate{" "}
-                <strong style={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{certId}</strong> directly.
-              </p>
-            ) : pending ? (
-              <p style={{ margin: 0, fontSize: 15, color: "var(--text-mid)", lineHeight: 1.7 }}>
-                Certificate <strong style={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{certId}</strong> was
-                issued before online verification started, and the bioERGOtech team is confirming it. Please check back
-                shortly, or write to info@bioergotech.org to confirm it directly.
-              </p>
-            ) : (
-              <p style={{ margin: 0, fontSize: 15, color: "var(--text-mid)", lineHeight: 1.7 }}>
-                No certificate with the ID <strong style={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{certId}</strong> was
-                issued by the bioERGOtech Foundation. Check the ID for typing errors. IDs look like BIO-AI-2026-ABC123.
-              </p>
-            )}
+            <div className="card-sm" style={{ padding: 28, borderLeft: `3px solid ${valid ? "#007d74" : "#c97a4e"}` }}>
+              {cert ? (
+                <dl style={{ display: "grid", gridTemplateColumns: "minmax(120px, auto) 1fr", gap: "12px 24px", margin: 0, fontSize: 15.5 }}>
+                  <dt style={{ color: "var(--text-light)" }}>Awarded to</dt>
+                  <dd style={{ margin: 0, fontWeight: 600 }}>{cert.recipient_name}</dd>
+                  <dt style={{ color: "var(--text-light)" }}>Programme</dt>
+                  <dd style={{ margin: 0 }}>{cert.course_title}</dd>
+                  <dt style={{ color: "var(--text-light)" }}>Issued</dt>
+                  <dd style={{ margin: 0 }}>
+                    {new Date(cert.issued_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+                  </dd>
+                  <dt style={{ color: "var(--text-light)" }}>Certificate ID</dt>
+                  <dd style={{ margin: 0, fontFamily: "monospace", overflowWrap: "anywhere" }}>{cert.cert_id}</dd>
+                  {cert.student_id && (
+                    <>
+                      <dt style={{ color: "var(--text-light)" }}>Student ID</dt>
+                      <dd style={{ margin: 0, fontFamily: "monospace" }}>{cert.student_id}</dd>
+                    </>
+                  )}
+                  {valid && cert.project_url && (
+                    <>
+                      <dt style={{ color: "var(--text-light)" }}>Final project</dt>
+                      <dd style={{ margin: 0, overflowWrap: "anywhere" }}>
+                        <a href={cert.project_url} target="_blank" rel="noopener noreferrer" style={{ color: "#007d74", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: "3px" }}>
+                          {cert.project_url.replace(/^https:\/\//, "")}
+                        </a>
+                      </dd>
+                    </>
+                  )}
+                  {cert.revoked_at && (
+                    <>
+                      <dt style={{ color: "var(--text-light)" }}>Revoked</dt>
+                      <dd style={{ margin: 0 }}>
+                        {new Date(cert.revoked_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+                      </dd>
+                    </>
+                  )}
+                </dl>
+              ) : lookupFailed ? (
+                <p style={{ margin: 0, fontSize: 15.5, color: "var(--text-mid)", lineHeight: 1.65 }}>
+                  The verification service is temporarily unavailable. Please try again in a few minutes, or write to
+                  info@bioergotech.org to confirm certificate{" "}
+                  <strong style={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{certId}</strong> directly.
+                </p>
+              ) : pending ? (
+                <p style={{ margin: 0, fontSize: 15.5, color: "var(--text-mid)", lineHeight: 1.65 }}>
+                  Certificate <strong style={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{certId}</strong> was
+                  issued before online verification started, and the bioERGOtech team is confirming it. Please check back
+                  shortly, or write to info@bioergotech.org to confirm it directly.
+                </p>
+              ) : (
+                <p style={{ margin: 0, fontSize: 15.5, color: "var(--text-mid)", lineHeight: 1.65 }}>
+                  No certificate with the ID <strong style={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{certId}</strong> was
+                  issued by the bioERGOtech Foundation. Check the ID for typing errors. IDs look like BIO-AI-2026-ABC123.
+                </p>
+              )}
+            </div>
+
+            <p style={{ marginTop: 28, fontSize: 15, color: "var(--text-mid)", lineHeight: 1.65 }}>
+              Questions about a certificate? Write to{" "}
+              <a href="mailto:info@bioergotech.org" style={{ color: "#007d74", textDecoration: "underline", textUnderlineOffset: "3px" }}>info@bioergotech.org</a>.{" "}
+              <Link href="/courses/agentic-ai" style={{ color: "#007d74", textDecoration: "underline", textUnderlineOffset: "3px" }}>About the Agentic AI course</Link>
+            </p>
           </div>
-
-          <p style={{ marginTop: 24, fontSize: 14, color: "var(--text-mid)", lineHeight: 1.7 }}>
-            Questions about a certificate? Write to{" "}
-            <a href="mailto:info@bioergotech.org" style={{ color: "var(--primary-dark, #1FA89C)" }}>info@bioergotech.org</a>.{" "}
-            <Link href="/courses/agentic-ai" style={{ color: "var(--primary-dark, #1FA89C)" }}>About the Agentic AI course</Link>
-          </p>
         </div>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

@@ -9,12 +9,6 @@ interface CourseSidebarProps {
   onLockedClick: () => void;
 }
 
-const TEAL = "#00C4B4";
-const NAVY = "#0D1B32";
-const BORDER = "#E2E8F0";
-const TEXT = "#1A2332";
-const TEXT_LIGHT = "#718096";
-
 export default function CourseSidebar({
   isAuthenticated,
   onLockedClick,
@@ -22,138 +16,117 @@ export default function CourseSidebar({
   const pathname = usePathname();
 
   const isActive = (slug: string) =>
-    pathname === `/courses/agentic-ai` && slug === "introduction"
+    pathname === "/courses/agentic-ai" && slug === "introduction"
       ? true
       : pathname.includes(slug);
 
   return (
     <aside
       style={{
-        width: 280,
+        width: "100%",
+        maxWidth: 300,
         flexShrink: 0,
         position: "sticky",
-        top: 84,
-        maxHeight: "calc(100vh - 100px)",
+        top: 96,
+        maxHeight: "calc(100vh - 116px)",
         overflowY: "auto",
         display: "flex",
         flexDirection: "column",
-        gap: 16,
+        gap: 20,
+        fontFamily: "var(--font-hanken), 'Hanken Grotesk', sans-serif",
       }}
     >
-      {/* Enrol card */}
+      {/* Enrol block */}
       <div
         style={{
-          background: "#fff",
-          border: `1px solid ${BORDER}`,
-          borderRadius: 14,
-          padding: 20,
-          boxShadow: "0 2px 12px rgba(0,0,0,0.05)",
+          background: "#0c2a28",
+          color: "#eaf6f4",
+          padding: 22,
         }}
       >
         {isAuthenticated ? (
           <>
-            <div
-              style={{
-                fontSize: 12,
-                color: TEXT_LIGHT,
-                marginBottom: 10,
-              }}
-            >
-              You are enrolled in this program
+            <div style={{ fontSize: 13, color: "#9ec0bc", marginBottom: 6 }}>
+              Enrolled in this programme
             </div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                fontSize: 13,
-                color: TEAL,
-                fontWeight: 600,
-              }}
-            >
-              ✓ Full access unlocked
+            <div style={{ fontSize: 15, color: "#4fd8ca", fontWeight: 500 }}>
+              Full access unlocked
             </div>
           </>
         ) : (
           <>
-            <div style={{ fontSize: 12, color: TEXT_LIGHT, marginBottom: 10 }}>
-              You are viewing the free introduction
+            <div style={{ fontSize: 13.5, color: "#b7d2cf", marginBottom: 14, lineHeight: 1.45 }}>
+              Viewing the free introduction. Create an account to open all 21 lessons.
             </div>
             <Link
               href="/auth/sign-up"
               style={{
-                display: "block",
-                background: TEAL,
-                color: "#fff",
-                borderRadius: 10,
-                padding: "11px 16px",
-                fontSize: 14,
-                fontWeight: 700,
-                textAlign: "center",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                background: "#2ec4b6",
+                color: "#06201e",
+                padding: "12px 16px",
+                fontSize: 14.5,
+                fontWeight: 500,
                 textDecoration: "none",
-                marginBottom: 8,
-                transition: "background 0.2s",
+                marginBottom: 12,
               }}
             >
-              🎓 Enrol — It&apos;s Free
+              <span>Enrol for free</span>
+              <span aria-hidden="true">→</span>
             </Link>
             <Link
               href="/auth/login"
               style={{
-                display: "block",
-                textAlign: "center",
-                fontSize: 13,
-                color: TEXT_LIGHT,
-                textDecoration: "none",
+                display: "inline-block",
+                fontSize: 13.5,
+                color: "#cde3e0",
+                textDecoration: "underline",
+                textUnderlineOffset: "3px",
               }}
             >
-              Already enrolled?{" "}
-              <span style={{ color: TEAL, fontWeight: 600 }}>Log in →</span>
+              Already enrolled? Log in
             </Link>
           </>
         )}
       </div>
 
-      {/* Lesson list grouped by phase */}
+      {/* Lesson syllabus */}
       <div
         style={{
-          background: "#fff",
-          border: `1px solid ${BORDER}`,
-          borderRadius: 14,
+          background: "#fcfdfd",
+          border: "1px solid rgba(11,31,30,0.12)",
           padding: 20,
-          boxShadow: "0 2px 12px rgba(0,0,0,0.05)",
         }}
       >
         <div
           style={{
-            fontSize: 13,
-            fontWeight: 700,
-            color: TEXT,
-            marginBottom: 14,
+            fontFamily: "var(--font-familjen), 'Familjen Grotesk', sans-serif",
+            fontSize: 19,
+            fontWeight: 500,
+            color: "#0b1f1e",
+            marginBottom: 16,
           }}
         >
-          📋 Course Lessons
+          Course syllabus
         </div>
 
         {PHASES.map((p) => {
-          const phaseLessons = COURSE_LESSONS.filter(
-            (l) => l.phase === p.phase
-          );
+          const phaseLessons = COURSE_LESSONS.filter((l) => l.phase === p.phase);
           return (
-            <div key={p.phase} style={{ marginBottom: 16 }}>
+            <div key={p.phase} style={{ marginBottom: 18 }}>
               <div
                 style={{
-                  fontSize: 10,
-                  fontWeight: 700,
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                  color: p.color,
+                  fontSize: 12.5,
+                  fontWeight: 500,
+                  color: "#007d74",
                   marginBottom: 6,
-                  paddingBottom: 4,
-                  borderBottom: `1px solid ${BORDER}`,
+                  paddingBottom: 6,
+                  borderBottom: "1px solid rgba(11,31,30,0.12)",
                 }}
               >
-                Phase {p.phase} · {p.name}
+                Phase {p.phase}: {p.name}
               </div>
               {phaseLessons.map((lesson) => {
                 const active = isActive(lesson.slug);
@@ -164,18 +137,18 @@ export default function CourseSidebar({
                     key={lesson.slug}
                     style={{
                       display: "flex",
-                      alignItems: "center",
-                      gap: 8,
+                      alignItems: "baseline",
+                      gap: 10,
                       padding: "7px 0",
-                      borderBottom: `1px solid #F7FAFC`,
-                      opacity: !accessible && !active ? 0.55 : 1,
+                      borderBottom: "1px solid rgba(11,31,30,0.06)",
+                      opacity: !accessible && !active ? 0.62 : 1,
                     }}
                   >
                     <span
                       style={{
-                        fontSize: 10,
-                        fontWeight: 700,
-                        color: TEXT_LIGHT,
+                        fontSize: 11.5,
+                        fontWeight: 500,
+                        color: "#516a67",
                         minWidth: 32,
                       }}
                     >
@@ -190,9 +163,9 @@ export default function CourseSidebar({
                             : `/courses/agentic-ai/lesson/${lesson.slug}`
                         }
                         style={{
-                          fontSize: 12,
-                          color: active ? TEAL : TEXT_LIGHT,
-                          fontWeight: active ? 700 : 400,
+                          fontSize: 13,
+                          color: active ? "#007d74" : "#2a403e",
+                          fontWeight: active ? 600 : 400,
                           textDecoration: "none",
                           flex: 1,
                           lineHeight: 1.4,
@@ -202,10 +175,11 @@ export default function CourseSidebar({
                       </Link>
                     ) : (
                       <button
+                        type="button"
                         onClick={onLockedClick}
                         style={{
-                          fontSize: 12,
-                          color: TEXT_LIGHT,
+                          fontSize: 13,
+                          color: "#516a67",
                           background: "none",
                           border: "none",
                           padding: 0,
@@ -213,40 +187,25 @@ export default function CourseSidebar({
                           flex: 1,
                           textAlign: "left",
                           lineHeight: 1.4,
+                          fontFamily: "inherit",
                         }}
                       >
                         {lesson.title}
                       </button>
                     )}
 
-                    {lesson.free ? (
+                    {lesson.free && (
                       <span
                         style={{
-                          fontSize: 9,
-                          background: "#E6F9F7",
-                          color: "#009688",
-                          padding: "2px 5px",
-                          borderRadius: 4,
-                          fontWeight: 700,
+                          fontSize: 11,
+                          color: "#007d74",
+                          fontWeight: 500,
                           flexShrink: 0,
                         }}
                       >
-                        FREE
+                        Free
                       </span>
-                    ) : !accessible ? (
-                      <span
-                        onClick={onLockedClick}
-                        style={{
-                          fontSize: 12,
-                          color: BORDER,
-                          cursor: "pointer",
-                          flexShrink: 0,
-                        }}
-                        title="Sign up to access"
-                      >
-                        🔒
-                      </span>
-                    ) : null}
+                    )}
                   </div>
                 );
               })}
@@ -255,40 +214,39 @@ export default function CourseSidebar({
         })}
       </div>
 
-      {/* Includes card */}
+      {/* Included summary */}
       <div
         style={{
-          background: "#fff",
-          border: `1px solid ${BORDER}`,
-          borderRadius: 14,
+          background: "#eaf4f2",
           padding: 20,
-          boxShadow: "0 2px 12px rgba(0,0,0,0.05)",
         }}
       >
         <div
-          style={{ fontSize: 13, fontWeight: 700, color: TEXT, marginBottom: 12 }}
+          style={{
+            fontFamily: "var(--font-familjen), 'Familjen Grotesk', sans-serif",
+            fontSize: 18,
+            fontWeight: 500,
+            color: "#0b1f1e",
+            marginBottom: 10,
+          }}
         >
-          📦 What&apos;s Included
+          Included
         </div>
         {[
-          "21+ structured lessons",
+          "21 structured lessons",
           "3 technical tracks",
           "Mentor feedback sessions",
           "Verified completion certificate",
-          "Launch pathway access",
-          "Free forever — no paywall",
+          "Free with no paywall",
         ].map((item) => (
           <div
             key={item}
             style={{
-              display: "flex",
-              gap: 8,
-              fontSize: 13,
-              color: TEXT_LIGHT,
+              fontSize: 13.5,
+              color: "#2a403e",
               padding: "4px 0",
             }}
           >
-            <span style={{ color: TEAL, fontWeight: 700 }}>✓</span>
             {item}
           </div>
         ))}

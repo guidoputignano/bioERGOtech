@@ -1,47 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Building2,
-  Globe2,
-  TrendingUp,
-  Sparkles,
-  Coins,
-  Target,
-  Mail,
-  Landmark,
-  CheckCircle2,
-} from "lucide-react";
+import Link from "next/link";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { NAVIGATOR_QUESTIONS, NavigatorQuestion } from "@/lib/navigator/questions";
+import r from "@/app/ribbon.module.css";
 
 type Answers = Record<string, string | string[]>;
 type EligibleScheme = { scheme_name: string; scheme_description: string };
 
-const inputClass =
-  "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 bg-white outline-none transition-all duration-200 focus:border-teal-400 focus:ring-2 focus:ring-teal-100 placeholder:text-gray-400";
-
-// One small icon per question topic — purely a wayfinding cue, no meaning
-// beyond "this is the org-type question" etc. Falls back to nothing if a
-// question id isn't mapped, so new questions never break.
-const QUESTION_ICONS: Record<string, typeof Building2> = {
-  organisation_name: Building2,
-  org_type: Landmark,
-  region: Globe2,
-  stage: TrendingUp,
-  interest_areas: Sparkles,
-  existing_support: Coins,
-  existing_support_detail: Coins,
-  goals: Target,
-  email: Mail,
-};
-
-// Approved scheme copy sometimes carries a trailing status caveat after an
-// em-dash or hyphen (e.g. "...for early-stage teams — application window
-// currently closed"). This only changes how that existing, unedited text is
-// laid out on screen (a distinct badge instead of blending into the
-// paragraph) — it never alters, removes, or adds a single word.
 const STATUS_HINTS = ["suspend", "closed", "paused", "reopen", "window", "currently"];
 function splitSchemeDescription(desc: string): { main: string; status: string | null } {
   const parts = desc.split(/\s+[—-]\s+/);
@@ -49,9 +17,7 @@ function splitSchemeDescription(desc: string): { main: string; status: string | 
   const last = parts[parts.length - 1];
   const looksLikeStatus = STATUS_HINTS.some((hint) => last.toLowerCase().includes(hint));
   if (!looksLikeStatus) return { main: desc, status: null };
-  // Trailing sentence punctuation reads oddly inside a pill — trimmed for
-  // display only, the word content is untouched.
-  return { main: parts.slice(0, -1).join(" — "), status: last.replace(/\.$/, "") };
+  return { main: parts.slice(0, -1).join(", "), status: last.replace(/\.$/, "") };
 }
 
 export default function NavigatorPage() {
@@ -112,108 +78,120 @@ export default function NavigatorPage() {
     return <NavigatorResults schemes={result} email={String(answers.email ?? "")} />;
   }
 
+  const pct = Math.round(((stepIndex + 1) / Math.max(1, visibleQuestions.length)) * 100);
+
   return (
-    <>
-      <style>{`
-        @keyframes navStepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .nav-step-anim { animation: navStepIn 260ms ease-out; }
-        @media (prefers-reduced-motion: reduce) {
-          .nav-step-anim { animation: none; }
-        }
-      `}</style>
+    <div className={r.surface}>
       <Navbar />
-      <div style={{ paddingTop: "70px" }}>
-        <section className="bg-light-gray" style={{ padding: "60px 0 40px" }}>
-          <div className="container mx-auto px-6 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4 text-gray-800">
-              Grant &amp; Funding Eligibility Navigator
-            </h1>
-            <p className="text-lg max-w-2xl mx-auto text-gray-600">
-              Answer a few questions about your organisation and get an instant, personalised readout
-              of which funding and grant schemes you may be eligible for.
-            </p>
+
+      <main>
+        <section className={r.heroCompact}>
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <h1 className={r.h1}>Grant and Funding Navigator</h1>
+              <p className={r.prose}>
+                Answer a few questions about your organisation for an instant readout of European
+                and Italian funding schemes you may qualify for.
+              </p>
+            </div>
           </div>
         </section>
 
-        <section className="section" id="navigator">
-          <div className="container mx-auto px-6">
-            <div className="max-w-xl mx-auto">
-              <div className="card" style={{ borderRadius: 24, padding: 40 }}>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                    Step
-                  </span>
-                  <span
-                    className="text-[11px] font-bold uppercase tracking-wider"
-                    style={{ fontFamily: "'DM Mono', monospace" }}
-                  >
-                    <span style={{ color: "var(--primary)" }}>{String(stepIndex + 1).padStart(2, "0")}</span>
-                    <span className="text-gray-300"> / {String(visibleQuestions.length).padStart(2, "0")}</span>
-                  </span>
-                </div>
-                <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden mb-6">
-                  <div
-                    className="h-full rounded-full transition-all duration-500 ease-out motion-reduce:transition-none"
-                    style={{
-                      width: `${((stepIndex + 1) / visibleQuestions.length) * 100}%`,
-                      background: "linear-gradient(135deg, #2EC4B6, #1A9E92)",
-                    }}
+        <section className={r.band} id="navigator" style={{ paddingTop: 56 }}>
+          <div className={r.wrap}>
+            <div style={{ maxWidth: 720 }}>
+              {/* Progress bar */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10 }}>
+                <span className={r.meta}>
+                  Question {stepIndex + 1} of {visibleQuestions.length}
+                </span>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74" }}>{pct}%</span>
+              </div>
+              <div style={{ height: 3, background: "rgba(11,31,30,0.1)", marginBottom: 40 }}>
+                <div
+                  style={{
+                    height: "100%",
+                    width: `${pct}%`,
+                    background: "#007d74",
+                    transition: "width 0.3s ease",
+                  }}
+                />
+              </div>
+
+              <div style={{ minHeight: 240 }}>
+                {currentQuestion && (
+                  <QuestionBlock
+                    key={currentQuestion.id}
+                    question={currentQuestion}
+                    value={answers[currentQuestion.id]}
+                    onChange={(v) => setAnswer(currentQuestion.id, v)}
                   />
-                </div>
-
-                <div style={{ minHeight: 220 }}>
-                  {currentQuestion && (
-                    <QuestionBlock
-                      key={currentQuestion.id}
-                      question={currentQuestion}
-                      value={answers[currentQuestion.id]}
-                      onChange={(v) => setAnswer(currentQuestion.id, v)}
-                    />
-                  )}
-                </div>
-
-                {error && (
-                  <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-100 text-sm text-red-700">
-                    {error}
-                  </div>
                 )}
+              </div>
 
-                <div className="flex justify-between items-center mt-8 pt-6 border-t border-gray-100">
-                  <button
-                    onClick={() => stepIndex > 0 && setStepIndex((i) => i - 1)}
-                    disabled={stepIndex === 0}
-                    className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-                    style={{
-                      background: stepIndex === 0 ? "#F3F5F8" : "#fff",
-                      border: "1.5px solid #E8EDF3",
-                      color: stepIndex === 0 ? "#C5CED8" : "#4A5568",
-                      cursor: stepIndex === 0 ? "default" : "pointer",
-                    }}
-                  >
-                    ← Back
-                  </button>
-                  <button
-                    onClick={handleNext}
-                    disabled={!canAdvance() || submitting}
-                    className="px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 flex items-center gap-2"
-                    style={{
-                      background:
-                        canAdvance() && !submitting ? "linear-gradient(135deg, #2EC4B6, #1A9E92)" : "#E8EDF3",
-                      color: canAdvance() && !submitting ? "#fff" : "#C5CED8",
-                      cursor: canAdvance() && !submitting ? "pointer" : "default",
-                      boxShadow: canAdvance() && !submitting ? "0 2px 8px #2EC4B633" : "none",
-                    }}
-                  >
-                    {submitting ? "Checking eligibility…" : isLastStep ? "See my results ✓" : "Next →"}
-                  </button>
+              {error && (
+                <div className={r.limitBox} style={{ marginTop: 20 }}>
+                  {error}
                 </div>
+              )}
+
+              <div
+                style={{
+                  marginTop: 40,
+                  paddingTop: 24,
+                  borderTop: "1px solid rgba(11,31,30,0.12)",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 16,
+                  flexWrap: "wrap",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => stepIndex > 0 && setStepIndex((i) => i - 1)}
+                  disabled={stepIndex === 0}
+                  style={{
+                    background: "transparent",
+                    border: "1px solid rgba(11,31,30,0.22)",
+                    padding: "12px 20px",
+                    fontSize: 15,
+                    fontWeight: 500,
+                    color: stepIndex === 0 ? "#8da3a0" : "#0b1f1e",
+                    cursor: stepIndex === 0 ? "not-allowed" : "pointer",
+                    fontFamily: "inherit",
+                  }}
+                >
+                  ← Back
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  disabled={!canAdvance() || submitting}
+                  className={r.cta}
+                >
+                  <span>
+                    {submitting
+                      ? "Checking eligibility..."
+                      : isLastStep
+                        ? "See my results"
+                        : "Next"}
+                  </span>
+                  <span className={r.ctaArrow} aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" />
+                    </svg>
+                  </span>
+                </button>
               </div>
             </div>
           </div>
         </section>
-      </div>
+      </main>
+
       <SiteFooter />
-    </>
+    </div>
   );
 }
 
@@ -226,27 +204,21 @@ function QuestionBlock({
   value: string | string[] | undefined;
   onChange: (v: string | string[]) => void;
 }) {
-  const Icon = QUESTION_ICONS[question.id];
-
   return (
-    <div className="flex flex-col gap-5 nav-step-anim">
-      <div className="flex items-start gap-3">
-        {Icon && (
-          <div
-            className="icon-circle icon-circle-primary flex-shrink-0"
-            style={{ width: 40, height: 40, borderRadius: 12 }}
-          >
-            <Icon size={19} strokeWidth={2} />
-          </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+      <div>
+        <h2 className={r.h2} style={{ fontSize: "clamp(28px, 3vw, 40px)" }}>
+          {question.prompt}
+        </h2>
+        {question.helpText && (
+          <p className={r.meta} style={{ marginTop: 10 }}>
+            {question.helpText}
+          </p>
         )}
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-1">{question.prompt}</h2>
-          {question.helpText && <p className="text-sm text-gray-500">{question.helpText}</p>}
-        </div>
       </div>
 
       {question.type === "single" && question.options && (
-        <div className="flex flex-col gap-2.5">
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {question.options.map((opt) => {
             const selected = value === opt.value;
             return (
@@ -254,29 +226,20 @@ function QuestionBlock({
                 key={opt.value}
                 type="button"
                 onClick={() => onChange(opt.value)}
-                className="flex items-center gap-3 text-left rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
-                style={{
-                  borderColor: selected ? "var(--primary)" : "#E8EDF3",
-                  background: selected ? "#E8F8F6" : "#fff",
-                  color: selected ? "#1A9E92" : "#1A2332",
-                  boxShadow: selected ? "0 0 0 3px #2EC4B620" : "none",
-                }}
+                className={`${r.choiceBtn} ${selected ? r.choiceBtnOn : ""}`}
+                style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
               >
-                {/* Radio-style dot — signals "pick one, replaces the previous choice" */}
+                <span style={{ fontSize: 16, fontWeight: selected ? 500 : 400 }}>{opt.label}</span>
                 <span
-                  className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 border-2 transition-all duration-200"
-                  style={{ borderColor: selected ? "var(--primary)" : "#D5DAE3" }}
-                >
-                  <span
-                    className="rounded-full transition-all duration-200"
-                    style={{
-                      width: selected ? 8 : 0,
-                      height: selected ? 8 : 0,
-                      background: "var(--primary)",
-                    }}
-                  />
-                </span>
-                {opt.label}
+                  aria-hidden="true"
+                  style={{
+                    width: 14,
+                    height: 14,
+                    border: `2px solid ${selected ? "#007d74" : "rgba(11,31,30,0.28)"}`,
+                    background: selected ? "#007d74" : "transparent",
+                    flexShrink: 0,
+                  }}
+                />
               </button>
             );
           })}
@@ -284,7 +247,7 @@ function QuestionBlock({
       )}
 
       {question.type === "multi" && question.options && (
-        <div className="flex flex-col gap-2.5">
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {question.options.map((opt) => {
             const selected = Array.isArray(value) && value.includes(opt.value);
             return (
@@ -293,31 +256,30 @@ function QuestionBlock({
                 type="button"
                 onClick={() => {
                   const current = Array.isArray(value) ? value : [];
-                  onChange(selected ? current.filter((v) => v !== opt.value) : [...current, opt.value]);
+                  onChange(
+                    selected ? current.filter((v) => v !== opt.value) : [...current, opt.value],
+                  );
                 }}
-                className="flex items-center gap-3 text-left rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100"
-                style={{
-                  borderColor: selected ? "var(--primary)" : "#E8EDF3",
-                  background: selected ? "#E8F8F6" : "#fff",
-                  color: selected ? "#1A9E92" : "#1A2332",
-                }}
+                className={`${r.choiceBtn} ${selected ? r.choiceBtnOn : ""}`}
+                style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
               >
-                {/* Checkbox — signals "pick any, adds to a set" */}
+                <span style={{ fontSize: 16, fontWeight: selected ? 500 : 400 }}>{opt.label}</span>
                 <span
-                  className="w-4 h-4 rounded flex items-center justify-center flex-shrink-0 transition-all duration-200"
+                  aria-hidden="true"
                   style={{
-                    background: selected ? "var(--primary)" : "#fff",
-                    border: selected ? "none" : "2px solid #D5DAE3",
-                    transform: selected ? "scale(1)" : "scale(0.92)",
+                    width: 16,
+                    height: 16,
+                    border: `2px solid ${selected ? "#007d74" : "rgba(11,31,30,0.28)"}`,
+                    background: selected ? "#007d74" : "transparent",
+                    color: "#ffffff",
+                    display: "grid",
+                    placeItems: "center",
+                    fontSize: 11,
+                    flexShrink: 0,
                   }}
                 >
-                  {selected && (
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  )}
+                  {selected ? "✓" : ""}
                 </span>
-                {opt.label}
               </button>
             );
           })}
@@ -327,7 +289,7 @@ function QuestionBlock({
       {(question.type === "text" || question.type === "email") && (
         <input
           type={question.type === "email" ? "email" : "text"}
-          className={inputClass}
+          className={r.input}
           value={typeof value === "string" ? value : ""}
           onChange={(e) => onChange(e.target.value)}
           placeholder={question.type === "email" ? "you@organisation.org" : "Type your answer"}
@@ -336,12 +298,12 @@ function QuestionBlock({
 
       {question.type === "select" && question.options && (
         <select
-          className={inputClass}
+          className={r.select}
           value={typeof value === "string" ? value : ""}
           onChange={(e) => onChange(e.target.value)}
         >
           <option value="" disabled>
-            Select a country…
+            Select a country...
           </option>
           {question.options.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -357,16 +319,7 @@ function QuestionBlock({
 function NavigatorResults({ schemes, email }: { schemes: EligibleScheme[]; email: string }) {
   const hasMatches = schemes.length > 0;
 
-  // Fire the Google Ads conversion exactly once, when the visitor actually
-  // reaches this screen after a successful submission — not on page load of
-  // /navigator, not on the button click. Reaching results is the meaningful
-  // completion regardless of whether any scheme matched, so this fires for
-  // both the populated and empty-match states (see `hasMatches` above,
-  // which only affects what's rendered below, not whether this fires).
-  //
-  // The `useRef` guard (on top of the empty dependency array) protects
-  // against React Strict Mode's dev-only double-invocation of effects,
-  // which would otherwise double-count this conversion in development.
+  // Preserve Google Ads conversion trigger exactly once on results screen.
   const hasFiredConversion = useRef(false);
   useEffect(() => {
     if (hasFiredConversion.current) return;
@@ -374,101 +327,92 @@ function NavigatorResults({ schemes, email }: { schemes: EligibleScheme[]; email
 
     if (typeof window !== "undefined" && typeof window.gtag === "function") {
       window.gtag("event", "conversion", { send_to: "AW-17391421551/WzWCCLW5-tEcEO-Q8ORA" });
-    } else if (process.env.NODE_ENV !== "production") {
-      console.warn("[Navigator] gtag is not available — conversion event was not sent.");
     }
   }, []);
 
   return (
-    <>
+    <div className={r.surface}>
       <Navbar />
-      <div style={{ paddingTop: "70px" }}>
-        <section className="section bg-light-gray min-h-screen">
-          <div className="container mx-auto px-6">
-            <div className="max-w-2xl mx-auto nav-step-anim">
-              <div className="card" style={{ borderRadius: 24, padding: 40 }}>
-                <div className="text-center mb-8">
-                  <div
-                    className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
-                    style={{ background: hasMatches ? "#E8F8F6" : "#F3F5F8" }}
-                  >
-                    {hasMatches ? (
-                      <CheckCircle2 size={30} color="#2EC4B6" strokeWidth={2} />
-                    ) : (
-                      <Mail size={26} color="#8896A6" strokeWidth={2} />
-                    )}
-                  </div>
-                  <h1 className="text-3xl font-bold text-gray-800 mb-2">
-                    {hasMatches ? "Your results" : "No exact match today"}
-                  </h1>
-                  <p className="text-sm text-gray-500">
-                    {hasMatches
-                      ? `${schemes.length} scheme${schemes.length > 1 ? "s" : ""} matched your profile. We've also sent a copy to ${email}.`
-                      : `We've sent a copy of your answers to ${email}.`}
-                  </p>
-                </div>
+      <main>
+        <section className={r.heroCompact}>
+          <div className={r.wrap}>
+            <div style={{ maxWidth: 820 }}>
+              <h1 className={r.h1}>
+                {hasMatches ? "Your eligible schemes" : "No exact match today"}
+              </h1>
+              <p className={r.lead} style={{ marginTop: 18 }}>
+                {hasMatches
+                  ? `${schemes.length} scheme${schemes.length > 1 ? "s" : ""} matched your profile. A copy has also been sent to ${email}.`
+                  : `We sent a copy of your answers to ${email}. Our team reviews every submission by hand.`}
+              </p>
+            </div>
+          </div>
+        </section>
 
-                {hasMatches ? (
-                  <div className="flex flex-col gap-4 text-left">
-                    {schemes.map((s) => {
-                      const { main, status } = splitSchemeDescription(s.scheme_description);
-                      return (
-                        <div
-                          key={s.scheme_name}
-                          className="rounded-2xl bg-white px-5 py-4 transition-shadow duration-200 hover:shadow-md"
-                          style={{ border: "1px solid #E8EDF3", borderLeft: "3px solid var(--primary)" }}
-                        >
-                          <div className="flex items-start gap-3">
-                            <div
-                              className="icon-circle icon-circle-primary flex-shrink-0"
-                              style={{ width: 36, height: 36, borderRadius: 10 }}
+        <section className={r.band} style={{ paddingTop: 44 }}>
+          <div className={r.wrap}>
+            <div style={{ maxWidth: 820 }}>
+              {hasMatches ? (
+                <div className={r.ledger}>
+                  {schemes.map((s) => {
+                    const { main, status } = splitSchemeDescription(s.scheme_description);
+                    return (
+                      <div
+                        key={s.scheme_name}
+                        className={r.ledgerRow}
+                        style={{ gridTemplateColumns: "minmax(0, 0.85fr) minmax(0, 1.35fr)" }}
+                      >
+                        <div>
+                          <span className={r.ledgerTitle} style={{ fontSize: 23, display: "block" }}>
+                            {s.scheme_name}
+                          </span>
+                          {status && (
+                            <span
+                              style={{
+                                display: "inline-block",
+                                marginTop: 8,
+                                fontSize: 13.5,
+                                fontWeight: 500,
+                                color: "#7f3f1d",
+                              }}
                             >
-                              <Landmark size={17} strokeWidth={2} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="font-bold text-gray-800 text-base mb-1">{s.scheme_name}</div>
-                              <p className="text-sm text-gray-600 leading-relaxed">{main}</p>
-                              {status && (
-                                <span
-                                  className="inline-block mt-2 px-2.5 py-1 rounded-lg text-xs font-semibold"
-                                  style={{ background: "#FEF3E2", color: "#B5720A" }}
-                                >
-                                  {status}
-                                </span>
-                              )}
-                            </div>
-                          </div>
+                              {status}
+                            </span>
+                          )}
                         </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div
-                    className="rounded-2xl px-5 py-5 text-left"
-                    style={{ background: "#F7F9FC", border: "1px solid #E8EDF3" }}
-                  >
-                    <p className="text-sm text-gray-700 leading-relaxed mb-3">
-                      Nothing in our current scheme list lines up with your answers, but that doesn&apos;t
-                      mean there&apos;s no fit — our team reviews every submission by hand.
-                    </p>
-                    <p className="text-sm text-gray-700 leading-relaxed">
-                      Reply directly to the email we just sent, or talk to us below, and we&apos;ll take a
-                      closer look at your specific situation.
-                    </p>
-                  </div>
-                )}
-
-                <div className="text-center mt-8">
-                  <a href="/contact" className="btn-primary inline-block" style={{ textDecoration: "none" }}>
-                    Talk to our team
-                  </a>
+                        <p className={r.prose} style={{ fontSize: 16 }}>
+                          {main}
+                        </p>
+                      </div>
+                    );
+                  })}
                 </div>
+              ) : (
+                <div className={r.limitBox}>
+                  Nothing in our current scheme list lined up directly with your answers, but our
+                  team reviews every submission individually. Reply to the email we sent or contact
+                  us below to discuss your situation.
+                </div>
+              )}
+
+              <div className={r.actions} style={{ marginTop: 40 }}>
+                <Link href="/contact" className={r.cta}>
+                  <span>Talk to our team</span>
+                  <span className={r.ctaArrow} aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" />
+                    </svg>
+                  </span>
+                </Link>
+                <Link href="/programmes" className={r.altLink}>
+                  See research programmes
+                </Link>
               </div>
             </div>
           </div>
         </section>
-      </div>
+      </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

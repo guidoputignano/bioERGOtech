@@ -56,44 +56,36 @@ export default async function VolontariPage({
   const origine = origineValida(Array.isArray(sp.da) ? sp.da[0] : sp.da);
 
   return (
-    <>
+    <div style={{ minHeight: "100vh", background: "#fcfdfd", color: "#0b1f1e" }}>
       <Navbar />
-      <div style={{ paddingTop: 100 }} className="bg-light-gray">
-        <div className="container mx-auto px-6 py-12">
-          <div style={{ maxWidth: 760, margin: "0 auto" }} lang="it">
-            <div style={{ marginBottom: 24 }}>
-              <span
-                style={{
-                  fontSize: 11.5,
-                  fontWeight: 700,
-                  letterSpacing: "0.12em",
-                  textTransform: "uppercase",
-                  color: "var(--primary-dark)",
-                }}
-              >
-                Fondazione bioERGOtech . Volontari
+      <main style={{ padding: "120px 0 72px" }}>
+        <div className="container">
+          <div style={{ maxWidth: 780 }} lang="it">
+            <div style={{ marginBottom: 28 }}>
+              <span style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74" }}>
+                Fondazione bioERGOtech · Volontari
               </span>
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mt-3 mb-3">
+              <h1 style={{ fontSize: "clamp(2rem, 4.4vw, 3.2rem)", lineHeight: 1.04, letterSpacing: "-0.04em", margin: "12px 0 16px" }}>
                 Costruisci con noi il futuro delle biotecnologie
               </h1>
-              <p className="text-lg text-gray-700" style={{ lineHeight: 1.7 }}>
+              <p style={{ fontSize: 18, color: "var(--text-mid)", lineHeight: 1.6 }}>
                 Se vuoi dare una mano, la Fondazione cerca volontari per continuare a costruire insieme percorsi,
                 progetti ed eventi fra biotecnologie e intelligenza artificiale.
               </p>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-3" style={{ marginBottom: 22 }}>
+            <div className="grid gap-4 md:grid-cols-3" style={{ marginBottom: 24 }}>
               {COSA_CERCHIAMO.map((c) => (
-                <div key={c.testo} className="card-sm" style={{ padding: 14 }}>
-                  <i className={`fas ${c.icona}`} style={{ color: "var(--primary-dark)", fontSize: 15 }} aria-hidden="true" />
-                  <div className="font-semibold text-gray-800" style={{ fontSize: 13.5, marginTop: 7, lineHeight: 1.45 }}>
+                <div key={c.testo} className="card-sm" style={{ padding: 16 }}>
+                  <i className={`fas ${c.icona}`} style={{ color: "#007d74", fontSize: 15 }} aria-hidden="true" />
+                  <div style={{ fontWeight: 500, color: "#0b1f1e", fontSize: 14.5, marginTop: 8, lineHeight: 1.45 }}>
                     {c.testo}
                   </div>
                 </div>
               ))}
             </div>
 
-            <p style={{ fontSize: 14, color: "var(--text-mid)", lineHeight: 1.75, margin: "0 0 22px" }}>
+            <p style={{ fontSize: 15, color: "var(--text-mid)", lineHeight: 1.7, margin: "0 0 24px" }}>
               Compilare richiede pochi minuti. Leggiamo tutte le candidature dopo l&apos;evento e formiamo un piccolo gruppo, in base agli
               ambiti e al tempo che ciascuno può dedicare; ricontattiamo tutti,
               anche chi non viene scelto. È un&apos;attività di volontariato, senza compenso: chi entra viene iscritto nel
@@ -104,28 +96,27 @@ export default async function VolontariPage({
 
             <div
               style={{
-                background: "#F7F9FC",
-                border: "1px solid var(--border-color)",
-                borderRadius: 10,
-                padding: "12px 16px",
-                fontSize: 13.5,
+                background: "#eaf4f2",
+                borderLeft: "3px solid #007d74",
+                padding: "14px 18px",
+                fontSize: 14.5,
                 color: "var(--text-mid)",
-                lineHeight: 1.65,
-                marginTop: 22,
+                lineHeight: 1.6,
+                marginTop: 24,
               }}
             >
-              <strong style={{ color: "var(--text-dark)" }}>Hai meno di 18 anni?</strong>{" "}Il modulo è per i
+              <strong style={{ color: "#0b1f1e" }}>Hai meno di 18 anni?</strong>{" "}Il modulo è per i
               maggiorenni, ma la tua curiosità ci interessa: parlane con il Presidente, Guido Putignano, durante
               l&apos;evento, oppure scrivici insieme a un genitore a info@bioergotech.org.
             </div>
 
-            <p style={{ fontSize: 12.5, color: "var(--text-light)", lineHeight: 1.7, marginTop: 22, textAlign: "center" }}>
+            <p style={{ fontSize: 13.5, color: "var(--text-light)", lineHeight: 1.6, marginTop: 24 }}>
               Per qualsiasi domanda: info@bioergotech.org
             </p>
           </div>
         </div>
-      </div>
+      </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

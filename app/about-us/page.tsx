@@ -1,11 +1,11 @@
+import Link from "next/link";
+import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { PUBLICATIONS } from "@/lib/publications";
 import { TEAM, ADVISORS } from "@/lib/team";
-import Image from "next/image";
-import Link from "next/link";
-import type { Metadata } from "next";
-import { COPIA_ABOUT } from "@/lib/home/copia";
+import { COPIA, COPIA_ABOUT } from "@/lib/home/copia";
+import r from "@/app/ribbon.module.css";
 
 export const metadata: Metadata = {
   title: { absolute: COPIA_ABOUT.metaTitle },
@@ -13,226 +13,393 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about-us" },
 };
 
+const CORE_VALUES = [
+  {
+    title: "Servant ambition",
+    desc: "We take on hard scientific and educational questions in service of patients and students, pairing ambition with humility.",
+  },
+  {
+    title: "Intelligent agency",
+    desc: "We act with autonomy and responsibility, teaching students to build tools carefully and verify what they claim.",
+  },
+  {
+    title: "Sustainable impact",
+    desc: "We favour programmes that stay scientifically grounded, publicly accountable and durable over time.",
+  },
+  {
+    title: "Generous excellence",
+    desc: "We keep student programmes free and open while holding research and projects to rigorous standards.",
+  },
+  {
+    title: "Proximity to practice",
+    desc: "We connect students directly with clinicians, researchers and engineers working on real questions.",
+  },
+  {
+    title: "Adaptive resilience",
+    desc: "When data, regulation or experience shows a limit, we document it plainly and adjust our course.",
+  },
+] as const;
+
+const RIBBON_ECHO = [
+  { src: "/assets/images/home-ribbon/12-castle-walk-md.webp", tone: "color" },
+  { src: "/assets/images/home-ribbon/19-auditorium-wide-md.webp", tone: "color" },
+  { src: "/assets/images/home-ribbon/10-mentor-circle-md.webp", tone: "mid" },
+  { src: "/assets/images/home-ribbon/03-researcher-talk-md.webp", tone: "teal" },
+  { src: "/assets/images/home-ribbon/04-ponte-girevole-md.webp", tone: "teal" },
+] as const;
+
 export default function AboutUs() {
   return (
-    <>
+    <div className={r.surface}>
       <Navbar />
 
-      {/* Hero */}
-      <section className="hero bg-light-gray" id="home" style={{ paddingTop: "70px" }}>
-        <div className="container mx-auto px-6 pt-20 pb-12 relative z-10 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
-            {COPIA_ABOUT.heroTitle}
-          </h1>
-          <p className="text-xl max-w-3xl mx-auto text-gray-700">{COPIA_ABOUT.heroIntro}</p>
-        </div>
-      </section>
-
-      {/* Published record. Counters describing our own size used to sit here.
-          A journal name is checkable; "4 active programmes" is not. */}
-      <section className="section" id="record">
-        <div className="container mx-auto px-6">
-          <p className="text-sm uppercase tracking-widest font-semibold text-gray-500 text-center mb-8">
-            Where our work has been published
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {PUBLICATIONS.map((pub) => (
-              <a
-                key={pub.doi}
-                href={pub.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-center block"
-              >
-                <span
-                  className="block text-xl md:text-2xl font-bold leading-tight mb-1"
-                  style={{ color: "var(--primary)", fontFamily: "'Sora', sans-serif" }}
-                >
-                  {pub.venue}
-                </span>
-                <span className="block text-sm text-gray-500 mb-2">{pub.year}</span>
-                <span className="block text-xs text-gray-500">doi:{pub.doi} &#8599;</span>
-              </a>
-            ))}
-          </div>
-          <p className="text-sm text-gray-500 text-center mt-10">
-            Taranto, operational. Zurich, from 2027. Riyadh, from 2027.
-          </p>
-        </div>
-      </section>
-
-      {/* Why We Exist */}
-      <section className="section bg-light-gray" id="mission">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="section-title">Why We Exist</h2>
-              <p className="text-lg mb-6 text-gray-700">
-                The healthcare industry faces a critical gap: while groundbreaking research happens in laboratories worldwide, too many life-saving innovations never reach the patients who need them. Promising technologies remain trapped in academic settings instead of transforming lives.
-              </p>
-              <p className="text-lg mb-6 text-gray-700">
-                bioERGOtech was founded to close that gap. We advance <strong>Engineered Living Systems</strong>, turning cells into predictable, manufacturable, and controllable living medicines, through four integrated scientific pillars: digital twin therapeutics, synthetic biology, automated biomanufacturing, and multi-omics analytics.
-              </p>
-              <p className="text-lg text-gray-700 font-semibold">
-                We believe breakthrough science must become breakthrough medicine.
-              </p>
-            </div>
-            <div className="flex justify-center">
-              <Image src="/assets/images/About-us/1.png" alt="Researchers at work in a bioERGOtech synthetic biology lab" width={1920} height={1080} sizes="(max-width: 768px) 100vw, 448px" className="rounded-lg shadow-xl w-full h-auto max-w-md" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How We Work */}
-      <section className="section" id="how-we-work">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div className="order-2 md:order-1">
-              <h2 className="section-title">How We Work</h2>
-              <p className="text-lg mb-6 text-gray-700" style={{ borderLeft: "4px solid var(--primary)", paddingLeft: "16px" }}>
-                {COPIA_ABOUT.howWeWorkLead}
-              </p>
-              <ul className="space-y-4 text-lg text-gray-700">
-                {COPIA_ABOUT.howWeWorkBullets.map((b) => (
-                  <li key={b.title} className="flex items-start">
-                    <i className="fas fa-check-circle mt-1 mr-3" style={{ color: "var(--primary)" }} />
-                    <span>
-                      <strong>{b.title}:</strong> {b.text}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="order-1 md:order-2 flex justify-center">
-              <Image src="/assets/images/Join-us/Community.webp" alt="Young people at the Taranto Biotech Days 2024" width={6052} height={4035} sizes="(max-width: 768px) 100vw, 448px" className="rounded-lg shadow-xl w-full h-auto max-w-md" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Founder Quote */}
-      <section className="section bg-light-gray" id="founder">
-        <div className="container mx-auto px-6">
-          <div className="max-w-4xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 items-center">
-              <div className="md:col-span-1 flex justify-center">
-                <Image src="/assets/images/About-us/Guido-Putignano.webp" width={160} height={160} className="w-40 h-40 rounded-full shadow-lg object-cover" alt="Guido Putignano" />
-              </div>
-              <div className="md:col-span-3">
-                <i className="fas fa-quote-left text-3xl mb-4 block opacity-50" style={{ color: "var(--primary)" }} />
-                <p className="text-xl md:text-2xl text-gray-700 italic leading-relaxed mb-4">
-                  We founded bioERGOtech because we saw too many life-saving innovations trapped between the lab bench and the patient bedside. Our mission is not to make research incrementally better. It is to make it fundamentally smarter, so that breakthroughs reach the people who need them most.
+      <main>
+        {/* Hero */}
+        <section className={r.hero} id="home">
+          <div className={r.wrap}>
+            <div className={r.split}>
+              <div>
+                <h1 className={r.h1}>{COPIA_ABOUT.heroTitle}</h1>
+                <p className={r.lead} style={{ marginTop: 28 }}>
+                  {COPIA_ABOUT.heroIntro}
                 </p>
-                <p className="text-lg font-semibold text-gray-800">Guido Putignano</p>
-                <p style={{ color: "var(--primary)" }}>President &amp; Founder, bioERGOtech Foundation</p>
+                <div className={r.actions} style={{ marginTop: 32 }}>
+                  <Link href="/courses/agentic-ai" className={r.cta}>
+                    <span>Start the free AI course</span>
+                    <span className={r.ctaArrow} aria-hidden="true">
+                      <svg viewBox="0 0 20 20" fill="none">
+                        <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" />
+                      </svg>
+                    </span>
+                  </Link>
+                  <Link href="/programmes" className={r.altLink}>
+                    See research programmes
+                  </Link>
+                </div>
+              </div>
+
+              <div className={r.photoFrame} style={{ aspectRatio: "4 / 3" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/images/home-ribbon/20-community-team-md.webp"
+                  alt="Students and researchers together in Taranto"
+                />
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Core Values */}
-      <section className="section" id="values">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title text-center block">Our 6 Core Values</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-            {[
-              { icon: "fa-heart", title: "Servant Ambition", desc: "We pursue breakthroughs to serve humanity, matching our ambition with humility." },
-              { icon: "fa-lightbulb", title: "Intelligent Agency", desc: "We act with autonomy and responsibility to solve problems and seize opportunities." },
-              { icon: "fa-seedling", title: "Sustainable Impact", desc: "We build solutions that are both scientifically sound and economically viable." },
-              { icon: "fa-handshake", title: "Generous Excellence", desc: "We share knowledge freely while demanding the highest standards from ourselves." },
-              { icon: "fa-brain", title: "Proximity to Genius", desc: "We bring together exceptional people to spark breakthrough discoveries." },
-              { icon: "fa-water", title: "Adaptive Resilience", desc: "We reframe every setback as a redirection toward a better solution." },
-            ].map((v) => (
-              <div key={v.title} className="card text-center">
-                <div className="mb-4"><i className={`fas ${v.icon} text-4xl`} style={{ color: "var(--primary)" }} /></div>
-                <h3 className="text-2xl font-semibold mb-2">{v.title}</h3>
-                <p className="text-gray-600">{v.desc}</p>
-              </div>
-            ))}
+        {/* Published Record & Hubs */}
+        <section className={r.bandDark} id="record">
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <h2 className={r.h2Dark}>Where our work has been published.</h2>
+              <p className={r.leadDark}>
+                Taranto is operational today. Zurich and Riyadh are planned from 2027.
+              </p>
+            </div>
+
+            <div className={r.cols3} style={{ marginTop: 52 }}>
+              {PUBLICATIONS.map((pub) => (
+                <a
+                  key={pub.doi}
+                  href={pub.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={r.ruleItemDark}
+                >
+                  <span
+                    style={{
+                      fontFamily: "var(--font-familjen), sans-serif",
+                      fontSize: 28,
+                      lineHeight: 1.08,
+                      letterSpacing: "-0.03em",
+                      color: "#4fd8ca",
+                    }}
+                  >
+                    {pub.venue}
+                  </span>
+                  <span className={r.metaDark}>{pub.year}</span>
+                  <p className={r.proseDark} style={{ fontSize: 15.5 }}>
+                    {pub.title}
+                  </p>
+                  <span style={{ fontSize: 13.5, color: "#eaf6f4", marginTop: 6 }}>
+                    doi:{pub.doi} ↗
+                  </span>
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Who We Are */}
-      <section className="section bg-light-gray" id="team">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title">Who We Are</h2>
+        {/* How We Work & Commitments */}
+        <section className={r.band} id="mission">
+          <div className={r.wrap}>
+            <div className={r.split}>
+              <div>
+                <h2 className={r.h2}>{COPIA.visionTitle}</h2>
+                {COPIA.visionParagraphs.map((para) => (
+                  <p key={para.slice(0, 24)} className={r.prose} style={{ marginTop: 22 }}>
+                    {para}
+                  </p>
+                ))}
+              </div>
 
-          {/* Leadership */}
-          <div className="mb-16">
-            <h3 className="text-3xl font-bold text-center text-gray-800 mb-8">Leadership</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className={r.cols2} style={{ gap: "32px 36px" }}>
+                {COPIA.commitments.map((c) => (
+                  <div key={c.title} className={r.ruleItem}>
+                    <h3 className={r.h3} style={{ fontSize: 24 }}>
+                      {c.title}
+                    </h3>
+                    <p className={r.prose} style={{ fontSize: 15.5 }}>
+                      {c.text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Restrained color-to-teal ribbon echo */}
+            <div className={r.ribbonStrip} style={{ marginTop: 72 }} aria-hidden="true">
+              {RIBBON_ECHO.map((tile) => (
+                <div
+                  key={tile.src}
+                  className={`${r.ribbonStripTile} ${
+                    tile.tone === "teal"
+                      ? r.ribbonStripTeal
+                      : tile.tone === "mid"
+                        ? r.ribbonStripMid
+                        : ""
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={tile.src} alt="" loading="lazy" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Timeline / Story */}
+        <section className={r.bandMist} id="story">
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <h2 className={r.h2}>{COPIA.storyTitle}</h2>
+              <p className={r.prose}>{COPIA.storyIntro}</p>
+            </div>
+
+            <div className={r.ledger} style={{ marginTop: 48 }}>
+              {COPIA.timeline.map((m) => (
+                <div
+                  key={m.title}
+                  className={r.ledgerRow}
+                  style={{ gridTemplateColumns: "170px minmax(0, 0.85fr) minmax(0, 1.35fr)" }}
+                >
+                  <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>{m.when}</span>
+                  <span className={r.ledgerTitle} style={{ fontSize: 24 }}>
+                    {m.title}
+                  </span>
+                  <span className={r.ledgerDesc}>{m.text}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Founder Note */}
+        <section className={r.band} id="founder">
+          <div className={r.wrap}>
+            <div className={r.splitCenter}>
+              <div style={{ maxWidth: 360 }}>
+                <div className={r.photoFrame} style={{ aspectRatio: "1 / 1" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/assets/images/About-us/Guido-Putignano.webp"
+                    alt="Guido Putignano, President and Founder of bioERGOtech Foundation"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+              <div>
+                <blockquote className={r.quoteBlock}>
+                  We founded bioERGOtech because too many promising ideas remain trapped between the
+                  lab bench and patient care. Supporting researchers and training young people to
+                  build real scientific tools are two halves of the same work.
+                </blockquote>
+                <p style={{ marginTop: 22, fontWeight: 500, fontSize: 18 }}>Guido Putignano</p>
+                <p className={r.meta} style={{ marginTop: 2 }}>
+                  President and Founder, Fondazione bioERGOtech ETS
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Core Values */}
+        <section className={r.bandMist} id="values">
+          <div className={r.wrap}>
+            <h2 className={r.h2}>How we work</h2>
+            <div className={r.cols3} style={{ marginTop: 48 }}>
+              {CORE_VALUES.map((v) => (
+                <div key={v.title} className={r.ruleItem}>
+                  <h3 className={r.h3} style={{ fontSize: 24 }}>
+                    {v.title}
+                  </h3>
+                  <p className={r.prose} style={{ fontSize: 15.5 }}>
+                    {v.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Leadership & Advisory Board */}
+        <section className={r.band} id="team">
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <h2 className={r.h2}>People</h2>
+              <p className={r.prose}>
+                Leadership, scientific advisors and the wider team. Principal investigators also have
+                dedicated pages on{" "}
+                <Link href="/people" className={r.altLink}>
+                  People
+                </Link>
+                .
+              </p>
+            </div>
+
+            <h3 className={r.h3} style={{ marginTop: 56, marginBottom: 28 }}>
+              Leadership
+            </h3>
+            <div className={r.cols3}>
               {TEAM.map((p) => (
-                <div key={p.name} className="card text-center">
-                  <Image src={p.img} width={128} height={128} className="w-32 h-32 rounded-full mx-auto mb-4 object-cover" alt={`${p.name}, ${p.role}`} />
-                  <h4 className="text-xl font-semibold">{p.name}</h4>
-                  <p style={{ color: "var(--primary)" }}>{p.role}</p>
-                  <p className="text-gray-600 mt-2">{p.desc}</p>
+                <div key={p.name} className={r.ruleItem}>
+                  <div
+                    style={{
+                      width: 84,
+                      height: 84,
+                      overflow: "hidden",
+                      marginBottom: 8,
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.img}
+                      alt={`${p.name}, ${p.role}`}
+                      loading="lazy"
+                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    />
+                  </div>
+                  <h4
+                    style={{
+                      fontFamily: "var(--font-familjen), sans-serif",
+                      fontSize: 22,
+                      letterSpacing: "-0.02em",
+                    }}
+                  >
+                    {p.name}
+                  </h4>
+                  <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>
+                    {p.role}
+                  </span>
+                  <p className={r.meta} style={{ lineHeight: 1.5 }}>
+                    {p.desc}
+                  </p>
                   {p.href && (
-                    <Link href={p.href} className="font-semibold text-sm inline-block mt-3" style={{ color: "var(--primary)" }}>
-                      Research and publications →
+                    <Link
+                      href={p.href}
+                      className={r.altLink}
+                      style={{ width: "fit-content", marginTop: 6, fontSize: 14.5 }}
+                    >
+                      Research and publications
                     </Link>
                   )}
                 </div>
               ))}
             </div>
-          </div>
 
-          {/* Advisory Board */}
-          <div className="mb-16">
-            <h3 className="text-3xl font-bold text-center text-gray-800 mb-8">Advisory Board</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <h3 className={r.h3} style={{ marginTop: 72, marginBottom: 28 }}>
+              Advisory Board
+            </h3>
+            <div className={r.cols3}>
               {ADVISORS.map((p) => (
-                <div key={p.name} className="card text-center">
-                  <Image src={p.img} width={128} height={128} className="w-32 h-32 rounded-full mx-auto mb-4 object-cover" alt={`${p.name}, ${p.role}`} />
-                  <h4 className="text-xl font-semibold">{p.name}</h4>
-                  <p style={{ color: "var(--primary)" }}>{p.role}</p>
-                  <p className="text-gray-600 mt-2">{p.desc}</p>
+                <div key={p.name} className={r.ruleItem}>
+                  <div
+                    style={{
+                      width: 84,
+                      height: 84,
+                      overflow: "hidden",
+                      marginBottom: 8,
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.img}
+                      alt={`${p.name}, ${p.role}`}
+                      loading="lazy"
+                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    />
+                  </div>
+                  <h4
+                    style={{
+                      fontFamily: "var(--font-familjen), sans-serif",
+                      fontSize: 22,
+                      letterSpacing: "-0.02em",
+                    }}
+                  >
+                    {p.name}
+                  </h4>
+                  <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>
+                    {p.role}
+                  </span>
+                  <p className={r.meta} style={{ lineHeight: 1.5 }}>
+                    {p.desc}
+                  </p>
                   {p.href && (
-                    <Link href={p.href} className="font-semibold text-sm inline-block mt-3" style={{ color: "var(--primary)" }}>
-                      Research and publications →
+                    <Link
+                      href={p.href}
+                      className={r.altLink}
+                      style={{ width: "fit-content", marginTop: 6, fontSize: 14.5 }}
+                    >
+                      Research and publications
                     </Link>
                   )}
                 </div>
               ))}
             </div>
           </div>
+        </section>
 
-          {/* Partners, Supporters, Donors */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            {[
-              { icon: "fa-handshake", title: "Our Partners", desc: "Schools, universities, hospitals and companies that mentor students and evaluate their projects." },
-              { icon: "fa-users", title: "Our Supporters", desc: "Advisory board members, industry mentors, institutional endorsers, and key community voices." },
-              { icon: "fa-hand-holding-heart", title: "Our Donors", desc: "Founding donors, institutional funders, and individual contributors who fuel our mission." },
-            ].map((item) => (
-              <div key={item.title}>
-                <div className="mb-4"><i className={`fas ${item.icon} text-3xl`} style={{ color: "var(--primary)" }} /></div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-4">{item.title}</h3>
-                <p className="text-gray-600">{item.desc}</p>
+        {/* Closing */}
+        <section className={r.bandMist} id="get-involved">
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <div>
+                <h2 className={r.h2}>Work with the Foundation.</h2>
+                <p className={r.lead} style={{ marginTop: 18 }}>
+                  Start the free course, mentor a student team, or bring us a research question.
+                </p>
               </div>
-            ))}
+              <div className={r.actions}>
+                <Link href="/courses/agentic-ai" className={r.cta}>
+                  <span>Start the free AI course</span>
+                  <span className={r.ctaArrow} aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" />
+                    </svg>
+                  </span>
+                </Link>
+                <Link href="/partner-with-us" className={r.altLink}>
+                  Partner with us
+                </Link>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="section text-center" id="get-involved">
-        <div className="container mx-auto px-6">
-          <h2 className="section-title block">Be Part of What We&apos;re Building</h2>
-          <p className="text-xl max-w-3xl mx-auto text-gray-700 mb-8">
-            Whether you are a student, a teacher, a researcher or a supporter, there is a place for you in our programmes.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <Link href="/eventi/vivere-piu-a-lungo#iscrizione" className="btn-primary">Join the event</Link>
-            <Link href="/courses/agentic-ai" className="btn-outline">Start the course</Link>
-            <Link href="/partner-with-us" className="btn-outline">Support our work</Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
       <SiteFooter />
-    </>
+    </div>
   );
 }

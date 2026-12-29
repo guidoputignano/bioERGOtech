@@ -1,244 +1,245 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-// The tiny module, not content.ts: the navbar is on every page and must not
-// carry the whole event programme in its bundle.
-import { ARCHIVE_MODE } from "@/app/eventi/vivere-piu-a-lungo/archivio";
+import { useEffect, useRef, useState } from "react";
+import s from "@/app/ribbon-chrome.module.css";
 
-// The Foundation trains students to build digital scientists, and the menu
-// follows the programmes: the event first, then the school programme, the
-// course and the talks. The startup and research pages (Research, For
-// Innovators, For Partners, Careers, the grant navigator) are out of the
-// menu but still online, linked from the footer under "More": their URLs
-// are indexed and printed material may point to them.
-const navLinks = [
-  { href: "/eventi/vivere-piu-a-lungo", label: "The Event" },
-  { href: "/eventi/vivere-piu-a-lungo/licei", label: "Schools" },
-  { href: "/courses/agentic-ai", label: "AI Course" },
-  { href: "/eventi/vivere-piu-a-lungo/talk", label: "Talks" },
-  { href: "/about-us", label: "About Us" },
-  { href: "/articles", label: "Articles" },
+const LEFT_LINKS = [
+  { href: "/courses/agentic-ai", label: "AI course", match: "/courses" },
+  { href: "/eventi/vivere-piu-a-lungo/licei", label: "Schools", match: "/eventi/vivere-piu-a-lungo/licei" },
+  { href: "/programmes", label: "Research", match: "/programmes" },
 ];
 
-// A quiet link on the right: "Log in" for visitors (students, teachers and
-// judges sign in there and land in their area), the account for whoever is
-// already signed in, and their own area when they have one.
-const accesso = { href: "/auth/login", label: "Log in" };
-const account = { href: "/member-portal", label: "My account" };
-// The one call to action on every page: registering for the event. On the
-// event pages, which are in Italian, the same button speaks Italian. Once the
-// event is archived registrations are closed, so the button only leads to
-// the event page, without the #iscrizione anchor.
-const joinCta = ARCHIVE_MODE
-  ? { href: "/eventi/vivere-piu-a-lungo", label: "The event" }
-  : { href: "/eventi/vivere-piu-a-lungo#iscrizione", label: "Join the event" };
-const joinCtaEventi = { ...joinCta, label: ARCHIVE_MODE ? "L'evento" : "Iscriviti all'evento" };
+const RIGHT_LINKS = [
+  { href: "/eventi/vivere-piu-a-lungo", label: "Events", match: "/eventi/vivere-piu-a-lungo" },
+  { href: "/about-us", label: "About", match: "/about-us" },
+];
+
+const MOBILE_EXTRA_LINKS = [
+  { href: "/navigator", label: "Grant Navigator" },
+  { href: "/partner-with-us", label: "Partner with us" },
+  { href: "/taranto", label: "Taranto" },
+  { href: "/articles", label: "Articles" },
+  { href: "/contact", label: "Contact" },
+];
 
 export function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname() ?? "";
-  const cta = pathname === "/eventi" || pathname.startsWith("/eventi/") ? joinCtaEventi : joinCta;
-  // Students of the programmes do not use the portal: they see "Student
-  // area", pointing to their area. Asked only when a Supabase session cookie
-  // is there, so visitors make no request; the server decides from the
-  // session (/api/account/area).
-  const [portale, setPortale] = useState(accesso);
+  const isHome = pathname === "/";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [accountLink, setAccountLink] = useState({
+    href: "/auth/login",
+    label: "Log in",
+  });
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
 
+  // Preserve dynamic signed-in area lookup only when a Supabase auth cookie exists.
   useEffect(() => {
     if (!document.cookie.includes("-auth-token")) return;
-    setPortale(account);
-    let attivo = true;
+    setAccountLink({ href: "/member-portal", label: "My account" });
+    let active = true;
     fetch("/api/account/area", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d: { area?: { href: string; etichetta: string } | null } | null) => {
-        if (attivo && d?.area?.href?.startsWith("/")) setPortale({ href: d.area.href, label: d.area.etichetta });
+        if (active && d?.area?.href?.startsWith("/")) {
+          setAccountLink({ href: d.area.href, label: d.area.etichetta });
+        }
       })
       .catch(() => {});
     return () => {
-      attivo = false;
+      active = false;
     };
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    drawerRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
+
+  const isLinkActive = (href: string, match: string) => {
+    if (href === "/eventi/vivere-piu-a-lungo") {
+      return pathname === href || (pathname.startsWith(`${href}/`) && !pathname.startsWith(`${href}/licei`));
+    }
+    return pathname === match || pathname.startsWith(`${match}/`);
+  };
+
+  const navClasses = isHome
+    ? `${s.nav} ${scrolled ? s.navHeroScrolled : s.navHeroTop}`
+    : s.nav;
+
   return (
     <>
-      {/* Progress bar placeholder */}
-      <div id="progressBar" style={{ position: "fixed", top: 0, left: 0, height: "3px", background: "var(--primary)", zIndex: 9999, width: "0%", transition: "width 0.2s" }} />
+      <header className={`${navClasses} no-print`}>
+        <div className={s.navInner}>
+          <nav className={s.navLeft} aria-label="Primary">
+            {LEFT_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${s.navLink} ${isLinkActive(item.href, item.match) ? s.navLinkActive : ""}`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
 
-      <nav
-        className="navbar"
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
-          background: "rgba(255,255,255,0.97)",
-          backdropFilter: "blur(10px)",
-          boxShadow: "0 2px 20px rgba(0,0,0,0.08)",
-          transition: "all 0.3s ease",
-        }}
-      >
-        <div className="container mx-auto px-6 flex items-center justify-between" style={{ height: "70px" }}>
-          {/* Logo */}
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}>
-            <Image
-              src="/assets/images/Logo/full_bioergotech.webp"
+          <Link href="/" className={s.navLogoLink} aria-label="bioERGOtech Foundation home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/images/home-ribbon/logo-light.png"
               alt="bioERGOtech"
-              width={160}
-              height={36}
-              style={{ objectFit: "contain" }}
+              className={s.navLogo}
+              width={158}
+              height={25}
             />
           </Link>
 
-          {/* Desktop nav */}
-          <div className="hidden lg:flex items-center gap-1">
-            {navLinks.map((link) => (
+          <nav className={s.navRight} aria-label="Secondary">
+            {RIGHT_LINKS.map((item) => (
               <Link
-                key={link.href}
-                href={link.href}
-                style={{
-                  padding: "8px 14px",
-                  borderRadius: "6px",
-                  color: "var(--dark)",
-                  fontWeight: 500,
-                  fontSize: "0.875rem",
-                  textDecoration: "none",
-                  transition: "color 0.2s, background 0.2s",
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.color = "var(--primary)";
-                  e.currentTarget.style.background = "rgba(19,214,176,0.08)";
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.color = "var(--dark)";
-                  e.currentTarget.style.background = "transparent";
-                }}
+                key={item.href}
+                href={item.href}
+                className={`${s.navLink} ${isLinkActive(item.href, item.match) ? s.navLinkActive : ""}`}
               >
-                {link.label}
+                {item.label}
               </Link>
             ))}
-
-            {/* Log in, or the account / area of whoever is signed in */}
             <Link
-              key={portale.href}
-              href={portale.href}
-              style={{
-                padding: "8px 14px",
-                borderRadius: "6px",
-                color: "var(--primary)",
-                fontWeight: 600,
-                fontSize: "0.875rem",
-                textDecoration: "none",
-                marginLeft: "4px",
-                transition: "background 0.2s",
-              }}
-              onMouseOver={(e) => (e.currentTarget.style.background = "rgba(19,214,176,0.08)")}
-              onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}
+              href={accountLink.href}
+              className={`${s.navLink} ${pathname === accountLink.href ? s.navLinkActive : ""}`}
             >
-              {portale.label}
+              {accountLink.label}
             </Link>
-
-            {/* Primary CTA: register for the event */}
-            <Link
-              key={cta.href}
-              href={cta.href}
-              style={{
-                padding: "9px 20px",
-                borderRadius: "8px",
-                background: "var(--primary)",
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: "0.875rem",
-                textDecoration: "none",
-                marginLeft: "8px",
-                transition: "opacity 0.2s",
-              }}
-              onMouseOver={(e) => (e.currentTarget.style.opacity = "0.85")}
-              onMouseOut={(e) => (e.currentTarget.style.opacity = "1")}
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className={s.menuBtn}
+              aria-expanded={menuOpen}
+              aria-controls="site-mobile-menu"
+              onClick={() => setMenuOpen(true)}
             >
-              {cta.label} →
-            </Link>
-          </div>
-
-          {/* Mobile hamburger */}
-          <button
-            className="lg:hidden"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            style={{ background: "none", border: "none", cursor: "pointer", padding: "8px", color: "var(--dark)" }}
-            aria-label="Toggle menu"
-          >
-            <i className={`fas ${mobileOpen ? "fa-times" : "fa-bars"} text-xl`} />
-          </button>
+              Menu
+            </button>
+          </nav>
         </div>
+      </header>
 
-        {/* Mobile menu */}
-        {mobileOpen && (
-          <div
-            style={{
-              background: "#fff",
-              borderTop: "1px solid rgba(0,0,0,0.08)",
-              padding: "16px 24px 24px",
-            }}
-          >
-            {navLinks.map((link) => (
+      {menuOpen && (
+        <div
+          ref={drawerRef}
+          id="site-mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+          tabIndex={-1}
+          style={{ outline: "none" }}
+          className={`${s.mobileDrawer} no-print`}
+        >
+          <div className={s.mobileDrawerTop}>
+            <Link
+              href="/"
+              className={s.navLogoLink}
+              onClick={() => setMenuOpen(false)}
+              aria-label="bioERGOtech Foundation home"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/images/home-ribbon/logo-dark.png"
+                alt="bioERGOtech"
+                className={s.navLogo}
+                width={139}
+                height={22}
+              />
+            </Link>
+            <button
+              type="button"
+              className={s.drawerCloseBtn}
+              onClick={closeMenu}
+              aria-label="Close navigation menu"
+            >
+              Close
+            </button>
+          </div>
+
+          <nav className={s.drawerNav} aria-label="Mobile navigation">
+            {[...LEFT_LINKS, ...RIGHT_LINKS].map((item) => (
               <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                style={{
-                  display: "block",
-                  padding: "12px 0",
-                  color: "var(--dark)",
-                  fontWeight: 500,
-                  fontSize: "1rem",
-                  textDecoration: "none",
-                  borderBottom: "1px solid rgba(0,0,0,0.05)",
-                }}
+                key={item.href}
+                href={item.href}
+                className={s.drawerMainLink}
+                onClick={() => setMenuOpen(false)}
               >
-                {link.label}
+                {item.label}
               </Link>
             ))}
+          </nav>
 
+          <div className={s.drawerSubLinks}>
+            {MOBILE_EXTRA_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={s.drawerQuietLink}
+                onClick={() => setMenuOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
             <Link
-              href={portale.href}
-              onClick={() => setMobileOpen(false)}
-              style={{
-                display: "block",
-                padding: "12px 0",
-                color: "var(--primary)",
-                fontWeight: 600,
-                fontSize: "1rem",
-                textDecoration: "none",
-                borderBottom: "1px solid rgba(0,0,0,0.05)",
-              }}
+              href={accountLink.href}
+              className={s.drawerQuietLink}
+              onClick={() => setMenuOpen(false)}
             >
-              {portale.label}
-            </Link>
-
-            <Link
-              href={cta.href}
-              onClick={() => setMobileOpen(false)}
-              style={{
-                display: "block",
-                textAlign: "center",
-                marginTop: "16px",
-                padding: "12px 0",
-                background: "var(--primary)",
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: "1rem",
-                textDecoration: "none",
-                borderRadius: "8px",
-              }}
-            >
-              {cta.label} →
+              {accountLink.label}
             </Link>
           </div>
-        )}
-      </nav>
+
+          <div className={s.drawerBottom}>
+            <Link
+              href="/courses/agentic-ai"
+              className={s.drawerCta}
+              onClick={() => setMenuOpen(false)}
+            >
+              <span>Start the free AI course</span>
+              <span className={s.drawerCtaArrow} aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" />
+                </svg>
+              </span>
+            </Link>
+            <p className={s.drawerMeta}>Fondazione bioERGOtech ETS · Taranto, Italy</p>
+          </div>
+        </div>
+      )}
     </>
   );
 }

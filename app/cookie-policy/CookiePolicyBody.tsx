@@ -5,16 +5,19 @@ import { GUIDE_BROWSER, type CookiePolicy } from "./content";
 /** Corpo della cookie policy, uguale nelle due lingue: cambia solo il testo. */
 export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
   return (
-    <div className="container mx-auto px-6 max-w-3xl">
-      <h1 className="text-4xl font-bold mb-2 text-gray-800">{t.titolo}</h1>
-      <p className="text-sm text-gray-500 mb-3">{t.aggiornamento}</p>
-      <p className="mb-10">
-        <Link href={t.altraLingua.href} style={{ color: "var(--primary)", fontWeight: 600, fontSize: 14 }}>
-          {t.altraLingua.etichetta}
-        </Link>
-      </p>
+    <div className="container">
+      <div style={{ maxWidth: 820 }}>
+        <h1 style={{ fontSize: "clamp(2.2rem, 4.4vw, 3.4rem)", letterSpacing: "-0.04em", marginBottom: 10 }}>
+          {t.titolo}
+        </h1>
+        <p style={{ fontSize: 14.5, color: "var(--text-light)", marginBottom: 12 }}>{t.aggiornamento}</p>
+        <p style={{ marginBottom: 40 }}>
+          <Link href={t.altraLingua.href} style={{ color: "#007d74", fontWeight: 500, fontSize: 15, textDecoration: "underline", textUnderlineOffset: "3px" }}>
+            {t.altraLingua.etichetta}
+          </Link>
+        </p>
 
-      <div className="prose max-w-none text-gray-700 space-y-8">
+        <div className="prose max-w-none space-y-8" style={{ color: "var(--text-mid)" }}>
         {t.intro.map((p) => (
           <p key={p}>{p}</p>
         ))}
@@ -29,7 +32,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
           <p>{t.categorie.intro}</p>
           <div className="space-y-5 mt-4">
             {t.categorie.elenco.map((c) => (
-              <div key={c.titolo} className="rounded-2xl border border-gray-100 p-5 bg-gray-50">
+              <div key={c.titolo} style={{ border: "1px solid rgba(11,31,30,0.14)", padding: 20, background: "#eaf4f2" }}>
                 <div className="flex flex-wrap items-center gap-3 mb-2">
                   <h3 className="text-base font-semibold text-gray-800">{c.titolo}</h3>
                   <span className="badge" style={{ background: "var(--primary-light)", color: "var(--primary-dark)", fontSize: 11 }}>
@@ -104,6 +107,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
           <Link href={t.privacy.href} style={{ color: "var(--primary)", fontWeight: 600, fontSize: 14 }}>
             {t.privacy.etichetta}
           </Link>
+        </div>
         </div>
       </div>
     </div>

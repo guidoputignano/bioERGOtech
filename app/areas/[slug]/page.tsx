@@ -1,14 +1,15 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { areaById, areasWithPages } from "@/lib/areas";
 import { teamForArea } from "@/lib/team";
 import { personBySlug } from "@/app/people/people";
 import { publicationsFor } from "@/lib/publications";
-import Image from "next/image";
-import Link from "next/link";
-import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
-import type { Metadata } from "next";
+import r from "@/app/ribbon.module.css";
 
 export function generateStaticParams() {
   return areasWithPages().map((a) => ({ slug: a.id }));
@@ -38,14 +39,13 @@ export default async function AreaPage({
   const area = areaById(slug);
   if (!area?.page) notFound();
 
-  const { lead, focus, methods, methodsNote, piSlug, figure, methodsFigure } =
-    area.page;
+  const { lead, focus, methods, methodsNote, piSlug, figure, methodsFigure } = area.page;
   const pi = personBySlug(piSlug);
   const team = teamForArea(area.id).filter((m) => m.name !== pi?.name);
   const papers = pi ? publicationsFor(pi.slug) : [];
 
   return (
-    <>
+    <div className={r.surface}>
       <JsonLd
         data={breadcrumbs([
           { name: "Areas we work in", path: "/build-with-us" },
@@ -53,114 +53,41 @@ export default async function AreaPage({
         ])}
       />
       <Navbar />
-      <main className="min-h-screen">
-        {/* ── Header ── */}
-        <section className="section" style={{ paddingTop: 140, paddingBottom: 40 }}>
-          <div className="container mx-auto px-6">
-            <Link
-              href="/build-with-us#ventures"
-              className="text-sm font-semibold"
-              style={{ color: "var(--primary)" }}
-            >
-              ← Areas we work in
-            </Link>
-            <div className="flex items-start gap-5 mt-6">
-              <span
-                className="icon-circle icon-circle-primary flex-shrink-0"
-                style={{ width: 64, height: 64 }}
-              >
-                <i className={`fas ${area.icon} text-2xl`} />
-              </span>
-              <div>
-                <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-4">
-                  {area.label}
-                </h1>
-                <p className="text-xl text-gray-700 max-w-3xl leading-relaxed">
-                  {lead}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
 
-        {/* ── Figure from the area's own published work ── */}
-        {figure && (
-          <section className="section" style={{ paddingTop: 0, paddingBottom: 60 }}>
-            <div className="container mx-auto px-6">
-              <figure className="max-w-5xl">
+      <main>
+        <section className={r.heroCompact}>
+          <div className={r.wrap}>
+            <div style={{ maxWidth: 920 }}>
+              <Link href="/build-with-us#ventures" className={r.backLink}>
+                ← Areas we work in
+              </Link>
+              <h1 className={r.h1}>{area.label}</h1>
+              <p className={r.lead} style={{ marginTop: 22 }}>
+                {lead}
+              </p>
+            </div>
+
+            {figure && (
+              <figure style={{ margin: "44px 0 0", maxWidth: 1040 }}>
                 <Image
                   src={figure.src}
                   alt={figure.alt}
                   width={figure.width}
                   height={figure.height}
-                  sizes="(max-width: 1024px) 100vw, 1000px"
-                  className="w-full h-auto rounded-xl shadow-lg"
+                  sizes="(max-width: 1024px) 100vw, 1040px"
+                  style={{ width: "100%", height: "auto", display: "block" }}
                   priority
                 />
-                <figcaption className="mt-4 text-gray-600 leading-relaxed">
+                <figcaption className={r.meta} style={{ marginTop: 14, lineHeight: 1.5 }}>
                   {figure.caption}{" "}
                   <a
                     href={figure.creditHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold whitespace-nowrap"
-                    style={{ color: "var(--primary)" }}
+                    className={r.altLink}
+                    style={{ fontSize: 14 }}
                   >
-                    {figure.credit}{" "}&#8599;
-                  </a>
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-        )}
-
-        {/* ── What we work on ── */}
-        <section className="section bg-light-gray">
-          <div className="container mx-auto px-6">
-            <h2 className="section-title">What we work on</h2>
-            <div className="max-w-3xl flex flex-col gap-5">
-              {focus.map((para) => (
-                <p key={para.slice(0, 24)} className="text-lg text-gray-700 leading-relaxed">
-                  {para}
-                </p>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Methods ── */}
-        <section className="section">
-          <div className="container mx-auto px-6">
-            <h2 className="section-title">Methods</h2>
-            <p className="text-lg text-gray-700 max-w-3xl mb-12">{methodsNote}</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-              {methods.map((m) => (
-                <div key={m.name} className="card-sm" style={{ padding: 26 }}>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">{m.name}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{m.useFor}</p>
-                </div>
-              ))}
-            </div>
-            {methodsFigure && (
-              <figure className="max-w-4xl">
-                <Image
-                  src={methodsFigure.src}
-                  alt={methodsFigure.alt}
-                  width={methodsFigure.width}
-                  height={methodsFigure.height}
-                  sizes="(max-width: 1024px) 100vw, 850px"
-                  className="w-full h-auto rounded-xl shadow-lg"
-                />
-                <figcaption className="mt-4 text-gray-600 leading-relaxed">
-                  {methodsFigure.caption}{" "}
-                  <a
-                    href={methodsFigure.creditHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold whitespace-nowrap"
-                    style={{ color: "var(--primary)" }}
-                  >
-                    {methodsFigure.credit}{" "}&#8599;
+                    {figure.credit} ↗
                   </a>
                 </figcaption>
               </figure>
@@ -168,116 +95,185 @@ export default async function AreaPage({
           </div>
         </section>
 
-        {/* ── Principal investigator ── */}
+        {/* Focus */}
+        <section className={r.bandMist}>
+          <div className={r.wrap}>
+            <div style={{ maxWidth: 820 }}>
+              <h2 className={r.h2}>What we work on</h2>
+              <div style={{ marginTop: 28, display: "flex", flexDirection: "column", gap: 18 }}>
+                {focus.map((para) => (
+                  <p key={para.slice(0, 24)} className={r.prose}>
+                    {para}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Methods */}
+        <section className={r.band}>
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <h2 className={r.h2}>Methods</h2>
+              <p className={r.prose}>{methodsNote}</p>
+            </div>
+
+            <div className={r.cols2} style={{ marginTop: 48 }}>
+              {methods.map((m) => (
+                <div key={m.name} className={r.ruleItem}>
+                  <h3 className={r.h3} style={{ fontSize: 23 }}>
+                    {m.name}
+                  </h3>
+                  <p className={r.meta} style={{ lineHeight: 1.55 }}>
+                    {m.useFor}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {methodsFigure && (
+              <figure style={{ margin: "52px 0 0", maxWidth: 920 }}>
+                <Image
+                  src={methodsFigure.src}
+                  alt={methodsFigure.alt}
+                  width={methodsFigure.width}
+                  height={methodsFigure.height}
+                  sizes="(max-width: 1024px) 100vw, 920px"
+                  style={{ width: "100%", height: "auto", display: "block" }}
+                />
+                <figcaption className={r.meta} style={{ marginTop: 14, lineHeight: 1.5 }}>
+                  {methodsFigure.caption}{" "}
+                  <a
+                    href={methodsFigure.creditHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={r.altLink}
+                    style={{ fontSize: 14 }}
+                  >
+                    {methodsFigure.credit} ↗
+                  </a>
+                </figcaption>
+              </figure>
+            )}
+          </div>
+        </section>
+
+        {/* Principal Investigator */}
         {pi && (
-          <section className="section bg-light-gray">
-            <div className="container mx-auto px-6">
-              <h2 className="section-title">Principal investigator</h2>
+          <section className={r.bandMist}>
+            <div className={r.wrap}>
+              <h2 className={r.h2} style={{ marginBottom: 36 }}>
+                Principal investigator
+              </h2>
               <Link
                 href={`/people/${pi.slug}`}
-                className="card block max-w-3xl"
-                style={{ padding: 32 }}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "120px minmax(0, 1fr)",
+                  gap: 28,
+                  alignItems: "start",
+                  maxWidth: 820,
+                  borderTop: "1px solid rgba(11,31,30,0.12)",
+                  paddingTop: 28,
+                }}
               >
-                <div className="flex flex-col sm:flex-row items-start gap-6">
-                  <Image
+                <div style={{ width: 120, height: 120, overflow: "hidden" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
                     src={pi.photo}
                     alt={`${pi.name}, ${pi.role}`}
-                    width={224}
-                    height={224}
-                    sizes="112px"
-                    className="w-28 h-28 rounded-full object-cover flex-shrink-0"
+                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                   />
-                  <div>
-                    <h3 className="text-2xl font-semibold text-gray-800">{pi.name}</h3>
-                    <p className="font-semibold mb-3" style={{ color: "var(--primary)" }}>
-                      {pi.role}
-                    </p>
-                    <p className="text-gray-600 mb-4">{pi.summary}</p>
-                    <span className="font-semibold text-sm" style={{ color: "var(--primary)" }}>
-                      {papers.length} {papers.length === 1 ? "publication" : "publications"}, and what he works on →
-                    </span>
-                  </div>
+                </div>
+                <div>
+                  <h3 className={r.h3} style={{ fontSize: 28 }}>
+                    {pi.name}
+                  </h3>
+                  <span style={{ display: "block", fontSize: 15, fontWeight: 500, color: "#007d74", marginTop: 4 }}>
+                    {pi.role}
+                  </span>
+                  <p className={r.prose} style={{ marginTop: 12, fontSize: 16 }}>
+                    {pi.summary}
+                  </p>
+                  <span style={{ display: "inline-block", marginTop: 14, fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>
+                    {papers.length} {papers.length === 1 ? "publication" : "publications"} and research focus →
+                  </span>
                 </div>
               </Link>
             </div>
           </section>
         )}
 
-        {/* ── People ── */}
+        {/* Team */}
         {team.length > 0 && (
-          <section className="section">
-            <div className="container mx-auto px-6">
-              <h2 className="section-title">People in this area</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {team.map((m) => {
-                  const body = (
-                    <>
-                      <Image
+          <section className={r.band}>
+            <div className={r.wrap}>
+              <h2 className={r.h2} style={{ marginBottom: 40 }}>
+                People in this area
+              </h2>
+              <div className={r.cols3}>
+                {team.map((m) => (
+                  <div key={m.name} className={r.ruleItem}>
+                    <div style={{ width: 84, height: 84, overflow: "hidden", marginBottom: 8 }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
                         src={m.img}
                         alt={`${m.name}, ${m.role}`}
-                        width={192}
-                        height={192}
-                        sizes="96px"
-                        className="w-24 h-24 rounded-full object-cover mb-4"
+                        loading="lazy"
+                        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                       />
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-lg font-semibold text-gray-800">{m.name}</h3>
-                        {m.group && (
-                          <span
-                            className="badge flex-shrink-0"
-                            style={{ background: "#EEF1F5", color: "#5A6B7B" }}
-                          >
-                            {m.group}
-                          </span>
-                        )}
-                      </div>
-                      <p className="font-semibold text-sm mb-3" style={{ color: "var(--primary)" }}>
-                        {m.role}
-                      </p>
-                      <p className="text-gray-600 text-sm">{m.desc}</p>
-                      {m.href && (
-                        <span
-                          className="font-semibold text-sm inline-block mt-3"
-                          style={{ color: "var(--primary)" }}
-                        >
-                          Research and publications →
-                        </span>
-                      )}
-                    </>
-                  );
-                  return m.href ? (
-                    <Link key={m.name} href={m.href} className="card-sm block" style={{ padding: 28 }}>
-                      {body}
-                    </Link>
-                  ) : (
-                    <div key={m.name} className="card-sm" style={{ padding: 28 }}>
-                      {body}
                     </div>
-                  );
-                })}
+                    <h3 className={r.h3} style={{ fontSize: 22 }}>
+                      {m.name}
+                    </h3>
+                    <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>
+                      {m.role}
+                      {m.group ? ` · ${m.group}` : ""}
+                    </span>
+                    <p className={r.meta} style={{ lineHeight: 1.5 }}>
+                      {m.desc}
+                    </p>
+                    {m.href && (
+                      <Link href={m.href} className={r.altLink} style={{ width: "fit-content", fontSize: 14 }}>
+                        Research and publications
+                      </Link>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           </section>
         )}
 
-        {/* ── Next ── */}
-        <section className="section" style={{ background: "var(--primary-light)" }}>
-          <div className="container mx-auto px-6 text-center">
-            <h2 className="text-3xl font-bold text-gray-800 mb-4 max-w-2xl mx-auto">
-              Working on something close to this?
-            </h2>
-            <p className="text-lg text-gray-700 mb-8 max-w-2xl mx-auto">
-              We are looking for collaborators, not customers. If one of the
-              questions above is one you are already working on, write to us.
-            </p>
-            <Link href="/contact" className="btn-primary">
-              Start a conversation →
-            </Link>
+        {/* Closing */}
+        <section className={r.bandDark}>
+          <div className={r.wrap}>
+            <div className={r.headerRow}>
+              <div>
+                <h2 className={r.h2Dark}>Working on something close to this?</h2>
+                <p className={r.leadDark} style={{ marginTop: 16 }}>
+                  We are looking for collaborators, not customers. If one of the questions above is
+                  one you already work on, write to us.
+                </p>
+              </div>
+              <div className={r.actions}>
+                <Link href="/contact" className={`${r.cta} ${r.ctaOnDark}`}>
+                  <span>Start a conversation</span>
+                  <span className={r.ctaArrow} aria-hidden="true">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M3 10h13M11 5l5 5-5 5" stroke="currentColor" strokeWidth="2" />
+                    </svg>
+                  </span>
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       </main>
+
       <SiteFooter />
-    </>
+    </div>
   );
 }
 

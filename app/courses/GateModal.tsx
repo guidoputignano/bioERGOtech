@@ -16,123 +16,120 @@ export default function GateModal({ onClose }: GateModalProps) {
   return (
     <div
       onClick={(e) => e.target === e.currentTarget && onClose()}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Create a free account to continue"
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(13,27,50,0.65)",
-        backdropFilter: "blur(4px)",
+        background: "rgba(6, 32, 30, 0.72)",
         zIndex: 9999,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: 24,
+        padding: 20,
+        fontFamily: "var(--font-hanken), 'Hanken Grotesk', sans-serif",
       }}
     >
       <div
         style={{
-          background: "#fff",
-          borderRadius: 20,
-          padding: "48px 36px",
-          maxWidth: 440,
+          background: "#fcfdfd",
+          border: "1px solid rgba(11, 31, 30, 0.14)",
+          padding: "36px 32px",
+          maxWidth: 460,
           width: "100%",
-          // Con l'avviso per i licei il riquadro e piu alto: su un telefono
-          // piccolo scorre invece di uscire dallo schermo.
-          maxHeight: "calc(100svh - 48px)",
+          maxHeight: "calc(100svh - 40px)",
           overflowY: "auto",
-          textAlign: "center",
-          boxShadow: "0 24px 64px rgba(0,0,0,0.18)",
           position: "relative",
-          animation: "popIn 0.22s ease",
         }}
       >
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Close dialog"
           style={{
             position: "absolute",
             top: 14,
-            right: 18,
+            right: 16,
             background: "none",
             border: "none",
             fontSize: 22,
             cursor: "pointer",
-            color: "#A0AEC0",
+            color: "#516a67",
             lineHeight: 1,
+            padding: 6,
           }}
         >
           ×
         </button>
 
-        <div style={{ fontSize: 48, marginBottom: 14 }}>🔐</div>
-
         <h2
           style={{
-            fontSize: 21,
-            fontWeight: 800,
-            color: "#0D1B32",
-            fontFamily: "'Sora', sans-serif",
-            marginBottom: 10,
+            fontFamily: "var(--font-familjen), 'Familjen Grotesk', sans-serif",
+            fontSize: 30,
+            fontWeight: 500,
+            letterSpacing: "-0.03em",
+            lineHeight: 1.08,
+            color: "#0b1f1e",
+            margin: "0 0 12px",
           }}
         >
-          Create a Free Account to Continue
+          Create a free account to continue
         </h2>
 
         <p
           style={{
-            fontSize: 15,
-            color: "#4A5568",
-            lineHeight: 1.65,
-            marginBottom: 28,
+            fontSize: 15.5,
+            color: "#2a403e",
+            lineHeight: 1.55,
+            margin: "0 0 24px",
           }}
         >
-          Lesson 1.1 and beyond are available to enrolled members. Join the
-          program for free to access all 21+ lessons, mentor sessions, and your
-          completion certificate.
+          Lesson 1.1 and beyond are open to enrolled students. Create a free account to access all
+          21 lessons, mentor sessions and your completion certificate.
         </p>
 
         <Link
           href={signUpHref}
           style={{
-            display: "block",
-            background: "#00C4B4",
-            color: "#fff",
-            padding: 14,
-            borderRadius: 10,
-            fontSize: 15,
-            fontWeight: 700,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            background: "#0b1f1e",
+            color: "#ffffff",
+            padding: "14px 18px",
+            fontSize: 15.5,
+            fontWeight: 500,
             textDecoration: "none",
-            marginBottom: 10,
+            marginBottom: 12,
           }}
         >
-          🎓 Join the Program — It&apos;s Free
+          <span>Join the programme for free</span>
+          <span aria-hidden="true" style={{ color: "#2ec4b6" }}>
+            →
+          </span>
         </Link>
 
         <Link
           href={loginHref}
           style={{
             display: "block",
+            textAlign: "center",
             background: "transparent",
-            color: "#4A5568",
+            color: "#0b1f1e",
             padding: 13,
-            borderRadius: 10,
-            border: "1.5px solid #E2E8F0",
-            fontSize: 14,
-            fontWeight: 600,
+            border: "1px solid rgba(11, 31, 30, 0.22)",
+            fontSize: 14.5,
+            fontWeight: 500,
             textDecoration: "none",
           }}
         >
-          Already a member? Log in
+          Already enrolled? Log in
         </Link>
 
         <div style={{ marginTop: 18 }}>
           <AvvisoStudentiLicei />
         </div>
-
-        <style>{`
-          @keyframes popIn {
-            from { opacity: 0; transform: translateY(18px) scale(0.97); }
-            to   { opacity: 1; transform: translateY(0) scale(1); }
-          }
-        `}</style>
       </div>
     </div>
   );

@@ -8,9 +8,12 @@ custom design system, and powered by Supabase for authentication and data.
 
 - **Framework:** [Next.js 16](https://nextjs.org) (App Router) with React 19
 - **Language:** TypeScript
-- **Styling:** [Tailwind CSS](https://tailwindcss.com) with a custom design
-  system in `app/globals.css` (Poppins font, teal primary `#2EC4B6`, and
-  `.card` / `.badge` / `.btn-primary` utilities)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com) with the Photo-Ribbon
+  design system across `app/home.module.css`, `app/ribbon.module.css`,
+  `app/ribbon-chrome.module.css`, and shared base tokens in `app/globals.css`
+  (self-hosted `Familjen Grotesk` display and `Hanken Grotesk` body fonts,
+  `#fcfdfd` paper, `#0b1f1e` ink, `#0c2a28` forest teal, `#eaf4f2` mist,
+  `#2EC4B6` / `#007d74` teal accents)
 - **UI components:** [shadcn/ui](https://ui.shadcn.com/) and
   [lucide-react](https://lucide.dev) icons
 - **Auth and database:** [Supabase](https://supabase.com) via `@supabase/ssr`
@@ -118,11 +121,16 @@ event archive switch.
 
 ## Design system
 
-The design system lives in `app/globals.css` and `tailwind.config.ts`. Keep the
-existing fonts, colors, spacing, and utilities. The primary color is teal
-`#2EC4B6`, used for CTAs, icons, and accents rather than large filled blocks.
-Project conventions, including the writing style for copy, are documented in
-`CLAUDE.md`.
+The Photo-Ribbon design system uses self-hosted `Familjen Grotesk` and
+`Hanken Grotesk` variable fonts (`app/fonts/`), a crisp `#fcfdfd` paper and
+`#0c2a28` forest-teal palette with `#2EC4B6` / `#007d74` teal accents, sharp
+rectangular CTAs, hairline editorial ledgers, and unified `40px` desktop /
+`20px` mobile container gridlines shared by the navbar, page content, and
+footer. Shared chrome lives in `components/navbar.tsx`,
+`components/site-footer.tsx`, and `app/ribbon-chrome.module.css`; public page
+primitives live in `app/ribbon.module.css`; base utilities live in
+`app/globals.css`. Project conventions, recorded gridlines, and writing rules
+(including the no-em-dash rule) are documented in `CLAUDE.md`.
 
 ## Deployment
 
