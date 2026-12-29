@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
-import { readBundledFile } from "@/lib/bundled-file";
+import fs from "fs";
+import path from "path";
 import {
   AlignmentType, BorderStyle, Document, Header, Footer, ImageRun,
   LevelFormat, Packer, Paragraph, ShadingType, Table, TableCell,
@@ -644,7 +645,8 @@ export async function GET(req: NextRequest) {
 
   let logoData: Buffer | null = null;
   try {
-    logoData = readBundledFile("public/assets/images/Logo/bioergotech-logo.png");
+    const logoPath = path.join(process.cwd(), "public", "assets", "images", "Logo", "bioergotech-logo.png");
+    if (fs.existsSync(logoPath)) logoData = fs.readFileSync(logoPath);
   } catch { /* logo is optional */ }
 
   try {

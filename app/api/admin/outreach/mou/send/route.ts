@@ -7,7 +7,8 @@ import {
   LevelFormat, Paragraph, ShadingType, Table, TableCell,
   TableRow, TextRun, WidthType,
 } from "docx";
-import { readBundledFile } from "@/lib/bundled-file";
+import fs from "fs";
+import path from "path";
 
 // ── Brand colours ────────────────────────────────────────────
 const BRAND_TEXT = "1A2332";  // bioERGOtech dark text
@@ -628,7 +629,8 @@ export async function POST(req: NextRequest) {
 
     let logoData = null;
     try {
-      logoData = readBundledFile("public/assets/images/Logo/bioergotech-logo.png");
+      const logoPath = path.join(process.cwd(), "public", "assets", "images", "Logo", "bioergotech-logo.png");
+      if (fs.existsSync(logoPath)) logoData = fs.readFileSync(logoPath);
     } catch { /* logo optional */ }
 
     const doc    = buildMoU(contact, templateKey, logoData, includeAddendum);

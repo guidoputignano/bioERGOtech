@@ -7,7 +7,8 @@
  */
 
 import PptxGenJS from "pptxgenjs";
-import { readBundledFile } from "@/lib/bundled-file";
+import * as fs from "fs";
+import * as path from "path";
 
 // ─── Brand tokens ─────────────────────────────────────────────────────────────
 const TEAL      = "00C896";
@@ -19,15 +20,10 @@ const LIGHT_LINE = "D0E8DF";
 const MID_GREY  = "6B7B8D";
 
 // ─── Logo base64 (loaded once at module level) ────────────────────────────────
-function pathJoinCertificate(filename: string): string {
-  return `lib/certificate/${filename}`;
-}
-
 function loadLogo(filename: string): string {
   try {
-    const file = readBundledFile(pathJoinCertificate(filename));
-    if (!file) return "";
-    return "image/png;base64," + file.toString("utf8").trim();
+    const p = path.join(process.cwd(), "lib", "certificate", filename);
+    return "image/png;base64," + fs.readFileSync(p, "utf8").trim();
   } catch {
     return "";
   }
