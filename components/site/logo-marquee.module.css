@@ -70,7 +70,7 @@
   .window::after,
   .group ~ .group { display: none; }
   .track { width: 100%; justify-content: center; }
-  .group { flex: 0 1 1280px; flex-wrap: wrap; justify-content: center; gap: 4px 0; padding: 0 24px; }
+  .group { box-sizing: border-box; flex: 0 1 100%; min-width: 0; max-width: 1280px; flex-wrap: wrap; justify-content: center; gap: 4px 0; padding: 0 24px; }
   .group li { margin-inline: clamp(12px, 2.4vw, 36px); }
 }
 
