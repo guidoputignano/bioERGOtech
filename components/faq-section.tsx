@@ -3,36 +3,41 @@
  *
  * The visible accordion and the JSON-LD are generated from the same FAQS
  * array, so the structured data always matches the on-page content (a Google
- * requirement for FAQ rich results). Answers target the questions a student,
- * a parent or a school asks before joining a programme or the event.
+ * requirement for FAQ rich results). Answers target what a student, a parent,
+ * a school, a researcher or a company asks first.
  */
-const LINK = "color:#127A71;font-weight:600;text-decoration:underline";
+import s from "@/components/site/editorial.module.css";
+
 const EVENTO = "/eventi/vivere-piu-a-lungo";
 
 const FAQS: { q: string; a: string }[] = [
   {
-    q: "What is the bioERGOtech Foundation?",
-    a: `A non-profit foundation based in Taranto, Italy, working on biotechnology and AI for health. Our name says where we start: bio, ergo, tech. Biology, therefore technology. We train high-school and university students to build digital scientists: AI agents that read, test and explain science, with a person in charge. Our programmes are free, and the best projects of the students are presented on stage at <a href="${EVENTO}" style="${LINK}">Vivere più a lungo: sport e intelligenza artificiale</a>.`,
+    q: "What does the bioERGOtech Foundation do?",
+    a: `It is a non-profit foundation that supports the life sciences, starting with the next generation. Students work in teams on hands-on projects in biotechnology and the life sciences, alongside researchers and companies. Read more <a href="/about-us">about us</a>.`,
   },
   {
-    q: "What is a digital scientist?",
-    a: "An AI agent that does part of a scientist's work: it reads papers and data, runs an analysis or a simulation, and explains what it found and how sure it is. A person always stays in charge of the decision. Our students design one around a real question about health, sport or longevity.",
+    q: "Is it really free for students?",
+    a: "Yes. The programmes, the online course, the talks with experts and the December event are free for students and schools.",
   },
   {
-    q: "When and where is the event?",
-    a: `On 10 and 11 December 2026 in Taranto: day 1 at the PalaMazzola, from 9:00 to 16:00, and day 2 at the Teatro Fusco, from 9:00 to 13:00. Taking part is free, but registration is required because seats are limited: <a href="${EVENTO}#iscrizione" style="${LINK}">register here</a>.`,
+    q: "Who can take part?",
+    a: `High-school students take part through their school (<a href="${EVENTO}/licei">school programme</a>) and university students apply directly (<a href="${EVENTO}/universita">university track</a>). Any student can also follow the free <a href="/courses/agentic-ai">online course</a>. No prior experience is required.`,
   },
   {
-    q: "Who can take part in the programmes?",
-    a: `Students in the last three years of upper-secondary school in Taranto and its province, through their school (<a href="${EVENTO}/licei" style="${LINK}">school programme</a>); university students (<a href="${EVENTO}/universita" style="${LINK}">university track</a>); and any high-school student who wants to learn on their own with the free online <a href="/courses/agentic-ai" style="${LINK}">Agentic AI course</a>. No prior experience with AI is required.`,
+    q: "Is the Foundation active only in Taranto?",
+    a: `No. The Foundation was established in Taranto in 2025, and its mission covers all of Italy. The first school edition, in 2026, involved schools in Taranto and its province. In 2027 a national <a href="/ambassadors">Ambassador Network</a> will bring the programmes to more regions, ahead of European expansion.`,
   },
   {
-    q: "How much does it cost?",
-    a: "Nothing. The programmes, the course, the talks with experts and the event are free for students, schools and the public.",
+    q: "What is the role of artificial intelligence?",
+    a: "It is one of the tools students and researchers work with, together with an open discussion of its limits and its ethics. The subject of the projects is the life sciences.",
   },
   {
-    q: "I am a researcher, doctor or professional. How can I help?",
-    a: `You can mentor a team, sit on the committee that evaluates the projects, or give a talk to the students. Write to <a href="mailto:info@bioergotech.org" style="${LINK}">info@bioergotech.org</a> and tell us what you would like to do.`,
+    q: "How can a company take part?",
+    a: `By becoming a member. Member companies support the Foundation and can propose formative challenges close to their own field in the life sciences. The Foundation approves every proposal, and members receive no student data. See <a href="/partner-with-us">how membership works</a>.`,
+  },
+  {
+    q: "I am a researcher or a teacher. How can I help?",
+    a: `You can mentor a team, give a talk, sit on the Commission that evaluates the projects, or represent the Foundation in your region as an <a href="/ambassadors">Ambassador</a>. <a href="/contact">Write to us</a> and tell us what you would like to do.`,
   },
 ];
 
@@ -48,37 +53,18 @@ export function FaqSection() {
   };
 
   return (
-    <section className="section" id="faq">
+    <section className={s.band} id="faq">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="container mx-auto px-6">
-        {/* main.css makes .section-title an inline block: the wrapper centres it. */}
-        <div style={{ textAlign: "center" }}>
-          <h2 className="section-title text-center" style={{ color: "var(--text-dark)" }}>
-            Frequently asked questions
-          </h2>
-        </div>
-        <div className="max-w-3xl mx-auto mt-8 space-y-4">
+      <div className={`${s.wrap} ${s.split}`}>
+        <h2 className={s.h2}>Questions we are often asked</h2>
+        <div className={s.faq}>
           {FAQS.map((f) => (
-            <details
-              key={f.q}
-              className="card group"
-              style={{ padding: 0, overflow: "hidden" }}
-            >
-              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none p-6 font-semibold text-gray-800 [&::-webkit-details-marker]:hidden">
-                <span>{f.q}</span>
-                <i
-                  className="fas fa-chevron-down text-sm transition-transform group-open:rotate-180"
-                  style={{ color: "var(--primary)" }}
-                  aria-hidden="true"
-                />
-              </summary>
-              <div
-                className="px-6 pb-6 text-gray-700 leading-relaxed"
-                dangerouslySetInnerHTML={{ __html: f.a }}
-              />
+            <details key={f.q}>
+              <summary>{f.q}</summary>
+              <div className={s.faqAnswer} dangerouslySetInnerHTML={{ __html: f.a }} />
             </details>
           ))}
         </div>

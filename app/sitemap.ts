@@ -55,6 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/programmes", priority: 0.9, changeFrequency: "weekly" },
     { path: "/agents", priority: 0.8, changeFrequency: "monthly" },
     { path: "/about-us", priority: 0.9, changeFrequency: "monthly" },
+    { path: "/ambassadors", priority: 0.9, changeFrequency: "weekly" },
     { path: "/people", priority: 0.8, changeFrequency: "monthly" },
     { path: "/taranto", priority: 0.8, changeFrequency: "monthly" },
     { path: "/partner-with-us", priority: 0.8, changeFrequency: "monthly" },

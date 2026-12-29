@@ -1,91 +1,151 @@
 /**
- * The words of the homepage that tell who the Foundation is: the kicker
- * above the headline, the vision ("why a foundation") and the story.
+ * The words that tell who the Foundation is, shared by the homepage,
+ * /about-us, /ambassadors and /partner-with-us, so that one fact is written
+ * in one place.
  *
- * Every fact here is sourced in the repository: the founding as an ETS on
- * 12 April 2025 (app/articles/newsletter-june-2026), the Taranto Biotech
- * Days 2024 and the first BioShot (the archived articles under
- * bioERGOtech-saved-before/articles), the launch at Montecitorio on 28 and
- * 29 October 2025 (app/eventi/vivere-piu-a-lungo/universita/content.ts),
- * the first members on 31 May 2026 (app/articles), the calls and the event
- * (app/eventi). Change a fact there, change it here.
+ * Sources. The core statement, the four pillars, the four guarantees and the
+ * timeline come from the President's communication strategy of 22 December
+ * 2026. Teams, projects, ratings and quotes come from the report on the
+ * anonymous end-of-programme survey (open from 30 November to 5 December
+ * 2026: 84 students and 14 teachers answered). The students reached to date
+ * and the 2027 target are given in the President's brief for the 2027
+ * redesign. The rest is in the repository: the founding on 12 April 2025
+ * (app/articles/newsletter-june-2026), the launch in Rome
+ * (app/articles/[slug], launch-event), the first members (app/articles).
+ *
+ * The survey answers were in Italian: the quotes are translations and say so.
+ * They stay anonymous, as promised to whoever answered.
  */
 
-export const COPIA = {
-  heroKicker: "A non-profit foundation in Taranto, Italy",
+/** The core statement, word for word from the strategy. */
+export const MISSION =
+  "The bioERGOtech Foundation brings young people closer to biotechnology and the life sciences, through hands-on projects alongside researchers and companies. For students, it is always free.";
 
-  visionTitle: "Why a foundation, and why students",
-  visionParagraphs: [
-    "We believe students can do more than learn about science. They can build tools for it. A digital scientist is an AI agent that does part of a scientist's work: it reads, tests and explains, with a person always in charge. As a non-profit foundation, we train students to build them.",
-    "We began by supporting startups, through the BioShot competition. Along the way, we saw that our work with students created the most value. So we made a choice: students now come first, from upper-secondary schools to universities.",
-  ],
-  commitments: [
-    { title: "Free for students", text: "Programmes, the online course, the talks and our December event: everything we offer students is free." },
-    { title: "The work stays theirs", text: "What students build in the Agentic AI course is theirs. The Foundation does not claim ownership of their projects." },
-    { title: "Experts at their side", text: "Mentors from research and industry support the teams, and experts meet students in online talks." },
-    { title: "A person decides", text: "The agents students build take on part of the work. The decisions always stay with a person." },
-  ],
+export const IMPACT = [
+  { number: "2,800+", label: "Students reached to date", detail: "Target: 20,000 in 2027" },
+  { number: "82", label: "Student projects delivered in 2026", detail: "From 86 teams across the first school edition" },
+  { number: "4.2 / 5", label: "Student rating", detail: "8.4/10 recommendation, 4.6/5 teacher usefulness" },
+  { number: "100%", label: "Free for students and schools", detail: "Courses, mentorship, talks and events" },
+] as const;
 
-  storyTitle: "From the Taranto Biotech Days to students on stage",
-  storyIntro:
-    "It began with three days of biotech in Taranto. Each step since has brought us closer to the people we now serve first: students.",
-  timeline: [
-    {
-      when: "October 2024",
-      title: "Taranto Biotech Days",
-      text: "Over 1,200 participants, with speakers from Stanford, ETH Zurich and EPFL. Hundreds of school students joined BioNext. At the first BioShot, 4 of 9 startups were awarded.",
-    },
-    {
-      when: "April 2025",
-      title: "The Foundation is established",
-      text: "Fondazione bioERGOtech ETS is founded in Taranto on 12 April, as a non-profit participation foundation under the Italian Third Sector Code.",
-    },
-    {
-      when: "October 2025",
-      title: "The launch in Rome",
-      text: "On 28 and 29 October, the Foundation is officially launched in the Sala della Regina at Palazzo Montecitorio, in Rome.",
-    },
-    {
-      when: "May 2026",
-      title: "The first members join",
-      text: "Priver of Carosino (Taranto), in industrial systems since 1982, and Predict Healthcare of Bari, in imaging, become the first members.",
-    },
-    {
-      when: "September 2026",
-      title: "A call for university students",
-      text: "The free programme “Biotecnologie e Intelligenza Artificiale” opens to university students, with SafesPro.",
-    },
-    {
-      when: "Autumn 2026",
-      title: "Free programmes for schools",
-      text: "Students in Taranto and its province build team projects with mentors, alongside online talks and the Agentic AI course.",
-    },
-    {
-      when: "December 2026",
-      title: "Students on stage in Taranto",
-      text: "On 10 December, the ten best school projects are presented on stage at “Vivere più a lungo”, in Taranto. Two days, free entry, registration required.",
-    },
-  ],
-} as const;
+export const IMPACT_NOTE =
+  "Ratings from the anonymous end-of-programme survey of the 2026 school programme, answered by 84 students and 14 teachers.";
 
-/** The About page, aligned with the homepage. */
+export const PILLARS = [
+  {
+    title: "Always free for students",
+    text: "Programmes, online courses, talks and the December event. Everything we offer students is free, and it stays that way.",
+  },
+  {
+    title: "Alongside researchers",
+    text: "Mentors from research and industry support the teams. An independent Commission of experts evaluates the projects.",
+  },
+  {
+    title: "A bridge with member companies",
+    text: "Priver and Predict Healthcare joined as the first members in May 2026. Member companies can propose real challenges from the life sciences.",
+  },
+  {
+    title: "National now, European next",
+    text: "Established in 2025 and launched at Palazzo Montecitorio in Rome, the Foundation is building an Ambassador Network across Italy ahead of its European expansion.",
+  },
+] as const;
+
+export const TIMELINE = [
+  {
+    when: "October 2024",
+    title: "The first Biotech Days",
+    text: "Over 1,200 participants meet researchers and innovators at the Taranto Biotech Days.",
+  },
+  {
+    when: "April 2025",
+    title: "The Foundation is established",
+    text: "Fondazione bioERGOtech ETS is formally established as a non-profit foundation under the Italian Third Sector Code.",
+  },
+  {
+    when: "October 2025",
+    title: "Official launch in Rome",
+    text: "The Foundation is launched in the Sala della Regina at Palazzo Montecitorio.",
+  },
+  {
+    when: "May 2026",
+    title: "The first member companies",
+    text: "Priver and Predict Healthcare join the Foundation as its first members.",
+  },
+  {
+    when: "July to September 2026",
+    title: "The free programme opens",
+    text: "Biotechnology and Artificial Intelligence opens to high schools in July and to university students in September.",
+  },
+  {
+    when: "December 2026",
+    title: "Students on stage",
+    text: "Ten finalist school teams present their projects on 10 December. The Innovation Showcase follows on 11 December.",
+  },
+  {
+    when: "2027",
+    title: "A national network",
+    text: "Ambassadors across Italy, a target of 20,000 students, and the groundwork for European expansion.",
+  },
+] as const;
+
+export const QUOTES = [
+  "I loved turning an idea into a real project.",
+  "Working on topics that are rarely covered in class.",
+  "Discovering the ethical questions around the use of AI.",
+] as const;
+
+export const QUOTE_SOURCE = "Anonymous student, December 2026 end-of-programme survey. Translated from Italian.";
+
+/** The four guarantees of the strategy: what makes the model credible for schools and families. */
+export const GUARANTEES = [
+  {
+    title: "An independent programme",
+    text: "The programme and the evaluation stay with the Foundation and its Commission. Members propose, the Foundation approves.",
+  },
+  {
+    title: "A life-science focus",
+    text: "Every field of work belongs to the life sciences, or to the point where they meet another discipline.",
+  },
+  {
+    title: "Challenges that teach",
+    text: "Projects are formative challenges, not commissioned work. A member never evaluates projects that came from its own proposal.",
+  },
+  {
+    title: "Student data protected",
+    text: "Member companies receive no student data. Any contact goes through the Foundation and, for high schools, through the school.",
+  },
+] as const;
+
+/** The About page. */
 export const COPIA_ABOUT = {
-  metaTitle: "About bioERGOtech | A Non-Profit Foundation for Students",
+  metaTitle: "About us | bioERGOtech Foundation",
   metaDescription:
-    "Fondazione bioERGOtech ETS is a non-profit foundation in Taranto, Italy. We train students to build digital scientists, and everything we offer them is free.",
-  heroTitle: "A non-profit foundation that puts students first",
+    "Fondazione bioERGOtech ETS is a non-profit life science foundation. It connects students, schools, universities, researchers and member companies across Italy, with European expansion ahead.",
+  heroTitle: "A foundation for the life sciences, starting with students",
   heroIntro:
-    "With us, students learn to build digital scientists: AI agents that take on part of a scientist's work, while a person stays in charge. Taking part is free. Fondazione bioERGOtech ETS is a non-profit foundation, established in Taranto in April 2025 under the Italian Third Sector Code. Our name says where we start: bio, ergo, tech. Biology, therefore technology.",
-  howWeWorkLead:
-    "As a non-profit foundation, we give students free training, guidance from experts and a stage for their best work.",
-  howWeWorkBullets: [
+    "Fondazione bioERGOtech ETS is a non-profit foundation. We support the life sciences broadly, and we begin where they begin: with young people who get to work on something real.",
+  statement: "Students are the first step, not the only one.",
+  narrative: [
+    "Supporting the life sciences means supporting the people who will carry them forward. We bring young people closer to biotechnology through hands-on projects, alongside researchers and companies. For students, it is always free.",
+    "Around them, the Foundation connects schools, universities, research centres, member companies and institutions. Each brings something the others need: time and ideas, method and expertise, real questions from the field.",
+    "The Foundation was established in Taranto in April 2025 and launched in Rome in October of the same year. Today its mission and its Ambassador Network cover all of Italy, and European expansion is the next step. Our name says where we start: bio, ergo, tech. Biology, therefore technology.",
+  ],
+  howWeWork: [
     {
       title: "Programmes for students",
-      text: "Free programmes for upper-secondary schools in Taranto and its province and for university students, plus the online Agentic AI High School Innovation Program.",
+      text: "Free programmes for high-school and university students, an online course open to anyone who wants to learn, and talks with experts.",
     },
     {
-      title: "Mentors and a stage",
-      text: "Mentors from research and industry support the teams. A committee of experts evaluates the projects, and the ten best school projects are presented on stage in Taranto on 10 December.",
+      title: "Mentors and a Commission",
+      text: "Mentors from research and industry support the teams. A Commission of experts evaluates the projects independently.",
+    },
+    {
+      title: "A stage in December",
+      text: "The best school projects are presented in public. In 2026, ten finalist teams took the stage on 10 December.",
+    },
+    {
+      title: "Research",
+      text: "The Foundation's own research, published in peer-reviewed journals, keeps the work with students close to current science.",
     },
   ],
 } as const;
