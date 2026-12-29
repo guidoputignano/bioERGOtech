@@ -39,20 +39,22 @@ const QUESTION_ICONS: Record<string, typeof Building2> = {
 };
 
 // Approved scheme copy sometimes carries a trailing status caveat after an
-// em-dash or hyphen (e.g. "...for early-stage teams — application window
+// em-dash or hyphen (e.g. "...for early-stage teams - application window
 // currently closed"). This only changes how that existing, unedited text is
-// laid out on screen (a distinct badge instead of blending into the
-// paragraph) — it never alters, removes, or adds a single word.
+// laid out on screen: a distinct badge instead of blending into the
+// paragraph, and a comma where the stored text has an em-dash (house style).
+// It never removes or adds a single word.
 const STATUS_HINTS = ["suspend", "closed", "paused", "reopen", "window", "currently"];
 function splitSchemeDescription(desc: string): { main: string; status: string | null } {
-  const parts = desc.split(/\s+[—-]\s+/);
-  if (parts.length < 2) return { main: desc, status: null };
+  const parts = desc.split(/\s+[\u2014-]\s+/);
+  const plain = desc.replace(/\s+\u2014\s+/g, ", ");
+  if (parts.length < 2) return { main: plain, status: null };
   const last = parts[parts.length - 1];
   const looksLikeStatus = STATUS_HINTS.some((hint) => last.toLowerCase().includes(hint));
-  if (!looksLikeStatus) return { main: desc, status: null };
+  if (!looksLikeStatus) return { main: plain, status: null };
   // Trailing sentence punctuation reads oddly inside a pill — trimmed for
   // display only, the word content is untouched.
-  return { main: parts.slice(0, -1).join(" — "), status: last.replace(/\.$/, "") };
+  return { main: parts.slice(0, -1).join(", "), status: last.replace(/\.$/, "") };
 }
 
 export default function NavigatorPage() {
@@ -377,7 +379,7 @@ function NavigatorResults({ schemes, email }: { schemes: EligibleScheme[]; email
     if (typeof window !== "undefined" && typeof window.gtag === "function" && sendTo) {
       window.gtag("event", "conversion", { send_to: sendTo });
     } else if (process.env.NODE_ENV !== "production") {
-      console.warn("[Navigator] gtag is not available — conversion event was not sent.");
+      console.warn("[Navigator] gtag is not available, conversion event was not sent.");
     }
   }, []);
 
@@ -451,7 +453,7 @@ function NavigatorResults({ schemes, email }: { schemes: EligibleScheme[]; email
                   >
                     <p className="text-sm text-gray-700 leading-relaxed mb-3">
                       Nothing in our current scheme list lines up with your answers, but that doesn&apos;t
-                      mean there&apos;s no fit — our team reviews every submission by hand.
+                      mean there&apos;s no fit: our team reviews every submission by hand.
                     </p>
                     <p className="text-sm text-gray-700 leading-relaxed">
                       Reply directly to the email we just sent, or talk to us below, and we&apos;ll take a

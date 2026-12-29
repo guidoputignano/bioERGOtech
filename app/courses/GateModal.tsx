@@ -103,7 +103,7 @@ export default function GateModal({ onClose }: GateModalProps) {
             marginBottom: 10,
           }}
         >
-          🎓 Join the Program — It&apos;s Free
+          🎓 Join the Program. It&apos;s Free
         </Link>
 
         <Link

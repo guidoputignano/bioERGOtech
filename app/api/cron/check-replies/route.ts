@@ -36,7 +36,7 @@ async function getGmailAccessToken(): Promise<string> {
     }),
   });
   const data = await res.json();
-  if (data.error) throw new Error(`Gmail token error: ${data.error} — ${data.error_description}`);
+  if (data.error) throw new Error(`Gmail token error: ${data.error}, ${data.error_description}`);
   return data.access_token;
 }
 
@@ -177,9 +177,9 @@ ${statusEmoji} NEW ${classification.toUpperCase()} LEAD DETECTED
 
 Institution: ${contact.name}
 Country: ${contact.country}
-Contact: ${contact.contact_person || "—"}
+Contact: ${contact.contact_person || "n/a"}
 Email: ${contact.email}
-Field: ${contact.field_of_interest || "—"}
+Field: ${contact.field_of_interest || "n/a"}
 
 ━━━ THEIR REPLY ━━━
 ${emailBody.slice(0, 800)}
@@ -189,7 +189,7 @@ ${suggestedReply || "Draft your own response based on the reply above."}
 
 ━━━ ACTION REQUIRED ━━━
 View in portal: https://bioergotech.org/member-portal
-${classification === "Hot" ? "⚡ Reply within 24 hours — this is a hot lead." : "Reply when convenient."}
+${classification === "Hot" ? "⚡ Reply within 24 hours. This is a hot lead." : "Reply when convenient."}
       `.trim(),
     }),
   });
@@ -201,7 +201,7 @@ async function sendWhatsAppAlert(contact: Record<string, unknown>, classificatio
   if (!phone || !apiKey) return;
 
   const emoji = classification === "Hot" ? "🔥" : "🌤️";
-  const message = `${emoji} *${classification} lead* — ${contact.name} (${contact.country}) replied to your bioERGOtech outreach. ${reason}. Check your email for the full reply and suggested response.`;
+  const message = `${emoji} *${classification} lead*: ${contact.name} (${contact.country}) replied to your bioERGOtech outreach. ${reason}. Check your email for the full reply and suggested response.`;
 
   const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(message)}&apikey=${apiKey}`;
   await fetch(url).catch(() => {}); // fire and forget
@@ -306,9 +306,6 @@ export async function GET(req: NextRequest) {
         const body = extractEmailBody(fullMsg.payload || {});
         if (!body) continue;
 
-        // Skip obvious out-of-office if not interested in tracking them
-        const isOOO = /out of office|absent|vacation|holiday|auto.?reply/i.test(body.slice(0, 200));
-
         // Classify with Claude
         const { classification, reason, suggestedReply } = await classifyReply(body, contact.name as string);
 
@@ -325,7 +322,7 @@ export async function GET(req: NextRequest) {
           response_status: classification,
           notes: [
             contact.notes || "",
-            `[Auto] ${new Date().toLocaleDateString("en-GB")} — ${classification}: ${reason} [msgid:${msg.id}]`,
+            `[Auto] ${new Date().toLocaleDateString("en-GB")}, ${classification}: ${reason} [msgid:${msg.id}]`,
             suggestedReply ? `Suggested reply: ${suggestedReply.slice(0, 200)}…` : "",
           ].filter(Boolean).join("\n\n"),
         }).eq("id", contact.id);
@@ -338,7 +335,7 @@ export async function GET(req: NextRequest) {
           await db.from("mou_followup_log").insert({
             lead_id: contact.id,
             actor: "system",
-            message_summary: "Inbound reply detected — follow-ups cancelled",
+            message_summary: "Inbound reply detected: follow-ups cancelled",
           });
         }
 
@@ -400,7 +397,6 @@ export async function GET(req: NextRequest) {
             return (_m ? _m[0].trim() : _raw) || "Sir/Madam";
           })();
           const instName = cleanText((contact.name as string) || "your institution");
-          const field = (contact.field_of_interest as string) || "your field";
 
           const subject = `Following up – bioERGOtech Foundation × ${instName}`;
           const body = `Dear ${contactName},

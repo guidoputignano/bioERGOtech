@@ -315,10 +315,10 @@ export const programmeBySlug = (slug: string) =>
 export const softwareProgrammes = () => PROGRAMMES.filter((p) => p.isSoftware);
 
 export const STAGE_STYLE: Record<Stage, { bg: string; color: string }> = {
-  Published: { bg: "#E1F5EE", color: "#0F6E56" },
-  Completed: { bg: "#E1F5EE", color: "#0F6E56" },
-  "Awaiting approval": { bg: "#FDF3E3", color: "#8A6212" },
-  Prototype: { bg: "#E6F1FB", color: "#185FA5" },
-  "In progress": { bg: "#E6F1FB", color: "#185FA5" },
-  "In design": { bg: "#EEF1F5", color: "#5A6B7B" },
+  Published: { bg: "#E1F5EE", color: "#1A2332" },
+  Completed: { bg: "#E1F5EE", color: "#1A2332" },
+  "Awaiting approval": { bg: "#E8EDF3", color: "#1A2332" },
+  Prototype: { bg: "#E8EDF3", color: "#1A2332" },
+  "In progress": { bg: "#E8EDF3", color: "#1A2332" },
+  "In design": { bg: "#E8EDF3", color: "#4A5568" },
 };

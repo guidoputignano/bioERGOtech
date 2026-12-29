@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
   // Show the refresh token — user must copy this to Vercel env vars
   return new NextResponse(`
     <html>
-    <head><title>Gmail Auth Success — bioERGOtech</title></head>
+    <head><title>Gmail Auth Success: bioERGOtech</title></head>
     <body style="font-family:'Segoe UI',sans-serif;padding:40px;max-width:700px;margin:0 auto;background:#f0f4f8">
       <div style="background:#fff;border-radius:16px;padding:32px;box-shadow:0 2px 12px rgba(0,0,0,0.08)">
         <div style="color:#008F6B;font-size:28px;margin-bottom:8px">✓</div>
@@ -61,10 +61,10 @@ export async function GET(req: NextRequest) {
 
         <div style="margin-bottom:20px">
           <div style="font-size:11px;font-weight:700;color:#6b7a8d;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">
-            GMAIL_REFRESH_TOKEN — add this to Vercel env vars
+            GMAIL_REFRESH_TOKEN: add this to Vercel env vars
           </div>
           <div style="background:#f8fafb;border:1px solid #dde3ec;border-radius:8px;padding:14px;font-family:'Courier New',monospace;font-size:13px;word-break:break-all;color:#0A1628">
-            ${tokens.refresh_token || "⚠️ No refresh token returned — make sure you selected the outreach@bioergotech.org account and granted all permissions"}
+            ${tokens.refresh_token || "⚠️ No refresh token returned. Make sure you selected the outreach@bioergotech.org account and granted all permissions"}
           </div>
         </div>
 
@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
         </div>
 
         <div style="font-size:12px;color:#8896a6">
-          Access token (expires in 1 hour — do NOT use this):<br>
+          Access token (expires in 1 hour, do NOT use this):<br>
           <span style="font-family:monospace">${tokens.access_token?.slice(0, 40)}...</span>
         </div>
 

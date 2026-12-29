@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import CourseSidebar from "../CourseSidebar";
 import GateModal from "../GateModal";
 
@@ -193,7 +192,7 @@ export default function CourseIntroClient({
         </h1>
         {/* Subtitle */}
         <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.82)', maxWidth: 520, margin: '0 auto 56px', lineHeight: 1.7, position: 'relative', zIndex: 1 }}>
-          Go from understanding what AI agents are to building and demonstrating a working prototype — no prior coding experience required.
+          Go from understanding what AI agents are to building and demonstrating a working prototype. No prior coding experience required.
         </p>
         {/* Stats card */}
         <div style={{ display: 'inline-flex', background: '#fff', borderRadius: '20px 20px 0 0', padding: '28px 0', boxShadow: '0 -8px 40px rgba(0,0,0,0.12)', position: 'relative', zIndex: 2 }}>
@@ -229,9 +228,9 @@ export default function CourseIntroClient({
           <Block>
             <BlockTitle>Introduction</BlockTitle>
             <p style={{ fontSize: 15, color: TEXT_MID, lineHeight: 1.7, marginBottom: 14 }}>
-              This course will teach you about agentic AI — autonomous systems that perceive
+              This course will teach you about agentic AI: autonomous systems that perceive
               information, plan actions, use tools, remember context, and verify their own
-              results — using real tools and frameworks including Make, n8n, OpenClaw, Hermes
+              results, using real tools and frameworks including Make, n8n, OpenClaw, Hermes
               Agent, and Agno.
             </p>
             <p style={{ fontSize: 15, color: TEXT_MID, lineHeight: 1.7, marginBottom: 14 }}>
@@ -253,7 +252,7 @@ export default function CourseIntroClient({
             <BlockTitle>Understanding Agentic AI</BlockTitle>
             <p style={{ fontSize: 15, color: TEXT_MID, lineHeight: 1.7, marginBottom: 16 }}>
               While this course introduces the foundations of artificial intelligence and large
-              language models, its core focus is agentic AI — a specific and rapidly growing
+              language models, its core focus is agentic AI, a specific and rapidly growing
               area that has transformed what is possible with software.
             </p>
             <h3
@@ -281,7 +280,7 @@ export default function CourseIntroClient({
               Systems built on top of LLMs that can perceive inputs, plan multi-step actions,
               use external tools (APIs, databases, browsers), maintain memory across a session,
               and verify their own outputs before completing a task. An agent does not just
-              answer a question — it takes action.
+              answer a question. It takes action.
             </DefBlock>
           </Block>
 
@@ -324,25 +323,25 @@ export default function CourseIntroClient({
                   {[
                     {
                       phase: "Phase 1",
-                      weeks: "1–2",
+                      weeks: "1 to 2",
                       focus: "Foundation",
                       desc: "What AI agents are, how LLMs work, real agent demos, AI ethics, the business of AI, and a guest speaker from a real agent builder.",
                     },
                     {
                       phase: "Phase 2",
-                      weeks: "3–4",
+                      weeks: "3 to 4",
                       focus: "Exploration",
-                      desc: "The Example Gallery — 12 worked agent examples. Technical track selection, first hands-on tool sessions, and Project Idea Brief submission.",
+                      desc: "The Example Gallery: 12 worked agent examples. Technical track selection, first hands-on tool sessions, and Project Idea Brief submission.",
                     },
                     {
                       phase: "Phase 3",
-                      weeks: "5–8",
+                      weeks: "5 to 8",
                       focus: "Build",
                       desc: "Architecture design, environment setup, building your prototype, documentation, ethics review, mentor mid-build feedback, iteration and testing.",
                     },
                     {
                       phase: "Phase 4",
-                      weeks: "9–10",
+                      weeks: "9 to 10",
                       focus: "Showcase",
                       desc: "Final submission, launch pathways, and your program certificate.",
                     },
@@ -456,8 +455,8 @@ export default function CourseIntroClient({
           <Block>
             <BlockTitle>Who Is This Course For?</BlockTitle>
             <p style={{ fontSize: 15, color: TEXT_MID, lineHeight: 1.7, marginBottom: 20 }}>
-              This course is built around the belief that domain knowledge — understanding
-              healthcare, research, education, or any other real-world field — is at least as
+              This course is built around the belief that domain knowledge, understanding
+              healthcare, research, education, or any other real-world field, is at least as
               valuable as technical skill when it comes to building agents that matter.
             </p>
             <div
@@ -472,9 +471,9 @@ export default function CourseIntroClient({
                   ✅ Good Fit If You:
                 </div>
                 {[
-                  "Are curious about AI and want to understand it accurately — not just follow the hype",
+                  "Are curious about AI and want to understand it accurately, not just follow the hype",
                   "Have a problem that might benefit from automation or intelligent assistance",
-                  "Can commit 4–6 hours per week across 10 weeks",
+                  "Can commit 4 to 6 hours per week across 10 weeks",
                 ].map((item) => (
                   <div key={item} style={{ display: "flex", gap: 8, fontSize: 14, color: TEXT_MID, padding: "5px 0" }}>
                     <span style={{ color: TEAL, fontWeight: 700, flexShrink: 0 }}>✓</span>
@@ -487,8 +486,8 @@ export default function CourseIntroClient({
                   ⚠ Challenging If You:
                 </div>
                 {[
-                  "Want a passive learning experience — every lesson has a deliverable",
-                  "Want AI theory without building anything — this is project-first",
+                  "Want a passive learning experience: every lesson has a deliverable",
+                  "Want AI theory without building anything: this is project-first",
                   "Are not yet comfortable using a computer for sustained work",
                 ].map((item) => (
                   <div key={item} style={{ display: "flex", gap: 8, fontSize: 14, color: TEXT_MID, padding: "5px 0" }}>
@@ -510,12 +509,12 @@ export default function CourseIntroClient({
               {
                 num: "01",
                 title: "Working Agent Prototype",
-                desc: "Designed, built, and tested using your chosen track. Solves a real problem for a named group of users. Partial or scoped-down prototypes are accepted — what matters is that it runs.",
+                desc: "Designed, built, and tested using your chosen track. Solves a real problem for a named group of users. Partial or scoped-down prototypes are accepted: what matters is that it runs.",
               },
               {
                 num: "02",
                 title: "Demo Recording",
-                desc: "A 2–5 minute screen recording showing the agent working, with narration explaining what it does and honestly describing its limitations.",
+                desc: "A 2 to 5 minute screen recording showing the agent working, with narration explaining what it does and honestly describing its limitations.",
               },
               {
                 num: "03",
@@ -525,7 +524,7 @@ export default function CourseIntroClient({
               {
                 num: "04",
                 title: "Ethics Review",
-                desc: "Four dimensions — privacy, bias, transparency, accountability — each with a named concern and a specific design decision you made to address it.",
+                desc: "Four dimensions (privacy, bias, transparency, accountability), each with a named concern and a specific design decision you made to address it.",
               },
             ].map((d) => (
               <div
@@ -589,11 +588,11 @@ export default function CourseIntroClient({
               },
               {
                 q: "Can I work alone, or do I need a team?",
-                a: "Solo projects are permitted with mentor approval. Teams benefit from shared domain knowledge and distributed skills. Most students find 2–3 people optimal.",
+                a: "Solo projects are permitted with mentor approval. Teams benefit from shared domain knowledge and distributed skills. Most students find 2 to 3 people optimal.",
               },
               {
                 q: "What happens if I fall behind?",
-                a: "The program has two formal mentor touchpoints — Week 7 and before final submission. Reach out early if you are struggling. The most common issue is over-ambitious scope — your mentor can help you cut to something achievable without losing the core value.",
+                a: "The program has two formal mentor touchpoints: Week 7 and before final submission. Reach out early if you are struggling. The most common issue is over-ambitious scope: your mentor can help you cut to something achievable without losing the core value.",
               },
               {
                 q: "Are my project and code my own intellectual property?",
@@ -689,7 +688,7 @@ export default function CourseIntroClient({
                 fontFamily: "'Sora', sans-serif",
               }}
             >
-              Next: Lesson 1.1 — What Is AI? →
+              Next: Lesson 1.1, What Is AI? →
             </button>
           </div>
         </div>

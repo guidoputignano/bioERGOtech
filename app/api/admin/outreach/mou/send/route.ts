@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment -- untyped Supabase rows and docx helpers, typing them is a separate task
 // @ts-nocheck
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -30,7 +31,6 @@ const R = (text, opts = {}) =>
 
 const RNavy  = (text, bold = false) => R(text, { color: BRAND_TEXT, bold });
 const RTeal  = (text, bold = false) => R(text, { color: TEAL_D, bold });
-const RGray  = (text, size = 24)    => R(text, { color: GRAY, size });
 const RBold  = (text)               => R(text, { bold: true });
 const RBlank = (chars = 20)         => R("_".repeat(chars), { underline: {} });
 
@@ -65,14 +65,6 @@ const SectionHeading = (title) =>
     border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: TEAL, space: 4 } },
   });
 
-// ── Horizontal rule ───────────────────────────────────────────
-const HRule = (color = TEAL, size = 8) =>
-  new Paragraph({
-    children: [],
-    border: { bottom: { style: BorderStyle.SINGLE, size, color, space: 1 } },
-    spacing: { before: 0, after: 0 },
-  });
-
 // ── Logo paragraph ─────────────────────────────────────────────
 const LogoParagraph = (width, height, align = AlignmentType.CENTER, logoData = null) => {
   if (!logoData) {
@@ -95,8 +87,6 @@ const cellBorder = { style: BorderStyle.SINGLE, size: 1, color: "BBBBBB" };
 const cellBorders = { top: cellBorder, bottom: cellBorder, left: cellBorder, right: cellBorder };
 const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
 const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
-const tealBorder = { style: BorderStyle.SINGLE, size: 4, color: TEAL };
-const tealBorders = { top: tealBorder, bottom: tealBorder, left: tealBorder, right: tealBorder };
 
 const TC = (children, width, opts = {}) =>
   new TableCell({
@@ -387,7 +377,7 @@ function art17General() {
 
 // ── BRANDED SIGNATURE BLOCK ────────────────────────────────
 
-function signatureBlock(contact, tpl) {
+function signatureBlock(contact) {
   const instName = contact.name || "_______________";
   const colL = Math.round(CONTENT_W * 0.48);
   const colS = Math.round(CONTENT_W * 0.04);
@@ -427,7 +417,6 @@ function signatureBlock(contact, tpl) {
 // ── BRANDED ADDENDUM ──────────────────────────────────────
 
 function addendumTemplate(contact, tpl) {
-  const instName = contact.name || "_______________";
   const col1 = Math.round(CONTENT_W * 0.30);
   const col2 = CONTENT_W - col1;
   const blankRow = (label) =>
@@ -473,7 +462,7 @@ function addendumTemplate(contact, tpl) {
     P([new TextRun({ text: "Specific IP and Data-Protection Provisions:", color: BRAND_TEXT, bold: true, font: "Times New Roman", size: 24 })]),
     P([RBlank(60)]), P([RBlank(60)]),
     PEmpty(), PEmpty(),
-    ...signatureBlock(contact, tpl).slice(2),
+    ...signatureBlock(contact).slice(2),
   ];
 }
 
@@ -563,7 +552,7 @@ function buildMoU(contact, templateKey, logoData = null, includeAddendum = true)
     ArticleHeading(17, "General Provisions"),   ...art17General(),
 
     // ── SIGNATURE ──────────────────────────────────────────
-    ...signatureBlock(contact, tpl),
+    ...signatureBlock(contact),
 
     // ── ADDENDUM ───────────────────────────────────────────
     ...(includeAddendum ? addendumTemplate(contact, tpl) : []),
@@ -647,12 +636,12 @@ export async function POST(req: NextRequest) {
       return (_m ? _m[0].trim() : _raw) || "Sir/Madam";
     })();
 
-    const subject = `Memorandum of Understanding — bioERGOtech Foundation × ${(contact.name || "").slice(0, 55)}`.slice(0, 100);
+    const subject = `Memorandum of Understanding: bioERGOtech Foundation × ${(contact.name || "").slice(0, 55)}`.slice(0, 100);
     const body = `Dear ${contactName},
 
 Following our recent conversation, I am pleased to share the draft Memorandum of Understanding between ${contact.name} and the bioERGOtech Foundation.
 
-The document outlines the proposed framework for our collaboration. This MoU does not create binding financial obligations at this stage — it formalises our mutual intent to work together as we develop joint initiatives.
+The document outlines the proposed framework for our collaboration. This MoU does not create binding financial obligations at this stage. It formalises our mutual intent to work together as we develop joint initiatives.
 
 Please review the document at your convenience. If you have any comments or questions, do not hesitate to contact me. Once both parties are satisfied, we can arrange for formal signatures.
 

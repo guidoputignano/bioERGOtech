@@ -31,13 +31,13 @@ export const metadata: Metadata = {
     url: VOLONTARI_PATH,
     locale: "it_IT",
     type: "website",
-    images: [{ url: "https://www.bioergotech.org/assets/images/og-brand.jpg", width: 1200, height: 630, alt: "Fondazione bioERGOtech" }],
+    images: [{ url: "https://www.bioergotech.org/assets/images/og-foundation-2027.jpg", width: 1200, height: 630, alt: "Fondazione bioERGOtech" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Costruisci con noi . Fondazione bioERGOtech",
     description: "Se vuoi dare una mano a costruire il futuro delle biotecnologie, la Fondazione bioERGOtech cerca volontari.",
-    images: ["https://www.bioergotech.org/assets/images/og-brand.jpg"],
+    images: ["https://www.bioergotech.org/assets/images/og-foundation-2027.jpg"],
   },
 };
 

@@ -5,6 +5,7 @@
  * named organisation, which supports brand search results and
  * knowledge-panel eligibility. Rendered once, in the root layout.
  */
+import { SITE } from "@/lib/home/copia";
 import { SOCIAL } from "@/lib/social";
 
 const BASE = "https://www.bioergotech.org";
@@ -15,8 +16,7 @@ const organisation = {
   name: "bioERGOtech Foundation",
   url: BASE,
   logo: `${BASE}/favicon.png`,
-  description:
-    "bioERGOtech Foundation trains high-school and university students in biotechnology and AI: they build digital scientists, AI agents for health, sport and longevity. Its programmes are free, and the best projects of the students are presented at the event Vivere più a lungo: sport e intelligenza artificiale, in Taranto.",
+  description: SITE.description,
   address: {
     "@type": "PostalAddress",
     addressLocality: "Taranto",
@@ -34,16 +34,15 @@ const organisation = {
     areaServed: "Europe",
   },
   knowsAbout: [
+    "Life sciences",
     "Biotechnology",
+    "Science education",
     "Computational biology",
     "Artificial intelligence in health",
-    "Agentic AI",
-    "AI agents for science",
-    "Artificial intelligence education",
     "Sport and health",
     "Longevity",
   ],
-  areaServed: "Europe",
+  areaServed: ["Italy", "Europe"],
   sameAs: [SOCIAL.linkedin, SOCIAL.instagram],
 };
 

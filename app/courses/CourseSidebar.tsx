@@ -10,7 +10,6 @@ interface CourseSidebarProps {
 }
 
 const TEAL = "#00C4B4";
-const NAVY = "#0D1B32";
 const BORDER = "#E2E8F0";
 const TEXT = "#1A2332";
 const TEXT_LIGHT = "#718096";
@@ -95,7 +94,7 @@ export default function CourseSidebar({
                 transition: "background 0.2s",
               }}
             >
-              🎓 Enrol — It&apos;s Free
+              🎓 Enrol. It&apos;s Free
             </Link>
             <Link
               href="/auth/login"
@@ -276,7 +275,7 @@ export default function CourseSidebar({
           "Mentor feedback sessions",
           "Verified completion certificate",
           "Launch pathway access",
-          "Free forever — no paywall",
+          "Free forever, no paywall",
         ].map((item) => (
           <div
             key={item}

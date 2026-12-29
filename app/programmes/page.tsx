@@ -1,107 +1,164 @@
-import { Navbar } from "@/components/navbar";
-import { SiteFooter } from "@/components/site-footer";
+import { EditorialPage } from "@/components/site/editorial-page";
+import { Arrow, Figure, PageHero, PHOTOS, SectionHead } from "@/components/site/parts";
+import s from "@/components/site/editorial.module.css";
 import { PROGRAMMES, STAGE_STYLE } from "@/lib/programmes";
+import { SITE } from "@/lib/home/copia";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
 import Link from "next/link";
 import type { Metadata } from "next";
 
+const DESCRIPTION =
+  "Free life-science programmes for high-school and university students, with mentors from research and industry, and the research programmes of the bioERGOtech Foundation.";
+
 export const metadata: Metadata = {
-  title: "Research programmes",
-  description:
-    "Every programme the bioERGOtech Foundation is running, at the stage it has actually reached, with what each one does not do and what has not been established stated on its own page.",
+  title: "Programmes",
+  description: DESCRIPTION,
   alternates: { canonical: "/programmes" },
   openGraph: {
-    title: "Research programmes | bioERGOtech Foundation",
-    description:
-      "Six programmes, from a published cohort study to work with nothing built yet. Each one states its own limits.",
+    title: "Programmes | bioERGOtech Foundation",
+    description: DESCRIPTION,
     url: "https://www.bioergotech.org/programmes",
+    images: [SITE.ogImage],
   },
 };
 
+const EVENTO = "/eventi/vivere-piu-a-lungo";
+
+const STUDENT_PROGRAMMES = [
+  {
+    href: `${EVENTO}/licei`,
+    title: "High-school programme",
+    who: "For the last three years of high school, through your school",
+    text: "Teams build a project in biotechnology and the life sciences, with lessons online and mentors from research and industry. A Commission of experts evaluates every project, and the best are presented on stage in December.",
+  },
+  {
+    href: `${EVENTO}/universita`,
+    title: "University track",
+    who: "For university students, who apply directly",
+    text: "A research project with a mentor. The best one is supported towards submission to a peer-reviewed scientific journal.",
+  },
+  {
+    href: "/courses/agentic-ai",
+    title: "Online course: Agentic AI",
+    who: "For any student, ten weeks, at your own pace",
+    text: "How artificial intelligence can be a tool for science and health, from the first concepts to a working prototype. No prior experience is needed.",
+  },
+  {
+    href: `${EVENTO}/talk`,
+    title: "Talks with experts",
+    who: "For the students and teachers of the programmes, some open to everyone",
+    text: "Short online meetings with people who work every day on energy, environment, biotechnology and health.",
+  },
+  {
+    href: EVENTO,
+    title: "The December event",
+    who: "For students, schools, families and the public",
+    text: "Two days that close the year. In 2026, the finalist teams presented on stage, followed by the Innovation Showcase.",
+  },
+];
+
 export default function ProgrammesPage() {
   return (
-    <>
-      <JsonLd data={breadcrumbs([{ name: "Research programmes", path: "/programmes" }])} />
-      <Navbar />
-      <main className="min-h-screen">
-        <section className="section" style={{ paddingTop: 140, paddingBottom: 32 }}>
-          <div className="container mx-auto px-6">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mb-5">
-              Research programmes
-            </h1>
-            <p className="text-lg text-gray-700 max-w-3xl leading-relaxed">
-              Each one starts from a problem somebody already had. Each page says what
-              exists, what it does not do, and what has not been established, because a
-              reader cannot tell those apart from the outside.
-            </p>
-            <p className="text-base text-gray-600 max-w-3xl leading-relaxed mt-4">
-              The stage label is the real one. One programme is published, one is
-              waiting on a regional approval and is not in use in care, and one has
-              nothing built yet.
-            </p>
-          </div>
-        </section>
+    <EditorialPage>
+      <JsonLd data={breadcrumbs([{ name: "Programmes", path: "/programmes" }])} />
+      <PageHero
+        eyebrow="Programmes and research"
+        title="Learn the life sciences by *working in them*."
+        lead="Students work in teams on projects in biotechnology and the life sciences, with guidance from active researchers. Every programme for students is free."
+        photo={PHOTOS.keynote}
+      >
+        <a href="#students" className={s.btn}>
+          Programmes for students
+        </a>
+        <a href="#research" className={s.btnLine}>
+          Research programmes
+        </a>
+      </PageHero>
 
-        <section className="section bg-light-gray" style={{ paddingTop: 40, paddingBottom: 72 }}>
-          <div className="container mx-auto px-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-              {PROGRAMMES.map((p) => {
-                const badge = STAGE_STYLE[p.stage];
-                return (
-                  <Link
-                    key={p.slug}
-                    href={`/programmes/${p.slug}`}
-                    className="card"
-                    style={{ textDecoration: "none", display: "flex", flexDirection: "column" }}
-                  >
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                        {p.field}
-                      </span>
-                      <span
-                        className="text-xs font-bold px-3 py-1 rounded-full flex-shrink-0"
-                        style={{ background: badge.bg, color: badge.color }}
-                      >
-                        {p.stage}
-                      </span>
+      <section className={s.band} id="students">
+        <div className={s.wrap}>
+          <SectionHead n="01" label="For students" title="Free access for students.">
+            <p className={s.lead}>
+              Each programme can be followed on its own. The pages for schools, students and families are in Italian.
+            </p>
+          </SectionHead>
+          <ul className={s.rows}>
+            {STUDENT_PROGRAMMES.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href} className={s.row}>
+                  <div>
+                    <h3>{p.title}</h3>
+                    <p className={s.small}>{p.who}</p>
+                  </div>
+                  <p>{p.text}</p>
+                  <span className={s.rowGo}>
+                    <Arrow />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className={s.photoRow}>
+            <Figure photo={PHOTOS.spotlight} sizes="(max-width: 860px) 100vw, 530px" />
+            <Figure photo={PHOTOS.bigScreen} sizes="(max-width: 860px) 100vw, 420px" />
+            <Figure photo={PHOTOS.fireside} sizes="(max-width: 860px) 100vw, 320px" />
+          </div>
+        </div>
+      </section>
+
+      <section className={s.bandSoft} id="research">
+        <div className={s.wrap}>
+          <SectionHead n="02" label="Research" title="Research, with its real stage.">
+            <p className={s.lead}>
+              Each one starts from a problem somebody already had. Each page says what exists, what it does not do, and
+              what has not been established, because a reader cannot tell those apart from the outside.
+            </p>
+            <p className={s.text}>
+              The stage label is the real one. One programme is published, one is waiting on a regional approval and is
+              not in use in care, and one has nothing built yet.
+            </p>
+          </SectionHead>
+          <ul className={s.rows}>
+            {PROGRAMMES.map((p) => {
+              const badge = STAGE_STYLE[p.stage];
+              return (
+                <li key={p.slug}>
+                  <Link href={`/programmes/${p.slug}`} className={s.row}>
+                    <div>
+                      <h3>{p.title}</h3>
+                      <p className={s.small}>{p.field}</p>
                     </div>
-                    <h2 className="text-xl font-bold text-gray-800 mb-3 leading-snug">
-                      {p.title}
-                    </h2>
-                    <p className="text-gray-600 leading-relaxed flex-1">{p.summary}</p>
-                    <span
-                      className="font-semibold mt-5 inline-block"
-                      style={{ color: "var(--primary)" }}
-                    >
-                      Read the case study →
+                    <p>{p.summary}</p>
+                    <span className={s.stage} style={{ background: badge.bg, color: badge.color }}>
+                      {p.stage}
                     </span>
                   </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
 
-        <section className="section" style={{ paddingTop: 56, paddingBottom: 80 }}>
-          <div className="container mx-auto px-6 max-w-3xl">
-            <h2 className="section-title block">Bringing us a problem</h2>
-            <p className="text-lg text-gray-700 leading-relaxed">
-              Every programme above began with somebody who owned the problem and could
-              not solve it. If that is you, the useful first message is the question
-              itself rather than a proposal.
+      <section className={s.bandDark} id="contact">
+        <div className={`${s.wrap} ${s.head}`}>
+          <h2 className={s.h2}>Bring us a problem.</h2>
+          <div>
+            <p className={s.lead}>
+              Every research programme began with somebody who owned the problem and could not solve it. If that is
+              you, the useful first message is the question itself rather than a proposal.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 mt-7">
-              <Link href="/contact" className="btn-primary text-center">
+            <div className={s.actions}>
+              <Link href="/contact" className={s.btn}>
                 Start a conversation
               </Link>
-              <Link href="/agents" className="btn-outline text-center">
+              <Link href="/agents" className={s.btnLine}>
                 See the software we have built
               </Link>
             </div>
           </div>
-        </section>
-      </main>
-      <SiteFooter />
-    </>
+        </div>
+      </section>
+    </EditorialPage>
   );
 }
