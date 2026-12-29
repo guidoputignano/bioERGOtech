@@ -38,7 +38,9 @@ export type CookiePolicy = {
   colonne: { nome: string; fornitore: string; scopo: string; durata: string };
 };
 
-const GA_ID = "G-GWKKXQ2S7M";
+import { GA_MEASUREMENT_ID } from "@/lib/tracking";
+
+const GA_ID = GA_MEASUREMENT_ID;
 
 export const COOKIE_POLICY: { en: CookiePolicy; it: CookiePolicy } = {
   en: {
@@ -80,7 +82,7 @@ export const COOKIE_POLICY: { en: CookiePolicy; it: CookiePolicy } = {
         {
           titolo: "2.3 Analytics",
           stato: "Only with consent",
-          descrizione: `We use Google Analytics 4 (property ${GA_ID}) to count visits and understand how the site is used. Data are processed by Google Ireland Ltd and Google LLC and may be transferred to the United States under the EU-US Data Privacy Framework. Google Analytics 4 does not store full IP addresses, but the data are not anonymous: they are linked to a pseudonymous identifier on your device.`,
+          descrizione: `We use Google Analytics 4 (property ${GA_ID}) to count visits and understand how the site is used. Data are processed by Google Ireland Ltd and Google LLC and may be transferred to the United States under the EU-US Data Privacy Framework. Google Analytics 4 does not store full IP addresses, but the data are not anonymous: they are linked to a pseudonymous identifier on your device. When a Cloudflare Web Analytics token is configured, that measurement also loads after analytics consent. Cloudflare Web Analytics does not set cookies.`,
           voci: [
             { nome: "_ga", fornitore: "Google", scopo: "Distinguishes visitors", durata: "2 years" },
             { nome: `_ga_${GA_ID.replace("G-", "")}`, fornitore: "Google", scopo: "Keeps the session state", durata: "2 years" },
@@ -167,7 +169,7 @@ export const COOKIE_POLICY: { en: CookiePolicy; it: CookiePolicy } = {
         {
           titolo: "2.3 Analisi",
           stato: "Solo con consenso",
-          descrizione: `Usiamo Google Analytics 4 (proprietà ${GA_ID}) per contare le visite e capire come viene usato il sito. I dati sono trattati da Google Ireland Ltd e Google LLC e possono essere trasferiti negli Stati Uniti nell'ambito del Data Privacy Framework UE-USA. Google Analytics 4 non conserva l'indirizzo IP completo, ma i dati non sono anonimi: sono collegati a un identificativo pseudonimo sul tuo dispositivo.`,
+          descrizione: `Usiamo Google Analytics 4 (proprietà ${GA_ID}) per contare le visite e capire come viene usato il sito. I dati sono trattati da Google Ireland Ltd e Google LLC e possono essere trasferiti negli Stati Uniti nell'ambito del Data Privacy Framework UE-USA. Google Analytics 4 non conserva l'indirizzo IP completo, ma i dati non sono anonimi: sono collegati a un identificativo pseudonimo sul tuo dispositivo. Se è configurato un token di Cloudflare Web Analytics, anche quella misura parte dopo il consenso alle statistiche. Cloudflare Web Analytics non imposta cookie.`,
           voci: [
             { nome: "_ga", fornitore: "Google", scopo: "Distingue i visitatori", durata: "2 anni" },
             { nome: `_ga_${GA_ID.replace("G-", "")}`, fornitore: "Google", scopo: "Mantiene lo stato della sessione", durata: "2 anni" },

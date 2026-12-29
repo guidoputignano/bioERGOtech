@@ -4,6 +4,11 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { EVENTO_APRI_COOKIE } from "@/app/cookie-policy/content";
+import {
+  CF_WEB_ANALYTICS_TOKEN,
+  GA_MEASUREMENT_ID,
+  GOOGLE_ADS_ID,
+} from "@/lib/tracking";
 
 type CookiePreferences = {
   necessary: boolean;
@@ -13,7 +18,7 @@ type CookiePreferences = {
 };
 
 const COOKIE_KEY = "bioergotech_cookie_consent";
-const GA_ID = "G-GWKKXQ2S7M";
+const GA_ID = GA_MEASUREMENT_ID;
 
 function getStoredPreferences(): CookiePreferences | null {
   if (typeof window === "undefined") return null;
@@ -30,7 +35,7 @@ function savePreferences(prefs: CookiePreferences) {
   localStorage.setItem(COOKIE_KEY, JSON.stringify(prefs));
 }
 
-const ADS_ID = "AW-17391421551";
+const ADS_ID = GOOGLE_ADS_ID;
 
 /**
  * Pagine in cui il tag pubblicitario non si carica mai, nemmeno con il
@@ -81,6 +86,7 @@ const inPercorso = (elenco: readonly string[]) => {
 /** Accende o spegne il blocco di Analytics in base all'indirizzo attuale. */
 function aggiornaBloccoGA() {
   if (typeof window === "undefined") return;
+  if (!GA_ID) return;
   (window as unknown as Record<string, unknown>)[`ga-disable-${GA_ID}`] = inPercorso(PERCORSI_SENZA_ANALYTICS);
 }
 
@@ -106,8 +112,8 @@ function analyticsConsentiti(): boolean {
  */
 function loadGoogleTags(prefs: { analytics: boolean; marketing: boolean }) {
   if (typeof window === "undefined") return;
-  const conAds = prefs.marketing && adsConsentiti();
-  const conAnalytics = prefs.analytics && analyticsConsentiti();
+  const conAds = Boolean(ADS_ID) && prefs.marketing && adsConsentiti();
+  const conAnalytics = Boolean(GA_ID) && prefs.analytics && analyticsConsentiti();
   if (!conAnalytics && !conAds) return;
 
   const configura = () => {
@@ -131,7 +137,7 @@ function loadGoogleTags(prefs: { analytics: boolean; marketing: boolean }) {
     const script = document.createElement("script");
     script.id = "gtag-script";
     script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID || ADS_ID}`;
     script.onload = configura;
     document.head.appendChild(script);
   } else {
@@ -151,8 +157,20 @@ function removeGACookies(prefissi: string[]) {
   }
 }
 
+function loadCloudflareAnalytics() {
+  if (typeof window === "undefined" || !CF_WEB_ANALYTICS_TOKEN) return;
+  if (document.getElementById("cf-web-analytics")) return;
+  const script = document.createElement("script");
+  script.id = "cf-web-analytics";
+  script.defer = true;
+  script.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  script.setAttribute("data-cf-beacon", JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN }));
+  document.head.appendChild(script);
+}
+
 function applyConsent(prefs: CookiePreferences) {
   loadGoogleTags(prefs);
+  if (prefs.analytics && analyticsConsentiti()) loadCloudflareAnalytics();
   if (!prefs.analytics) removeGACookies(["_ga", "_gid", "_gat"]);
   // Revocato il marketing, via anche i cookie di conversione di Google Ads.
   if (!prefs.marketing) removeGACookies(["_gcl"]);

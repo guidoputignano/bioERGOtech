@@ -1,0 +1,4 @@
+# Local Wrangler preview only. Copy to .dev.vars and fill in secrets.
+# Never commit .dev.vars.
+NEXTJS_ENV=development
+CRON_SECRET=local-dev-cron-secret
