@@ -31,6 +31,7 @@ const ctaEventi = { href: "/eventi/vivere-piu-a-lungo", label: "L'evento" };
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement | null>(null);
+  const drawer = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname() ?? "";
   const azione = pathname === "/eventi" || pathname.startsWith("/eventi/") ? ctaEventi : cta;
   // Students of the programmes do not use the portal: they see "Student
@@ -60,10 +61,25 @@ export function Navbar() {
     if (!mobileOpen) return;
     const prima = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    drawer.current?.querySelector<HTMLElement>("a, button")?.focus();
     const chiudi = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setMobileOpen(false);
-      toggle.current?.focus();
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        toggle.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab" || !drawer.current) return;
+      const items = Array.from(drawer.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     // Turning a tablet to landscape brings the desktop menu back.
     const largo = window.matchMedia("(min-width: 1024px)");
@@ -117,7 +133,15 @@ export function Navbar() {
         {/* Inside the same nav and right after its button, so the keyboard
             goes straight from one to the other. */}
         {mobileOpen && (
-          <div id="mobile-menu" className={c.drawer} onClick={(e) => (e.target as HTMLElement).closest("a") && setMobileOpen(false)}>
+          <div
+            id="mobile-menu"
+            ref={drawer}
+            className={c.drawer}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Main menu"
+            onClick={(e) => (e.target as HTMLElement).closest("a") && setMobileOpen(false)}
+          >
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href} aria-current={current(link.href)}>
                 {link.label}

@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
               In the meantime, you can explore our programmes: hands-on projects in the life sciences, alongside researchers and companies. For students, they are always free.
             </p>
 
-            <a href="https://www.bioergotech.org/programmes" 
+            <a href="https://www.bioergotech.org/programmes"
                style="display: inline-block; background: #0A1628; color: white; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-size: 14px; font-weight: 600;">
               Explore our programmes
             </a>
