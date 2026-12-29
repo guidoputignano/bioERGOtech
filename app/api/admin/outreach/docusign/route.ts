@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
-import fs from "fs";
-import path from "path";
 
 // ── Get a fresh DocuSign access token using the stored refresh token ──────────
 async function getDocuSignToken(): Promise<string> {
@@ -77,7 +75,7 @@ export async function POST(req: NextRequest) {
 
     // Create DocuSign envelope
     const envelope = {
-      emailSubject: `MoU — bioERGOtech × ${(contact.name || "Partner").slice(0, 60)}`.slice(0, 100),
+      emailSubject: `MoU: bioERGOtech × ${(contact.name || "Partner").slice(0, 60)}`.slice(0, 100),
       emailBlurb: `Dear ${signerName},\n\nPlease find attached the draft Memorandum of Understanding from the bioERGOtech Foundation. You can review and sign the document electronically using the link below.\n\nIf you have any questions, please contact Guido Putignano at info@bioergotech.org.\n\nWith warm regards,\nGuido Putignano\nPresident, bioERGOtech Foundation`,
       documents: [{
         documentBase64: mouBase64,
@@ -110,7 +108,7 @@ export async function POST(req: NextRequest) {
         }],
         carbonCopies: [{
           email:        "info@bioergotech.org",
-          name:         "Guido Putignano — bioERGOtech",
+          name:         "Guido Putignano, bioERGOtech",
           recipientId:  "2",
           routingOrder: "2",
         }],
@@ -139,7 +137,7 @@ export async function POST(req: NextRequest) {
     await db.from("outreach_contacts").update({
       mou_status: "MoU Sent",
       email_status: "MoU Sent",
-      notes: [contact.notes || "", `[DocuSign] Envelope sent ${new Date().toLocaleDateString("en-GB")} — ID: ${dsData.envelopeId} — Signer: ${signerEmail}`]
+      notes: [contact.notes || "", `[DocuSign] Envelope sent ${new Date().toLocaleDateString("en-GB")}, ID: ${dsData.envelopeId}, Signer: ${signerEmail}`]
         .filter(Boolean).join("\n"),
     }).eq("id", contactId);
 

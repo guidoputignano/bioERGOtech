@@ -41,7 +41,7 @@ export async function POST(request: Request) {
 
     const csv = await res.text();
     if (!csv.trim() || csv.trim().startsWith("<")) {
-      return NextResponse.json({ error: "Sheet returned HTML instead of CSV — check that it is published as CSV" }, { status: 400 });
+      return NextResponse.json({ error: "Sheet returned HTML instead of CSV: check that it is published as CSV" }, { status: 400 });
     }
 
     const lines = csv.trim().split("\n").filter(Boolean);

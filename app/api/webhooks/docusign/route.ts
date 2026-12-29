@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
           body: JSON.stringify({
             from: `bioERGOtech Outreach <${process.env.RESEND_FROM_EMAIL || "outreach@bioergotech.org"}>`,
             to: [alertEmail],
-            subject: `✅ MoU Signed — ${contact.name}`,
+            subject: `✅ MoU Signed: ${contact.name}`,
             text: `Great news!\n\n${contact.name} has signed the Memorandum of Understanding.\n\nDocuSign Envelope ID: ${envelopeId}\nDate: ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}\n\nThe MoU status has been updated to Signed in the portal.\n\nView in portal: https://bioergotech.org/member-portal\n\nbioERGOtech Outreach System`,
           }),
         });

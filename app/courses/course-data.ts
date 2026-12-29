@@ -35,7 +35,7 @@ export const COURSE_LESSONS: Lesson[] = [
     duration: "9 minutes",
     track: "all",
     free: false,
-    description: "Build an accurate mental model of AI — traditional software vs machine learning, what a model actually is, the transformer breakthrough, and where LLMs succeed and fail.",
+    description: "Build an accurate mental model of AI: traditional software vs machine learning, what a model actually is, the transformer breakthrough, and where LLMs succeed and fail.",
   },
   {
     slug: "lesson-1-2a",
@@ -57,7 +57,7 @@ export const COURSE_LESSONS: Lesson[] = [
     duration: "12 minutes",
     track: "all",
     free: false,
-    description: "What is actually happening inside an LLM — tokenisation, transformer architecture, and parameters. Cloud API vs running a model locally with Ollama.",
+    description: "What is actually happening inside an LLM: tokenisation, transformer architecture, and parameters. Cloud API vs running a model locally with Ollama.",
   },
   {
     slug: "lesson-1-3",
@@ -68,7 +68,7 @@ export const COURSE_LESSONS: Lesson[] = [
     duration: "15 minutes",
     track: "all",
     free: false,
-    description: "Three screen-recorded demos — a browsing agent, a coding agent, and a scheduling agent — each annotated with the five-component framework so you can see the theory in practice.",
+    description: "Three screen-recorded demos (a browsing agent, a coding agent, and a scheduling agent), each annotated with the five-component framework so you can see the theory in practice.",
   },
   {
     slug: "lesson-2-1",
@@ -102,7 +102,7 @@ export const COURSE_LESSONS: Lesson[] = [
     duration: "14 minutes",
     track: "all",
     free: false,
-    description: "Four worked agent examples from the healthcare domain — medication reminders, discharge letter decoder, school flu sentinel, and mental health check-in agent.",
+    description: "Four worked agent examples from the healthcare domain: medication reminders, discharge letter decoder, school flu sentinel, and mental health check-in agent.",
   },
   {
     slug: "lesson-3-2",
@@ -113,7 +113,7 @@ export const COURSE_LESSONS: Lesson[] = [
     duration: "14 minutes",
     track: "all",
     free: false,
-    description: "Four worked agent examples — weekly paper digest, contradiction spotter, bibliography builder, and climate data explainer.",
+    description: "Four worked agent examples: weekly paper digest, contradiction spotter, bibliography builder, and climate data explainer.",
   },
   {
     slug: "lesson-4-1",
@@ -180,7 +180,7 @@ export const COURSE_LESSONS: Lesson[] = [
     duration: "30 minutes",
     track: "all",
     free: false,
-    description: "Three parallel sessions — Track A, B, and C each configure their build environment for their specific project.",
+    description: "Three parallel sessions: Track A, B, and C each configure their build environment for their specific project.",
   },
   {
     slug: "lesson-6-1",
@@ -277,10 +277,10 @@ export const SUBMITTABLE_LESSONS: Lesson[] = COURSE_LESSONS.filter(
 );
 
 export const PHASES = [
-  { phase: 1, name: "Foundation", weeks: "Weeks 1–2", color: "#00C4B4" },
-  { phase: 2, name: "Exploration", weeks: "Weeks 3–4", color: "#4A7DFF" },
-  { phase: 3, name: "Build", weeks: "Weeks 5–8", color: "#9B59B6" },
-  { phase: 4, name: "Showcase", weeks: "Weeks 9–10", color: "#E67E22" },
+  { phase: 1, name: "Foundation", weeks: "Weeks 1 to 2", color: "#00C4B4" },
+  { phase: 2, name: "Exploration", weeks: "Weeks 3 to 4", color: "#4A7DFF" },
+  { phase: 3, name: "Build", weeks: "Weeks 5 to 8", color: "#9B59B6" },
+  { phase: 4, name: "Showcase", weeks: "Weeks 9 to 10", color: "#E67E22" },
 ] as const;
 
 export const TRACKS = [

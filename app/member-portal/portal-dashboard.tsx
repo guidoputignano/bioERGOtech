@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { AttendanceModal } from "@/components/AttendanceModal";
 import CourseMonitorPanel from "@/components/CourseMonitorPanel";
 import { AdminOverview, AdminSectionBar, AdminJumpTo, type AdminGroup, type AdminSection, type AttentionItem } from "@/components/admin/AdminNav";
@@ -62,28 +63,12 @@ function toggleObjectiveComplete(obj: string): string {
   return obj.startsWith("[x] ") ? obj.slice(4) : `[x] ${obj}`;
 }
 
-// ─── CHANGE 2: LEAD MAILTO HELPER ─────────────────────────────────────────────
-// If the lead string contains "@" we use it directly as the email address.
-// Otherwise we construct firstname.lastname@bioergotech.org from the display name,
-// stripping common honorific prefixes.
-function leadMailtoHref(lead: string): string {
-  if (!lead) return "#";
-  if (lead.includes("@")) return `mailto:${lead.trim()}`;
-  const clean = lead.replace(/^(Dr\.|Prof\.|Mr\.|Ms\.|Mrs\.)\s*/i, "").trim();
-  const parts = clean.split(/\s+/);
-  const first = parts[0]?.toLowerCase() || "";
-  const last = parts[parts.length - 1]?.toLowerCase() || "";
-  const email = last && last !== first ? `${first}.${last}@bioergotech.org` : `${first}@bioergotech.org`;
-  return `mailto:${email}`;
-}
-
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 type Project = { id?: string; name: string; pillar: string; phase: string; status: string; lead: string; lead_email?: string | null; lead_phone?: string | null; description: string; progress: number; color: string; is_public?: boolean; objectives?: string[]; update_notes?: string | null; created_by?: string | null; updated_at?: string | null; };
 type Event = { id?: string; title: string; event_date: string; event_type: string; location: string; description?: string; video_link?: string; is_public?: boolean; is_approved?: boolean; created_by?: string; };
 type Organisation = { id?: string; name: string; org_type: string; location: string; country?: string | null; city?: string | null; website?: string | null; areas_of_interest?: string[]; is_active?: boolean; };
 type Subscriber = { id: string; email: string; full_name: string; source: string; subscribed_at: string; is_active: boolean; };
 type EquipmentProposal = { id: string; name: string; category?: string; location: string; description?: string; proposed_by_email?: string; proposed_by_name?: string; contact_email?: string | null; contact_phone?: string | null; image_url?: string | null; status: string; admin_notes?: string; reviewed_at?: string; created_at: string; is_available?: boolean; utilization?: number; cost_savings_text?: string | null; bookings_count?: number; };
-type LabStats = { utilization_text: string; utilization_sub: string; cost_savings_text: string; cost_savings_sub: string; bookings_text: string; bookings_sub: string; };
 type KnowledgeDocument = { id: string; title: string; category: string; description?: string; url?: string; doc_type?: string; is_public?: boolean; added_by?: string; created_at: string; is_approved?: boolean; proposed_by?: string | null; proposed_by_name?: string | null; };
 
 export type PartnershipLevel = "viewer" | "student" | "member" | "partner" | "admin";
@@ -1333,7 +1318,7 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
     {
       key: "utilization",
       label: "Network Utilization",
-      value: labStats?.utilization_text ?? "—",
+      value: labStats?.utilization_text ?? "n/a",
       sub: labStats?.utilization_sub ?? "No data yet",
       color: TEAL,
       draftValueKey: "utilization_text" as const,
@@ -1342,7 +1327,7 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
     {
       key: "cost",
       label: "Cost Savings (Est. Q)",
-      value: labStats?.cost_savings_text ?? "—",
+      value: labStats?.cost_savings_text ?? "n/a",
       sub: labStats?.cost_savings_sub ?? "No data yet",
       color: "#7C5CFC",
       draftValueKey: "cost_savings_text" as const,
@@ -1351,7 +1336,7 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
     {
       key: "bookings",
       label: "Bookings This Month",
-      value: labStats?.bookings_text ?? "—",
+      value: labStats?.bookings_text ?? "n/a",
       sub: labStats?.bookings_sub ?? "No data yet",
       color: "#F0A500",
       draftValueKey: "bookings_text" as const,
@@ -1834,7 +1819,7 @@ function MembersView({ members, isAdmin }: { members: Organisation[]; isAdmin?: 
                         {(p.full_name || p.email || "?").charAt(0).toUpperCase()}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{p.full_name || "—"}</div>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{p.full_name || "n/a"}</div>
                         <div style={{ fontSize: 12, color: TEXT_LIGHT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{p.email}</div>
                       </div>
                     </div>
@@ -1953,7 +1938,7 @@ function MembersView({ members, isAdmin }: { members: Organisation[]; isAdmin?: 
 // ─── KNOWLEDGE VIEW ───────────────────────────────────────────────────────────
 
 // ─── KNOWLEDGE VIEW (with Propose Document for members/partners) ───────────────
-function KnowledgeView({ isAdmin, currentUserId, currentUserName, partnershipLevel }: { isAdmin?: boolean; currentUserId?: string; currentUserName?: string; partnershipLevel?: string }) {
+function KnowledgeView({ isAdmin, currentUserId, currentUserName }: { isAdmin?: boolean; currentUserId?: string; currentUserName?: string }) {
   const [docCounts, setDocCounts] = useState<Record<string, number>>({});
   const [selectedCategory, setSelectedCategory] = useState<typeof KNOWLEDGE_CATEGORIES[0] | null>(null);
   const [categoryDocs, setCategoryDocs] = useState<KnowledgeDocument[]>([]);
@@ -2097,8 +2082,8 @@ function KnowledgeView({ isAdmin, currentUserId, currentUserName, partnershipLev
           <div style={{ padding: 48, textAlign: "center" }}>
             <div style={{ color: "#E8EDF3", marginBottom: 12 }}><Icon name="book" size={48} /></div>
             <div style={{ fontSize: 15, fontWeight: 600, color: TEXT_MID, fontFamily: "'Sora', sans-serif" }}>No documents yet</div>
-            {isAdmin && <div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 4 }}>Click "Add Document" to add the first document to this category.</div>}
-            {!isAdmin && <div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 4 }}>Click "Propose Document" to suggest a resource for this category.</div>}
+            {isAdmin && <div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 4 }}>Click &quot;Add Document&quot; to add the first document to this category.</div>}
+            {!isAdmin && <div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 4 }}>Click &quot;Propose Document&quot; to suggest a resource for this category.</div>}
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -2303,7 +2288,7 @@ function ApplicationDrawer({
             >
               {app.partnership_type
                 ? PARTNERSHIP_TYPE_LABELS[app.partnership_type] ?? app.partnership_type
-                : "—"}
+                : "n/a"}
             </div>
           </div>
 
@@ -2366,7 +2351,7 @@ function ApplicationDrawer({
                       fontWeight: 500,
                     }}
                   >
-                    {value || "—"}
+                    {value || "n/a"}
                   </div>
                 </div>
               ))}
@@ -2935,9 +2920,9 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
                   const sc = app.application_status === "approved" ? TEAL : app.application_status === "declined" ? "#E74C6F" : "#F0A500";
                   const sb = app.application_status === "approved" ? TEAL_LIGHT : app.application_status === "declined" ? "#FDECF1" : "#FFF8E6";
                   return (<div key={app.id} onClick={() => setSelectedApp(app)} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 140px 120px 80px", padding: "16px 24px", borderBottom: i < applications.length - 1 ? `1px solid ${BORDER}` : "none", alignItems: "center", cursor: "pointer", transition: "background 0.15s" }} onMouseEnter={e => (e.currentTarget.style.background = "#FAFBFC")} onMouseLeave={e => (e.currentTarget.style.background = "transparent")}>
-                    <div><div style={{ fontSize: 13, fontWeight: 600, color: TEXT }}>{app.full_name || "—"}</div><div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 1 }}>{app.email}</div></div>
-                    <div><div style={{ fontSize: 13, color: TEXT }}>{app.organisation_name || "—"}</div><div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 1 }}>{app.organisation_type ? ORG_TYPE_LABELS[app.organisation_type] : "—"}</div></div>
-                    <div style={{ fontSize: 12, color: TEXT_LIGHT }}>{[app.city, app.country].filter(Boolean).join(", ") || "—"}</div>
+                    <div><div style={{ fontSize: 13, fontWeight: 600, color: TEXT }}>{app.full_name || "n/a"}</div><div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 1 }}>{app.email}</div></div>
+                    <div><div style={{ fontSize: 13, color: TEXT }}>{app.organisation_name || "n/a"}</div><div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 1 }}>{app.organisation_type ? ORG_TYPE_LABELS[app.organisation_type] : "n/a"}</div></div>
+                    <div style={{ fontSize: 12, color: TEXT_LIGHT }}>{[app.city, app.country].filter(Boolean).join(", ") || "n/a"}</div>
                     <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, fontWeight: 700, background: sb, color: sc, textTransform: "capitalize" as const, width: "fit-content" }}>{app.application_status}</span>
                     <div style={{ color: TEXT_LIGHT, display: "flex", justifyContent: "flex-end" }}><Icon name="chevronRight" size={16} /></div>
                   </div>);
@@ -2965,7 +2950,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
                     return (
                       <div key={u.id} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 200px", padding: "16px 24px", borderBottom: i < users.length - 1 ? `1px solid ${BORDER}` : "none", alignItems: "center" }}>
                         <span style={{ fontSize: 13, color: TEXT, fontWeight: 500 }}>{u.email}</span>
-                        <span style={{ fontSize: 13, color: TEXT_MID }}>{u.full_name || "—"}</span>
+                        <span style={{ fontSize: 13, color: TEXT_MID }}>{u.full_name || "n/a"}</span>
                         {/* Organisation affiliation dropdown */}
                         <select
                           value={u.organisation_id || ""}
@@ -3070,7 +3055,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
                     <div key={p.id} style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 100px 120px 160px", padding: "16px 24px", borderBottom: i < proposals.length - 1 ? `1px solid ${BORDER}` : "none", alignItems: "center" }}>
                       <div><div style={{ fontSize: 13, fontWeight: 600, color: TEXT }}>{p.name}</div>{p.proposed_by_name && <div style={{ fontSize: 11, color: TEXT_LIGHT, marginTop: 2 }}>By {p.proposed_by_name}</div>}</div>
                       <span style={{ fontSize: 12, color: TEXT_MID }}>{p.location}</span>
-                      <span style={{ fontSize: 11, color: TEXT_LIGHT }}>{p.category || "—"}</span>
+                      <span style={{ fontSize: 11, color: TEXT_LIGHT }}>{p.category || "n/a"}</span>
                       <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: statusBg, color: statusColor, fontWeight: 700, textTransform: "capitalize" as const, width: "fit-content" }}>{p.status}</span>
                       <div style={{ display: "flex", gap: 6 }}>
                         {isPending && (<><button onClick={() => handleReviewProposal(p.id, "approved")} disabled={reviewingProposal === p.id} style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#E6F9F5", color: "#0D9373", fontSize: 11, fontWeight: 700, cursor: "pointer", opacity: reviewingProposal === p.id ? 0.6 : 1 }}>✓ Approve</button><button onClick={() => handleReviewProposal(p.id, "rejected")} disabled={reviewingProposal === p.id} style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "#FDECF1", color: "#D63563", fontSize: 11, fontWeight: 700, cursor: "pointer", opacity: reviewingProposal === p.id ? 0.6 : 1 }}>✗ Reject</button></>)}
@@ -3188,7 +3173,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
                     return (
                       <div key={cb.user_id} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 100px 100px 140px", minWidth: 640, padding: "14px 24px", borderBottom: i < allCoinBalances.length - 1 ? `1px solid ${BORDER}` : "none", alignItems: "center" }}>
                         <span style={{ fontSize: 12, color: TEXT }}>{cb.profiles?.email}</span>
-                        <span style={{ fontSize: 12, color: TEXT_MID }}>{cb.profiles?.full_name || "—"}</span>
+                        <span style={{ fontSize: 12, color: TEXT_MID }}>{cb.profiles?.full_name || "n/a"}</span>
                         <span style={{ fontSize: 13, fontWeight: 700, color: cb.balance <= 0 ? "#E74C6F" : TEXT }}>{cb.balance}</span>
                         <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{cb.lifetime_earned}</span>
                         <button
@@ -3317,7 +3302,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
                 {subscribers.map((s, i) => (
                   <div key={s.id} style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 120px 120px", padding: "14px 24px", borderBottom: i < subscribers.length - 1 ? `1px solid ${BORDER}` : "none", alignItems: "center" }}>
                     <span style={{ fontSize: 13, color: TEXT, fontWeight: 500 }}>{s.email}</span>
-                    <span style={{ fontSize: 13, color: TEXT_MID }}>{s.full_name || "—"}</span>
+                    <span style={{ fontSize: 13, color: TEXT_MID }}>{s.full_name || "n/a"}</span>
                     <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: TEAL_LIGHT, color: TEAL_DARK, fontWeight: 700, width: "fit-content" }}>{s.source}</span>
                     <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{new Date(s.subscribed_at).toLocaleDateString("en-GB")}</span>
                   </div>
@@ -3598,7 +3583,7 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
             <div>
               <label style={labelStyle}>ORCID ID</label>
               <input style={inputStyle} value={(profile.orcid_id as string) || ""} onChange={e => set("orcid_id", e.target.value)} placeholder="0000-0000-0000-0000" />
-              <div style={{ fontSize: 11, color: TEXT_LIGHT, marginTop: 4 }}>Your unique researcher identifier — <a href="https://orcid.org" target="_blank" rel="noopener noreferrer" style={{ color: TEAL_DARK }}>get one at orcid.org</a></div>
+              <div style={{ fontSize: 11, color: TEXT_LIGHT, marginTop: 4 }}>Your unique researcher identifier: <a href="https://orcid.org" target="_blank" rel="noopener noreferrer" style={{ color: TEAL_DARK }}>get one at orcid.org</a></div>
             </div>
           </div>
         )}
@@ -3674,7 +3659,7 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
             </div>
 
             <div>
-              <label style={labelStyle}>What you're looking for</label>
+              <label style={labelStyle}>What you&apos;re looking for</label>
               <textarea style={{ ...inputStyle, resize: "vertical" as const, minHeight: 90 }} value={(profile.what_you_seek as string) || ""} onChange={e => set("what_you_seek", e.target.value)} placeholder="Collaboration, funding, mentorship, facilities…" />
             </div>
 
@@ -3962,11 +3947,9 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
   const [filterCat, setFilterCat] = useState("");
   const [drawerContact, setDrawerContact] = useState<OutreachContact | null>(null);
   const [drawerSaving, setDrawerSaving] = useState(false);
-  const [sendingDocuSign, setSendingDocuSign] = useState(false);
   const [sendingMoU, setSendingMoU] = useState(false);
   const [mouSendMsg, setMoUSendMsg] = useState("");
   const [includeAddendum, setIncludeAddendum] = useState(true);
-  const [docuSignMsg, setDocuSignMsg] = useState("");
   const [drawerFields, setDrawerFields] = useState<Partial<OutreachContact>>({});
   const [template, setTemplate] = useState<keyof typeof OUTREACH_TEMPLATES>("cold");
   const [emailSubject, setEmailSubject] = useState(OUTREACH_TEMPLATES.cold.subj);
@@ -4189,7 +4172,7 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
       setSendProgress({ done: i + batch.length, total: toSend.length, sent: totalSent, failed: totalFailed });
     }
 
-    setSendMsg(`Campaign complete — ${totalSent} sent · ${totalFailed} failed`);
+    setSendMsg(`Campaign complete: ${totalSent} sent · ${totalFailed} failed`);
       setBccEmail(""); // Clear BCC after send
     setSending(false);
     fetchContacts();
@@ -4322,9 +4305,9 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
                         background: f.days_outstanding > 30 ? "#FDECEF" : "transparent",
                       }}
                     >
-                      <td style={{ padding: "8px", fontWeight: 600, color: TEXT }}>{f.contact?.name || "—"}</td>
-                      <td style={{ padding: "8px", color: TEXT_MID }}>{f.contact?.contact_person || "—"}</td>
-                      <td style={{ padding: "8px", color: TEXT_MID }}>{f.contact?.country || "—"}</td>
+                      <td style={{ padding: "8px", fontWeight: 600, color: TEXT }}>{f.contact?.name || "n/a"}</td>
+                      <td style={{ padding: "8px", color: TEXT_MID }}>{f.contact?.contact_person || "n/a"}</td>
+                      <td style={{ padding: "8px", color: TEXT_MID }}>{f.contact?.country || "n/a"}</td>
                       <td style={{ padding: "8px", color: TEXT_MID, fontFamily: "'DM Mono', monospace" }}>{f.days_outstanding}</td>
                       <td style={{ padding: "8px", color: TEXT_MID }}>{f.cadence_step}</td>
                       <td style={{ padding: "8px", color: TEXT_MID, textTransform: "capitalize" as const }}>{f.channel}</td>
@@ -4413,7 +4396,7 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
             <div style={{ padding: 40, textAlign: "center", color: TEXT_LIGHT }}>Loading contacts…</div>
           ) : filtered.length === 0 ? (
             <div style={{ padding: 40, textAlign: "center", color: TEXT_LIGHT }}>
-              {contacts.length === 0 ? "No contacts yet — sync your Google Sheet above." : "No results for current filters."}
+              {contacts.length === 0 ? "No contacts yet. Sync your Google Sheet above." : "No results for current filters."}
             </div>
           ) : (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
@@ -4435,17 +4418,17 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
                   return (
                     <tr key={c.id} onClick={() => openDrawer(c)} style={{ cursor: "pointer", background: isSel ? "#F0FAF7" : "transparent" }}>
                       <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30` }} onClick={(e) => e.stopPropagation()}>
-                        <input type="checkbox" checked={isSel} style={{ accentColor: TEAL }} onChange={(e) => setSelected((prev) => { const n = new Set(prev); e.target.checked ? n.add(c.id) : n.delete(c.id); return n; })} />
+                        <input type="checkbox" checked={isSel} style={{ accentColor: TEAL }} onChange={(e) => setSelected((prev) => { const n = new Set(prev); if (e.target.checked) n.add(c.id); else n.delete(c.id); return n; })} />
                       </td>
-                      <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30`, color: TEXT_MID, fontSize: 11 }}>{c.country || "—"}</td>
+                      <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30`, color: TEXT_MID, fontSize: 11 }}>{c.country || "n/a"}</td>
                       <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30`, color: TEXT, fontWeight: 500, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{c.name}</td>
                       <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30` }}>
                         <span style={{ padding: "2px 7px", borderRadius: 4, fontSize: 10, fontWeight: 600, background: cc.bg, color: cc.color }}>
                           {cat}
                         </span>
                       </td>
-                      <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30`, color: TEXT_LIGHT, fontSize: 11, maxWidth: 130, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{c.contact_person || "—"}</td>
-                      <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30`, color: TEXT_LIGHT, fontSize: 11 }}>{c.email ? (c.email.length > 26 ? c.email.slice(0, 24) + "…" : c.email) : "—"}</td>
+                      <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30`, color: TEXT_LIGHT, fontSize: 11, maxWidth: 130, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{c.contact_person || "n/a"}</td>
+                      <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30`, color: TEXT_LIGHT, fontSize: 11 }}>{c.email ? (c.email.length > 26 ? c.email.slice(0, 24) + "…" : c.email) : "n/a"}</td>
                       <td style={{ padding: "7px 10px", borderBottom: `1px solid ${BORDER}30` }}>{outreachStatusPill(c.email_status || "Not contacted")}</td>
                     </tr>
                   );
@@ -4470,8 +4453,8 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
             </div>
             <div style={{ flex: 1, overflowY: "auto", padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                <div><span style={labelStyle}>Contact person</span><div style={{ fontSize: 13, color: TEXT }}>{drawerContact.contact_person || "—"}</div></div>
-                <div><span style={labelStyle}>City</span><div style={{ fontSize: 13, color: TEXT }}>{drawerContact.city || "—"}</div></div>
+                <div><span style={labelStyle}>Contact person</span><div style={{ fontSize: 13, color: TEXT }}>{drawerContact.contact_person || "n/a"}</div></div>
+                <div><span style={labelStyle}>City</span><div style={{ fontSize: 13, color: TEXT }}>{drawerContact.city || "n/a"}</div></div>
               </div>
               <div>
                 <span style={labelStyle}>Email</span>
@@ -4483,7 +4466,7 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
                 />
               </div>
               {drawerContact.website && <div><span style={labelStyle}>Website</span><a href={drawerContact.website} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: TEAL }}>{drawerContact.website}</a></div>}
-              <div><span style={labelStyle}>Field of interest</span><div style={{ fontSize: 12, color: TEXT_MID, lineHeight: 1.5 }}>{drawerContact.field_of_interest || "—"}</div></div>
+              <div><span style={labelStyle}>Field of interest</span><div style={{ fontSize: 12, color: TEXT_MID, lineHeight: 1.5 }}>{drawerContact.field_of_interest || "n/a"}</div></div>
 
               <div>
                 <span style={labelStyle}>Status</span>
@@ -4494,7 +4477,7 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
               <div>
                 <span style={labelStyle}>Reply classification</span>
                 <select style={inputStyle} value={drawerFields.response_status || ""} onChange={(e) => setDrawerFields((p) => ({ ...p, response_status: e.target.value }))}>
-                  <option value="">—</option>
+                  <option value="">Not set</option>
                   {["Hot","Warm","Question","Redirect","Cold"].map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
@@ -4511,7 +4494,7 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
               <div>
                 <span style={labelStyle}>MoU status</span>
                 <select style={inputStyle} value={drawerFields.mou_status || ""} onChange={(e) => setDrawerFields((p) => ({ ...p, mou_status: e.target.value }))}>
-                  <option value="">—</option>
+                  <option value="">Not set</option>
                   {["Not started","Draft in progress","Draft sent","Under review","Signed"].map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </div>
@@ -4590,7 +4573,7 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
           <div style={{ fontSize: 12, fontWeight: 700, color: TEXT_LIGHT, textTransform: "uppercase" as const, letterSpacing: "0.06em", marginBottom: 10 }}>Template</div>
           {(["cold","followup","afterreply","aftercall","custom"] as const).map((k) => (
             <button key={k} onClick={() => setTpl(k)} style={{ display: "block", width: "100%", textAlign: "left" as const, padding: "8px 10px", marginBottom: 4, borderRadius: 8, border: `1px solid ${template === k ? TEAL : BORDER}`, background: template === k ? "#E6F9F4" : "none", color: template === k ? TEAL : TEXT_MID, fontSize: 12, fontWeight: template === k ? 700 : 500, cursor: "pointer" }}>
-              {{"cold":"Cold outreach","followup":"Follow-up (no reply)","afterreply":"After reply — book call","aftercall":"After call — propose MoU","custom":"Custom"}[k]}
+              {{"cold":"Cold outreach","followup":"Follow-up (no reply)","afterreply":"After reply: book call","aftercall":"After call: propose MoU","custom":"Custom"}[k]}
             </button>
           ))}
         </div>
@@ -4618,18 +4601,18 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
             <span style={labelStyle}>Sender name</span>
             <input style={inputStyle} value={senderName} onChange={(e) => setSenderName(e.target.value)} />
           <div>
-            <span style={labelStyle}>BCC (optional — for alternative email address)</span>
+            <span style={labelStyle}>BCC (optional, for alternative email address)</span>
             <input style={inputStyle} value={bccEmail} onChange={(e) => setBccEmail(e.target.value)} placeholder="e.g. drmonahamdy@yahoo.com" />
           </div>
           </div>
           <div>
-            <span style={labelStyle}>Body — merge fields: {"{{name}}"}, {"{{institution}}"}, {"{{field}}"}, {"{{country}}"}, {"{{opening_line}}"}</span>
+            <span style={labelStyle}>Body. Merge fields: {"{{name}}"}, {"{{institution}}"}, {"{{field}}"}, {"{{country}}"}, {"{{opening_line}}"}</span>
             <textarea style={{ ...inputStyle, resize: "vertical" as const, minHeight: 180, lineHeight: 1.6 }} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} />
           </div>
         </div>
 
         <div style={{ ...cardStyle }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: TEXT_LIGHT, textTransform: "uppercase" as const, letterSpacing: "0.06em", marginBottom: 10 }}>Preview — first selected contact</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: TEXT_LIGHT, textTransform: "uppercase" as const, letterSpacing: "0.06em", marginBottom: 10 }}>Preview: first selected contact</div>
           <pre style={{ background: "#F8FAFB", border: `1px solid ${BORDER}`, borderRadius: 10, padding: 14, fontSize: 12, lineHeight: 1.7, color: TEXT_MID, whiteSpace: "pre-wrap", fontFamily: "'DM Mono', monospace", margin: 0 }}>{preview}</pre>
         </div>
 
@@ -4642,7 +4625,7 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
           return (
             <div style={{ padding: "10px 14px", borderRadius: 10, background: "#FDF3DD", border: "1px solid #E89C1A40", fontSize: 13, color: "#9A6500", display: "flex", alignItems: "center", gap: 8 }}>
               <span>⚠️</span>
-              <span><strong>{alreadyContacted} of {selected.size} selected contacts</strong> have already been contacted (status is not "Not contacted"). They will receive a duplicate email if you proceed. Consider deselecting them or using the Follow-up template instead.</span>
+              <span><strong>{alreadyContacted} of {selected.size} selected contacts</strong> have already been contacted (status is not &quot;Not contacted&quot;). They will receive a duplicate email if you proceed. Consider deselecting them or using the Follow-up template instead.</span>
             </div>
           );
         })()}
@@ -4673,7 +4656,7 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
   const renderLog = () => (
     <div style={{ ...cardStyle, overflow: "hidden" }}>
       <div style={{ padding: "14px 20px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: TEXT }}>Send log — all time</div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: TEXT }}>Send log: all time</div>
         <div style={{ fontSize: 12, color: TEXT_LIGHT, fontFamily: "'DM Mono', monospace" }}>{logs.length} entries</div>
       </div>
       <div style={{ maxHeight: "calc(100vh - 350px)", overflowY: "auto" }}>
@@ -4824,7 +4807,6 @@ export default function BioERGOtechPortal({ user }: { user: PortalUser }) {
     return () => window.removeEventListener("popstate", sync);
   }, [isAdmin]);
   const canCreateProjects = partnershipLevel === "partner" || partnershipLevel === "admin";
-  const canManageAllProjects = partnershipLevel === "admin";
   const accessibleSections = PARTNERSHIP_ACCESS[partnershipLevel] || PARTNERSHIP_ACCESS.viewer;
   const levelInfo = PARTNERSHIP_LABELS[partnershipLevel] || PARTNERSHIP_LABELS.viewer;
   const sectionNames: Record<string, string> = { dashboard: "Dashboard", projects: "Project Tracker", lab: "Distributed Laboratory", events: "Events & Meetings", members: "Member Network", knowledge: "Knowledge Base", outreach: "Outreach & MoU Pipeline", admin: "Admin Panel" };
@@ -4958,7 +4940,6 @@ export default function BioERGOtechPortal({ user }: { user: PortalUser }) {
               isAdmin={isAdmin}
               currentUserId={user.sub}
               currentUserName={user.display_name || user.full_name || user.email}
-              partnershipLevel={partnershipLevel}
             />
           </SectionWrapper>
         );
@@ -5040,7 +5021,7 @@ export default function BioERGOtechPortal({ user }: { user: PortalUser }) {
   
   {/* Logo row — logo links home, arrow toggles collapse */}
   <div style={{ padding: collapsed ? "22px 14px" : "22px 22px", borderBottom: `1px solid ${BORDER}`, display: "flex", alignItems: "center", gap: 12 }}>
-    <a href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0, overflow: "hidden" }}>
+    <Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0, overflow: "hidden" }}>
       {collapsed ? (
         <img src="/assets/images/Logo/short_logo.webp" alt="bioERGOtech" style={{ width: 40, height: 40, objectFit: "contain", flexShrink: 0, display: "block" }} />
       ) : (
@@ -5049,7 +5030,7 @@ export default function BioERGOtechPortal({ user }: { user: PortalUser }) {
           <div style={{ fontSize: 12, color: TEXT_LIGHT, letterSpacing: "0.08em", textTransform: "uppercase" as const, fontWeight: 700, whiteSpace: "nowrap" as const, paddingLeft: 2 }}>Research Portal</div>
         </div>
       )}
-    </a>
+    </Link>
     <button
       onClick={() => setCollapsed(!collapsed)}
       style={{ background: "none", border: "none", cursor: "pointer", color: TEXT_LIGHT, padding: 4, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}
@@ -5175,20 +5156,6 @@ const ORG_TYPE_ICON: Record<string, string> = {
   foundation: "heart",
   Foundation: "heart",
   other: "tag",
-};
-
-// SVG strings for map pins (Leaflet divIcon uses HTML strings, not React)
-const ORG_TYPE_SVG: Record<string, string> = {
-  startup: `<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>`,
-  sme: `<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>`,
-  hospital: `<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/>`,
-  clinical_center: `<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><line x1="12" y1="8" x2="12" y2="14"/><line x1="9" y1="11" x2="15" y2="11"/>`,
-  university: `<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>`,
-  investor: `<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>`,
-  international_partner: `<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>`,
-  foundation: `<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>`,
-  Foundation: `<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>`,
-  other: `<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>`,
 };
 
 

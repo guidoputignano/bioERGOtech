@@ -167,7 +167,7 @@ export async function GET(req: NextRequest) {
     recovered_list: recovered,
     not_found_list: notFound.slice(0, 20), // show first 20 unmatched
     message:        dryRun
-      ? `DRY RUN — ${recovered.length} contacts would be updated. Run without ?dry_run=true to apply.`
-      : `✓ Recovery complete — ${recovered.length} contact statuses restored from Resend logs`,
+      ? `DRY RUN: ${recovered.length} contacts would be updated. Run without ?dry_run=true to apply.`
+      : `✓ Recovery complete: ${recovered.length} contact statuses restored from Resend logs`,
   });
 }

@@ -1,9 +1,9 @@
 /**
  * La modalità archivio dell'evento, in un modulo a sé.
  *
- * Sta qui, e non solo in content.ts, perché la legge anche la navbar, che è
- * in ogni pagina del sito: importando da qui il suo bundle non si porta
- * dietro programma, relatori e FAQ. content.ts la riesporta, quindi gli
+ * Sta qui, e non solo in content.ts, perché chi deve sapere solo se l'evento è
+ * archiviato (per primi i componenti client) importi questo valore senza
+ * portarsi dietro programma, relatori e FAQ. content.ts la riesporta, quindi gli
  * import già esistenti continuano a funzionare.
  *
  * Per archiviare l'evento dopo la sua conclusione, imposta ARCHIVE_MODE a
