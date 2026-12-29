@@ -78,7 +78,7 @@ export default function AgentsPage() {
                         <strong>Status:</strong> {p.regulatoryStatus}
                       </span>
                     )}
-                    <span style={{ fontSize: 14, color: "#516a67", lineHeight: 1.45 }}>
+                    <span style={{ fontSize: 14, color: "#4A5568", lineHeight: 1.45 }}>
                       <strong>Does not do:</strong> {p.doesNotDo[0]}
                     </span>
                   </div>

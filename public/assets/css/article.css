@@ -1,5 +1,5 @@
 /* ==========================================================================
-   bioERGOtech Foundation — Article Styles (Aligned with Photo-Ribbon System)
+   bioERGOtech Foundation - Article Styles (Original Palette + Photo-Ribbon Type)
    ========================================================================== */
 
 .article-container,
@@ -9,7 +9,7 @@
   margin: 0 auto;
   padding: 40px 20px 80px;
   font-family: var(--font-hanken), "Hanken Grotesk", sans-serif;
-  color: #2a403e;
+  color: #4A5568;
   line-height: 1.72;
 }
 
@@ -18,7 +18,7 @@
   max-width: 820px;
   margin: 0 auto;
   padding: 120px 20px 32px;
-  border-bottom: 1px solid rgba(11, 31, 30, 0.12);
+  border-bottom: 1px solid #E8EDF3;
 }
 
 .article-header h1,
@@ -30,7 +30,8 @@
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1.04;
-  color: #0b1f1e;
+  text-wrap: balance;
+  color: #1A2332;
   margin: 0 0 18px;
 }
 
@@ -41,7 +42,8 @@
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.12;
-  color: #0b1f1e;
+  text-wrap: balance;
+  color: #1A2332;
   margin: 44px 0 14px;
 }
 
@@ -50,7 +52,7 @@
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
   font-size: 1.35rem;
   font-weight: 500;
-  color: #0b1f1e;
+  color: #1A2332;
   margin: 28px 0 10px;
 }
 
@@ -58,22 +60,28 @@
 .ph-article p {
   font-size: 1.08rem;
   margin: 0 0 20px;
-  color: #2a403e;
+  color: #4A5568;
 }
 
 .article-content a,
 .ph-article a {
-  color: #007d74;
+  color: #1A2332;
   text-decoration: underline;
+  text-decoration-color: #2EC4B6;
   text-underline-offset: 3px;
+}
+
+.article-content a:hover,
+.ph-article a:hover {
+  color: #1A9E92;
 }
 
 .article-content blockquote,
 .ph-article blockquote {
   margin: 32px 0;
   padding: 6px 0 6px 22px;
-  border-left: 2px solid #007d74;
-  color: #0b1f1e;
+  border-left: 2px solid #2EC4B6;
+  color: #1A2332;
   font-size: 1.18rem;
   line-height: 1.55;
 }
@@ -91,7 +99,7 @@
 .article-content figcaption,
 .ph-article figcaption {
   font-size: 0.875rem;
-  color: #516a67;
+  color: #4A5568;
   margin-bottom: 24px;
 }
 
@@ -100,6 +108,6 @@
   flex-wrap: wrap;
   gap: 14px;
   font-size: 0.9rem;
-  color: #516a67;
+  color: #4A5568;
   margin-bottom: 16px;
 }

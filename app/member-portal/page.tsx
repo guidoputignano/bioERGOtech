@@ -25,10 +25,10 @@ export default async function MemberPortal() {
 
   if (!user || authError) {
     return (
-      <div style={{ minHeight: "100vh", background: "#fcfdfd", color: "#0b1f1e" }}>
+      <div style={{ minHeight: "100vh", background: "#FFFFFF", color: "#1A2332" }}>
         <Navbar />
         <div style={{ paddingTop: "76px" }}>
-          <section className="bg-light-gray" style={{ padding: "64px 0 44px", borderBottom: "1px solid rgba(11,31,30,0.12)" }}>
+          <section className="bg-light-gray" style={{ padding: "64px 0 44px", borderBottom: "1px solid #E8EDF3" }}>
             <div className="container">
               <div style={{ maxWidth: 680 }}>
                 <h1 style={{ fontSize: "clamp(2.4rem, 4.6vw, 3.6rem)", letterSpacing: "-0.04em", marginBottom: 14 }}>
@@ -67,7 +67,7 @@ export default async function MemberPortal() {
                     </Link>
                   </div>
                   <p style={{ fontSize: 14, color: "var(--text-light)", marginTop: 20 }}>
-                    <Link href="/auth/forgot-password" style={{ color: "#007d74", textDecoration: "underline", textUnderlineOffset: "3px" }}>
+                    <Link href="/auth/forgot-password" style={{ color: "#1A2332", textDecoration: "underline", textUnderlineOffset: "3px" }}>
                       First time, or forgot your password?
                     </Link>
                   </p>
@@ -77,7 +77,7 @@ export default async function MemberPortal() {
                   <h3 style={{ fontSize: 22, marginBottom: 16 }}>
                     What is inside
                   </h3>
-                  <div style={{ borderTop: "1px solid rgba(11,31,30,0.12)" }}>
+                  <div style={{ borderTop: "1px solid #E8EDF3" }}>
                     {[
                       "Programmes, with pillar, phase and lead",
                       "Methods and evidence: protocols, reports, shared documents",
@@ -85,7 +85,7 @@ export default async function MemberPortal() {
                       "People, and what each is working on",
                       "Events",
                     ].map((label) => (
-                      <div key={label} style={{ padding: "12px 0", borderBottom: "1px solid rgba(11,31,30,0.12)", color: "var(--text-mid)", fontSize: 15.5 }}>
+                      <div key={label} style={{ padding: "12px 0", borderBottom: "1px solid #E8EDF3", color: "var(--text-mid)", fontSize: 15.5 }}>
                         {label}
                       </div>
                     ))}

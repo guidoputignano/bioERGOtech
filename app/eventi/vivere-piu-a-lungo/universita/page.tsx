@@ -105,8 +105,8 @@ const STILE = `
 
 .un-page .hero {
   min-height: auto; display: block;
-  background: #eaf4f2;
-  border-bottom: 1px solid rgba(11,31,30,0.12);
+  background: #F7F9FC;
+  border-bottom: 1px solid #E8EDF3;
 }
 .un-page .hero .container { padding-top: 26px; padding-bottom: 64px; }
 

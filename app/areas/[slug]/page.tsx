@@ -174,7 +174,7 @@ export default async function AreaPage({
                   gap: 28,
                   alignItems: "start",
                   maxWidth: 820,
-                  borderTop: "1px solid rgba(11,31,30,0.12)",
+                  borderTop: "1px solid #E8EDF3",
                   paddingTop: 28,
                 }}
               >
@@ -190,13 +190,13 @@ export default async function AreaPage({
                   <h3 className={r.h3} style={{ fontSize: 28 }}>
                     {pi.name}
                   </h3>
-                  <span style={{ display: "block", fontSize: 15, fontWeight: 500, color: "#007d74", marginTop: 4 }}>
+                  <span style={{ display: "block", fontSize: 15, fontWeight: 500, color: "#1A2332", marginTop: 4 }}>
                     {pi.role}
                   </span>
                   <p className={r.prose} style={{ marginTop: 12, fontSize: 16 }}>
                     {pi.summary}
                   </p>
-                  <span style={{ display: "inline-block", marginTop: 14, fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>
+                  <span style={{ display: "inline-block", marginTop: 14, fontSize: 14.5, fontWeight: 500, color: "#1A2332" }}>
                     {papers.length} {papers.length === 1 ? "publication" : "publications"} and research focus →
                   </span>
                 </div>
@@ -227,7 +227,7 @@ export default async function AreaPage({
                     <h3 className={r.h3} style={{ fontSize: 22 }}>
                       {m.name}
                     </h3>
-                    <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>
+                    <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1A2332" }}>
                       {m.role}
                       {m.group ? ` · ${m.group}` : ""}
                     </span>

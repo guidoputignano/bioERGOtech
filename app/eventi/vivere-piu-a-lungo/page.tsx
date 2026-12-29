@@ -269,7 +269,7 @@ const CSS = `
 .ev-hero-info { display: flex; flex-direction: column; gap: 18px; padding: 20px 0 32px; }
 @media (min-width: 640px) { .ev-hero-info { padding: 28px 0 44px; } }
 @media (min-width: 1024px) { .ev-hero-info { flex-direction: row; align-items: center; justify-content: space-between; gap: 40px; padding: 32px 0 56px; } }
-.ev-gratis { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 6px 12px; border-radius: 0; background: #fcfdfd; border: 1px solid rgba(11,31,30,0.16); font-size: 13px; font-weight: 500; line-height: 1.3; color: #0b1f1e; }
+.ev-gratis { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 6px 12px; border-radius: 0; background: #FFFFFF; border: 1px solid #D5DAE3; font-size: 13px; font-weight: 500; line-height: 1.3; color: #1A2332; }
 .ev-gratis i { color: var(--primary); }
 .ev-giornate { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 @media (min-width: 640px) { .ev-giornate { grid-template-columns: repeat(2, max-content); column-gap: 36px; } }

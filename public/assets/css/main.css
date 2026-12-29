@@ -5,14 +5,14 @@
    ========================================================================== */
 
 :root {
-  --primary: #2ec4b6;
-  --primary-dark: #007d74;
-  --primary-bright: #4fd8ca;
-  --dark: #0b1f1e;
-  --darker: #06201e;
-  --light: #fcfdfd;
-  --light-gray: #eaf4f2;
-  --medium-gray: #516a67;
+  --primary: #2EC4B6;
+  --primary-dark: #1A9E92;
+  --primary-bright: #2EC4B6;
+  --dark: #1A2332;
+  --darker: #111824;
+  --light: #FFFFFF;
+  --light-gray: #F7F9FC;
+  --medium-gray: #4A5568;
 }
 
 html {
@@ -58,9 +58,9 @@ body {
 }
 
 .btn-primary:hover {
-  background-color: var(--primary-dark);
-  border-color: var(--primary-dark);
-  color: #ffffff;
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--dark);
 }
 
 .btn-outline {

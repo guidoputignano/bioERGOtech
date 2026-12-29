@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#fcfdfd" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "#FFFFFF" }}>
       <Navbar />
       <main
         style={{

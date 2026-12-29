@@ -2,8 +2,24 @@
 
 import Link from "next/link";
 import { useState, type KeyboardEvent } from "react";
-import { AUDIENCES, AUDIENCE_FIELD_PHOTOS, type AudienceKey } from "./home-data";
+import {
+  AUDIENCES,
+  AUDIENCE_FIELD_PHOTOS,
+  type AudienceKey,
+  type AudiencePhotoSlot,
+} from "./home-data";
 import s from "@/app/home.module.css";
+
+const SLOT_CLASS: Record<AudiencePhotoSlot, string> = {
+  tl: s.slotTL,
+  bl: s.slotBL,
+  tr: s.slotTR,
+  br: s.slotBR,
+  ambTop: s.slotAmbTop,
+  ambBottom: s.slotAmbBottom,
+  ambLeft: s.slotAmbLeft,
+  ambRight: s.slotAmbRight,
+};
 
 export function AudienceSwitcher() {
   const [active, setActive] = useState<AudienceKey>("researchers");
@@ -44,15 +60,11 @@ export function AudienceSwitcher() {
           return (
             <div
               key={photo.id}
-              className={`${s.fieldTile} ${
+              data-audience-tile={photo.group}
+              data-active={isActive ? "true" : "false"}
+              className={`${s.fieldTile} ${SLOT_CLASS[photo.slot]} ${
                 isActive ? s.fieldTileActive : isAmbient ? s.fieldTileAmbient : s.fieldTileReceded
               }`}
-              style={{
-                left: photo.left,
-                top: photo.top,
-                width: `${photo.width}px`,
-                height: `${Math.round(photo.width * 0.7)}px`,
-              }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.src} alt="" loading="lazy" />

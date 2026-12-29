@@ -111,10 +111,10 @@ export default function AboutUs() {
                   <span
                     style={{
                       fontFamily: "var(--font-familjen), sans-serif",
-                      fontSize: 28,
+                      fontSize: 26,
                       lineHeight: 1.08,
                       letterSpacing: "-0.03em",
-                      color: "#4fd8ca",
+                      color: "#2EC4B6",
                     }}
                   >
                     {pub.venue}
@@ -123,7 +123,7 @@ export default function AboutUs() {
                   <p className={r.proseDark} style={{ fontSize: 15.5 }}>
                     {pub.title}
                   </p>
-                  <span style={{ fontSize: 13.5, color: "#eaf6f4", marginTop: 6 }}>
+                  <span style={{ fontSize: 13.5, color: "#FFFFFF", marginTop: 6 }}>
                     doi:{pub.doi} ↗
                   </span>
                 </a>
@@ -192,16 +192,38 @@ export default function AboutUs() {
               {COPIA.timeline.map((m) => (
                 <div
                   key={m.title}
-                  className={r.ledgerRow}
-                  style={{ gridTemplateColumns: "170px minmax(0, 0.85fr) minmax(0, 1.35fr)" }}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+                    columnGap: 32,
+                    alignItems: "baseline",
+                    padding: "22px 0",
+                    borderBottom: "1px solid #E8EDF3",
+                  }}
+                  className="about-timeline-row"
                 >
-                  <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>{m.when}</span>
-                  <span className={r.ledgerTitle} style={{ fontSize: 24 }}>
+                  <span style={{ gridColumn: "1 / span 2", fontSize: 14.5, fontWeight: 500, color: "#1A2332" }}>
+                    {m.when}
+                  </span>
+                  <span className={r.ledgerTitle} style={{ gridColumn: "3 / span 4", fontSize: 22 }}>
                     {m.title}
                   </span>
-                  <span className={r.ledgerDesc}>{m.text}</span>
+                  <span className={r.ledgerDesc} style={{ gridColumn: "7 / span 6" }}>
+                    {m.text}
+                  </span>
                 </div>
               ))}
+              <style>{`
+                @media (max-width: 960px) {
+                  .about-timeline-row {
+                    grid-template-columns: 1fr !important;
+                    gap: 6px !important;
+                  }
+                  .about-timeline-row > * {
+                    grid-column: 1 / -1 !important;
+                  }
+                }
+              `}</style>
             </div>
           </div>
         </section>
@@ -300,7 +322,7 @@ export default function AboutUs() {
                   >
                     {p.name}
                   </h4>
-                  <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>
+                  <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1A2332" }}>
                     {p.role}
                   </span>
                   <p className={r.meta} style={{ lineHeight: 1.5 }}>
@@ -350,7 +372,7 @@ export default function AboutUs() {
                   >
                     {p.name}
                   </h4>
-                  <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>
+                  <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1A2332" }}>
                     {p.role}
                   </span>
                   <p className={r.meta} style={{ lineHeight: 1.5 }}>

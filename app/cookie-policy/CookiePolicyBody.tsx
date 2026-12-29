@@ -12,7 +12,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
         </h1>
         <p style={{ fontSize: 14.5, color: "var(--text-light)", marginBottom: 12 }}>{t.aggiornamento}</p>
         <p style={{ marginBottom: 40 }}>
-          <Link href={t.altraLingua.href} style={{ color: "#007d74", fontWeight: 500, fontSize: 15, textDecoration: "underline", textUnderlineOffset: "3px" }}>
+          <Link href={t.altraLingua.href} style={{ color: "#1A2332", fontWeight: 500, fontSize: 15, textDecoration: "underline", textUnderlineOffset: "3px" }}>
             {t.altraLingua.etichetta}
           </Link>
         </p>
@@ -32,7 +32,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
           <p>{t.categorie.intro}</p>
           <div className="space-y-5 mt-4">
             {t.categorie.elenco.map((c) => (
-              <div key={c.titolo} style={{ border: "1px solid rgba(11,31,30,0.14)", padding: 20, background: "#eaf4f2" }}>
+              <div key={c.titolo} style={{ border: "1px solid #E8EDF3", padding: 20, background: "#F7F9FC" }}>
                 <div className="flex flex-wrap items-center gap-3 mb-2">
                   <h3 className="text-base font-semibold text-gray-800">{c.titolo}</h3>
                   <span className="badge" style={{ background: "var(--primary-light)", color: "var(--primary-dark)", fontSize: 11 }}>

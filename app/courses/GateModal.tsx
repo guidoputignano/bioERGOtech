@@ -22,7 +22,7 @@ export default function GateModal({ onClose }: GateModalProps) {
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(6, 32, 30, 0.72)",
+        background: "rgba(26, 35, 50, 0.72)",
         zIndex: 9999,
         display: "flex",
         alignItems: "center",
@@ -33,8 +33,8 @@ export default function GateModal({ onClose }: GateModalProps) {
     >
       <div
         style={{
-          background: "#fcfdfd",
-          border: "1px solid rgba(11, 31, 30, 0.14)",
+          background: "#FFFFFF",
+          border: "1px solid #E8EDF3",
           padding: "36px 32px",
           maxWidth: 460,
           width: "100%",
@@ -55,7 +55,7 @@ export default function GateModal({ onClose }: GateModalProps) {
             border: "none",
             fontSize: 22,
             cursor: "pointer",
-            color: "#516a67",
+            color: "#4A5568",
             lineHeight: 1,
             padding: 6,
           }}
@@ -70,7 +70,7 @@ export default function GateModal({ onClose }: GateModalProps) {
             fontWeight: 500,
             letterSpacing: "-0.03em",
             lineHeight: 1.08,
-            color: "#0b1f1e",
+            color: "#1A2332",
             margin: "0 0 12px",
           }}
         >
@@ -80,7 +80,7 @@ export default function GateModal({ onClose }: GateModalProps) {
         <p
           style={{
             fontSize: 15.5,
-            color: "#2a403e",
+            color: "#4A5568",
             lineHeight: 1.55,
             margin: "0 0 24px",
           }}
@@ -95,8 +95,8 @@ export default function GateModal({ onClose }: GateModalProps) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            background: "#0b1f1e",
-            color: "#ffffff",
+            background: "#1A2332",
+            color: "#FFFFFF",
             padding: "14px 18px",
             fontSize: 15.5,
             fontWeight: 500,
@@ -105,7 +105,7 @@ export default function GateModal({ onClose }: GateModalProps) {
           }}
         >
           <span>Join the programme for free</span>
-          <span aria-hidden="true" style={{ color: "#2ec4b6" }}>
+          <span aria-hidden="true" style={{ color: "#2EC4B6" }}>
             →
           </span>
         </Link>
@@ -116,9 +116,9 @@ export default function GateModal({ onClose }: GateModalProps) {
             display: "block",
             textAlign: "center",
             background: "transparent",
-            color: "#0b1f1e",
+            color: "#1A2332",
             padding: 13,
-            border: "1px solid rgba(11, 31, 30, 0.22)",
+            border: "1px solid #D5DAE3",
             fontSize: 14.5,
             fontWeight: 500,
             textDecoration: "none",

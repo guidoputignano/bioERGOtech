@@ -19,14 +19,14 @@ export const metadata: Metadata = {
 };
 
 const TEAL = "#2ec4b6";
-const TEAL_DARK = "#007d74";
-const TEAL_LIGHT = "#eaf4f2";
-const NAVY = "#0c2a28";
-const TEXT = "#0b1f1e";
-const TEXT_MID = "#2a403e";
-const TEXT_LIGHT = "#516a67";
-const BORDER = "rgba(11,31,30,0.14)";
-const CARD = "#fcfdfd";
+const TEAL_DARK = "#1A2332";
+const TEAL_LIGHT = "#F7F9FC";
+const NAVY = "#1A2332";
+const TEXT = "#1A2332";
+const TEXT_MID = "#4A5568";
+const TEXT_LIGHT = "#4A5568";
+const BORDER = "#E8EDF3";
+const CARD = "#FFFFFF";
 const SHADOW = "none";
 
 const TEMPLATES = "/assets/courses/agentic-ai-templates";
@@ -37,7 +37,7 @@ function Section({ n, title, children }: { n: number; title: string; children: R
   return (
     <section style={{ background: CARD, border: `1px solid ${BORDER}`, padding: "28px clamp(18px, 4vw, 36px)", marginBottom: 20 }}>
       <h2 style={{ fontFamily: "var(--font-familjen), 'Familjen Grotesk', sans-serif", fontSize: 22, fontWeight: 500, color: TEXT, margin: "0 0 14px", display: "flex", gap: 12, alignItems: "center" }}>
-        <span aria-hidden style={{ width: 28, height: 28, background: NAVY, color: "#4fd8ca", fontSize: 13.5, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{n}</span>
+        <span aria-hidden style={{ width: 28, height: 28, background: NAVY, color: "#2EC4B6", fontSize: 13.5, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{n}</span>
         {title}
       </h2>
       {children}
@@ -72,12 +72,12 @@ export default function GitHubGuidePage() {
         <div style={{ fontSize: 12, color: "rgba(255,255,255,0.55)" }}>Guide · about 15 minutes</div>
       </div>
 
-      <div style={{ background: NAVY, padding: "40px 24px 36px", color: "#eaf6f4", textAlign: "center" }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: "#4fd8ca", marginBottom: 10 }}>Project guide</div>
+      <div style={{ background: NAVY, padding: "40px 24px 36px", color: "#FFFFFF", textAlign: "center" }}>
+        <div style={{ fontSize: 13, fontWeight: 500, color: "#2EC4B6", marginBottom: 10 }}>Project guide</div>
         <h1 style={{ fontFamily: "var(--font-familjen), 'Familjen Grotesk', sans-serif", fontSize: "clamp(28px, 4vw, 44px)", fontWeight: 500, letterSpacing: "-0.04em", margin: 0, lineHeight: 1.08 }}>
           Set Up GitHub for Your Project
         </h1>
-        <p style={{ maxWidth: 640, margin: "14px auto 0", fontSize: 16, color: "#b7d2cf", lineHeight: 1.6 }}>
+        <p style={{ maxWidth: 640, margin: "14px auto 0", fontSize: 16, color: "#D5DAE3", lineHeight: 1.6 }}>
           Your final project lives in a public GitHub repository in your own account. It stays yours after the course, and you can show it to universities and employers.
         </p>
       </div>

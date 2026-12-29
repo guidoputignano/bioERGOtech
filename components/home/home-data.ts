@@ -44,14 +44,22 @@ export const CLOSING_RIBBON_PHOTOS: RibbonPhoto[] = [
 
 export type AudienceKey = "students" | "researchers" | "partners";
 
+export type AudiencePhotoSlot =
+  | "tl"
+  | "bl"
+  | "tr"
+  | "br"
+  | "ambTop"
+  | "ambBottom"
+  | "ambLeft"
+  | "ambRight";
+
 export type AudiencePhoto = {
   id: string;
   src: string;
   alt: string;
-  /** Desktop percentage coordinates around the perimeter (clear of center text). */
-  left: string;
-  top: string;
-  width: number;
+  /** Safe outer-perimeter slot, guaranteed clear of centre text at 1024-1920px. */
+  slot: AudiencePhotoSlot;
   group: AudienceKey | "ambient";
 };
 
@@ -103,170 +111,128 @@ export const AUDIENCES: AudienceItem[] = [
 ];
 
 /**
- * Perimeter photo field for Section 2. Every group owns four prominent
- * photographs distributed across the four corners/edges so switching
- * audience brings that group's photos clearly into focus while the others
- * recede softly into background depth.
+ * Perimeter photo field for Section 2. Every audience group owns four corner
+ * photographs locked strictly to outer edge slots (tl, bl, tr, br) so no tile
+ * can ever intersect the centered copy at 1024, 1280, 1440 or 1920px.
  */
 export const AUDIENCE_FIELD_PHOTOS: AudiencePhoto[] = [
-  // Researchers (4 foreground slots matching approved desktop-2 rhythm)
+  // Researchers (4 corner slots)
   {
     id: "res-1",
     src: "/assets/images/home-ribbon/12-castle-walk-md.webp",
     alt: "Researchers walking into Castello Aragonese in Taranto",
-    left: "-2.5%",
-    top: "12%",
-    width: 280,
+    slot: "tl",
     group: "researchers",
   },
   {
     id: "res-2",
     src: "/assets/images/home-ribbon/10-mentor-circle-md.webp",
     alt: "Mentors and students discussing a project in a small circle",
-    left: "75%",
-    top: "11%",
-    width: 265,
+    slot: "tr",
     group: "researchers",
   },
   {
     id: "res-3",
     src: "/assets/images/home-ribbon/03-researcher-talk-md.webp",
     alt: "Researcher presenting lab work on stage",
-    left: "77%",
-    top: "66%",
-    width: 270,
+    slot: "br",
     group: "researchers",
   },
   {
     id: "res-4",
     src: "/assets/images/home-ribbon/07-panel-mic-md.webp",
     alt: "Scientific speaker answering a question with a microphone",
-    left: "2.5%",
-    top: "61%",
-    width: 235,
+    slot: "bl",
     group: "researchers",
   },
 
-  // Students (4 slots across the perimeter)
+  // Students (4 corner slots)
   {
     id: "stu-1",
-    src: "/assets/images/home-ribbon/05-students-hall-md.webp",
-    alt: "Students seated in the conference auditorium",
-    left: "1.5%",
-    top: "58%",
-    width: 248,
+    src: "/assets/images/home-ribbon/20-community-team-md.webp",
+    alt: "Young participants and mentors together after a session",
+    slot: "tl",
     group: "students",
   },
   {
     id: "stu-2",
-    src: "/assets/images/home-ribbon/08-cloister-students-md.webp",
-    alt: "School students gathered in the Taranto cloister courtyard",
-    left: "21%",
-    top: "77%",
-    width: 220,
+    src: "/assets/images/home-ribbon/19-auditorium-wide-md.webp",
+    alt: "Packed hall of upper-secondary students at Taranto Biotech Days",
+    slot: "tr",
     group: "students",
   },
   {
     id: "stu-3",
-    src: "/assets/images/home-ribbon/19-auditorium-wide-md.webp",
-    alt: "Packed hall of upper-secondary students at Taranto Biotech Days",
-    left: "74%",
-    top: "11%",
-    width: 265,
+    src: "/assets/images/home-ribbon/05-students-hall-md.webp",
+    alt: "Students seated in the conference auditorium",
+    slot: "bl",
     group: "students",
   },
   {
     id: "stu-4",
-    src: "/assets/images/home-ribbon/20-community-team-md.webp",
-    alt: "Young participants and mentors together after a session",
-    left: "-1.5%",
-    top: "13%",
-    width: 255,
+    src: "/assets/images/home-ribbon/08-cloister-students-md.webp",
+    alt: "School students gathered in the Taranto cloister courtyard",
+    slot: "br",
     group: "students",
   },
 
-  // Partners (4 slots across the perimeter)
+  // Partners (4 corner slots)
   {
     id: "par-1",
-    src: "/assets/images/home-ribbon/16-partner-courtyard-md.webp",
-    alt: "Partners and institutional guests in the stone courtyard",
-    left: "75.5%",
-    top: "64%",
-    width: 265,
+    src: "/assets/images/home-ribbon/15-partners-unity-md.webp",
+    alt: "Partner representatives smiling together in Taranto",
+    slot: "tl",
     group: "partners",
   },
   {
     id: "par-2",
-    src: "/assets/images/home-ribbon/15-partners-unity-md.webp",
-    alt: "Partner representatives smiling together in Taranto",
-    left: "-2%",
-    top: "12%",
-    width: 265,
+    src: "/assets/images/home-ribbon/09-partners-table-md.webp",
+    alt: "International researchers and partners at a courtyard table",
+    slot: "tr",
     group: "partners",
   },
   {
     id: "par-3",
-    src: "/assets/images/home-ribbon/09-partners-table-md.webp",
-    alt: "International researchers and partners at a courtyard table",
-    left: "76%",
-    top: "11%",
-    width: 255,
+    src: "/assets/images/home-ribbon/22-partners-stage-md.webp",
+    alt: "Institutional partners speaking together at Taranto Biotech Days",
+    slot: "bl",
     group: "partners",
   },
   {
     id: "par-4",
-    src: "/assets/images/home-ribbon/22-partners-stage-md.webp",
-    alt: "Institutional partners speaking together at Taranto Biotech Days",
-    left: "3%",
-    top: "62%",
-    width: 245,
+    src: "/assets/images/home-ribbon/16-partner-courtyard-md.webp",
+    alt: "Partners and institutional guests in the stone courtyard",
+    slot: "br",
     group: "partners",
   },
 
-  // Ambient far-depth background tiles (always subtle, never competing)
+  // Ambient outer-edge tiles (always well clear of centered text)
   {
     id: "amb-1",
     src: "/assets/images/home-ribbon/01-castle-sea.webp",
     alt: "",
-    left: "24%",
-    top: "-3%",
-    width: 148,
+    slot: "ambTop",
     group: "ambient",
   },
   {
     id: "amb-2",
-    src: "/assets/images/home-ribbon/06-evening-courtyard.webp",
+    src: "/assets/images/home-ribbon/18-castle-bridge.webp",
     alt: "",
-    left: "44%",
-    top: "5%",
-    width: 112,
+    slot: "ambBottom",
     group: "ambient",
   },
   {
     id: "amb-3",
-    src: "/assets/images/home-ribbon/14-stone-arch.webp",
+    src: "/assets/images/home-ribbon/04-ponte-girevole.webp",
     alt: "",
-    left: "89%",
-    top: "37%",
-    width: 195,
+    slot: "ambLeft",
     group: "ambient",
   },
   {
     id: "amb-4",
-    src: "/assets/images/home-ribbon/18-castle-bridge.webp",
+    src: "/assets/images/home-ribbon/14-stone-arch.webp",
     alt: "",
-    left: "53%",
-    top: "83%",
-    width: 145,
-    group: "ambient",
-  },
-  {
-    id: "amb-5",
-    src: "/assets/images/home-ribbon/04-ponte-girevole.webp",
-    alt: "",
-    left: "-3%",
-    top: "40%",
-    width: 120,
+    slot: "ambRight",
     group: "ambient",
   },
 ];

@@ -113,8 +113,8 @@ const STILE = `
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 .licei-page .hero {
   min-height: auto; display: block;
-  background: #eaf4f2;
-  border-bottom: 1px solid rgba(11,31,30,0.12);
+  background: #F7F9FC;
+  border-bottom: 1px solid #E8EDF3;
 }
 .licei-page .hero .container { padding-top: 26px; padding-bottom: 64px; }
 .lc-fatti { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }

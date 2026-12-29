@@ -48,13 +48,13 @@ function Block({
       style={{
         marginTop: 52,
         paddingTop: 28,
-        borderTop: `1px solid ${tone === "limit" ? "rgba(201,122,78,0.4)" : "rgba(11,31,30,0.12)"}`,
+        borderTop: `1px solid ${tone === "limit" ? "rgba(201,122,78,0.4)" : "#E8EDF3"}`,
       }}
     >
       <h2
         className={r.h3}
         style={{
-          color: tone === "limit" ? "#7f3f1d" : "#0b1f1e",
+          color: tone === "limit" ? "#7f3f1d" : "#1A2332",
           marginBottom: 18,
         }}
       >
@@ -107,7 +107,7 @@ function Findings({ rows }: { rows: NonNullable<Programme["findings"]> }) {
           {rows.map((row) => (
             <tr key={row.label}>
               <td>{row.label}</td>
-              <td style={{ fontWeight: 500, color: "#0b1f1e" }}>{row.value}</td>
+              <td style={{ fontWeight: 500, color: "#1A2332" }}>{row.value}</td>
             </tr>
           ))}
         </tbody>
@@ -163,7 +163,7 @@ export default async function ProgrammePage({
               </Link>
               <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap", marginBottom: 16 }}>
                 <span className={r.meta}>{p.field}</span>
-                <span style={{ fontSize: 14, fontWeight: 500, color: "#007d74" }}>{p.stage}</span>
+                <span style={{ fontSize: 14, fontWeight: 500, color: "#1A2332" }}>{p.stage}</span>
               </div>
               <h1 className={r.h1} style={{ fontSize: "clamp(38px, 4.6vw, 66px)" }}>
                 {p.title}
@@ -202,7 +202,7 @@ export default async function ProgrammePage({
                 <section
                   style={{
                     marginTop: 56,
-                    background: "#eaf4f2",
+                    background: "#F7F9FC",
                     padding: "32px 32px",
                   }}
                 >
@@ -223,7 +223,7 @@ export default async function ProgrammePage({
                   style={{
                     marginTop: 52,
                     paddingTop: 28,
-                    borderTop: "1px solid rgba(11,31,30,0.12)",
+                    borderTop: "1px solid #E8EDF3",
                   }}
                 >
                   <h2 className={r.h3} style={{ marginBottom: 14 }}>
@@ -248,7 +248,7 @@ export default async function ProgrammePage({
                   style={{
                     marginTop: 48,
                     paddingTop: 28,
-                    borderTop: "1px solid rgba(11,31,30,0.12)",
+                    borderTop: "1px solid #E8EDF3",
                   }}
                 >
                   <h2 className={r.h3} style={{ marginBottom: 16 }}>

@@ -11,7 +11,7 @@ export default function NotFound() {
         <section className={r.hero}>
           <div className={r.wrap}>
             <div style={{ maxWidth: 680 }}>
-              <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74", display: "block", marginBottom: 14 }}>
+              <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1A2332", display: "block", marginBottom: 14 }}>
                 404
               </span>
               <h1 className={r.h1}>Page not found.</h1>

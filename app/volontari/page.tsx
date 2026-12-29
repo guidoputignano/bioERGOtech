@@ -56,13 +56,13 @@ export default async function VolontariPage({
   const origine = origineValida(Array.isArray(sp.da) ? sp.da[0] : sp.da);
 
   return (
-    <div style={{ minHeight: "100vh", background: "#fcfdfd", color: "#0b1f1e" }}>
+    <div style={{ minHeight: "100vh", background: "#FFFFFF", color: "#1A2332" }}>
       <Navbar />
       <main style={{ padding: "120px 0 72px" }}>
         <div className="container">
           <div style={{ maxWidth: 780 }} lang="it">
             <div style={{ marginBottom: 28 }}>
-              <span style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74" }}>
+              <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1A2332" }}>
                 Fondazione bioERGOtech · Volontari
               </span>
               <h1 style={{ fontSize: "clamp(2rem, 4.4vw, 3.2rem)", lineHeight: 1.04, letterSpacing: "-0.04em", margin: "12px 0 16px" }}>
@@ -77,8 +77,8 @@ export default async function VolontariPage({
             <div className="grid gap-4 md:grid-cols-3" style={{ marginBottom: 24 }}>
               {COSA_CERCHIAMO.map((c) => (
                 <div key={c.testo} className="card-sm" style={{ padding: 16 }}>
-                  <i className={`fas ${c.icona}`} style={{ color: "#007d74", fontSize: 15 }} aria-hidden="true" />
-                  <div style={{ fontWeight: 500, color: "#0b1f1e", fontSize: 14.5, marginTop: 8, lineHeight: 1.45 }}>
+                  <i className={`fas ${c.icona}`} style={{ color: "#1A2332", fontSize: 15 }} aria-hidden="true" />
+                  <div style={{ fontWeight: 500, color: "#1A2332", fontSize: 14.5, marginTop: 8, lineHeight: 1.45 }}>
                     {c.testo}
                   </div>
                 </div>
@@ -96,8 +96,8 @@ export default async function VolontariPage({
 
             <div
               style={{
-                background: "#eaf4f2",
-                borderLeft: "3px solid #007d74",
+                background: "#F7F9FC",
+                borderLeft: "3px solid #1A2332",
                 padding: "14px 18px",
                 fontSize: 14.5,
                 color: "var(--text-mid)",
@@ -105,7 +105,7 @@ export default async function VolontariPage({
                 marginTop: 24,
               }}
             >
-              <strong style={{ color: "#0b1f1e" }}>Hai meno di 18 anni?</strong>{" "}Il modulo è per i
+              <strong style={{ color: "#1A2332" }}>Hai meno di 18 anni?</strong>{" "}Il modulo è per i
               maggiorenni, ma la tua curiosità ci interessa: parlane con il Presidente, Guido Putignano, durante
               l&apos;evento, oppure scrivici insieme a un genitore a info@bioergotech.org.
             </div>

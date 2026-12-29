@@ -38,7 +38,7 @@ export default function ProgrammesPage() {
                   established.
                 </p>
               </div>
-              <div style={{ alignSelf: "end" }}>
+              <div style={{ paddingTop: 9 }}>
                 <p className={r.prose}>
                   Stage labels are literal: one programme is published, one is awaiting regional
                   approval and not in use in care, and one is still in design.
@@ -104,7 +104,7 @@ export default function ProgrammesPage() {
                     style={{
                       fontFamily: "var(--font-familjen), sans-serif",
                       fontSize: 24,
-                      color: "#007d74",
+                      color: "#1A9E92",
                     }}
                   >
                     {pub.venue}

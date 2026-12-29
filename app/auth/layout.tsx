@@ -16,8 +16,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div
       style={{
         minHeight: "100svh",
-        background: "#fcfdfd",
-        color: "#0b1f1e",
+        background: "#FFFFFF",
+        color: "#1A2332",
         fontFamily: "var(--font-hanken), 'Hanken Grotesk', sans-serif",
         display: "flex",
         flexDirection: "column",
@@ -26,7 +26,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <header
         style={{
           height: 76,
-          borderBottom: "1px solid rgba(11, 31, 30, 0.1)",
+          borderBottom: "1px solid #E8EDF3",
           display: "flex",
           alignItems: "center",
         }}
@@ -45,16 +45,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" aria-label="bioERGOtech Foundation home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/images/home-ribbon/logo-light.png"
+              src="/assets/images/Logo/full_bioergotech_nobg.webp"
               alt="bioERGOtech"
-              style={{ height: 24, width: "auto", display: "block" }}
+              style={{ height: 30, width: "auto", display: "block" }}
             />
           </Link>
           <Link
             href="/"
             style={{
               fontSize: 15,
-              color: "#0b1f1e",
+              color: "#1A2332",
               textDecoration: "underline",
               textUnderlineOffset: "3px",
             }}

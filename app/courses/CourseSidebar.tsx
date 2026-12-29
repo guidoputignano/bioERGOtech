@@ -24,7 +24,6 @@ export default function CourseSidebar({
     <aside
       style={{
         width: "100%",
-        maxWidth: 300,
         flexShrink: 0,
         position: "sticky",
         top: 96,
@@ -39,23 +38,23 @@ export default function CourseSidebar({
       {/* Enrol block */}
       <div
         style={{
-          background: "#0c2a28",
-          color: "#eaf6f4",
-          padding: 22,
+          background: "#1A2332",
+          color: "#FFFFFF",
+          padding: 24,
         }}
       >
         {isAuthenticated ? (
           <>
-            <div style={{ fontSize: 13, color: "#9ec0bc", marginBottom: 6 }}>
+            <div style={{ fontSize: 13, color: "#8896A6", marginBottom: 6 }}>
               Enrolled in this programme
             </div>
-            <div style={{ fontSize: 15, color: "#4fd8ca", fontWeight: 500 }}>
+            <div style={{ fontSize: 15, color: "#2EC4B6", fontWeight: 500 }}>
               Full access unlocked
             </div>
           </>
         ) : (
           <>
-            <div style={{ fontSize: 13.5, color: "#b7d2cf", marginBottom: 14, lineHeight: 1.45 }}>
+            <div style={{ fontSize: 13.5, color: "#D5DAE3", marginBottom: 14, lineHeight: 1.48 }}>
               Viewing the free introduction. Create an account to open all 21 lessons.
             </div>
             <Link
@@ -64,8 +63,8 @@ export default function CourseSidebar({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                background: "#2ec4b6",
-                color: "#06201e",
+                background: "#2EC4B6",
+                color: "#1A2332",
                 padding: "12px 16px",
                 fontSize: 14.5,
                 fontWeight: 500,
@@ -81,7 +80,7 @@ export default function CourseSidebar({
               style={{
                 display: "inline-block",
                 fontSize: 13.5,
-                color: "#cde3e0",
+                color: "#FFFFFF",
                 textDecoration: "underline",
                 textUnderlineOffset: "3px",
               }}
@@ -95,9 +94,9 @@ export default function CourseSidebar({
       {/* Lesson syllabus */}
       <div
         style={{
-          background: "#fcfdfd",
-          border: "1px solid rgba(11,31,30,0.12)",
-          padding: 20,
+          background: "#FFFFFF",
+          border: "1px solid #E8EDF3",
+          padding: 24,
         }}
       >
         <div
@@ -105,7 +104,7 @@ export default function CourseSidebar({
             fontFamily: "var(--font-familjen), 'Familjen Grotesk', sans-serif",
             fontSize: 19,
             fontWeight: 500,
-            color: "#0b1f1e",
+            color: "#1A2332",
             marginBottom: 16,
           }}
         >
@@ -119,11 +118,11 @@ export default function CourseSidebar({
               <div
                 style={{
                   fontSize: 12.5,
-                  fontWeight: 500,
-                  color: "#007d74",
+                  fontWeight: 600,
+                  color: "#1A2332",
                   marginBottom: 6,
                   paddingBottom: 6,
-                  borderBottom: "1px solid rgba(11,31,30,0.12)",
+                  borderBottom: "1px solid #E8EDF3",
                 }}
               >
                 Phase {p.phase}: {p.name}
@@ -140,7 +139,7 @@ export default function CourseSidebar({
                       alignItems: "baseline",
                       gap: 10,
                       padding: "7px 0",
-                      borderBottom: "1px solid rgba(11,31,30,0.06)",
+                      borderBottom: "1px solid #F7F9FC",
                       opacity: !accessible && !active ? 0.62 : 1,
                     }}
                   >
@@ -148,7 +147,7 @@ export default function CourseSidebar({
                       style={{
                         fontSize: 11.5,
                         fontWeight: 500,
-                        color: "#516a67",
+                        color: "#8896A6",
                         minWidth: 32,
                       }}
                     >
@@ -164,9 +163,11 @@ export default function CourseSidebar({
                         }
                         style={{
                           fontSize: 13,
-                          color: active ? "#007d74" : "#2a403e",
+                          color: active ? "#1A2332" : "#4A5568",
                           fontWeight: active ? 600 : 400,
-                          textDecoration: "none",
+                          textDecoration: active ? "underline" : "none",
+                          textDecorationColor: "#2EC4B6",
+                          textUnderlineOffset: "3px",
                           flex: 1,
                           lineHeight: 1.4,
                         }}
@@ -179,7 +180,7 @@ export default function CourseSidebar({
                         onClick={onLockedClick}
                         style={{
                           fontSize: 13,
-                          color: "#516a67",
+                          color: "#4A5568",
                           background: "none",
                           border: "none",
                           padding: 0,
@@ -198,8 +199,8 @@ export default function CourseSidebar({
                       <span
                         style={{
                           fontSize: 11,
-                          color: "#007d74",
-                          fontWeight: 500,
+                          color: "#1A2332",
+                          fontWeight: 600,
                           flexShrink: 0,
                         }}
                       >
@@ -217,8 +218,9 @@ export default function CourseSidebar({
       {/* Included summary */}
       <div
         style={{
-          background: "#eaf4f2",
-          padding: 20,
+          background: "#F7F9FC",
+          border: "1px solid #E8EDF3",
+          padding: 24,
         }}
       >
         <div
@@ -226,7 +228,7 @@ export default function CourseSidebar({
             fontFamily: "var(--font-familjen), 'Familjen Grotesk', sans-serif",
             fontSize: 18,
             fontWeight: 500,
-            color: "#0b1f1e",
+            color: "#1A2332",
             marginBottom: 10,
           }}
         >
@@ -243,7 +245,7 @@ export default function CourseSidebar({
             key={item}
             style={{
               fontSize: 13.5,
-              color: "#2a403e",
+              color: "#4A5568",
               padding: "4px 0",
             }}
           >

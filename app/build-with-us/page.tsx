@@ -121,7 +121,7 @@ export default function BuildWithUs() {
             <div className={r.cols3} style={{ marginTop: 52 }}>
               {STAGES.map((stage) => (
                 <div key={stage.title} className={r.ruleItem}>
-                  <span style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74" }}>
+                  <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1A2332" }}>
                     {stage.duration}
                   </span>
                   <h3 className={r.h3} style={{ fontSize: 30 }}>
@@ -158,7 +158,7 @@ export default function BuildWithUs() {
             <div className={r.cols3} style={{ marginTop: 44 }}>
               {PORTFOLIO.map((c) => (
                 <div key={c.name} className={r.ruleItem}>
-                  <span style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74" }}>
+                  <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1A2332" }}>
                     {c.type}
                   </span>
                   <h3 className={r.h3} style={{ fontSize: 26 }}>

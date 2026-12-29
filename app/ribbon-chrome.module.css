@@ -1,4 +1,7 @@
-/* Shared scoped styling for Navbar and SiteFooter across all pages. */
+/* Shared scoped styling for Navbar and SiteFooter across all pages.
+   Palette: Original site navy #1A2332, teal #2EC4B6 / #1A9E92, neutrals #FFFFFF,
+   #F7F9FC, #4A5568, #8896A6, #D5DAE3, #E8EDF3.
+   Grid: 12-column unified grid (max-width 1440px, 40px outer padding, 32px gap). */
 
 .nav {
   position: fixed;
@@ -7,10 +10,10 @@
   right: 0;
   height: 76px;
   z-index: 1000;
-  background: #fcfdfd;
-  border-bottom: 1px solid rgba(11, 31, 30, 0.1);
+  background: #FFFFFF;
+  border-bottom: 1px solid #E8EDF3;
   font-family: var(--font-hanken), "Hanken Grotesk", sans-serif;
-  color: #0b1f1e;
+  color: #1A2332;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -22,8 +25,8 @@
 
 .navHeroScrolled {
   height: 76px;
-  background: #fcfdfd;
-  border-bottom-color: rgba(11, 31, 30, 0.1);
+  background: #FFFFFF;
+  border-bottom-color: #E8EDF3;
 }
 
 .navInner {
@@ -41,7 +44,7 @@
 .navRight {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 32px;
   flex: 1;
 }
 
@@ -50,7 +53,7 @@
 }
 
 .navLink {
-  color: #0b1f1e;
+  color: #1A2332;
   font-weight: 400;
   letter-spacing: -0.005em;
   padding: 8px 0;
@@ -61,11 +64,11 @@
 }
 
 .navLink:hover {
-  color: #007d74;
+  color: #1A9E92;
 }
 
 .navLinkActive {
-  color: #007d74;
+  color: #1A2332;
   font-weight: 500;
 }
 
@@ -75,8 +78,8 @@
   left: 0;
   right: 0;
   bottom: 2px;
-  height: 1.5px;
-  background: #007d74;
+  height: 2px;
+  background: #2EC4B6;
 }
 
 .navLogoLink {
@@ -87,16 +90,41 @@
 }
 
 .navLogo {
-  height: 25px;
+  height: 30px;
   width: auto;
   display: block;
+}
+
+.drawerBrandLink,
+.footerLogoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brandMark {
+  height: 28px;
+  width: 28px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.brandWordmark {
+  font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  line-height: 1;
 }
 
 .menuBtn {
   display: none;
   background: transparent;
   border: none;
-  color: #0b1f1e;
+  color: #1A2332;
   font-family: inherit;
   font-size: 15px;
   font-weight: 500;
@@ -110,7 +138,7 @@
 .nav :is(a, button):focus-visible,
 .mobileDrawer :is(a, button):focus-visible,
 .footer :is(a, button):focus-visible {
-  outline: 2px solid #2ec4b6;
+  outline: 2px solid #2EC4B6;
   outline-offset: 3px;
 }
 
@@ -119,8 +147,8 @@
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: #0c2a28;
-  color: #eaf6f4;
+  background: #1A2332;
+  color: #FFFFFF;
   font-family: var(--font-hanken), "Hanken Grotesk", sans-serif;
   display: flex;
   flex-direction: column;
@@ -139,7 +167,7 @@
 .drawerCloseBtn {
   background: transparent;
   border: none;
-  color: #eaf6f4;
+  color: #FFFFFF;
   font-family: inherit;
   font-size: 15px;
   font-weight: 500;
@@ -154,7 +182,7 @@
   display: flex;
   flex-direction: column;
   margin-top: 18px;
-  border-top: 1px solid rgba(234, 246, 244, 0.16);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .drawerMainLink {
@@ -164,14 +192,14 @@
   letter-spacing: -0.035em;
   line-height: 1.15;
   padding: 14px 0;
-  border-bottom: 1px solid rgba(234, 246, 244, 0.16);
-  color: #eaf6f4;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
   text-decoration: none;
   transition: color 0.16s ease;
 }
 
 .drawerMainLink:hover {
-  color: #4fd8ca;
+  color: #2EC4B6;
 }
 
 .drawerSubLinks {
@@ -183,13 +211,13 @@
 
 .drawerQuietLink {
   font-size: 15px;
-  color: #9ec0bc;
+  color: #D5DAE3;
   padding: 6px 0;
   text-decoration: none;
 }
 
 .drawerQuietLink:hover {
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .drawerBottom {
@@ -205,8 +233,8 @@
   width: 100%;
   height: 54px;
   padding: 0 0 0 20px;
-  background: #2ec4b6;
-  color: #06201e;
+  background: #2EC4B6;
+  color: #1A2332;
   font-size: 16px;
   font-weight: 500;
   text-decoration: none;
@@ -215,8 +243,8 @@
 .drawerCtaArrow {
   width: 54px;
   height: 54px;
-  background: #06201e;
-  color: #2ec4b6;
+  background: #111824;
+  color: #2EC4B6;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -230,13 +258,13 @@
 .drawerMeta {
   margin-top: 14px;
   font-size: 13px;
-  color: #82a7a3;
+  color: #8896A6;
 }
 
-/* Footer */
+/* Footer (exact 4 x 3-col tracks on the 12-col grid: 40px, 388px, 736px, 1084px) */
 .footer {
-  background: #0c2a28;
-  color: #eaf6f4;
+  background: #1A2332;
+  color: #FFFFFF;
   font-family: var(--font-hanken), "Hanken Grotesk", sans-serif;
   padding: 80px 0 40px;
 }
@@ -249,28 +277,17 @@
 
 .footerGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 0.85fr));
-  gap: 48px;
-}
-
-.footerLogoLink {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-.footerLogo {
-  height: 25px;
-  width: auto;
-  display: block;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  align-items: start;
 }
 
 .footerNote {
   margin: 20px 0 0;
   font-size: 15px;
   line-height: 1.55;
-  color: #a9c7c3;
-  max-width: 340px;
+  color: #D5DAE3;
+  max-width: 300px;
 }
 
 .footerAddress {
@@ -279,20 +296,20 @@
   flex-direction: column;
   gap: 4px;
   font-size: 14.5px;
-  color: #88aba7;
+  color: #8896A6;
 }
 
 .footerInlineLink {
-  color: #d7ece9;
+  color: #FFFFFF;
   width: fit-content;
-  border-bottom: 1px solid rgba(215, 236, 233, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
   padding-bottom: 2px;
   text-decoration: none;
 }
 
 .footerInlineLink:hover {
-  color: #4fd8ca;
-  border-color: #4fd8ca;
+  color: #2EC4B6;
+  border-color: #2EC4B6;
 }
 
 .footerSocial {
@@ -303,23 +320,24 @@
 
 .footerSocialLink {
   font-size: 14.5px;
-  color: #d7ece9;
-  border-bottom: 1px solid rgba(215, 236, 233, 0.35);
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
   padding-bottom: 2px;
   text-decoration: none;
 }
 
 .footerSocialLink:hover {
-  color: #4fd8ca;
-  border-color: #4fd8ca;
+  color: #2EC4B6;
+  border-color: #2EC4B6;
 }
 
 .footerCol h3 {
   font-family: var(--font-hanken), "Hanken Grotesk", sans-serif;
   font-size: 13.5px;
   font-weight: 500;
-  color: #88aba7;
+  color: #8896A6;
   margin: 0 0 18px;
+  line-height: 28px;
 }
 
 .footerCol ul {
@@ -333,26 +351,26 @@
 
 .footerCol a {
   font-size: 15.5px;
-  color: #dbeee9;
+  color: #E8EDF3;
   text-decoration: none;
   transition: color 0.16s ease;
 }
 
 .footerCol a:hover {
-  color: #4fd8ca;
+  color: #2EC4B6;
 }
 
 .footerBottom {
   margin-top: 64px;
   padding-top: 24px;
-  border-top: 1px solid rgba(234, 246, 244, 0.15);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
   font-size: 13.5px;
-  color: #86a9a5;
+  color: #8896A6;
 }
 
 .footerLegal {
@@ -363,12 +381,12 @@
 }
 
 .footerLegal a {
-  color: #86a9a5;
+  color: #8896A6;
   text-decoration: none;
 }
 
 .footerLegal a:hover {
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 @media (max-width: 1120px) {
@@ -390,7 +408,7 @@
   }
 
   .navHeroTop {
-    background: #fcfdfd;
+    background: #FFFFFF;
   }
 
   .navInner {
@@ -403,7 +421,7 @@
   }
 
   .navLogo {
-    height: 22px;
+    height: 26px;
   }
 
   .menuBtn {

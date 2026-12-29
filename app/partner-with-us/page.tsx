@@ -119,7 +119,7 @@ export default function PartnerWithUs() {
                     {item.desc}
                   </p>
                   <p className={r.meta} style={{ marginTop: 8, lineHeight: 1.5 }}>
-                    <strong style={{ color: "#0b1f1e" }}>What it needs:</strong> {item.needs}
+                    <strong style={{ color: "#1A2332" }}>What it needs:</strong> {item.needs}
                   </p>
                 </div>
               ))}

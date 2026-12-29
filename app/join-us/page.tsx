@@ -152,7 +152,7 @@ function Field({
     <div className={r.field}>
       <label className={r.label}>
         {label}
-        {required && <span style={{ color: "#007d74" }}> *</span>}
+        {required && <span style={{ color: "#1A2332" }}> *</span>}
       </label>
       {children}
       {hint && <span className={r.hint}>{hint}</span>}
@@ -238,8 +238,8 @@ function OrgSearch({
             </span>
           )}
           {data.organisation_id && (
-            <div style={{ marginTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", background: "#eaf4f2", padding: "10px 14px", fontSize: 14 }}>
-              <span style={{ color: "#007d74", fontWeight: 500 }}>
+            <div style={{ marginTop: 8, display: "flex", alignItems: "center", justifyContent: "space-between", background: "#F7F9FC", padding: "10px 14px", fontSize: 14 }}>
+              <span style={{ color: "#1A2332", fontWeight: 500 }}>
                 Linked to existing organisation
               </span>
               <button
@@ -249,7 +249,7 @@ function OrgSearch({
                   setIsNewOrg(true);
                   onSelectOrg(null);
                 }}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#0b1f1e", textDecoration: "underline", font: "inherit" }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "#1A2332", textDecoration: "underline", font: "inherit" }}
               >
                 Clear
               </button>
@@ -264,7 +264,7 @@ function OrgSearch({
                 right: 0,
                 marginTop: 4,
                 background: "#ffffff",
-                border: "1px solid rgba(11,31,30,0.2)",
+                border: "1px solid #D5DAE3",
                 zIndex: 50,
               }}
             >
@@ -287,16 +287,16 @@ function OrgSearch({
                     textAlign: "left",
                     background: "none",
                     border: "none",
-                    borderBottom: "1px solid rgba(11,31,30,0.08)",
+                    borderBottom: "1px solid #E8EDF3",
                     cursor: "pointer",
                     fontFamily: "inherit",
                   }}
                 >
                   <div>
-                    <div style={{ fontWeight: 500, color: "#0b1f1e", fontSize: 15 }}>{org.name}</div>
+                    <div style={{ fontWeight: 500, color: "#1A2332", fontSize: 15 }}>{org.name}</div>
                     <div className={r.hint}>{[org.city, org.country].filter(Boolean).join(", ")}</div>
                   </div>
-                  <span style={{ fontSize: 13, color: "#007d74" }}>{org.org_type}</span>
+                  <span style={{ fontSize: 13, color: "#1A2332" }}>{org.org_type}</span>
                 </button>
               ))}
             </div>
@@ -464,7 +464,7 @@ export default function JoinUs() {
                   and write back to <strong>{form.email}</strong> within 5 business days.
                 </p>
                 {form.newsletter_consent && (
-                  <p style={{ marginTop: 14, color: "#007d74", fontWeight: 500 }}>
+                  <p style={{ marginTop: 14, color: "#1A2332", fontWeight: 500 }}>
                     You are subscribed to occasional updates from the Foundation.
                   </p>
                 )}
@@ -530,11 +530,11 @@ export default function JoinUs() {
                     <div
                       key={st.num}
                       style={{
-                        borderTop: `2px solid ${active || done ? "#007d74" : "rgba(11,31,30,0.14)"}`,
+                        borderTop: `2px solid ${active || done ? "#1A2332" : "#E8EDF3"}`,
                         paddingTop: 10,
                         fontSize: 13.5,
                         fontWeight: active ? 600 : 400,
-                        color: active ? "#0b1f1e" : done ? "#007d74" : "#6a8884",
+                        color: active ? "#1A2332" : done ? "#1A2332" : "#8896A6",
                       }}
                     >
                       {st.label}
@@ -768,7 +768,7 @@ export default function JoinUs() {
                           style={{ gridTemplateColumns: "180px minmax(0, 1fr)", padding: "14px 0" }}
                         >
                           <span className={r.meta}>{k}</span>
-                          <span style={{ fontSize: 15.5, color: "#0b1f1e" }}>{v}</span>
+                          <span style={{ fontSize: 15.5, color: "#1A2332" }}>{v}</span>
                         </div>
                       ))}
                     </div>
@@ -779,7 +779,7 @@ export default function JoinUs() {
                         alignItems: "flex-start",
                         gap: 12,
                         padding: 16,
-                        background: "#eaf4f2",
+                        background: "#F7F9FC",
                         cursor: "pointer",
                       }}
                     >
@@ -789,7 +789,7 @@ export default function JoinUs() {
                         onChange={(e) => toggleNewsletter(e.target.checked)}
                         style={{ marginTop: 3 }}
                       />
-                      <span style={{ fontSize: 14.5, color: "#0b1f1e", lineHeight: 1.5 }}>
+                      <span style={{ fontSize: 14.5, color: "#1A2332", lineHeight: 1.5 }}>
                         Subscribe to occasional bioERGOtech Foundation updates by email. You can
                         unsubscribe at any time.
                       </span>
@@ -808,7 +808,7 @@ export default function JoinUs() {
                 style={{
                   marginTop: 36,
                   paddingTop: 24,
-                  borderTop: "1px solid rgba(11,31,30,0.12)",
+                  borderTop: "1px solid #E8EDF3",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
@@ -822,11 +822,11 @@ export default function JoinUs() {
                   disabled={step === 0}
                   style={{
                     background: "transparent",
-                    border: "1px solid rgba(11,31,30,0.22)",
+                    border: "1px solid #D5DAE3",
                     padding: "12px 20px",
                     fontSize: 15,
                     fontWeight: 500,
-                    color: step === 0 ? "#8da3a0" : "#0b1f1e",
+                    color: step === 0 ? "#8896A6" : "#1A2332",
                     cursor: step === 0 ? "not-allowed" : "pointer",
                     fontFamily: "inherit",
                   }}

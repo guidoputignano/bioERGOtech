@@ -299,14 +299,14 @@ export const SUBMITTABLE_LESSONS: Lesson[] = COURSE_LESSONS.filter(
 );
 
 export const PHASES = [
-  { phase: 1, name: "Foundation", weeks: "Weeks 1 to 2", color: "#007d74" },
+  { phase: 1, name: "Foundation", weeks: "Weeks 1 to 2", color: "#1A2332" },
   { phase: 2, name: "Exploration", weeks: "Weeks 3 to 4", color: "#156064" },
-  { phase: 3, name: "Build", weeks: "Weeks 5 to 8", color: "#0b1f1e" },
+  { phase: 3, name: "Build", weeks: "Weeks 5 to 8", color: "#1A2332" },
   { phase: 4, name: "Showcase", weeks: "Weeks 9 to 10", color: "#2ec4b6" },
 ] as const;
 
 export const TRACKS = [
-  { id: "A", name: "No-Code", tools: "Make · n8n", desc: "Students with no coding background", color: "#007d74" },
+  { id: "A", name: "No-Code", tools: "Make · n8n", desc: "Students with no coding background", color: "#1A2332" },
   { id: "B", name: "Low-Code", tools: "OpenClaw · Hermes · VSCode", desc: "Students comfortable with basic setup and configuration", color: "#156064" },
-  { id: "C", name: "Full-Code", tools: "Agno · Python · VSCode", desc: "Students confident with Python or eager to learn it", color: "#0b1f1e" },
+  { id: "C", name: "Full-Code", tools: "Agno · Python · VSCode", desc: "Students confident with Python or eager to learn it", color: "#1A2332" },
 ] as const;

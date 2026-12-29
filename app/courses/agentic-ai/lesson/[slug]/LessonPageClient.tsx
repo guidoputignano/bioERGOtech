@@ -17,15 +17,15 @@ const PROJECT_BOX: Record<string, "setup" | "submit"> = {
   "course-closing": "submit",
 };
 
-// Design tokens (aligned with photo-ribbon system)
-const TEAL = "#007d74";
-const TEAL_LIGHT = "#eaf4f2";
-const NAVY = "#0c2a28";
-const TEXT = "#0b1f1e";
-const TEXT_MID = "#2a403e";
-const TEXT_LIGHT = "#516a67";
-const BORDER = "rgba(11,31,30,0.14)";
-const CARD = "#fcfdfd";
+// Design tokens (aligned with original bioERGOtech site palette)
+const TEAL = "#2EC4B6";
+const TEAL_LIGHT = "#F7F9FC";
+const NAVY = "#1A2332";
+const TEXT = "#1A2332";
+const TEXT_MID = "#4A5568";
+const TEXT_LIGHT = "#8896A6";
+const BORDER = "#E8EDF3";
+const CARD = "#FFFFFF";
 const SHADOW = "none";
 
 // Shared sub-components
@@ -50,7 +50,7 @@ function SubHeading({ children }: { children: React.ReactNode }) {
 function KeyInsight({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ background: TEAL_LIGHT, borderLeft: `3px solid ${TEAL}`, padding: "14px 18px", margin: "20px 0", fontSize: 14.5, color: NAVY, lineHeight: 1.65 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, color: TEAL, marginBottom: 6 }}>Key Insight</div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: NAVY, marginBottom: 6 }}>Key Insight</div>
       {children}
     </div>
   );
@@ -58,13 +58,13 @@ function KeyInsight({ children }: { children: React.ReactNode }) {
 
 function CalloutBox({ label, children, variant = "default" }: { label: string; children: React.ReactNode; variant?: "default" | "warning" | "tip" }) {
   const styles = {
-    default: { bg: "#eaf4f2", border: BORDER, borderLeft: NAVY, color: TEXT_MID },
-    warning: { bg: "#fbf6f2", border: "rgba(201,122,78,0.3)", borderLeft: "#c97a4e", color: "#4f3a2e" },
-    tip: { bg: "#eaf4f2", border: BORDER, borderLeft: "#007d74", color: TEXT_MID },
+    default: { bg: "#F7F9FC", border: BORDER, borderLeft: NAVY, color: TEXT_MID },
+    warning: { bg: "#FFFBEB", border: "#FDE68A", borderLeft: "#F0A500", color: TEXT_MID },
+    tip: { bg: "#F7F9FC", border: BORDER, borderLeft: TEAL, color: TEXT_MID },
   }[variant];
   return (
     <div style={{ background: styles.bg, borderLeft: `3px solid ${styles.borderLeft}`, padding: "14px 18px", margin: "20px 0", fontSize: 14.5, color: styles.color, lineHeight: 1.65 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>{label}</div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: NAVY, marginBottom: 6 }}>{label}</div>
       {children}
     </div>
   );
@@ -72,8 +72,8 @@ function CalloutBox({ label, children, variant = "default" }: { label: string; c
 
 function ReflectionPrompt({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fbf6f2", borderLeft: "3px solid #c97a4e", padding: "18px 20px", marginBottom: 24, fontSize: 14.5, color: "#4f3a2e", lineHeight: 1.7 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, color: "#7f3f1d", marginBottom: 8 }}>Student Reflection</div>
+    <div style={{ background: "#FFFBEB", borderLeft: "3px solid #F0A500", padding: "18px 20px", marginBottom: 24, fontSize: 14.5, color: TEXT_MID, lineHeight: 1.7 }}>
+      <div style={{ fontSize: 12, fontWeight: 600, color: NAVY, marginBottom: 8 }}>Student Reflection</div>
       {children}
     </div>
   );
@@ -81,9 +81,9 @@ function ReflectionPrompt({ children }: { children: React.ReactNode }) {
 
 function ExampleCard({ number, title, children }: { number: string; title: string; children: React.ReactNode }) {
   return (
-    <div style={{ border: `1px solid ${BORDER}`, padding: 20, marginBottom: 16, background: "#ffffff" }}>
+    <div style={{ border: `1px solid ${BORDER}`, padding: 20, marginBottom: 16, background: "#FFFFFF" }}>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 12 }}>
-        <div style={{ width: 28, height: 28, background: NAVY, color: "#4fd8ca", fontWeight: 500, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{number}</div>
+        <div style={{ width: 28, height: 28, background: NAVY, color: TEAL, fontWeight: 500, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{number}</div>
         <div style={{ fontFamily: "var(--font-familjen), 'Familjen Grotesk', sans-serif", fontSize: 18, fontWeight: 500, color: TEXT, paddingTop: 2 }}>{title}</div>
       </div>
       {children}
@@ -92,13 +92,13 @@ function ExampleCard({ number, title, children }: { number: string; title: strin
 }
 
 function TrackBadge({ track }: { track: "A" | "B" | "C" }) {
-  const styles = { A: { color: "#007d74", bg: "#eaf4f2", label: "Track A: No-Code" }, B: { color: "#0c2a28", bg: "#eaf4f2", label: "Track B: Low-Code" }, C: { color: "#0b1f1e", bg: "#eaf4f2", label: "Track C: Full-Code" } }[track];
-  return <div style={{ display: "inline-block", background: styles.bg, color: styles.color, fontSize: 13, fontWeight: 500, padding: "4px 12px", marginBottom: 16 }}>{styles.label}</div>;
+  const styles = { A: { color: NAVY, bg: "#F7F9FC", label: "Track A: No-Code" }, B: { color: NAVY, bg: "#F7F9FC", label: "Track B: Low-Code" }, C: { color: NAVY, bg: "#F7F9FC", label: "Track C: Full-Code" } }[track];
+  return <div style={{ display: "inline-block", background: styles.bg, border: `1px solid ${BORDER}`, color: styles.color, fontSize: 13, fontWeight: 500, padding: "4px 12px", marginBottom: 16 }}>{styles.label}</div>;
 }
 
 function CodeBlock({ children }: { children: React.ReactNode }) {
   return (
-    <pre style={{ background: NAVY, color: "#eaf6f4", padding: "18px 20px", fontSize: 13, lineHeight: 1.6, overflowX: "auto", margin: "16px 0", fontFamily: "monospace" }}>
+    <pre style={{ background: NAVY, color: "#FFFFFF", padding: "18px 20px", fontSize: 13, lineHeight: 1.6, overflowX: "auto", margin: "16px 0", fontFamily: "monospace" }}>
       <code>{children}</code>
     </pre>
   );

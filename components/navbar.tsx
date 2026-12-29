@@ -115,11 +115,11 @@ export function Navbar() {
           <Link href="/" className={s.navLogoLink} aria-label="bioERGOtech Foundation home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/images/home-ribbon/logo-light.png"
+              src="/assets/images/Logo/full_bioergotech_nobg.webp"
               alt="bioERGOtech"
               className={s.navLogo}
-              width={158}
-              height={25}
+              width={160}
+              height={32}
             />
           </Link>
 
@@ -167,18 +167,19 @@ export function Navbar() {
           <div className={s.mobileDrawerTop}>
             <Link
               href="/"
-              className={s.navLogoLink}
+              className={s.drawerBrandLink}
               onClick={() => setMenuOpen(false)}
               aria-label="bioERGOtech Foundation home"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/images/home-ribbon/logo-dark.png"
-                alt="bioERGOtech"
-                className={s.navLogo}
-                width={139}
-                height={22}
+                src="/assets/images/Logo/short_logo.webp"
+                alt=""
+                className={s.brandMark}
+                width={28}
+                height={28}
               />
+              <span className={s.brandWordmark}>bioERGOtech</span>
             </Link>
             <button
               type="button"

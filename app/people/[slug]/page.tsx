@@ -99,7 +99,7 @@ export default async function PersonPage({
                 <h1 className={r.h1} style={{ fontSize: "clamp(40px, 4.8vw, 68px)" }}>
                   {person.name}
                 </h1>
-                <p style={{ fontSize: 19, fontWeight: 500, color: "#007d74", marginTop: 10 }}>
+                <p style={{ fontSize: 19, fontWeight: 500, color: "#1A2332", marginTop: 10 }}>
                   {person.role}
                 </p>
                 <ul style={{ listStyle: "none", padding: 0, margin: "20px 0 0", display: "flex", flexDirection: "column", gap: 6 }}>
@@ -156,7 +156,7 @@ export default async function PersonPage({
                     style={{ gridTemplateColumns: "240px minmax(0, 1fr) 150px 24px" }}
                   >
                     <div>
-                      <span style={{ display: "block", fontFamily: "var(--font-familjen), sans-serif", fontSize: 22, color: "#007d74" }}>
+                      <span style={{ display: "block", fontFamily: "var(--font-familjen), sans-serif", fontSize: 22, color: "#1A2332" }}>
                         {pub.venue}
                       </span>
                       <span className={r.meta}>{pub.year}</span>

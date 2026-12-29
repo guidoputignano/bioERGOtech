@@ -105,14 +105,14 @@ export default function NavigatorPage() {
                 <span className={r.meta}>
                   Question {stepIndex + 1} of {visibleQuestions.length}
                 </span>
-                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74" }}>{pct}%</span>
+                <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1A2332" }}>{pct}%</span>
               </div>
-              <div style={{ height: 3, background: "rgba(11,31,30,0.1)", marginBottom: 40 }}>
+              <div style={{ height: 3, background: "#E8EDF3", marginBottom: 40 }}>
                 <div
                   style={{
                     height: "100%",
                     width: `${pct}%`,
-                    background: "#007d74",
+                    background: "#1A2332",
                     transition: "width 0.3s ease",
                   }}
                 />
@@ -139,7 +139,7 @@ export default function NavigatorPage() {
                 style={{
                   marginTop: 40,
                   paddingTop: 24,
-                  borderTop: "1px solid rgba(11,31,30,0.12)",
+                  borderTop: "1px solid #E8EDF3",
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
@@ -153,11 +153,11 @@ export default function NavigatorPage() {
                   disabled={stepIndex === 0}
                   style={{
                     background: "transparent",
-                    border: "1px solid rgba(11,31,30,0.22)",
+                    border: "1px solid #D5DAE3",
                     padding: "12px 20px",
                     fontSize: 15,
                     fontWeight: 500,
-                    color: stepIndex === 0 ? "#8da3a0" : "#0b1f1e",
+                    color: stepIndex === 0 ? "#8896A6" : "#1A2332",
                     cursor: stepIndex === 0 ? "not-allowed" : "pointer",
                     fontFamily: "inherit",
                   }}
@@ -235,8 +235,8 @@ function QuestionBlock({
                   style={{
                     width: 14,
                     height: 14,
-                    border: `2px solid ${selected ? "#007d74" : "rgba(11,31,30,0.28)"}`,
-                    background: selected ? "#007d74" : "transparent",
+                    border: `2px solid ${selected ? "#1A2332" : "#D5DAE3"}`,
+                    background: selected ? "#1A2332" : "transparent",
                     flexShrink: 0,
                   }}
                 />
@@ -269,8 +269,8 @@ function QuestionBlock({
                   style={{
                     width: 16,
                     height: 16,
-                    border: `2px solid ${selected ? "#007d74" : "rgba(11,31,30,0.28)"}`,
-                    background: selected ? "#007d74" : "transparent",
+                    border: `2px solid ${selected ? "#1A2332" : "#D5DAE3"}`,
+                    background: selected ? "#1A2332" : "transparent",
                     color: "#ffffff",
                     display: "grid",
                     placeItems: "center",

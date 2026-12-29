@@ -150,7 +150,7 @@ export default function CourseIntroClient({
                 </div>
               </div>
 
-              <div className={r.cols2} style={{ gap: "28px 36px" }}>
+              <div className={r.cols2} style={{ gap: "28px 32px" }}>
                 {[
                   { num: "10", label: "Weeks, 4 to 6 hours each" },
                   { num: "21", label: "Guided lessons plus intro" },
@@ -173,22 +173,28 @@ export default function CourseIntroClient({
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "minmax(0, 1fr) 300px",
-                gap: 56,
+                gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+                columnGap: 32,
+                rowGap: 40,
                 alignItems: "start",
               }}
               className="course-landing-grid"
             >
               <style>{`
-                @media (max-width: 1024px) {
+                .course-landing-main { grid-column: 1 / span 8; min-width: 0; }
+                .course-landing-side { grid-column: 10 / span 3; min-width: 0; }
+                @media (max-width: 1120px) {
                   .course-landing-grid {
                     grid-template-columns: 1fr !important;
-                    gap: 40px !important;
+                  }
+                  .course-landing-main,
+                  .course-landing-side {
+                    grid-column: 1 / -1 !important;
                   }
                 }
               `}</style>
 
-              <div style={{ minWidth: 0 }}>
+              <div className="course-landing-main">
                 {area}
 
                 {/* Introduction */}
@@ -242,18 +248,33 @@ export default function CourseIntroClient({
                     {PHASES_TABLE.map((row) => (
                       <div
                         key={row.phase}
-                        className={r.ledgerRow}
-                        style={{ gridTemplateColumns: "150px 140px minmax(0, 1fr)" }}
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "156px 132px minmax(0, 1fr)",
+                          gap: "12px 32px",
+                          alignItems: "baseline",
+                          padding: "22px 0",
+                          borderBottom: "1px solid #E8EDF3",
+                        }}
+                        className="course-phase-row"
                       >
                         <span className={r.ledgerTitle} style={{ fontSize: 23 }}>
                           {row.phase}
                         </span>
-                        <span style={{ fontSize: 14.5, fontWeight: 500, color: "#007d74" }}>
+                        <span style={{ fontSize: 14.5, fontWeight: 500, color: "#1A2332" }}>
                           {row.weeks}
                         </span>
                         <span className={r.ledgerDesc}>{row.desc}</span>
                       </div>
                     ))}
+                    <style>{`
+                      @media (max-width: 680px) {
+                        .course-phase-row {
+                          grid-template-columns: 1fr !important;
+                          gap: 4px !important;
+                        }
+                      }
+                    `}</style>
                   </div>
                 </section>
 
@@ -266,7 +287,7 @@ export default function CourseIntroClient({
                   <div className={r.cols3} style={{ marginTop: 32 }}>
                     {TRACKS_DETAIL.map((t) => (
                       <div key={t.track} className={r.ruleItem}>
-                        <span style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74" }}>
+                        <span style={{ fontSize: 13.5, fontWeight: 500, color: "#1A2332" }}>
                           {t.track} · {t.tools}
                         </span>
                         <h3 className={r.h3} style={{ fontSize: 25 }}>
@@ -285,7 +306,7 @@ export default function CourseIntroClient({
                   <h2 className={r.h2}>Who this is for</h2>
                   <div className={r.cols2} style={{ marginTop: 28 }}>
                     <div className={r.ruleItem}>
-                      <h3 className={r.h3} style={{ fontSize: 22, color: "#007d74" }}>
+                      <h3 className={r.h3} style={{ fontSize: 22, color: "#1A2332" }}>
                         Good fit if you
                       </h3>
                       <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -339,12 +360,13 @@ export default function CourseIntroClient({
                   <div
                     style={{
                       marginTop: 32,
-                      background: "#eaf4f2",
+                      background: "#F7F9FC",
+                      borderLeft: "2px solid #2EC4B6",
                       padding: "24px 28px",
                     }}
                   >
                     <p className={r.prose} style={{ fontSize: 15.5 }}>
-                      <strong style={{ color: "#0b1f1e" }}>Launch pathways.</strong> Students who
+                      <strong style={{ color: "#1A2332" }}>Launch pathways.</strong> Students who
                       complete the programme can access incubator referrals, an IP briefing,
                       open-source release on GitHub, publication support and recommendation letters.
                     </p>
@@ -359,7 +381,7 @@ export default function CourseIntroClient({
                       <details
                         key={q}
                         style={{
-                          borderBottom: "1px solid rgba(11,31,30,0.12)",
+                          borderBottom: "1px solid #E8EDF3",
                           padding: "18px 0",
                         }}
                       >
@@ -374,11 +396,11 @@ export default function CourseIntroClient({
                             fontFamily: "var(--font-familjen), sans-serif",
                             fontSize: 21,
                             fontWeight: 500,
-                            color: "#0b1f1e",
+                            color: "#1A2332",
                           }}
                         >
                           <span>{q}</span>
-                          <span style={{ color: "#007d74", fontSize: 22, flexShrink: 0 }}>+</span>
+                          <span style={{ color: "#1A9E92", fontSize: 22, flexShrink: 0 }}>+</span>
                         </summary>
                         <p className={r.prose} style={{ marginTop: 12, fontSize: 15.5 }}>
                           {a}
@@ -423,10 +445,12 @@ export default function CourseIntroClient({
                 </div>
               </div>
 
-              <CourseSidebar
-                isAuthenticated={isAuthenticated}
-                onLockedClick={() => setShowModal(true)}
-              />
+              <div className="course-landing-side">
+                <CourseSidebar
+                  isAuthenticated={isAuthenticated}
+                  onLockedClick={() => setShowModal(true)}
+                />
+              </div>
             </div>
           </div>
         </section>

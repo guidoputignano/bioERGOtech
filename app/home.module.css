@@ -1,22 +1,30 @@
 /* ==========================================================================
-   bioERGOtech Foundation Homepage — Photo Ribbon Design System (100% Scoped)
-   Shared gridline edges: 40px desktop (1440px), 28px tablet, 20px mobile (390px).
+   bioERGOtech Foundation Homepage - Photo Ribbon System (Original Site Palette)
+   Palette: #1A2332 (navy), #2EC4B6 (brand teal), #1A9E92 (darker teal),
+            #FFFFFF (white), #F7F9FC (light neutral), #4A5568 (body slate),
+            #8896A6 (muted slate), #D5DAE3 / #E8EDF3 (neutral borders).
+   Grid: Unified 12-column grid (max-width 1440px, 40px outer padding, 32px gap).
+         Columns at 1440px: Col 1 = 40px, Col 4 = 388px, Col 5 = 504px,
+         Col 7 = 736px, Col 9 = 968px, Col 10 = 1084px, Trail = 1400px.
+   Header rows: Consistent top cap-height alignment (align-items: start).
    ========================================================================== */
 
 .page {
-  --ink: #0b1f1e;
-  --body: #2a403e;
-  --muted: #516a67;
-  --therefore: #6a8884;
-  --teal: #2ec4b6;
-  --teal-bright: #4fd8ca;
-  --deep: #007d74;
-  --forest: #0c2a28;
-  --forest-deep: #06201e;
-  --mist: #eaf4f2;
-  --paper: #fcfdfd;
-  --line-light: rgba(11, 31, 30, 0.12);
-  --line-dark: rgba(234, 246, 244, 0.16);
+  --ink: #1A2332;
+  --navy-deep: #111824;
+  --body: #4A5568;
+  --muted: #4A5568;
+  --therefore: #64748B;
+  --teal: #2EC4B6;
+  --teal-dark: #1A9E92;
+  --surface-alt: #F7F9FC;
+  --paper: #FFFFFF;
+  --line-light: #E8EDF3;
+  --line-strong: #D5DAE3;
+  --line-dark: rgba(255, 255, 255, 0.14);
+  --on-dark: #FFFFFF;
+  --on-dark-body: #D5DAE3;
+  --on-dark-muted: #8896A6;
 
   background: var(--paper);
   color: var(--ink);
@@ -32,6 +40,7 @@
 .page h4 {
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
   font-weight: 500;
+  text-wrap: balance;
   margin: 0;
   color: inherit;
 }
@@ -63,13 +72,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 22px;
   background: var(--ink);
-  color: #ffffff;
-  height: 56px;
-  padding: 0 0 0 24px;
+  color: #FFFFFF;
+  height: 50px;
+  padding: 0 0 0 20px;
   border-radius: 0;
-  font-size: 16.5px;
+  font-size: 15.5px;
   font-weight: 500;
   letter-spacing: -0.005em;
   white-space: nowrap;
@@ -77,13 +86,13 @@
 }
 
 .page .cta:hover {
-  background: #13312f;
-  color: #ffffff;
+  background: var(--navy-deep);
+  color: #FFFFFF;
 }
 
 .ctaArrow {
-  width: 56px;
-  height: 56px;
+  width: 50px;
+  height: 50px;
   background: var(--teal);
   color: var(--ink);
   display: grid;
@@ -103,22 +112,24 @@
 
 .page .ctaOnDark {
   background: var(--teal);
-  color: var(--forest-deep);
+  color: var(--ink);
 }
 
 .page .ctaOnDark:hover {
-  background: #3bd2c4;
-  color: var(--forest-deep);
+  background: #3CD1C3;
+  color: var(--ink);
 }
 
 .page .ctaOnDark .ctaArrow {
-  background: var(--forest-deep);
+  background: var(--navy-deep);
   color: var(--teal);
 }
 
 .page .altLink {
+  display: inline-flex;
+  align-items: center;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--ink);
   border-bottom: 1px solid var(--ink);
   padding-bottom: 3px;
@@ -127,23 +138,25 @@
 }
 
 .page .altLink:hover {
-  color: var(--deep);
-  border-color: var(--deep);
+  color: var(--teal-dark);
+  border-color: var(--teal-dark);
 }
 
 .page .altOnDark {
+  display: inline-flex;
+  align-items: center;
   font-size: 15.5px;
-  font-weight: 400;
-  color: #d6ebe8;
-  border-bottom: 1px solid rgba(214, 235, 232, 0.55);
+  font-weight: 500;
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
   padding-bottom: 3px;
   white-space: nowrap;
   transition: color 0.16s ease, border-color 0.16s ease;
 }
 
 .page .altOnDark:hover {
-  color: var(--teal-bright);
-  border-color: var(--teal-bright);
+  color: var(--teal);
+  border-color: var(--teal);
 }
 
 /* ==========================================================================
@@ -159,7 +172,7 @@
 .heroStage {
   position: relative;
   max-width: 1440px;
-  height: 900px;
+  height: clamp(580px, 100svh, 860px);
   margin: 0 auto;
 }
 
@@ -180,6 +193,7 @@
 .heroHeadline {
   margin: 0;
   font-weight: 500;
+  text-wrap: initial;
 }
 
 .wordTop,
@@ -187,28 +201,28 @@
   position: absolute;
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
   font-weight: 500;
-  font-size: clamp(92px, 10.4vw, 150px);
-  letter-spacing: -0.055em;
-  line-height: 0.98;
+  font-size: clamp(58px, min(7.4vw, 12.8svh), 114px);
+  letter-spacing: -0.052em;
+  line-height: 0.96;
   white-space: nowrap;
   z-index: 40;
 }
 
 .wordTop {
   left: 40px;
-  top: 118px;
+  top: clamp(78px, 13.2svh, 114px);
   color: var(--ink);
 }
 
 .wordErgo {
   position: absolute;
   left: 40px;
-  top: 262px;
+  top: calc(clamp(78px, 13.2svh, 114px) + clamp(58px, min(7.4vw, 12.8svh), 114px) * 0.96);
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
   font-weight: 400;
-  font-size: clamp(92px, 10.4vw, 150px);
-  letter-spacing: -0.055em;
-  line-height: 0.98;
+  font-size: clamp(58px, min(7.4vw, 12.8svh), 114px);
+  letter-spacing: -0.052em;
+  line-height: 0.96;
   white-space: nowrap;
   color: var(--therefore);
   z-index: 15;
@@ -216,52 +230,53 @@
 
 .wordBottom {
   right: 40px;
-  top: 590px;
-  color: var(--deep);
+  bottom: clamp(28px, 6.2svh, 64px);
+  color: var(--teal-dark);
 }
 
 .heroIntro {
   position: absolute;
   left: 40px;
-  bottom: 48px;
-  width: min(500px, 41vw);
+  bottom: clamp(28px, 5.4svh, 52px);
+  width: min(460px, 38vw);
   z-index: 45;
 }
 
 .heroIntro p {
-  font-size: 21px;
-  line-height: 1.38;
-  letter-spacing: -0.01em;
+  font-size: clamp(15.5px, min(1.3vw, 2.25svh), 18px);
+  line-height: 1.44;
+  letter-spacing: -0.008em;
   color: var(--ink);
 }
 
 .heroActs {
   display: flex;
   align-items: center;
-  gap: 28px;
-  margin-top: 26px;
+  gap: 24px;
+  margin-top: clamp(16px, 2.5svh, 24px);
   flex-wrap: wrap;
 }
 
 /* ==========================================================================
-   Section 2: Interactive Audience Switcher (#0c2a28)
+   Section 2: Interactive Audience Switcher (#1A2332 Navy)
+   Edge-anchored photo slots guaranteed clear of centered text at 1024-1920px.
    ========================================================================== */
 .audienceSection {
   position: relative;
-  min-height: 860px;
-  background: var(--forest);
-  color: #eaf6f4;
+  min-height: clamp(620px, 84svh, 760px);
+  background: var(--ink);
+  color: var(--on-dark);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 96px 40px;
+  padding: 88px 40px;
 }
 
 .audienceField {
   position: absolute;
   inset: 0;
-  max-width: 1520px;
+  max-width: 1680px;
   margin: 0 auto;
   pointer-events: none;
 }
@@ -269,6 +284,8 @@
 .fieldTile {
   position: absolute;
   overflow: hidden;
+  width: clamp(156px, 14.5vw, 232px);
+  aspect-ratio: 10 / 7;
   transition:
     opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
@@ -283,34 +300,70 @@
   display: block;
 }
 
+/* Four strict outer-corner slots: zero overlap at 1024, 1280, 1440, 1920px */
+.slotTL {
+  left: clamp(-14px, 1.2vw, 32px);
+  top: 8%;
+}
+
+.slotBL {
+  left: clamp(0px, 2vw, 44px);
+  bottom: 8%;
+}
+
+.slotTR {
+  right: clamp(-14px, 1.2vw, 32px);
+  top: 8%;
+}
+
+.slotBR {
+  right: clamp(0px, 2vw, 44px);
+  bottom: 8%;
+}
+
+/* Ambient perimeter accents well outside the text box */
+.slotAmbTop {
+  left: 34%;
+  top: -5%;
+  width: clamp(110px, 9vw, 146px);
+}
+
+.slotAmbBottom {
+  right: 30%;
+  bottom: -5%;
+  width: clamp(110px, 9vw, 146px);
+}
+
+.slotAmbLeft {
+  left: -4%;
+  top: 43%;
+  width: clamp(96px, 7.5vw, 128px);
+}
+
+.slotAmbRight {
+  right: -4%;
+  top: 43%;
+  width: clamp(96px, 7.5vw, 128px);
+}
+
 .fieldTileActive {
   opacity: 0.96;
   filter: none;
-  transform: scale(1.03);
+  transform: scale(1.02);
   z-index: 12;
-  box-shadow: 0 22px 46px -18px rgba(0, 14, 13, 0.72);
+  box-shadow: 0 22px 46px -18px rgba(8, 12, 20, 0.72);
 }
 
 .fieldTileReceded {
-  opacity: 0.36;
-  filter: blur(2.6px) grayscale(0.75) saturate(0.7);
+  opacity: 0.22;
+  filter: blur(2.4px) grayscale(0.75);
   transform: scale(0.92);
   z-index: 4;
 }
 
-.fieldTileReceded::after,
-.fieldTileAmbient::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #16b3a6;
-  mix-blend-mode: multiply;
-  opacity: 0.62;
-}
-
 .fieldTileAmbient {
-  opacity: 0.44;
-  filter: blur(2.8px) grayscale(0.8) saturate(0.65);
+  opacity: 0.24;
+  filter: blur(2.4px) grayscale(0.8);
   transform: scale(0.96);
   z-index: 2;
 }
@@ -318,7 +371,8 @@
 .audienceMid {
   position: relative;
   z-index: 40;
-  width: min(860px, 100%);
+  width: min(560px, calc(100% - 360px));
+  min-width: 440px;
   text-align: center;
 }
 
@@ -335,55 +389,56 @@
   padding: 2px 10px;
   cursor: pointer;
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
-  font-size: clamp(38px, 4.4vw, 62px);
+  font-size: clamp(28px, 3.1vw, 44px);
   font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  color: #7fa39f;
+  line-height: 1.14;
+  letter-spacing: -0.032em;
+  color: var(--on-dark-muted);
   text-align: center;
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
 .audienceLine:hover {
-  color: #b7d3cf;
+  color: var(--on-dark-body);
 }
 
 .audienceNoun {
   font-weight: 500;
-  color: #ffffff;
+  color: #FFFFFF;
   transition: color 0.2s ease;
 }
 
 .audienceLine:hover .audienceNoun {
-  color: #d6f5f1;
+  color: #FFFFFF;
 }
 
 .audienceLineOn .audienceNoun {
-  color: var(--teal-bright);
+  color: var(--teal);
 }
 
 .audienceLineOn .audiencePred {
-  color: #c5dedb;
+  color: var(--on-dark-body);
 }
 
 .audiencePanel {
-  margin-top: 30px;
+  margin-top: 24px;
 }
 
 .audienceDesc {
-  font-size: 19px;
-  line-height: 1.46;
-  color: #b9d2cf;
-  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--on-dark-body);
+  max-width: 490px;
   margin: 0 auto;
 }
 
 .audienceActions {
-  margin-top: 28px;
+  margin-top: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 28px;
+  gap: 26px;
   flex-wrap: wrap;
 }
 
@@ -392,39 +447,44 @@
 }
 
 /* ==========================================================================
-   Section 3: The 10-Week Course as a Travelling Ribbon Path (#fcfdfd)
+   Section 3: The 10-Week Course as a Travelling Ribbon Path (#FFFFFF)
+   12-col grid: Heading 1/span 6, Lead 7/span 6 (top cap-height aligned).
+   Stops: 4 equal 3-col tracks (Col 1=40px, Col 4=388px, Col 7=736px, Col 10=1084px).
    ========================================================================== */
 .courseSection {
   background: var(--paper);
-  padding: 120px 0 112px;
+  padding: 88px 0 88px;
 }
 
 .courseHead {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 440px);
-  gap: 48px;
-  align-items: end;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
+  align-items: start;
 }
 
 .courseHeadline {
-  font-size: clamp(46px, 5.4vw, 80px);
-  line-height: 0.96;
-  letter-spacing: -0.048em;
+  grid-column: 1 / span 6;
+  font-size: clamp(34px, 3.5vw, 52px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   color: var(--ink);
 }
 
 .courseLead {
-  margin-top: 0;
-  font-size: 19px;
-  line-height: 1.48;
+  grid-column: 7 / span 6;
+  padding-top: 9px;
+  max-width: 500px;
+  font-size: 17.5px;
+  line-height: 1.5;
   color: var(--body);
 }
 
 /* Spatial 10-week ribbon journey */
 .journeyStage {
   position: relative;
-  margin-top: 68px;
-  padding: 20px 0 12px;
+  margin-top: 48px;
+  padding: 12px 0 8px;
 }
 
 .journeyArc {
@@ -454,15 +514,15 @@
 }
 
 .journeyStop:nth-child(2) {
-  margin-top: 54px;
+  margin-top: 48px;
 }
 
 .journeyStop:nth-child(3) {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .journeyStop:nth-child(4) {
-  margin-top: 64px;
+  margin-top: 56px;
 }
 
 .stopPhoto {
@@ -470,8 +530,7 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  box-shadow: -6px 14px 30px -14px rgba(0, 40, 38, 0.45);
-  isolation: isolate;
+  box-shadow: 0 16px 32px -18px rgba(26, 35, 50, 0.34);
 }
 
 .stopPhoto img {
@@ -481,96 +540,63 @@
   display: block;
 }
 
-.stopSoft img {
-  filter: grayscale(0.24) contrast(1.03);
-}
-
-.stopSoft::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #16b3a6;
-  mix-blend-mode: multiply;
-  opacity: 0.2;
-}
-
-.stopMid img {
-  filter: grayscale(0.55) contrast(1.04);
-}
-
-.stopMid::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #16b3a6;
-  mix-blend-mode: multiply;
-  opacity: 0.46;
-}
-
-.stopTeal img {
-  filter: grayscale(0.84) contrast(1.05);
-}
-
-.stopTeal::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #16b3a6;
-  mix-blend-mode: multiply;
-  opacity: 0.72;
-}
-
 .stopMeta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .stopName {
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.04;
+  letter-spacing: -0.028em;
+  line-height: 1.1;
   color: var(--ink);
 }
 
 .stopWeeks {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--deep);
+  color: var(--body);
   white-space: nowrap;
 }
 
 .stopText {
-  font-size: 15.5px;
-  line-height: 1.44;
-  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.46;
+  color: var(--body);
 }
 
 .courseFoot {
-  margin-top: 56px;
-  padding-top: 28px;
+  margin-top: 44px;
+  padding-top: 24px;
   border-top: 1px solid var(--line-light);
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
   align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  flex-wrap: wrap;
 }
 
 .trackInline {
+  grid-column: 1 / span 8;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 12px 32px;
   flex-wrap: wrap;
+}
+
+.courseFoot .cta {
+  grid-column: 9 / span 4;
+  justify-self: end;
 }
 
 .trackChip {
   font-size: 15px;
-  color: var(--muted);
+  line-height: 1.4;
+  color: var(--body);
 }
 
 .trackChip strong {
@@ -579,26 +605,27 @@
 }
 
 /* ==========================================================================
-   Section 4: Schools & Taranto (#eaf4f2) — Focused Photo + Short Copy
+   Section 4: Schools & Taranto (#F7F9FC) - 12-Col Split (6 + 6)
    ========================================================================== */
 .schoolsSection {
-  background: var(--mist);
-  padding: 108px 0;
+  background: var(--surface-alt);
+  padding: 84px 0;
 }
 
 .schoolsGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
-  gap: 64px;
-  align-items: center;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
+  align-items: start;
 }
 
 .schoolsPhotoFrame {
+  grid-column: 1 / span 6;
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  box-shadow: 0 24px 52px -24px rgba(0, 40, 38, 0.44);
+  box-shadow: 0 22px 46px -24px rgba(26, 35, 50, 0.34);
 }
 
 .schoolsPhotoFrame img {
@@ -608,156 +635,176 @@
   display: block;
 }
 
+.schoolsCopy {
+  grid-column: 7 / span 6;
+}
+
 .schoolsCopy h2 {
-  font-size: clamp(42px, 4.6vw, 68px);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   color: var(--ink);
 }
 
 .schoolsCopy p {
-  margin-top: 24px;
-  font-size: 18.5px;
-  line-height: 1.48;
+  margin-top: 18px;
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.5;
   color: var(--body);
 }
 
 .schoolsLinks {
-  margin-top: 32px;
+  margin-top: 26px;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--line-light);
+  border-top: 1px solid var(--line-strong);
 }
 
 .schoolsRowLink {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--line-light);
-  font-size: 17px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 16px;
   font-weight: 500;
   color: var(--ink);
   transition: color 0.16s ease, padding-left 0.16s ease;
 }
 
 .schoolsRowLink:hover {
-  color: var(--deep);
+  color: var(--teal-dark);
   padding-left: 6px;
 }
 
 .schoolsRowMeta {
   font-size: 14px;
   font-weight: 400;
-  color: var(--muted);
+  color: var(--body);
   white-space: nowrap;
 }
 
 /* ==========================================================================
-   Section 5: Research & Support for Researchers (#fcfdfd) — One Line Per Programme
+   Section 5: Research & Support for Researchers (#FFFFFF) - 12-Col Grid
+   Header: 1/span 6 + 7/span 6 (top cap-height aligned).
+   Ledger: Title 1/span 5, Summary 7/span 4 (Col 7!), Stage+Arrow 11/span 2.
+   Support: Published 1/span 6, Navigator 7/span 6 (Col 7!).
    ========================================================================== */
 .researchSection {
   background: var(--paper);
-  padding: 116px 0 112px;
+  padding: 88px 0 88px;
 }
 
 .researchHeader {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
-  gap: 48px;
-  align-items: end;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
+  align-items: start;
 }
 
 .researchHeader h2 {
-  font-size: clamp(44px, 4.8vw, 72px);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  grid-column: 1 / span 6;
+  font-size: clamp(34px, 3.5vw, 52px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   color: var(--ink);
 }
 
 .researchHeader p {
-  font-size: 18px;
-  line-height: 1.48;
+  grid-column: 7 / span 6;
+  padding-top: 9px;
+  max-width: 500px;
+  font-size: 17.5px;
+  line-height: 1.5;
   color: var(--body);
 }
 
 .researchLedger {
-  margin-top: 48px;
+  margin-top: 40px;
   border-top: 1px solid var(--line-light);
 }
 
 .researchRow {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr) 148px 24px;
-  gap: 24px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
   align-items: baseline;
-  padding: 22px 0;
+  padding: 20px 0;
   border-bottom: 1px solid var(--line-light);
   transition: border-color 0.18s ease;
 }
 
 .researchRow:hover {
-  border-bottom-color: var(--deep);
+  border-bottom-color: var(--teal);
 }
 
 .researchTitle {
+  grid-column: 1 / span 5;
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
-  font-size: 25px;
+  font-size: 21px;
   font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.14;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   color: var(--ink);
   transition: color 0.16s ease;
 }
 
 .researchRow:hover .researchTitle {
-  color: var(--deep);
+  color: var(--teal-dark);
 }
 
 .researchSummary {
+  grid-column: 7 / span 4;
   font-size: 15.5px;
-  line-height: 1.44;
-  color: var(--muted);
+  line-height: 1.48;
+  color: var(--body);
+}
+
+.researchMeta {
+  grid-column: 11 / span 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 14px;
+  white-space: nowrap;
 }
 
 .researchStage {
   font-size: 14px;
   font-weight: 500;
-  color: var(--deep);
-  text-align: right;
-  white-space: nowrap;
+  color: var(--ink);
 }
 
 .researchArrow {
-  display: inline-flex;
-  justify-content: flex-end;
   color: var(--ink);
   transition: transform 0.18s ease, color 0.18s ease;
 }
 
 .researchRow:hover .researchArrow {
   transform: translateX(4px);
-  color: var(--deep);
+  color: var(--teal-dark);
 }
 
 .researchSupportGrid {
-  margin-top: 64px;
+  margin-top: 52px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
   align-items: stretch;
 }
 
 .pubBlock {
+  grid-column: 1 / span 6;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
 .pubBlock h3 {
-  font-size: 30px;
-  letter-spacing: -0.03em;
+  font-size: 25px;
+  letter-spacing: -0.028em;
   color: var(--ink);
 }
 
@@ -777,7 +824,7 @@
 }
 
 .pubRow:hover {
-  border-bottom-color: var(--deep);
+  border-bottom-color: var(--teal);
 }
 
 .pubVenue {
@@ -789,44 +836,46 @@
 }
 
 .pubRow:hover .pubVenue {
-  color: var(--deep);
+  color: var(--teal-dark);
 }
 
 .pubYear {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--body);
   white-space: nowrap;
 }
 
 .pubAllLinks {
-  margin-top: 22px;
+  margin-top: 24px;
   display: flex;
+  align-items: center;
   gap: 24px;
   flex-wrap: wrap;
 }
 
 .navigatorBlock {
-  background: var(--forest);
-  color: #eaf6f4;
-  padding: 40px 40px;
+  grid-column: 7 / span 6;
+  background: var(--ink);
+  color: var(--on-dark);
+  padding: 36px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 26px;
+  gap: 24px;
 }
 
 .navigatorBlock h3 {
-  font-size: clamp(30px, 2.8vw, 40px);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  color: #ffffff;
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  color: #FFFFFF;
 }
 
 .navigatorBlock p {
-  margin-top: 14px;
-  font-size: 17px;
-  line-height: 1.46;
-  color: #b7d2cf;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--on-dark-body);
 }
 
 .navigatorActions {
@@ -837,73 +886,79 @@
 }
 
 /* ==========================================================================
-   Section 6: Monumental Impact Figures (#0c2a28) — Horizontal Scale Bands
+   Section 6: Monumental Impact Figures (#1A2332 Navy) - 12-Col Grid
+   Bands: 1/span 8 (internal 8-col: Figure 1/span 4 [432px], Label 5/span 4 [Col 5=504px]).
+   Aside: 9/span 4 (Col 9=968px). Top cap-height aligned everywhere.
    ========================================================================== */
 .impactSection {
-  background: var(--forest);
-  color: #eaf6f4;
-  padding: 112px 0;
+  background: var(--ink);
+  color: var(--on-dark);
+  padding: 88px 0;
 }
 
 .impactGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.62fr);
-  gap: 64px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
   align-items: start;
 }
 
 .impactBandList {
+  grid-column: 1 / span 8;
   border-top: 1px solid var(--line-dark);
 }
 
 .impactBand {
   display: grid;
-  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-  gap: 36px;
-  align-items: baseline;
-  padding: 34px 0;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: 32px;
+  align-items: start;
+  padding: 28px 0;
   border-bottom: 1px solid var(--line-dark);
   transition: border-color 0.18s ease;
 }
 
 .impactBand:hover {
-  border-bottom-color: var(--teal-bright);
+  border-bottom-color: var(--teal);
 }
 
 .figureValue {
+  grid-column: 1 / span 4;
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
-  font-size: clamp(56px, 6.2vw, 90px);
+  font-size: clamp(42px, 4.6vw, 68px);
   font-weight: 500;
-  line-height: 0.94;
-  letter-spacing: -0.05em;
-  color: var(--teal-bright);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: var(--teal);
   white-space: nowrap;
 }
 
 .figureLabel {
-  font-size: 18px;
-  line-height: 1.44;
-  color: #cfe3e0;
-  max-width: 360px;
+  grid-column: 5 / span 4;
+  padding-top: 13px;
+  font-size: 16.5px;
+  line-height: 1.48;
+  color: var(--on-dark-body);
 }
 
 .impactAside {
+  grid-column: 9 / span 4;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
 }
 
 .impactAside h2 {
-  font-size: clamp(36px, 3.6vw, 52px);
-  line-height: 1.01;
-  letter-spacing: -0.04em;
-  color: #ffffff;
+  font-size: clamp(28px, 2.8vw, 40px);
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+  color: #FFFFFF;
 }
 
 .impactAside p {
-  font-size: 17px;
-  line-height: 1.48;
-  color: #a9c7c3;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--on-dark-body);
 }
 
 .impactPhoto {
@@ -911,7 +966,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  box-shadow: 0 22px 44px -20px rgba(0, 10, 9, 0.72);
+  box-shadow: 0 22px 44px -20px rgba(8, 12, 20, 0.72);
 }
 
 .impactPhoto img {
@@ -930,7 +985,7 @@
 
 .liveHeader {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
@@ -941,18 +996,18 @@
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
   font-size: 24px;
   font-weight: 500;
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .liveNote {
   font-size: 14px;
-  color: #8db3ae;
+  color: var(--on-dark-muted);
 }
 
 .liveList {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px 36px;
+  gap: 24px 32px;
 }
 
 .liveItem {
@@ -966,45 +1021,53 @@
   font-size: 40px;
   font-weight: 500;
   letter-spacing: -0.04em;
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .liveLabel {
   font-size: 14.5px;
   line-height: 1.4;
-  color: #9ec0bc;
+  color: var(--on-dark-body);
 }
 
 /* ==========================================================================
-   Section 7: Clean Architectural Closing CTA (#fcfdfd)
+   Section 7: Clean Architectural Closing CTA (#FFFFFF) - 12-Col Grid (6 + 6)
+   Top cap-height aligned heading + right column starting at Col 7 (736px).
    ========================================================================== */
 .closingSection {
   background: var(--paper);
-  padding: 112px 0 120px;
+  padding: 88px 0 96px;
 }
 
 .closingInner {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 440px);
-  gap: 56px;
-  align-items: end;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
+  align-items: start;
 }
 
 .closingInner h2 {
-  font-size: clamp(46px, 5.4vw, 82px);
-  line-height: 0.96;
-  letter-spacing: -0.05em;
+  grid-column: 1 / span 6;
+  font-size: clamp(34px, 3.6vw, 52px);
+  line-height: 1.02;
+  letter-spacing: -0.042em;
   color: var(--ink);
 }
 
+.closingRight {
+  grid-column: 7 / span 6;
+  padding-top: 6px;
+}
+
 .closingRight p {
-  font-size: 18.5px;
-  line-height: 1.48;
+  max-width: 500px;
+  font-size: 17.5px;
+  line-height: 1.5;
   color: var(--body);
 }
 
 .closingActions {
-  margin-top: 28px;
+  margin-top: 24px;
   display: flex;
   align-items: center;
   gap: 24px;
@@ -1026,35 +1089,44 @@
   }
 
   .heroStage {
-    height: 756px;
+    height: clamp(560px, 100svh, 740px);
   }
 
   .wordTop {
     left: 28px;
-    top: 102px;
-    font-size: clamp(74px, 9.6vw, 114px);
+    top: clamp(74px, 12.5svh, 100px);
+    font-size: clamp(54px, min(7.6vw, 12svh), 86px);
   }
 
   .wordErgo {
     left: 28px;
-    top: 204px;
-    font-size: clamp(74px, 9.6vw, 114px);
+    top: calc(clamp(74px, 12.5svh, 100px) + clamp(54px, min(7.6vw, 12svh), 86px) * 0.96);
+    font-size: clamp(54px, min(7.6vw, 12svh), 86px);
   }
 
   .wordBottom {
     right: 28px;
-    top: 492px;
-    font-size: clamp(74px, 9.6vw, 114px);
+    bottom: clamp(26px, 6svh, 54px);
+    font-size: clamp(54px, min(7.6vw, 12svh), 86px);
   }
 
   .heroIntro {
     left: 28px;
-    bottom: 36px;
-    width: min(410px, 44vw);
+    bottom: clamp(24px, 5svh, 40px);
+    width: min(390px, 42vw);
   }
 
   .heroIntro p {
-    font-size: 17.5px;
+    font-size: 16px;
+  }
+
+  .audienceMid {
+    width: min(500px, calc(100% - 340px));
+    min-width: 360px;
+  }
+
+  .audienceLine {
+    font-size: clamp(30px, 3.6vw, 44px);
   }
 
   .courseHead,
@@ -1062,9 +1134,32 @@
   .researchHeader,
   .researchSupportGrid,
   .impactGrid,
-  .closingInner {
+  .closingInner,
+  .courseFoot {
     grid-template-columns: 1fr;
-    gap: 36px;
+    row-gap: 28px;
+  }
+
+  .courseHeadline,
+  .courseLead,
+  .schoolsPhotoFrame,
+  .schoolsCopy,
+  .researchHeader h2,
+  .researchHeader p,
+  .pubBlock,
+  .navigatorBlock,
+  .impactBandList,
+  .impactAside,
+  .closingInner h2,
+  .closingRight,
+  .trackInline,
+  .courseFoot .cta {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+
+  .courseFoot .cta {
+    justify-self: start;
   }
 
   .journeyArc {
@@ -1081,13 +1176,24 @@
   }
 
   .researchRow {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 130px 24px;
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    column-gap: 20px;
+  }
+
+  .researchTitle,
+  .researchSummary,
+  .researchMeta {
+    grid-column: auto;
   }
 
   .impactBand {
-    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-    gap: 28px;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    column-gap: 28px;
+  }
+
+  .figureValue,
+  .figureLabel {
+    grid-column: auto;
   }
 
   .liveList {
@@ -1097,7 +1203,7 @@
 
 /* ==========================================================================
    Deliberate Mobile Layout (< 768px: 375x667, 390x844, 430x932)
-   Tight vertical rhythm, 20px / 370px edges, zero orphaned wraps.
+   20px / 370px edges, compact course phase photos, zero orphaned wraps.
    ========================================================================== */
 @media (max-width: 767px) {
   .wrap {
@@ -1205,6 +1311,7 @@
 
   .audienceMid {
     width: 100%;
+    min-width: 0;
     text-align: left;
   }
 
@@ -1215,15 +1322,16 @@
 
   .audienceLine {
     text-align: left;
+    white-space: normal;
     padding: 8px 0;
     min-height: 48px;
     font-size: clamp(30px, 8.4vw, 38px);
     line-height: 1.08;
-    border-bottom: 1px solid rgba(234, 246, 244, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .audienceLineOn {
-    border-bottom-color: rgba(79, 216, 202, 0.55);
+    border-bottom-color: var(--teal);
   }
 
   .audiencePanel {
@@ -1269,7 +1377,7 @@
   .mobilePhotoCard {
     overflow: hidden;
     aspect-ratio: 4 / 3;
-    box-shadow: 0 14px 28px -14px rgba(0, 12, 11, 0.7);
+    box-shadow: 0 14px 28px -14px rgba(8, 12, 20, 0.65);
   }
 
   .mobilePhotoCard:nth-child(3) {
@@ -1284,13 +1392,13 @@
     display: block;
   }
 
-  /* Section 3 Mobile: compact vertical path */
+  /* Section 3 Mobile: compact vertical path with real phase photos */
   .courseSection {
     padding: 64px 0 60px;
   }
 
   .courseHeadline {
-    font-size: clamp(36px, 10vw, 46px);
+    font-size: clamp(36px, 9.6vw, 46px);
   }
 
   .courseLead {
@@ -1298,7 +1406,7 @@
   }
 
   .journeyStage {
-    margin-top: 30px;
+    margin-top: 28px;
     padding: 0;
   }
 
@@ -1306,12 +1414,16 @@
     grid-template-columns: 1fr;
     gap: 0;
     border-left: 2px solid var(--teal);
-    padding-left: 18px;
+    padding-left: 16px;
   }
 
   .journeyStop {
-    gap: 4px;
-    padding: 12px 0;
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 4px;
+    align-items: center;
+    padding: 14px 0;
     border-bottom: 1px solid var(--line-light);
   }
 
@@ -1320,23 +1432,39 @@
   }
 
   .stopPhoto {
-    display: none;
+    display: block;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 88px;
+    aspect-ratio: 4 / 3;
+    box-shadow: 0 8px 18px -12px rgba(26, 35, 50, 0.32);
+  }
+
+  .stopMeta {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 0;
   }
 
   .stopName {
-    font-size: 22px;
+    font-size: 21px;
+  }
+
+  .stopWeeks {
+    font-size: 12.5px;
   }
 
   .stopText {
-    font-size: 14.5px;
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 14px;
+    line-height: 1.4;
   }
 
   .courseFoot {
     margin-top: 28px;
     padding-top: 20px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
+    row-gap: 18px;
   }
 
   .trackInline {
@@ -1347,6 +1475,7 @@
 
   .courseFoot .cta {
     width: 100%;
+    justify-self: stretch;
   }
 
   /* Section 4 Mobile */
@@ -1355,7 +1484,7 @@
   }
 
   .schoolsCopy h2 {
-    font-size: clamp(36px, 10vw, 46px);
+    font-size: clamp(36px, 9.6vw, 46px);
   }
 
   .schoolsCopy p {
@@ -1378,7 +1507,7 @@
   }
 
   .researchHeader h2 {
-    font-size: clamp(36px, 10vw, 46px);
+    font-size: clamp(36px, 9.6vw, 46px);
   }
 
   .researchHeader p {
@@ -1390,35 +1519,31 @@
   }
 
   .researchRow {
-    grid-template-columns: minmax(0, 1fr) 22px;
-    gap: 6px 12px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
     padding: 16px 0;
   }
 
   .researchTitle {
     font-size: 20px;
-    grid-column: 1;
-  }
-
-  .researchArrow {
-    grid-column: 2;
-    grid-row: 1;
   }
 
   .researchSummary {
-    grid-column: 1 / -1;
     font-size: 14.5px;
   }
 
+  .researchMeta {
+    justify-content: space-between;
+    padding-top: 2px;
+  }
+
   .researchStage {
-    grid-column: 1 / -1;
-    text-align: left;
     font-size: 13px;
   }
 
   .researchSupportGrid {
     margin-top: 40px;
-    gap: 32px;
+    row-gap: 32px;
   }
 
   .pubAllLinks {
@@ -1443,14 +1568,14 @@
     align-self: flex-start;
   }
 
-  /* Section 6 Mobile: bold & compact */
+  /* Section 6 Mobile */
   .impactSection {
     padding: 64px 0;
   }
 
   .impactBand {
     grid-template-columns: 1fr;
-    gap: 8px;
+    row-gap: 8px;
     padding: 22px 0;
   }
 
@@ -1459,6 +1584,7 @@
   }
 
   .figureLabel {
+    padding-top: 0;
     font-size: 15.5px;
   }
 
@@ -1471,13 +1597,13 @@
     gap: 18px;
   }
 
-  /* Section 7 Mobile: clean close, no orphan link wraps */
+  /* Section 7 Mobile */
   .closingSection {
     padding: 60px 0 64px;
   }
 
   .closingInner h2 {
-    font-size: clamp(36px, 10vw, 46px);
+    font-size: clamp(36px, 9.6vw, 46px);
   }
 
   .closingRight p {

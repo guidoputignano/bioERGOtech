@@ -53,7 +53,7 @@ export default function PeoplePage() {
                     <h2 className={r.h3} style={{ fontSize: 26 }}>
                       {p.name}
                     </h2>
-                    <span style={{ fontSize: 15, fontWeight: 500, color: "#007d74" }}>{p.role}</span>
+                    <span style={{ fontSize: 15, fontWeight: 500, color: "#1A2332" }}>{p.role}</span>
                     <p className={r.prose} style={{ fontSize: 15.5 }}>
                       {p.summary}
                     </p>

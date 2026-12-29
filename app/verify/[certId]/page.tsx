@@ -83,12 +83,12 @@ export default async function VerifyPage({ params }: Props) {
   const valid = !!cert && !cert.revoked_at;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#fcfdfd", color: "#0b1f1e" }}>
+    <div style={{ minHeight: "100vh", background: "#FFFFFF", color: "#1A2332" }}>
       <Navbar />
       <main style={{ padding: "128px 0 84px", minHeight: "72vh" }}>
         <div className="container">
           <div style={{ maxWidth: 760 }}>
-            <p style={{ fontSize: 13.5, fontWeight: 500, color: "#007d74", marginBottom: 12 }}>
+            <p style={{ fontSize: 13.5, fontWeight: 500, color: "#1A2332", marginBottom: 12 }}>
               Certificate verification
             </p>
             <h1 style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", lineHeight: 1.04, letterSpacing: "-0.04em", marginBottom: 28 }}>
@@ -103,7 +103,7 @@ export default async function VerifyPage({ params }: Props) {
                       : "Certificate not found"}
             </h1>
 
-            <div className="card-sm" style={{ padding: 28, borderLeft: `3px solid ${valid ? "#007d74" : "#c97a4e"}` }}>
+            <div className="card-sm" style={{ padding: 28, borderLeft: `3px solid ${valid ? "#1A2332" : "#c97a4e"}` }}>
               {cert ? (
                 <dl style={{ display: "grid", gridTemplateColumns: "minmax(120px, auto) 1fr", gap: "12px 24px", margin: 0, fontSize: 15.5 }}>
                   <dt style={{ color: "var(--text-light)" }}>Awarded to</dt>
@@ -126,7 +126,7 @@ export default async function VerifyPage({ params }: Props) {
                     <>
                       <dt style={{ color: "var(--text-light)" }}>Final project</dt>
                       <dd style={{ margin: 0, overflowWrap: "anywhere" }}>
-                        <a href={cert.project_url} target="_blank" rel="noopener noreferrer" style={{ color: "#007d74", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: "3px" }}>
+                        <a href={cert.project_url} target="_blank" rel="noopener noreferrer" style={{ color: "#1A2332", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: "3px" }}>
                           {cert.project_url.replace(/^https:\/\//, "")}
                         </a>
                       </dd>
@@ -163,8 +163,8 @@ export default async function VerifyPage({ params }: Props) {
 
             <p style={{ marginTop: 28, fontSize: 15, color: "var(--text-mid)", lineHeight: 1.65 }}>
               Questions about a certificate? Write to{" "}
-              <a href="mailto:info@bioergotech.org" style={{ color: "#007d74", textDecoration: "underline", textUnderlineOffset: "3px" }}>info@bioergotech.org</a>.{" "}
-              <Link href="/courses/agentic-ai" style={{ color: "#007d74", textDecoration: "underline", textUnderlineOffset: "3px" }}>About the Agentic AI course</Link>
+              <a href="mailto:info@bioergotech.org" style={{ color: "#1A2332", textDecoration: "underline", textUnderlineOffset: "3px" }}>info@bioergotech.org</a>.{" "}
+              <Link href="/courses/agentic-ai" style={{ color: "#1A2332", textDecoration: "underline", textUnderlineOffset: "3px" }}>About the Agentic AI course</Link>
             </p>
           </div>
         </div>

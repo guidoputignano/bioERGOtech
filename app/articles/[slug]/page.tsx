@@ -172,7 +172,7 @@ export default async function ArticlePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
       <Navbar />
-      <main style={{ paddingTop: "76px", background: "#fcfdfd", minHeight: "100vh" }}>
+      <main style={{ paddingTop: "76px", background: "#FFFFFF", minHeight: "100vh" }}>
         <div dangerouslySetInnerHTML={{ __html: content }} />
       </main>
       <SiteFooter />

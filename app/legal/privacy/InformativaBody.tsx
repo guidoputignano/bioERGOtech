@@ -20,7 +20,7 @@ export function InformativaBody({ t }: { t: Informativa }) {
         <p style={{ marginBottom: 40 }}>
           <Link
             href={t.altraLingua.href}
-            style={{ color: "#007d74", fontWeight: 500, fontSize: 15, textDecoration: "underline", textUnderlineOffset: "3px" }}
+            style={{ color: "#1A2332", fontWeight: 500, fontSize: 15, textDecoration: "underline", textUnderlineOffset: "3px" }}
           >
             {t.altraLingua.etichetta}
           </Link>
@@ -30,7 +30,7 @@ export function InformativaBody({ t }: { t: Informativa }) {
         <div>
           <h2 className="text-xl font-semibold text-gray-800 mb-3">{t.titolare.h}</h2>
           <p>{t.titolare.intro}</p>
-          <div style={{ marginTop: 12, padding: 18, background: "#eaf4f2", border: "1px solid rgba(11,31,30,0.14)", fontSize: 14.5 }}>
+          <div style={{ marginTop: 12, padding: 18, background: "#F7F9FC", border: "1px solid #E8EDF3", fontSize: 14.5 }}>
             <p><strong>Fondazione bioERGOtech ETS</strong></p>
             <p>Via Ciro Giovinazzi 70, 74123 Taranto, Italy</p>
             <p>C.F. 90287640735</p>
@@ -47,7 +47,7 @@ export function InformativaBody({ t }: { t: Informativa }) {
           <p className="mb-3">{t.raccolta.intro}</p>
           <div className="space-y-3">
             {t.raccolta.gruppi.map((g) => (
-              <div key={g.titolo} style={{ border: "1px solid rgba(11,31,30,0.14)", padding: 18, background: "#eaf4f2" }}>
+              <div key={g.titolo} style={{ border: "1px solid #E8EDF3", padding: 18, background: "#F7F9FC" }}>
                 <h3 className="text-sm font-semibold text-gray-800 mb-2">{g.titolo}</h3>
                 <ul className="list-disc pl-5 space-y-1 text-sm text-gray-600">
                   {g.voci.map((v) => <li key={v}>{v}</li>)}
@@ -141,7 +141,7 @@ export function InformativaBody({ t }: { t: Informativa }) {
         <div>
           <h2 className="text-xl font-semibold text-gray-800 mb-3">{t.autorita.h}</h2>
           <p>{t.autorita.intro}</p>
-          <div style={{ marginTop: 12, padding: 18, background: "#eaf4f2", border: "1px solid rgba(11,31,30,0.14)", fontSize: 14.5 }}>
+          <div style={{ marginTop: 12, padding: 18, background: "#F7F9FC", border: "1px solid #E8EDF3", fontSize: 14.5 }}>
             <p><strong>Garante per la protezione dei dati personali</strong></p>
             <p>Piazza Venezia 11, 00187 Roma, Italy</p>
             <p>

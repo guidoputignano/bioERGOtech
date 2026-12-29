@@ -109,23 +109,23 @@ export default function ContactPage() {
                   Fondazione bioERGOtech ETS. We typically reply within 1 to 2 business days.
                 </p>
 
-                <div style={{ marginTop: 40, borderTop: "1px solid rgba(11,31,30,0.12)" }}>
-                  <div style={{ padding: "16px 0", borderBottom: "1px solid rgba(11,31,30,0.12)" }}>
+                <div style={{ marginTop: 40, borderTop: "1px solid #E8EDF3" }}>
+                  <div style={{ padding: "16px 0", borderBottom: "1px solid #E8EDF3" }}>
                     <span className={r.meta} style={{ display: "block" }}>
                       Email
                     </span>
                     <a
                       href="mailto:info@bioergotech.org"
-                      style={{ fontSize: 17, fontWeight: 500, color: "#0b1f1e" }}
+                      style={{ fontSize: 17, fontWeight: 500, color: "#1A2332" }}
                     >
                       info@bioergotech.org
                     </a>
                   </div>
-                  <div style={{ padding: "16px 0", borderBottom: "1px solid rgba(11,31,30,0.12)" }}>
+                  <div style={{ padding: "16px 0", borderBottom: "1px solid #E8EDF3" }}>
                     <span className={r.meta} style={{ display: "block" }}>
                       Address
                     </span>
-                    <span style={{ fontSize: 17, color: "#0b1f1e" }}>
+                    <span style={{ fontSize: 17, color: "#1A2332" }}>
                       Via Ciro Giovinazzi 70, 74123 Taranto, Italy
                     </span>
                   </div>

@@ -9,11 +9,12 @@ custom design system, and powered by Supabase for authentication and data.
 - **Framework:** [Next.js 16](https://nextjs.org) (App Router) with React 19
 - **Language:** TypeScript
 - **Styling:** [Tailwind CSS](https://tailwindcss.com) with the Photo-Ribbon
-  design system across `app/home.module.css`, `app/ribbon.module.css`,
-  `app/ribbon-chrome.module.css`, and shared base tokens in `app/globals.css`
-  (self-hosted `Familjen Grotesk` display and `Hanken Grotesk` body fonts,
-  `#fcfdfd` paper, `#0b1f1e` ink, `#0c2a28` forest teal, `#eaf4f2` mist,
-  `#2EC4B6` / `#007d74` teal accents)
+  layout and original site palette across `app/home.module.css`,
+  `app/ribbon.module.css`, `app/ribbon-chrome.module.css`, and shared base
+  tokens in `app/globals.css` (self-hosted `Familjen Grotesk` display and
+  `Hanken Grotesk` body fonts, `#FFFFFF` and `#F7F9FC` surfaces, `#1A2332`
+  navy, `#2EC4B6` / `#1A9E92` brand teal, `#4A5568`, `#8896A6`, `#D5DAE3`,
+  `#E8EDF3` neutrals)
 - **UI components:** [shadcn/ui](https://ui.shadcn.com/) and
   [lucide-react](https://lucide.dev) icons
 - **Auth and database:** [Supabase](https://supabase.com) via `@supabase/ssr`
@@ -122,11 +123,13 @@ event archive switch.
 ## Design system
 
 The Photo-Ribbon design system uses self-hosted `Familjen Grotesk` and
-`Hanken Grotesk` variable fonts (`app/fonts/`), a crisp `#fcfdfd` paper and
-`#0c2a28` forest-teal palette with `#2EC4B6` / `#007d74` teal accents, sharp
-rectangular CTAs, hairline editorial ledgers, and unified `40px` desktop /
-`20px` mobile container gridlines shared by the navbar, page content, and
-footer. Shared chrome lives in `components/navbar.tsx`,
+`Hanken Grotesk` variable fonts (`app/fonts/`), the original bioERGOtech
+palette (`#1A2332` navy, `#2EC4B6` and `#1A9E92` brand teal, `#FFFFFF` and
+`#F7F9FC` surfaces, `#4A5568` / `#8896A6` / `#D5DAE3` / `#E8EDF3` neutrals),
+the original bioERGOtech logos, sharp rectangular CTAs, hairline editorial
+ledgers, and a unified 12-column grid (`1440px` max width, `40px` desktop /
+`20px` mobile outer padding, `32px` gutter) shared by the navbar, page
+content, and footer. Shared chrome lives in `components/navbar.tsx`,
 `components/site-footer.tsx`, and `app/ribbon-chrome.module.css`; public page
 primitives live in `app/ribbon.module.css`; base utilities live in
 `app/globals.css`. Project conventions, recorded gridlines, and writing rules

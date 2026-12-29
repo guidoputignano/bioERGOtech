@@ -161,7 +161,7 @@ export default function Articles() {
                 <img src={lead.img} alt={lead.title} />
               </div>
               <div>
-                <span style={{ fontSize: 14, fontWeight: 500, color: "#007d74" }}>
+                <span style={{ fontSize: 14, fontWeight: 500, color: "#1A2332" }}>
                   {lead.date} · {lead.readTime}
                 </span>
                 <h2 className={r.h2} style={{ marginTop: 14 }}>
@@ -190,7 +190,7 @@ export default function Articles() {
                   style={{ gridTemplateColumns: "156px minmax(0, 1.05fr) minmax(0, 1.15fr) 24px" }}
                 >
                   <div>
-                    <span style={{ display: "block", fontSize: 14, fontWeight: 500, color: "#007d74" }}>
+                    <span style={{ display: "block", fontSize: 14, fontWeight: 500, color: "#1A2332" }}>
                       {a.date}
                     </span>
                     <span className={r.meta} style={{ fontSize: 13 }}>

@@ -84,9 +84,10 @@ function sampleArc(lookup: { pts: SampledPoint[]; totalLen: number }, t: number)
 }
 
 /**
- * Pre-renders a desaturated + teal-multiplied (#16b3a6) version of each
- * thumbnail once on load so the 60fps canvas loop only composites bitmaps
- * without per-frame CSS filter or mix-blend-mode cost.
+ * Pre-renders a clean, light brand-teal (#2EC4B6) duotone variant of each
+ * thumbnail once on load: shadows map to original navy (#1A2332), midtones
+ * to brand teal (#2EC4B6), and highlights stay bright white (#FFFFFF),
+ * avoiding murky dark green while preserving the colour-to-teal transition.
  */
 function createTealVariant(img: HTMLImageElement): HTMLCanvasElement {
   const w = img.naturalWidth || 360;
@@ -100,18 +101,27 @@ function createTealVariant(img: HTMLImageElement): HTMLCanvasElement {
   ctx.drawImage(img, 0, 0, w, h);
   const data = ctx.getImageData(0, 0, w, h);
   const px = data.data;
-  // #16b3a6 => R: 22, G: 179, B: 166
-  const tr = 22 / 255;
-  const tg = 179 / 255;
-  const tb = 166 / 255;
+
+  // 3-stop luminous ramp: #1A2332 (navy) -> #2EC4B6 (brand teal) -> #F4FCFB (light tint)
+  const s0 = [26, 35, 50];
+  const s1 = [46, 196, 182];
+  const s2 = [244, 252, 251];
 
   for (let i = 0; i < px.length; i += 4) {
-    const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-    // Mild contrast lift (1.06) matching the concept's contrast(1.05)
-    const c = Math.max(0, Math.min(255, (lum - 128) * 1.06 + 128));
-    px[i] = Math.round(c * tr);
-    px[i + 1] = Math.round(c * tg);
-    px[i + 2] = Math.round(c * tb);
+    const lum = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255;
+    // Slight brightness lift so the transition stays light and airy
+    const t = Math.max(0, Math.min(1, lum * 0.92 + 0.1));
+    if (t < 0.52) {
+      const k = t / 0.52;
+      px[i] = Math.round(s0[0] + (s1[0] - s0[0]) * k);
+      px[i + 1] = Math.round(s0[1] + (s1[1] - s0[1]) * k);
+      px[i + 2] = Math.round(s0[2] + (s1[2] - s0[2]) * k);
+    } else {
+      const k = (t - 0.52) / 0.48;
+      px[i] = Math.round(s1[0] + (s2[0] - s1[0]) * k);
+      px[i + 1] = Math.round(s1[1] + (s2[1] - s1[1]) * k);
+      px[i + 2] = Math.round(s1[2] + (s2[2] - s1[2]) * k);
+    }
   }
   ctx.putImageData(data, 0, 0);
   return off;
@@ -161,28 +171,31 @@ function getSpline(
     };
   }
 
-  // Hero desktop & tablet (normalized to 1440x900 reference frame)
+  // Hero desktop & tablet: scaled proportionally to both viewport width and height
+  // so the ribbon and its photos stay crisp and well clear of headline + intro on
+  // compact laptop windows (1280x640, 1470x800) as well as large displays (1920x1080).
   const sx = w / 1440;
-  const sy = h / 900;
+  const sy = h / 800;
   const isTablet = w < 1120;
 
-  // On tablet widths, keep the lower sweep comfortably right of the intro block.
   const segments: CubicSegment[] = isTablet
     ? [
-        [590 * sx, 200 * sy, 860 * sx, 136 * sy, 1270 * sx, 152 * sy, 1248 * sx, 314 * sy],
-        [1248 * sx, 314 * sy, 1226 * sx, 456 * sy, 920 * sx, 434 * sy, 775 * sx, 500 * sy],
-        [775 * sx, 500 * sy, 680 * sx, 545 * sy, 682 * sx, 636 * sy, 756 * sx, 650 * sy],
+        [560 * sx, 152 * sy, 840 * sx, 108 * sy, 1265 * sx, 124 * sy, 1242 * sx, 268 * sy],
+        [1242 * sx, 268 * sy, 1220 * sx, 396 * sy, 910 * sx, 384 * sy, 770 * sx, 446 * sy],
+        [770 * sx, 446 * sy, 686 * sx, 488 * sy, 688 * sx, 566 * sy, 766 * sx, 588 * sy],
       ]
     : [
-        [572 * sx, 196 * sy, 835 * sx, 132 * sy, 1255 * sx, 148 * sy, 1238 * sx, 312 * sy],
-        [1238 * sx, 312 * sy, 1222 * sx, 466 * sy, 848 * sx, 444 * sy, 698 * sx, 520 * sy],
-        [698 * sx, 520 * sy, 594 * sx, 574 * sy, 608 * sx, 654 * sy, 706 * sx, 658 * sy],
+        [540 * sx, 148 * sy, 825 * sx, 104 * sy, 1265 * sx, 122 * sy, 1245 * sx, 270 * sy],
+        [1245 * sx, 270 * sy, 1224 * sx, 404 * sy, 856 * sx, 392 * sy, 718 * sx, 464 * sy],
+        [718 * sx, 464 * sy, 628 * sx, 514 * sy, 636 * sx, 584 * sy, 742 * sx, 600 * sy],
       ];
+
+  const baseCardW = Math.max(60, Math.min(112, Math.min(w * 0.078, h * 0.132)));
 
   return {
     lookup: buildLookup(segments, 64),
-    count: isTablet ? 32 : 44,
-    baseCardW: Math.max(88, Math.min(148, w * 0.102)),
+    count: isTablet ? 30 : 40,
+    baseCardW,
   };
 }
 
@@ -332,19 +345,19 @@ export function PhotoRibbon({ variant = "hero", className }: PhotoRibbonProps) {
         const shearY = pt.ty * 0.14;
         const subtleTilt = pt.ty * 0.06;
 
-        // Smooth full-color to teal shift along the path (matches concept t > 0.45)
+        // Smooth natural-colour to light #2EC4B6 shift along the trailing half
         const tealMix =
           variant === "closing"
-            ? Math.max(0, (t - 0.35) / 0.65) * 0.82
-            : Math.max(0, (t - 0.42) / 0.58) * 0.86;
+            ? Math.max(0, (t - 0.42) / 0.58) * 0.56
+            : Math.max(0, (t - 0.48) / 0.52) * 0.62;
 
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.translate(x, y);
         ctx.transform(foreshorten, shearY + subtleTilt, 0, 1, 0, 0);
 
-        // Subtle architectural shadow
-        ctx.shadowColor = "rgba(0, 40, 38, 0.36)";
+        // Clean neutral navy shadow
+        ctx.shadowColor = "rgba(26, 35, 50, 0.26)";
         ctx.shadowBlur = width < 768 ? 10 : 16;
         ctx.shadowOffsetX = -4;
         ctx.shadowOffsetY = 7;

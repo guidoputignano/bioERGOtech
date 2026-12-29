@@ -143,17 +143,7 @@ export default async function Home() {
               <div className={s.journeyStops}>
                 {COURSE_PHASES_HOME.map((phase) => (
                   <div key={phase.name} className={s.journeyStop}>
-                    <div
-                      className={`${s.stopPhoto} ${
-                        phase.tone === "soft"
-                          ? s.stopSoft
-                          : phase.tone === "mid"
-                            ? s.stopMid
-                            : phase.tone === "teal"
-                              ? s.stopTeal
-                              : ""
-                      }`}
-                    >
+                    <div className={s.stopPhoto}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={phase.photo} alt="" loading="lazy" />
                     </div>
@@ -250,9 +240,11 @@ export default async function Home() {
                   <span className={s.researchSummary}>
                     {RESEARCH_ONE_LINERS[prog.slug] ?? prog.summary}
                   </span>
-                  <span className={s.researchStage}>{prog.stage}</span>
-                  <span className={s.researchArrow} aria-hidden="true">
-                    →
+                  <span className={s.researchMeta}>
+                    <span className={s.researchStage}>{prog.stage}</span>
+                    <span className={s.researchArrow} aria-hidden="true">
+                      →
+                    </span>
                   </span>
                 </Link>
               ))}
