@@ -79,15 +79,21 @@ export default async function Home() {
             <PhotoRibbon variant="hero" className={s.heroCanvasDesktop} />
 
             <h1 className={s.heroHeadline}>
-              <span className={s.wordTop}>Biology,</span>
-              <span className={s.wordErgo}>therefore</span>
+              <span className={s.wordTop} data-ribbon-word="biology">
+                Biology,
+              </span>
+              <span className={s.wordErgo} data-ribbon-word="therefore">
+                therefore
+              </span>
               <span className={s.heroCanvasMobileWrap}>
                 <PhotoRibbon variant="hero" className={s.heroCanvasMobile} />
               </span>
-              <span className={s.wordBottom}>technology.</span>
+              <span className={s.wordBottom} data-ribbon-word="technology">
+                technology.
+              </span>
             </h1>
 
-            <div className={s.heroIntro}>
+            <div className={s.heroIntro} data-ribbon-intro="true">
               <p>
                 bioERGOtech is a non-profit research foundation in Taranto. We support life-sciences
                 researchers. Today most of our work is teaching students to build AI agents for

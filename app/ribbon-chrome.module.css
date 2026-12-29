@@ -95,29 +95,16 @@
   display: block;
 }
 
-.drawerBrandLink,
 .footerLogoLink {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   text-decoration: none;
 }
 
-.brandMark {
-  height: 28px;
-  width: 28px;
-  object-fit: contain;
+.footerLogo {
+  height: 30px;
+  width: auto;
   display: block;
-  flex-shrink: 0;
-}
-
-.brandWordmark {
-  font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: #FFFFFF;
-  line-height: 1;
 }
 
 .menuBtn {

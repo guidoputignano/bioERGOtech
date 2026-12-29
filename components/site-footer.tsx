@@ -38,13 +38,12 @@ export function SiteFooter() {
             <Link href="/" className={s.footerLogoLink} aria-label="bioERGOtech Foundation home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/images/Logo/short_logo.webp"
-                alt=""
-                className={s.brandMark}
-                width={30}
+                src="/assets/images/Logo/full_bioergotech_white.webp"
+                alt="bioERGOtech"
+                className={s.footerLogo}
+                width={154}
                 height={30}
               />
-              <span className={s.brandWordmark}>bioERGOtech</span>
             </Link>
             <p className={s.footerNote}>
               Fondazione bioERGOtech ETS is a non-profit research foundation in Taranto, founded in

@@ -36,11 +36,12 @@ programme areas, and the member portal.
     tight negative tracking (`-0.025em` to `-0.052em`), `text-wrap: balance` to
     avoid awkward single-word last lines.
   - Body and UI: `Hanken Grotesk` (`--font-hanken`), weights `400` and `500`.
-  - Proportions: The homepage hero scales by both viewport width and height
-    (`height: clamp(580px, 100svh, 860px)`, headline sized with
-    `min(7.4vw, 12.8svh)`) so the headline, ribbon, intro paragraph and primary
-    button fit cleanly inside standard laptop viewports (`1280x640` through
-    `1920x1080`).
+  - Proportions: The homepage hero uses a compact, content-driven stage
+    (`height: clamp(540px, 43.5vw, 640px)`) where `Biology, therefore`, the
+    flowing ribbon (whose endpoints are computed live from the measured DOM
+    bounds of `Biology,` and `technology.`), and `technology.` form one
+    connected sentence while keeping the primary button inside the first screen
+    across laptop viewports (`1280x640` through `1920x1080`).
 - **Palette (original site palette, zero dark-green or green-tinted neutrals):**
   - Primary dark navy (dark sections, headings, text, footer, drawer, dark
     buttons): `#1A2332` (`#111824` hover / arrow inset)
@@ -65,9 +66,10 @@ programme areas, and the member portal.
     card grids, bento grids, pill rows, eyebrow labels over every heading,
     numbered `01 / 02 / 03` lists, thick borders, glows, or glass effects.
   - Original logos: `/assets/images/Logo/full_bioergotech_nobg.webp` on light
-    headers (`Navbar`, `AuthLayout`), and `/assets/images/Logo/short_logo.webp`
-    paired with crisp white `bioERGOtech` text on `#1A2332` navy (`SiteFooter`
-    and mobile drawer).
+    headers (`Navbar`, `AuthLayout`), and
+    `/assets/images/Logo/full_bioergotech_white.webp` (exact original wordmark
+    with white `ERGO` and original teal `bio -> tech`) on `#1A2332` navy
+    (`SiteFooter` and mobile drawer).
 - **Motion:**
   - The homepage hero ribbon (`components/home/photo-ribbon.tsx`) runs on an
     HTML5 `<canvas>` with small pre-optimised WebP thumbnails from

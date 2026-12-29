@@ -190,29 +190,60 @@ export default function BuildWithUs() {
                   <Link
                     key={a.id}
                     href={`/areas/${a.id}`}
-                    className={r.ledgerRow}
-                    style={{ gridTemplateColumns: "minmax(0, 1fr) 160px 24px" }}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+                      columnGap: 32,
+                      alignItems: "baseline",
+                      padding: "22px 0",
+                      borderBottom: "1px solid #E8EDF3",
+                    }}
+                    className="build-area-row"
                   >
-                    <span className={r.ledgerTitle}>{a.label}</span>
-                    <span className={r.ledgerStage}>Read area page</span>
-                    <span className={r.ledgerArrow} aria-hidden="true">
+                    <span className={r.ledgerTitle} style={{ gridColumn: "1 / span 6" }}>
+                      {a.label}
+                    </span>
+                    <span className={r.ledgerStage} style={{ gridColumn: "7 / span 5", textAlign: "left" }}>
+                      Read area page
+                    </span>
+                    <span className={r.ledgerArrow} style={{ gridColumn: "12 / span 1" }} aria-hidden="true">
                       →
                     </span>
                   </Link>
                 ) : (
                   <div
                     key={a.id}
-                    className={r.ledgerRow}
-                    style={{ gridTemplateColumns: "minmax(0, 1fr) 160px 24px", opacity: 0.62 }}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+                      columnGap: 32,
+                      alignItems: "baseline",
+                      padding: "22px 0",
+                      borderBottom: "1px solid #E8EDF3",
+                      opacity: 0.62,
+                    }}
+                    className="build-area-row"
                   >
-                    <span className={r.ledgerTitle}>{a.label}</span>
-                    <span className={r.meta} style={{ textAlign: "right" }}>
+                    <span className={r.ledgerTitle} style={{ gridColumn: "1 / span 6" }}>
+                      {a.label}
+                    </span>
+                    <span className={r.meta} style={{ gridColumn: "7 / span 6" }}>
                       Not yet written up
                     </span>
-                    <span />
                   </div>
                 ),
               )}
+              <style>{`
+                @media (max-width: 767px) {
+                  .build-area-row {
+                    grid-template-columns: 1fr !important;
+                    gap: 4px !important;
+                  }
+                  .build-area-row > * {
+                    grid-column: 1 / -1 !important;
+                  }
+                }
+              `}</style>
             </div>
           </div>
         </section>

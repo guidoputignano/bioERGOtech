@@ -127,23 +127,61 @@ function createTealVariant(img: HTMLImageElement): HTMLCanvasElement {
   return off;
 }
 
+type HeroAnchors = {
+  bioRight: number;
+  bioMidY: number;
+  ergoRight: number;
+  ergoBottom: number;
+  techLeft: number;
+  techRight: number;
+  techMidY: number;
+  introRight: number;
+};
+
+function measureHeroAnchors(canvas: HTMLCanvasElement): HeroAnchors | null {
+  const stage = canvas.parentElement;
+  if (!stage) return null;
+  const bio = stage.querySelector<HTMLElement>('[data-ribbon-word="biology"]');
+  const ergo = stage.querySelector<HTMLElement>('[data-ribbon-word="therefore"]');
+  const tech = stage.querySelector<HTMLElement>('[data-ribbon-word="technology"]');
+  const intro = stage.querySelector<HTMLElement>('[data-ribbon-intro="true"]');
+  if (!bio || !ergo || !tech || !intro) return null;
+
+  const cr = canvas.getBoundingClientRect();
+  const br = bio.getBoundingClientRect();
+  const er = ergo.getBoundingClientRect();
+  const tr = tech.getBoundingClientRect();
+  const ir = intro.getBoundingClientRect();
+  if (br.width === 0 || tr.width === 0) return null;
+
+  return {
+    bioRight: br.right - cr.left,
+    bioMidY: br.top - cr.top + br.height * 0.5,
+    ergoRight: er.right - cr.left,
+    ergoBottom: er.bottom - cr.top,
+    techLeft: tr.left - cr.left,
+    techRight: tr.right - cr.left,
+    techMidY: tr.top - cr.top + tr.height * 0.54,
+    introRight: ir.right - cr.left,
+  };
+}
+
 /**
  * Builds the ribbon spline in canvas CSS pixel coordinates.
  *
- * Hero desktop/tablet: flows cleanly from right of "Biology," across the
- * upper-right arc, sweeps smoothly through the open center well clear of
- * "therefore" and the intro paragraph, and curves purposefully rightward into
- * "technology.".
+ * Hero desktop/tablet: computes exact start/end points directly from the
+ * measured DOM bounds of "Biology," and "technology." so the ribbon starts
+ * cleanly right beside "Biology,", arches gracefully across the open upper
+ * right without touching "therefore" or the intro, and arrives right beside
+ * "technology." with a consistent gap at every viewport size.
  *
- * Hero mobile: dedicated compact S-ribbon inside its own band between
- * "Biology, therefore" above and "technology." below, with zero text overlap.
- *
- * Closing: lighter horizontal-to-diagonal echo ribbon flowing into the CTA.
+ * Hero mobile: dense, continuous 26-card S-ribbon with tight overlaps.
  */
 function getSpline(
   variant: "hero" | "closing",
   w: number,
   h: number,
+  anchors: HeroAnchors | null,
 ): { lookup: { pts: SampledPoint[]; totalLen: number }; count: number; baseCardW: number } {
   if (variant === "closing") {
     const isMobile = w < 640;
@@ -157,44 +195,92 @@ function getSpline(
     };
   }
 
-  // Hero mobile: one clear, continuous S-curve from "Biology, therefore" down into "technology."
+  // Hero mobile: dense continuous S-ribbon (26 tightly overlapping cards, zero loose gaps)
   if (w < 768) {
     const segments: CubicSegment[] = [
-      [w * 0.14, h * 0.18, w * 0.54, h * 0.06, w * 0.88, h * 0.12, w * 0.84, h * 0.36],
-      [w * 0.84, h * 0.36, w * 0.8, h * 0.56, w * 0.18, h * 0.44, w * 0.16, h * 0.68],
-      [w * 0.16, h * 0.68, w * 0.15, h * 0.86, w * 0.52, h * 0.86, w * 0.82, h * 0.83],
+      [w * 0.12, h * 0.22, w * 0.48, h * 0.08, w * 0.86, h * 0.14, w * 0.84, h * 0.38],
+      [w * 0.84, h * 0.38, w * 0.82, h * 0.58, w * 0.2, h * 0.46, w * 0.18, h * 0.68],
+      [w * 0.18, h * 0.68, w * 0.16, h * 0.86, w * 0.54, h * 0.86, w * 0.86, h * 0.82],
     ];
     return {
-      lookup: buildLookup(segments, 50),
-      count: 16,
-      baseCardW: Math.max(46, Math.min(62, w * 0.148)),
+      lookup: buildLookup(segments, 56),
+      count: 26,
+      baseCardW: Math.max(58, Math.min(74, w * 0.175)),
     };
   }
 
-  // Hero desktop & tablet: scaled proportionally to both viewport width and height
-  // so the ribbon and its photos stay crisp and well clear of headline + intro on
-  // compact laptop windows (1280x640, 1470x800) as well as large displays (1920x1080).
-  const sx = w / 1440;
-  const sy = h / 800;
   const isTablet = w < 1120;
+  const baseCardW = Math.max(66, Math.min(100, Math.min(w * 0.072, h * 0.165)));
+  const endHalfW = baseCardW * 0.62 * 0.5;
+  const gap = Math.round(Math.max(18, Math.min(24, w * 0.016)));
 
-  const segments: CubicSegment[] = isTablet
-    ? [
-        [560 * sx, 152 * sy, 840 * sx, 108 * sy, 1265 * sx, 124 * sy, 1242 * sx, 268 * sy],
-        [1242 * sx, 268 * sy, 1220 * sx, 396 * sy, 910 * sx, 384 * sy, 770 * sx, 446 * sy],
-        [770 * sx, 446 * sy, 686 * sx, 488 * sy, 688 * sx, 566 * sy, 766 * sx, 588 * sy],
-      ]
-    : [
-        [540 * sx, 148 * sy, 825 * sx, 104 * sy, 1265 * sx, 122 * sy, 1245 * sx, 270 * sy],
-        [1245 * sx, 270 * sy, 1224 * sx, 404 * sy, 856 * sx, 392 * sy, 718 * sx, 464 * sy],
-        [718 * sx, 464 * sy, 628 * sx, 514 * sy, 636 * sx, 584 * sy, 742 * sx, 600 * sy],
-      ];
+  if (anchors) {
+    const startX = anchors.bioRight + gap + endHalfW;
+    const startY = anchors.bioMidY;
+    const endX = anchors.techLeft - gap - endHalfW;
+    const endY = anchors.techMidY;
 
-  const baseCardW = Math.max(60, Math.min(112, Math.min(w * 0.078, h * 0.132)));
+    // Right shoulder sweeps smoothly above "technology." within container bounds
+    const shoulderX = Math.min(w - 44 - baseCardW * 0.62, Math.max(endX + 160, anchors.techRight - 46));
+    const shoulderY = startY + (endY - startY) * 0.34;
+
+    // Mid-left return stays safely clear of "therefore" and the intro column
+    const safeLeft = Math.max(anchors.ergoRight, anchors.introRight) + gap + baseCardW * 0.56;
+    const midX = Math.max(safeLeft, startX + (endX - startX) * 0.42);
+    const midY = startY + (endY - startY) * 0.68;
+
+    const segments: CubicSegment[] = [
+      [
+        startX,
+        startY,
+        startX + (shoulderX - startX) * 0.48,
+        Math.max(84, startY - h * 0.065),
+        shoulderX + 12,
+        startY - h * 0.02,
+        shoulderX,
+        shoulderY,
+      ],
+      [
+        shoulderX,
+        shoulderY,
+        shoulderX - 18,
+        shoulderY + (midY - shoulderY) * 0.92,
+        midX + (shoulderX - midX) * 0.44,
+        midY - (midY - shoulderY) * 0.25,
+        midX,
+        midY,
+      ],
+      [
+        midX,
+        midY,
+        Math.max(safeLeft - 14, midX - 46),
+        midY + (endY - midY) * 0.72,
+        midX + (endX - midX) * 0.48,
+        endY + 12,
+        endX,
+        endY,
+      ],
+    ];
+
+    return {
+      lookup: buildLookup(segments, 68),
+      count: isTablet ? 30 : 42,
+      baseCardW,
+    };
+  }
+
+  // Fallback before initial DOM measurement
+  const sx = w / 1440;
+  const sy = h / 620;
+  const segments: CubicSegment[] = [
+    [390 * sx, 148 * sy, 740 * sx, 108 * sy, 1210 * sx, 132 * sy, 1185 * sx, 246 * sy],
+    [1185 * sx, 246 * sy, 1165 * sx, 344 * sy, 840 * sx, 326 * sy, 688 * sx, 358 * sy],
+    [688 * sx, 358 * sy, 610 * sx, 396 * sy, 690 * sx, 444 * sy, 870 * sx, 434 * sy],
+  ];
 
   return {
     lookup: buildLookup(segments, 64),
-    count: isTablet ? 30 : 40,
+    count: isTablet ? 30 : 42,
     baseCardW,
   };
 }
@@ -225,7 +311,7 @@ export function PhotoRibbon({ variant = "hero", className }: PhotoRibbonProps) {
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let spline = getSpline(variant, 1440, 900);
+    let spline = getSpline(variant, 1440, 620, null);
 
     const startTime = performance.now();
     const pointer = { x: -9999, y: -9999, active: false, sx: -9999, sy: -9999, strength: 0 };
@@ -240,7 +326,8 @@ export function PhotoRibbon({ variant = "hero", className }: PhotoRibbonProps) {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      spline = getSpline(variant, width, height);
+      const anchors = variant === "hero" && width >= 768 ? measureHeroAnchors(canvas) : null;
+      spline = getSpline(variant, width, height, anchors);
     };
 
     const drawFrame = (now: number) => {
@@ -417,8 +504,15 @@ export function PhotoRibbon({ variant = "hero", className }: PhotoRibbonProps) {
       img.src = photo.src;
     });
 
-    // Resize observer keeps DPR & responsive spline crisp
+    // Resize observer + font-ready hook keeps DPR & measured word anchors exact
     updateSize();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (cancelled) return;
+        updateSize();
+        if (reducedMotion) drawFrame(performance.now());
+      });
+    }
     const ro = new ResizeObserver(() => {
       updateSize();
       if (reducedMotion) drawFrame(performance.now());

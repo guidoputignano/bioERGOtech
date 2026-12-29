@@ -167,19 +167,18 @@ export function Navbar() {
           <div className={s.mobileDrawerTop}>
             <Link
               href="/"
-              className={s.drawerBrandLink}
+              className={s.navLogoLink}
               onClick={() => setMenuOpen(false)}
               aria-label="bioERGOtech Foundation home"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/images/Logo/short_logo.webp"
-                alt=""
-                className={s.brandMark}
-                width={28}
-                height={28}
+                src="/assets/images/Logo/full_bioergotech_white.webp"
+                alt="bioERGOtech"
+                className={s.navLogo}
+                width={150}
+                height={30}
               />
-              <span className={s.brandWordmark}>bioERGOtech</span>
             </Link>
             <button
               type="button"

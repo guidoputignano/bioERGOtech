@@ -15,10 +15,6 @@ const SLOT_CLASS: Record<AudiencePhotoSlot, string> = {
   bl: s.slotBL,
   tr: s.slotTR,
   br: s.slotBR,
-  ambTop: s.slotAmbTop,
-  ambBottom: s.slotAmbBottom,
-  ambLeft: s.slotAmbLeft,
-  ambRight: s.slotAmbRight,
 };
 
 export function AudienceSwitcher() {
@@ -55,7 +51,6 @@ export function AudienceSwitcher() {
       {/* Desktop & tablet spatial photo field */}
       <div className={s.audienceField} aria-hidden="true">
         {AUDIENCE_FIELD_PHOTOS.map((photo) => {
-          const isAmbient = photo.group === "ambient";
           const isActive = photo.group === active;
           return (
             <div
@@ -63,7 +58,7 @@ export function AudienceSwitcher() {
               data-audience-tile={photo.group}
               data-active={isActive ? "true" : "false"}
               className={`${s.fieldTile} ${SLOT_CLASS[photo.slot]} ${
-                isActive ? s.fieldTileActive : isAmbient ? s.fieldTileAmbient : s.fieldTileReceded
+                isActive ? s.fieldTileActive : s.fieldTileReceded
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -120,13 +115,10 @@ export function AudienceSwitcher() {
           </div>
         </div>
 
-        {/* Dedicated mobile tactile photo cluster that swaps smoothly on tap */}
+        {/* Dedicated mobile tactile 2x2 photo grid (equal card heights, zero holes) */}
         <div className={s.audienceMobilePhotos} aria-hidden="true">
-          {mobilePhotos.slice(0, 3).map((photo, idx) => (
-            <div
-              key={`${active}-${photo.id}`}
-              className={`${s.mobilePhotoCard} ${idx === 0 ? s.mobilePhotoLead : ""}`}
-            >
+          {mobilePhotos.slice(0, 4).map((photo) => (
+            <div key={`${active}-${photo.id}`} className={s.mobilePhotoCard}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.src} alt="" loading="lazy" />
             </div>

@@ -160,7 +160,8 @@
 }
 
 /* ==========================================================================
-   Section 1: Hero with Flowing Photo Ribbon (40px / 1400px aligned)
+   Section 1: Hero with Flowing Photo Ribbon (Compact, Content-Driven Stage)
+   "Biology, therefore" + ribbon + "technology." read as one connected sentence.
    ========================================================================== */
 .hero {
   position: relative;
@@ -172,7 +173,7 @@
 .heroStage {
   position: relative;
   max-width: 1440px;
-  height: clamp(580px, 100svh, 860px);
+  height: clamp(540px, 43.5vw, 640px);
   margin: 0 auto;
 }
 
@@ -201,50 +202,50 @@
   position: absolute;
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
   font-weight: 500;
-  font-size: clamp(58px, min(7.4vw, 12.8svh), 114px);
+  font-size: clamp(64px, 6.4vw, 96px);
   letter-spacing: -0.052em;
-  line-height: 0.96;
+  line-height: 0.95;
   white-space: nowrap;
   z-index: 40;
 }
 
 .wordTop {
   left: 40px;
-  top: clamp(78px, 13.2svh, 114px);
+  top: clamp(92px, 7.6vw, 114px);
   color: var(--ink);
 }
 
 .wordErgo {
   position: absolute;
   left: 40px;
-  top: calc(clamp(78px, 13.2svh, 114px) + clamp(58px, min(7.4vw, 12.8svh), 114px) * 0.96);
+  top: calc(clamp(92px, 7.6vw, 114px) + clamp(64px, 6.4vw, 96px) * 0.95);
   font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
   font-weight: 400;
-  font-size: clamp(58px, min(7.4vw, 12.8svh), 114px);
+  font-size: clamp(64px, 6.4vw, 96px);
   letter-spacing: -0.052em;
-  line-height: 0.96;
+  line-height: 0.95;
   white-space: nowrap;
   color: var(--therefore);
   z-index: 15;
 }
 
 .wordBottom {
-  right: 40px;
-  bottom: clamp(28px, 6.2svh, 64px);
+  right: clamp(40px, 7vw, 112px);
+  top: clamp(332px, 26.8vw, 396px);
   color: var(--teal-dark);
 }
 
 .heroIntro {
   position: absolute;
   left: 40px;
-  bottom: clamp(28px, 5.4svh, 52px);
-  width: min(460px, 38vw);
+  top: calc(clamp(92px, 7.6vw, 114px) + clamp(64px, 6.4vw, 96px) * 1.9 + clamp(24px, 2.2vw, 34px));
+  width: min(440px, 35vw);
   z-index: 45;
 }
 
 .heroIntro p {
-  font-size: clamp(15.5px, min(1.3vw, 2.25svh), 18px);
-  line-height: 1.44;
+  font-size: clamp(15.5px, 1.22vw, 17.5px);
+  line-height: 1.46;
   letter-spacing: -0.008em;
   color: var(--ink);
 }
@@ -253,30 +254,32 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  margin-top: clamp(16px, 2.5svh, 24px);
+  margin-top: clamp(18px, 1.8vw, 24px);
   flex-wrap: wrap;
 }
 
 /* ==========================================================================
    Section 2: Interactive Audience Switcher (#1A2332 Navy)
-   Edge-anchored photo slots guaranteed clear of centered text at 1024-1920px.
+   Four generous corner photos (unclipped, consistent 40px/56px insets) with
+   clear breathing room around centered copy at 1024, 1280, 1440 and 1920px.
    ========================================================================== */
 .audienceSection {
   position: relative;
-  min-height: clamp(620px, 84svh, 760px);
+  min-height: 860px;
+  scroll-margin-top: 76px;
   background: var(--ink);
   color: var(--on-dark);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 88px 40px;
+  padding: 96px 40px;
 }
 
 .audienceField {
   position: absolute;
   inset: 0;
-  max-width: 1680px;
+  max-width: 1440px;
   margin: 0 auto;
   pointer-events: none;
 }
@@ -284,7 +287,7 @@
 .fieldTile {
   position: absolute;
   overflow: hidden;
-  width: clamp(156px, 14.5vw, 232px);
+  width: clamp(210px, 23vw, 340px);
   aspect-ratio: 10 / 7;
   transition:
     opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
@@ -300,79 +303,47 @@
   display: block;
 }
 
-/* Four strict outer-corner slots: zero overlap at 1024, 1280, 1440, 1920px */
+/* Four generous unclipped corner slots aligned to the 40px / 1400px outer frame */
 .slotTL {
-  left: clamp(-14px, 1.2vw, 32px);
-  top: 8%;
+  left: 40px;
+  top: 56px;
 }
 
 .slotBL {
-  left: clamp(0px, 2vw, 44px);
-  bottom: 8%;
+  left: 40px;
+  bottom: 56px;
 }
 
 .slotTR {
-  right: clamp(-14px, 1.2vw, 32px);
-  top: 8%;
+  right: 40px;
+  top: 56px;
 }
 
 .slotBR {
-  right: clamp(0px, 2vw, 44px);
-  bottom: 8%;
-}
-
-/* Ambient perimeter accents well outside the text box */
-.slotAmbTop {
-  left: 34%;
-  top: -5%;
-  width: clamp(110px, 9vw, 146px);
-}
-
-.slotAmbBottom {
-  right: 30%;
-  bottom: -5%;
-  width: clamp(110px, 9vw, 146px);
-}
-
-.slotAmbLeft {
-  left: -4%;
-  top: 43%;
-  width: clamp(96px, 7.5vw, 128px);
-}
-
-.slotAmbRight {
-  right: -4%;
-  top: 43%;
-  width: clamp(96px, 7.5vw, 128px);
+  right: 40px;
+  bottom: 56px;
 }
 
 .fieldTileActive {
-  opacity: 0.96;
+  opacity: 0.98;
   filter: none;
-  transform: scale(1.02);
+  transform: scale(1);
   z-index: 12;
   box-shadow: 0 22px 46px -18px rgba(8, 12, 20, 0.72);
 }
 
 .fieldTileReceded {
-  opacity: 0.22;
-  filter: blur(2.4px) grayscale(0.75);
-  transform: scale(0.92);
+  opacity: 0;
+  filter: blur(2px) grayscale(0.75);
+  transform: scale(0.95);
   z-index: 4;
-}
-
-.fieldTileAmbient {
-  opacity: 0.24;
-  filter: blur(2.4px) grayscale(0.8);
-  transform: scale(0.96);
-  z-index: 2;
 }
 
 .audienceMid {
   position: relative;
   z-index: 40;
-  width: min(560px, calc(100% - 360px));
-  min-width: 440px;
+  width: min(500px, calc(100% - 480px));
+  min-width: 400px;
   text-align: center;
 }
 
@@ -912,7 +883,7 @@
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   column-gap: 32px;
-  align-items: start;
+  align-items: center;
   padding: 28px 0;
   border-bottom: 1px solid var(--line-dark);
   transition: border-color 0.18s ease;
@@ -935,7 +906,7 @@
 
 .figureLabel {
   grid-column: 5 / span 4;
-  padding-top: 13px;
+  padding-top: 0;
   font-size: 16.5px;
   line-height: 1.48;
   color: var(--on-dark-body);
@@ -1089,44 +1060,73 @@
   }
 
   .heroStage {
-    height: clamp(560px, 100svh, 740px);
+    height: clamp(500px, 50vw, 570px);
   }
 
   .wordTop {
     left: 28px;
-    top: clamp(74px, 12.5svh, 100px);
-    font-size: clamp(54px, min(7.6vw, 12svh), 86px);
+    top: 84px;
+    font-size: clamp(52px, 6.4vw, 72px);
   }
 
   .wordErgo {
     left: 28px;
-    top: calc(clamp(74px, 12.5svh, 100px) + clamp(54px, min(7.6vw, 12svh), 86px) * 0.96);
-    font-size: clamp(54px, min(7.6vw, 12svh), 86px);
+    top: calc(84px + clamp(52px, 6.4vw, 72px) * 0.95);
+    font-size: clamp(52px, 6.4vw, 72px);
   }
 
   .wordBottom {
-    right: 28px;
-    bottom: clamp(26px, 6svh, 54px);
-    font-size: clamp(54px, min(7.6vw, 12svh), 86px);
+    right: clamp(28px, 5vw, 56px);
+    top: clamp(296px, 30vw, 344px);
+    font-size: clamp(52px, 6.4vw, 72px);
   }
 
   .heroIntro {
     left: 28px;
-    bottom: clamp(24px, 5svh, 40px);
-    width: min(390px, 42vw);
+    top: calc(84px + clamp(52px, 6.4vw, 72px) * 1.9 + 22px);
+    width: min(370px, 40vw);
   }
 
   .heroIntro p {
-    font-size: 16px;
+    font-size: 15.5px;
+  }
+
+  .audienceSection {
+    min-height: 760px;
+    padding: 80px 28px;
+  }
+
+  .fieldTile {
+    width: clamp(190px, 21.5vw, 240px);
+  }
+
+  .slotTL,
+  .slotBL {
+    left: 28px;
+  }
+
+  .slotTR,
+  .slotBR {
+    right: 28px;
+  }
+
+  .slotTL,
+  .slotTR {
+    top: 44px;
+  }
+
+  .slotBL,
+  .slotBR {
+    bottom: 44px;
   }
 
   .audienceMid {
-    width: min(500px, calc(100% - 340px));
-    min-width: 360px;
+    width: min(420px, calc(100% - 450px));
+    min-width: 340px;
   }
 
   .audienceLine {
-    font-size: clamp(30px, 3.6vw, 44px);
+    font-size: clamp(26px, 3vw, 36px);
   }
 
   .courseHead,
@@ -1212,11 +1212,11 @@
 
   .heroStage {
     height: auto;
-    min-height: 100svh;
-    padding: 66px 0 22px;
+    min-height: 0;
+    padding: 72px 0 36px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
 
   .heroCanvasDesktop {
@@ -1227,8 +1227,8 @@
     display: block;
     position: relative;
     width: 100%;
-    height: clamp(192px, 30svh, 276px);
-    margin: 2px 0;
+    height: 186px;
+    margin: 6px 0;
     flex-shrink: 0;
   }
 
@@ -1247,14 +1247,14 @@
   .wordBottom {
     position: static;
     display: block;
-    font-size: clamp(54px, 15.8vw, 72px);
+    font-size: clamp(50px, 14.5vw, 66px);
     line-height: 0.94;
-    letter-spacing: -0.052em;
+    letter-spacing: -0.05em;
     padding: 0 20px;
   }
 
   .wordErgo {
-    font-size: clamp(46px, 13.6vw, 62px);
+    font-size: clamp(44px, 12.6vw, 58px);
     margin-top: 2px;
   }
 
@@ -1265,16 +1265,16 @@
   .heroIntro {
     position: static;
     width: auto;
-    padding: 12px 20px 0;
+    padding: 18px 20px 0;
   }
 
   .heroIntro p {
-    font-size: 16px;
-    line-height: 1.4;
+    font-size: 15.5px;
+    line-height: 1.44;
   }
 
   .heroActs {
-    margin-top: 14px;
+    margin-top: 16px;
     gap: 12px;
     flex-direction: column;
     align-items: stretch;
@@ -1369,7 +1369,7 @@
 
   .audienceMobilePhotos {
     display: grid;
-    grid-template-columns: 1.35fr 0.9fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin-top: 24px;
   }
@@ -1378,11 +1378,6 @@
     overflow: hidden;
     aspect-ratio: 4 / 3;
     box-shadow: 0 14px 28px -14px rgba(8, 12, 20, 0.65);
-  }
-
-  .mobilePhotoCard:nth-child(3) {
-    grid-column: 1 / -1;
-    aspect-ratio: 16 / 9;
   }
 
   .mobilePhotoCard img {
@@ -1624,33 +1619,33 @@
 /* Compact 375x667 tuning so CTA sits visibly above the fold */
 @media (max-width: 767px) and (max-height: 700px) {
   .heroStage {
-    padding: 62px 0 18px;
+    padding: 66px 0 24px;
   }
 
   .wordTop,
   .wordBottom {
-    font-size: 52px;
+    font-size: 48px;
   }
 
   .wordErgo {
-    font-size: 44px;
+    font-size: 42px;
   }
 
   .heroCanvasMobileWrap {
-    height: 170px;
+    height: 164px;
   }
 
   .heroIntro {
-    padding-top: 8px;
+    padding-top: 12px;
   }
 
   .heroIntro p {
-    font-size: 15px;
-    line-height: 1.35;
+    font-size: 14.5px;
+    line-height: 1.38;
   }
 
   .heroActs {
-    margin-top: 10px;
+    margin-top: 12px;
     gap: 10px;
   }
 

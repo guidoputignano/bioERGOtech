@@ -186,10 +186,17 @@ export default function Articles() {
                 <Link
                   key={a.slug}
                   href={`/articles/${a.slug}`}
-                  className={r.ledgerRow}
-                  style={{ gridTemplateColumns: "156px minmax(0, 1.05fr) minmax(0, 1.15fr) 24px" }}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+                    columnGap: 32,
+                    alignItems: "baseline",
+                    padding: "24px 0",
+                    borderBottom: "1px solid #E8EDF3",
+                  }}
+                  className="articles-ledger-row"
                 >
-                  <div>
+                  <div style={{ gridColumn: "1 / span 2" }}>
                     <span style={{ display: "block", fontSize: 14, fontWeight: 500, color: "#1A2332" }}>
                       {a.date}
                     </span>
@@ -197,15 +204,28 @@ export default function Articles() {
                       {a.readTime}
                     </span>
                   </div>
-                  <span className={r.ledgerTitle} style={{ fontSize: 23 }}>
+                  <span className={r.ledgerTitle} style={{ gridColumn: "3 / span 4", fontSize: 21 }}>
                     {a.title}
                   </span>
-                  <span className={r.ledgerDesc}>{a.desc}</span>
-                  <span className={r.ledgerArrow} aria-hidden="true">
+                  <span className={r.ledgerDesc} style={{ gridColumn: "7 / span 5" }}>
+                    {a.desc}
+                  </span>
+                  <span className={r.ledgerArrow} style={{ gridColumn: "12 / span 1" }} aria-hidden="true">
                     →
                   </span>
                 </Link>
               ))}
+              <style>{`
+                @media (max-width: 960px) {
+                  .articles-ledger-row {
+                    grid-template-columns: 1fr !important;
+                    gap: 6px !important;
+                  }
+                  .articles-ledger-row > * {
+                    grid-column: 1 / -1 !important;
+                  }
+                }
+              `}</style>
             </div>
           </div>
         </section>

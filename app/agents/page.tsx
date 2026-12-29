@@ -63,7 +63,6 @@ export default function AgentsPage() {
                   key={p.slug}
                   href={`/programmes/${p.slug}`}
                   className={r.ledgerRow}
-                  style={{ gridTemplateColumns: "minmax(0, 0.95fr) minmax(0, 1.35fr) 156px 26px" }}
                 >
                   <div>
                     <span className={r.meta} style={{ display: "block", marginBottom: 6 }}>

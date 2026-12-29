@@ -44,23 +44,15 @@ export const CLOSING_RIBBON_PHOTOS: RibbonPhoto[] = [
 
 export type AudienceKey = "students" | "researchers" | "partners";
 
-export type AudiencePhotoSlot =
-  | "tl"
-  | "bl"
-  | "tr"
-  | "br"
-  | "ambTop"
-  | "ambBottom"
-  | "ambLeft"
-  | "ambRight";
+export type AudiencePhotoSlot = "tl" | "bl" | "tr" | "br";
 
 export type AudiencePhoto = {
   id: string;
   src: string;
   alt: string;
-  /** Safe outer-perimeter slot, guaranteed clear of centre text at 1024-1920px. */
+  /** Safe outer-corner slot, unclipped and clear of centre text at 1024-1920px. */
   slot: AudiencePhotoSlot;
-  group: AudienceKey | "ambient";
+  group: AudienceKey;
 };
 
 export type AudienceItem = {
@@ -111,16 +103,16 @@ export const AUDIENCES: AudienceItem[] = [
 ];
 
 /**
- * Perimeter photo field for Section 2. Every audience group owns four corner
- * photographs locked strictly to outer edge slots (tl, bl, tr, br) so no tile
- * can ever intersect the centered copy at 1024, 1280, 1440 or 1920px.
+ * Corner photo field for Section 2. Every audience group owns four distinct,
+ * authentic photographs in the four corners (no repeats across groups or
+ * neighbouring homepage sections).
  */
 export const AUDIENCE_FIELD_PHOTOS: AudiencePhoto[] = [
   // Researchers (4 corner slots)
   {
     id: "res-1",
-    src: "/assets/images/home-ribbon/12-castle-walk-md.webp",
-    alt: "Researchers walking into Castello Aragonese in Taranto",
+    src: "/assets/images/home-ribbon/21-panel-discussion-md.webp",
+    alt: "Researchers speaking on a scientific panel in Taranto",
     slot: "tl",
     group: "researchers",
   },
@@ -133,24 +125,24 @@ export const AUDIENCE_FIELD_PHOTOS: AudiencePhoto[] = [
   },
   {
     id: "res-3",
-    src: "/assets/images/home-ribbon/03-researcher-talk-md.webp",
-    alt: "Researcher presenting lab work on stage",
-    slot: "br",
-    group: "researchers",
-  },
-  {
-    id: "res-4",
     src: "/assets/images/home-ribbon/07-panel-mic-md.webp",
     alt: "Scientific speaker answering a question with a microphone",
     slot: "bl",
     group: "researchers",
   },
+  {
+    id: "res-4",
+    src: "/assets/images/home-ribbon/03-researcher-talk-md.webp",
+    alt: "Researcher presenting lab work on stage",
+    slot: "br",
+    group: "researchers",
+  },
 
-  // Students (4 corner slots)
+  // Students (4 corner slots — real students and young participants)
   {
     id: "stu-1",
-    src: "/assets/images/home-ribbon/20-community-team-md.webp",
-    alt: "Young participants and mentors together after a session",
+    src: "/assets/images/home-ribbon/05-students-hall-md.webp",
+    alt: "Students seated in the conference auditorium",
     slot: "tl",
     group: "students",
   },
@@ -163,15 +155,15 @@ export const AUDIENCE_FIELD_PHOTOS: AudiencePhoto[] = [
   },
   {
     id: "stu-3",
-    src: "/assets/images/home-ribbon/05-students-hall-md.webp",
-    alt: "Students seated in the conference auditorium",
+    src: "/assets/images/home-ribbon/11-audience-young-md.webp",
+    alt: "Young participants listening during a scientific talk",
     slot: "bl",
     group: "students",
   },
   {
     id: "stu-4",
-    src: "/assets/images/home-ribbon/08-cloister-students-md.webp",
-    alt: "School students gathered in the Taranto cloister courtyard",
+    src: "/assets/images/home-ribbon/02-bioshot-stage-md.webp",
+    alt: "Young participant holding her BioShot award on stage",
     slot: "br",
     group: "students",
   },
@@ -205,36 +197,6 @@ export const AUDIENCE_FIELD_PHOTOS: AudiencePhoto[] = [
     slot: "br",
     group: "partners",
   },
-
-  // Ambient outer-edge tiles (always well clear of centered text)
-  {
-    id: "amb-1",
-    src: "/assets/images/home-ribbon/01-castle-sea.webp",
-    alt: "",
-    slot: "ambTop",
-    group: "ambient",
-  },
-  {
-    id: "amb-2",
-    src: "/assets/images/home-ribbon/18-castle-bridge.webp",
-    alt: "",
-    slot: "ambBottom",
-    group: "ambient",
-  },
-  {
-    id: "amb-3",
-    src: "/assets/images/home-ribbon/04-ponte-girevole.webp",
-    alt: "",
-    slot: "ambLeft",
-    group: "ambient",
-  },
-  {
-    id: "amb-4",
-    src: "/assets/images/home-ribbon/14-stone-arch.webp",
-    alt: "",
-    slot: "ambRight",
-    group: "ambient",
-  },
 ];
 
 export const COURSE_PHASES_HOME = [
@@ -242,29 +204,25 @@ export const COURSE_PHASES_HOME = [
     name: "Foundation",
     weeks: "Weeks 1 to 2",
     summary: "How agents work, ethics and real demos.",
-    photo: "/assets/images/home-ribbon/05-students-hall.webp",
-    tone: "color" as const,
+    photo: "/assets/images/home-ribbon/course-01-foundation.webp",
   },
   {
     name: "Exploration",
     weeks: "Weeks 3 to 4",
     summary: "Health examples, track setup and project brief.",
-    photo: "/assets/images/home-ribbon/10-mentor-circle.webp",
-    tone: "soft" as const,
+    photo: "/assets/images/home-ribbon/course-02-exploration.webp",
   },
   {
     name: "Build",
     weeks: "Weeks 5 to 8",
     summary: "Working prototype, mentor review and testing.",
-    photo: "/assets/images/home-ribbon/03-researcher-talk.webp",
-    tone: "mid" as const,
+    photo: "/assets/images/home-ribbon/course-03-build.webp",
   },
   {
     name: "Showcase",
     weeks: "Weeks 9 to 10",
     summary: "3-minute demo, ethics check and certificate.",
-    photo: "/assets/images/home-ribbon/08-cloister-students.webp",
-    tone: "teal" as const,
+    photo: "/assets/images/home-ribbon/course-04-showcase.webp",
   },
 ] as const;
 
