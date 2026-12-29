@@ -1,20 +1,25 @@
+import { ArrowDown, GraduationCap, Leaf, LockKeyhole, Scale } from "lucide-react";
 import { EditorialPage } from "@/components/site/editorial-page";
-import { Guarantees, Index, Ledger, MemberLogo, PageHero, PHOTOS, SectionHead } from "@/components/site/parts";
+import { Closing, SplitHero } from "@/components/site/inner";
+import { LogoMarquee } from "@/components/site/logo-marquee";
+import { PHOTOS } from "@/components/site/parts";
+import { Rise } from "@/components/site/rise";
 import s from "@/components/site/editorial.module.css";
+import i from "@/components/site/inner.module.css";
+import { GUARANTEES } from "@/lib/home/copia";
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 /*
  * The proposal to member companies ("aziende socie"), from the strategy of
- * December 2026: what each side brings and receives, the yearly cycle and the
- * four guarantees. Levels and fees are not decided yet, so the page says so
+ * December 2026. Levels and fees are not decided yet, so the page says so
  * and invites companies to write. Companies are "members", never clients.
  */
 
 export const metadata: Metadata = {
   title: { absolute: "Partner with us | bioERGOtech Foundation" },
-  description:
-    "Become a member company of the bioERGOtech Foundation: support its work in the life sciences, propose challenges from your field, and rely on four clear guarantees.",
+  description: "Become a member company: support life-science education, propose challenges, rely on four guarantees.",
   alternates: { canonical: "/partner-with-us" },
 };
 
@@ -23,206 +28,204 @@ const CONTACT = "/contact?subject=member-company";
 const EXCHANGE = [
   {
     who: "Member companies",
-    brings: "Support for the Foundation, professional expertise and ideas for challenges.",
-    receives: "A choice among the programme's fields, and the opportunity to propose projects and give lessons.",
+    brings: "Support, expertise and challenge ideas.",
+    receives: "A field to choose, projects to propose, lessons to give.",
   },
   {
     who: "Researchers and universities",
-    brings: "Knowledge and method, as mentors, speakers or members of the Commission.",
-    receives: "A practical way to share their field with schools and university students.",
+    brings: "Knowledge and method: mentors, speakers, Commission.",
+    receives: "A practical route to students and schools.",
   },
   {
     who: "Students",
-    brings: "Time, ideas and a willingness to work in a team.",
-    receives: "Free online lessons, guidance from mentors and the chance to present in December.",
+    brings: "Time, ideas and teamwork.",
+    receives: "Free lessons, mentors and a December stage.",
   },
 ];
 
-const CYCLE = [
-  { title: "The fields are set", text: "The Foundation and its researchers define the programme and its fields for the year." },
-  { title: "Members propose", text: "Member companies choose a field and propose projects. The Foundation approves them." },
-  { title: "Students work in teams", text: "Mentors guide the teams, and the Commission evaluates the projects." },
-  { title: "December on stage", text: "The best projects are presented in public, and the results shape the next edition." },
+const STEPS = [
+  { title: "Propose", text: "Choose a field set for the year. Propose a project for Foundation approval." },
+  { title: "Build", text: "Student teams work with mentors. The Commission evaluates projects." },
+  { title: "Present", text: "The best projects go public in December and shape the next edition." },
 ];
 
+/** In the order of GUARANTEES. */
+const GUARANTEE_ICONS = [Scale, Leaf, GraduationCap, LockKeyhole];
+
+/* The drawings say how close the two sides are: near, sharing one thing, sharing several. */
 const COLLABORATIONS = [
   {
     title: "Stay in touch",
-    text: "Follow the work through events, publications and the people behind them, before deciding whether there is something to do together.",
-    needs: "No agreement, and nothing owed on either side.",
+    text: "Follow events, publications and people before deciding anything.",
+    needs: "No agreement",
+    circles: [
+      [94, 75, 52],
+      [206, 75, 52],
+    ],
+    shared: [],
   },
   {
     title: "Work on one problem",
-    text: "A defined piece of work with a stated question, a scope, a timeline and named people on both sides.",
-    needs: "A written agreement covering IP and authorship, signed before the work starts.",
+    text: "Defined question, scope, timeline and named people on both sides.",
+    needs: "Written IP and authorship agreement, before work starts",
+    circles: [
+      [116, 75, 56],
+      [184, 75, 56],
+    ],
+    shared: [[150, 75]],
   },
   {
     title: "Work across programmes",
-    text: "A standing relationship spanning more than one programme, usually with joint funding applications.",
-    needs: "A written agreement, and a shared way of deciding what to take on.",
+    text: "A standing relationship, usually with joint funding applications.",
+    needs: "Written agreement and shared decision process",
+    circles: [
+      [84, 75, 56],
+      [150, 75, 56],
+      [216, 75, 56],
+    ],
+    shared: [
+      [117, 75],
+      [183, 75],
+    ],
   },
 ];
 
 export default function PartnerWithUs() {
   return (
     <EditorialPage>
-      <PageHero
+      <SplitHero
+        dark
         eyebrow="Member companies and partners"
-        title="Give students a real question from *your field*."
-        lead="Member companies support the Foundation and propose challenges they know from their own fields in the life sciences. The Foundation approves each one for its educational value."
+        title="Bring students a challenge from *your field*."
+        lead="Support the Foundation and propose challenges you know. We approve each for its educational value."
         photo={PHOTOS.panel}
+        focus="52% 50%"
       >
         <Link href={CONTACT} className={s.btn}>
-          Talk to us about membership
+          Talk about membership
         </Link>
         <a href="#collaborations" className={s.btnLine}>
           Research collaborations
         </a>
-      </PageHero>
+      </SplitHero>
+
+      <LogoMarquee title="Members and partners working with us." id="members" />
 
       <section className={s.bandSoft} id="membership">
         <div className={s.wrap}>
-          <SectionHead n="01" label="The exchange" title="What each side brings, and what it receives.">
-            <p className={s.lead}>
-              Students, researchers and companies each contribute something different, and each receives something in
-              return. Company challenges open with the 2027 programme.
-            </p>
-          </SectionHead>
-          <table className={s.exchange}>
-            <thead>
-              <tr>
-                <th scope="col">Who</th>
-                <th scope="col">What they bring</th>
-                <th scope="col">What they receive</th>
-              </tr>
-            </thead>
-            <tbody>
-              {EXCHANGE.map((e) => (
-                <tr key={e.who}>
-                  <th scope="row">{e.who}</th>
-                  <td data-label="What they bring">{e.brings}</td>
-                  <td data-label="What they receive">{e.receives}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className={s.bandDark} id="guarantees">
-        <div className={s.wrap}>
-          <SectionHead n="02" label="Governance" title="Four guarantees for schools and families.">
-            <p className={s.lead}>
-              These rules apply to every member company and every programme.
-            </p>
-          </SectionHead>
-          <div className={s.spaced}>
-            <Guarantees />
+          <div className={i.head}>
+            <h2 className={s.h2}>Everyone contributes. Everyone gains something.</h2>
           </div>
+          <Rise className={i.trade}>
+            {EXCHANGE.map((e) => (
+              <li key={e.who}>
+                <h3 className={i.big}>{e.who}</h3>
+                <dl>
+                  <div>
+                    <dt>Brings</dt>
+                    <dd>{e.brings}</dd>
+                  </div>
+                  <div>
+                    <dt>Receives</dt>
+                    <dd>{e.receives}</dd>
+                    <span className={i.swap} aria-hidden="true">
+                      <ArrowDown size={20} strokeWidth={2} />
+                    </span>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </Rise>
         </div>
       </section>
 
       <section className={s.band} id="process">
         <div className={s.wrap}>
-          <Index n="03">The year</Index>
-          <h2 className={s.h2}>One cycle, every year.</h2>
-          <ol className={s.steps}>
-            {CYCLE.map((c, i) => (
-              <li key={c.title} className={s.step}>
-                <span>Step {i + 1}</span>
-                <h3 className={s.h3}>{c.title}</h3>
-                <p>{c.text}</p>
+          <div className={i.head}>
+            <h2 className={s.h2}>How partnership works, in three steps.</h2>
+            <span className={i.chip}>Company challenges open with the 2027 programme</span>
+          </div>
+          <Rise as="ol" className={i.stairs}>
+            {STEPS.map((x, k) => (
+              <li key={x.title} className={i.stair}>
+                {k === 2 && (
+                  <div className={i.backdrop}>
+                    <Image src={PHOTOS.hero.src} alt="" fill sizes="(max-width: 960px) 100vw, 420px" style={{ objectPosition: "72% 50%" }} />
+                  </div>
+                )}
+                <b aria-hidden="true">{k + 1}</b>
+                <div>
+                  <h3 className={i.big}>{x.title}</h3>
+                  <p>{x.text}</p>
+                </div>
               </li>
             ))}
-          </ol>
+          </Rise>
         </div>
       </section>
 
-      <section className={s.bandSoft} id="members">
+      <section className={`${s.bandDark} ${s.bandDeep}`} id="guarantees">
         <div className={s.wrap}>
-          <SectionHead n="04" label="Members" title="Our first members.">
-            <p className={s.lead}>
-              Two companies joined the Foundation in May 2026. Membership levels and fees are being finalised, and we
-              share them with each company when it gets in touch.
-            </p>
-          </SectionHead>
-          <ul className={s.members}>
-            <li className={s.member}>
-              <MemberLogo name="Priver" />
-              <h3>Priver</h3>
-              <p>Industrial systems, in Carosino (Taranto), active since 1982.</p>
-              <Link href="/articles/news-priver-joins-2026" className={s.link}>
-                Why Priver joined
-              </Link>
-            </li>
-            <li className={s.member}>
-              <MemberLogo name="Predict Healthcare" />
-              <h3>Predict Healthcare</h3>
-              <p>In-vivo diagnostics and medical imaging, in Bari.</p>
-              <Link href="/articles/news-predict-healthcare-joins-2026" className={s.link}>
-                Why Predict Healthcare joined
-              </Link>
-            </li>
-          </ul>
+          <div className={i.head}>
+            <h2 className={s.h2}>Four guarantees for schools and families.</h2>
+          </div>
+          <Rise className={`${i.cross} ${i.onDark}`}>
+            {GUARANTEES.map((g, k) => {
+              const Icon = GUARANTEE_ICONS[k];
+              return (
+                <li key={g.title}>
+                  <Icon size={38} strokeWidth={1.4} aria-hidden="true" />
+                  <h3 className={i.big}>{g.title}</h3>
+                  <p>{g.text}</p>
+                </li>
+              );
+            })}
+          </Rise>
         </div>
       </section>
 
       <section className={s.band} id="collaborations">
-        <div className={`${s.wrap} ${s.split}`}>
-          <div className={s.sticky}>
-            <Index n="05">Collaborations</Index>
-            <h2 className={s.h2}>Research and institutional work.</h2>
-            <div style={{ marginTop: 32 }}>
-              <p className={s.lead}>
-                Hospitals, universities, research centres and public bodies also work with us. A collaboration takes one
-                of three shapes. They are not levels, and nothing here is bought: the right one depends on the question
-                you bring.
-              </p>
-            </div>
+        <div className={s.wrap}>
+          <div className={i.head}>
+            <h2 className={s.h2}>Research and institutional collaborations, three ways.</h2>
+            <p>For hospitals, universities, research centres and public bodies. These are not paid tiers.</p>
           </div>
-          <Ledger
-            items={COLLABORATIONS.map((c) => ({
-              title: c.title,
-              text: (
-                <>
-                  <p>{c.text}</p>
-                  <p>
-                    <strong style={{ color: "var(--slate)" }}>What it needs:</strong> {c.needs}
-                  </p>
-                </>
-              ),
-            }))}
-          />
+          <Rise className={i.shapes}>
+            {COLLABORATIONS.map((c) => (
+              <li key={c.title}>
+                <svg viewBox="0 0 300 150" aria-hidden="true">
+                  {c.circles.map(([x, y, r]) => (
+                    <circle key={x} cx={x} cy={y} r={r} />
+                  ))}
+                  {c.shared.map(([x, y]) => (
+                    <circle key={x} cx={x} cy={y} r={7} className={i.core} />
+                  ))}
+                </svg>
+                <h3 className={i.big}>{c.title}</h3>
+                <p>{c.text}</p>
+                <span className={i.chip}>{c.needs}</span>
+              </li>
+            ))}
+          </Rise>
         </div>
       </section>
 
-      <section className={s.bandDark} id="contact">
-        <div className={s.wrap}>
-          <div className={s.head}>
-            <h2 className={s.h2}>Start with a conversation.</h2>
-            <div>
-              <p className={s.lead}>
-                Tell us about your company and the part of the life sciences you work in. We will explain how membership
-                works and what the next edition could look like together.
-              </p>
-              <div className={s.actions}>
-                <Link href={CONTACT} className={s.btn}>
-                  Contact us about membership
-                </Link>
-                <Link href="/join-us#apply" className={s.btnLine}>
-                  Go to the application form
-                </Link>
-              </div>
-              <p className={s.small} style={{ marginTop: 22 }}>
-                Or write to{" "}
-                <a href="mailto:partners@bioergotech.org" className={s.link}>
-                  partners@bioergotech.org
-                </a>
-              </p>
-            </div>
-          </div>
+      <Closing id="contact" title="Start with a short conversation." photo={PHOTOS.spotlight} focus="50% 30%">
+        <p className={s.lead}>Tell us your company and field. Fees are being finalised and shared when you get in touch.</p>
+        <div className={s.actions}>
+          <Link href={CONTACT} className={s.btn}>
+            Contact us about membership
+          </Link>
+          <Link href="/join-us#apply" className={s.btnLine}>
+            Application form
+          </Link>
         </div>
-      </section>
+        <p className={i.mail}>
+          <a href="mailto:partners@bioergotech.org" className={s.link}>
+            partners@bioergotech.org
+          </a>
+        </p>
+      </Closing>
     </EditorialPage>
   );
 }

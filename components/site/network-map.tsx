@@ -14,10 +14,10 @@ const announce = (region: string) => window.dispatchEvent(new CustomEvent(REGION
 
 /**
  * The 20 regions. Pointing at a region shows it in the inspector;
- * a click, a tap, the arrow keys or the list keep it there. For assistive
+ * a click, a tap, the arrow keys or the menu keep it there. For assistive
  * technology the map is a group of radio buttons, one per region.
  */
-export function NetworkMap({ children, list = false }: { children?: ReactNode; /** Also lists every region below the map. */ list?: boolean }) {
+export function NetworkMap({ children }: { children?: ReactNode }) {
   const [chosen, setChosen] = useState("Lazio");
   const [hovered, setHovered] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
@@ -65,7 +65,6 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
   };
 
   return (
-    <>
       <div className={s.network}>
         <div>
           {children}
@@ -86,7 +85,7 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
                 {active}
               </motion.h3>
             </AnimatePresence>
-            <p className={s.inspectorText}>We are looking for Ambassadors to help build this regional chapter.</p>
+            <p className={s.inspectorText}>Help build this regional chapter.</p>
             <div className={s.inspectorFoot}>
               <Link href={applyHref(active)} className={s.btn} onClick={() => announce(active)}>
                 Apply for {active}
@@ -147,33 +146,5 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
           </g>
         </svg>
       </div>
-
-      {list && (
-        <div className={s.regionGroups}>
-          {MACRO_REGIONS.map((macro) => (
-            <div key={macro} className={s.regionGroup}>
-              <h3>{macro}</h3>
-              <ul>
-                {regionsOf(macro).map((r) => (
-                  <li key={r.name}>
-                    <Link
-                      href={applyHref(r.name)}
-                      className={s.regionLink}
-                      onMouseEnter={() => setHovered(r.name)}
-                      onMouseLeave={() => setHovered(null)}
-                      onFocus={() => choose(r.name)}
-                      onClick={() => announce(r.name)}
-                    >
-                      {r.name}
-                      <span>Apply</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )}
-    </>
   );
 }

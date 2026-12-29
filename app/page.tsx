@@ -3,18 +3,18 @@ import { AudienceStage, type Audience } from "@/components/home/audience-stage";
 import { EditionFlow } from "@/components/home/edition-flow";
 import { HelixField } from "@/components/home/helix-field";
 import { HeroFrame } from "@/components/home/hero-frame";
-import { LogoWall } from "@/components/home/logo-wall";
 import { Milestones } from "@/components/home/milestones";
 import { SurveyCharts } from "@/components/home/survey-charts";
 import { Trajectory } from "@/components/home/trajectory";
 import { Voices } from "@/components/home/voices";
 import { Display } from "@/components/site/display";
 import { EditorialPage } from "@/components/site/editorial-page";
+import { LogoMarquee } from "@/components/site/logo-marquee";
 import { NetworkMap } from "@/components/site/network-map";
 import { Figure, Index, PHOTOS, SectionHead } from "@/components/site/parts";
 import h from "@/components/home/home.module.css";
 import s from "@/components/site/editorial.module.css";
-import { FOR_SCHOOLS, HERO, IMPROVING, PROOF, SITE, STEPS } from "@/lib/home/copia";
+import { FOR_SCHOOLS, HERO, IMPROVING, PROOF, SITE, STEPS, TIMELINE } from "@/lib/home/copia";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -69,7 +69,7 @@ const AUDIENCES: Audience[] = [
     title: "Give students a real question from your field.",
     brings: "Support for the Foundation, professional expertise and ideas for challenges.",
     receives: "A choice among the programme's fields, and the opportunity to propose projects and give lessons.",
-    proof: { figure: "2", text: "first member companies since May 2026: Priver and Predict Healthcare" },
+    proof: { figure: "2027", text: "Company challenges open with the next programme." },
     cta: { href: "/partner-with-us", label: "Become a member company" },
     photo: PHOTOS.fireside,
     focus: "62% 50%",
@@ -111,7 +111,7 @@ export default function Home() {
         </div>
       </header>
 
-      <LogoWall />
+      <LogoMarquee title="Members and partners who work with the Foundation." />
 
       {/* ── 01 How it works ── */}
       <section className={s.bandSoft} id="mission">
@@ -201,7 +201,7 @@ export default function Home() {
             <Figure photo={PHOTOS.press} sizes="(max-width: 860px) 100vw, 740px" />
           </div>
           <h3 className={`${s.h2Small} ${h.journeyTitle}`}>The Foundation, year by year.</h3>
-          <Milestones />
+          <Milestones items={TIMELINE} />
         </div>
       </section>
 

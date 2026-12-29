@@ -33,14 +33,14 @@
 }
 
 .heroTitle {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(3rem, 5.7vw, 5.2rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(2.8rem, 5vw, 4.7rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
   color: var(--slate);
   margin: 0 0 24px;
-  max-width: 6.25em;
+  max-width: 6.7em;
 }
 
 .heroLead {
@@ -67,7 +67,7 @@
 
 .proofLine dd {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--display); font-weight: 600;
   font-size: 1.9rem;
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -133,34 +133,7 @@
 
 /* ─── Members and partners ─── */
 
-.logos { background: #fff; border-block: 1px solid #E8EDF3; }
-
-.logosRow {
-  display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-  gap: 24px 64px;
-  align-items: center;
-  max-width: 1328px;
-  margin: 0 auto;
-  padding: 34px 24px;
-}
-
-.logosRow h2 { margin: 0; font-size: 0.95rem; font-weight: 500; line-height: 1.5; color: var(--slate); text-wrap: balance; }
-
-.logosRow ul {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 28px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* The files have wide margins: each one is centred and cropped to its mark. */
-.logosRow li { position: relative; overflow: hidden; width: calc(var(--w) * var(--size, 1)); height: 72px; }
-.logosRow img { position: absolute; top: 50%; left: 50%; width: calc(var(--file) * var(--size, 1)); max-width: none; height: auto; transform: translate(-50%, -50%); }
 
 /* ─── 01 How it works ─── */
 
@@ -187,7 +160,7 @@
 .steps li:last-child { border-bottom: 0; padding-bottom: 0; }
 
 .stepNumber {
-  font-family: var(--serif);
+  font-family: var(--display); font-weight: 600;
   font-size: clamp(1.7rem, 2.6vw, 2.3rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
@@ -197,9 +170,9 @@
 
 .steps h3 {
   margin: 0 0 14px;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: clamp(1.7rem, 2.6vw, 2.3rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.025em;
   color: var(--slate);
@@ -229,9 +202,9 @@
 
 .plateFigure b {
   margin-right: 12px;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: clamp(2.8rem, 5vw, 4.4rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.035em;
   font-variant-numeric: lining-nums tabular-nums;
@@ -254,9 +227,9 @@
 
 .dataTitle.dataTitle {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: clamp(1.9rem, 3vw, 2.7rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.07;
   letter-spacing: -0.028em;
   color: var(--slate);
@@ -274,9 +247,9 @@
 .flowLabel b {
   display: block;
   margin-bottom: 10px;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: clamp(3.4rem, 6.4vw, 5.6rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 0.86;
   letter-spacing: -0.04em;
   font-variant-numeric: lining-nums tabular-nums;
@@ -320,11 +293,11 @@
 .chart:nth-child(n + 3) { border-top: 1px solid var(--line); }
 .chart h4 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--slate); text-wrap: balance; }
 .chart p { margin: 0; }
-.chart .chartFigure { display: flex; align-items: baseline; gap: 8px; margin: 24px 0 14px; font-family: var(--serif); font-size: 1.5rem; line-height: 1; color: var(--slate); white-space: nowrap; }
+.chart .chartFigure { display: flex; align-items: baseline; gap: 8px; margin: 24px 0 14px; font-family: var(--display); font-weight: 600; font-size: 1.5rem; line-height: 1; color: var(--slate); white-space: nowrap; }
 
 .chartFigure b {
   font-size: clamp(3.4rem, 5vw, 4.4rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 0.9;
   letter-spacing: -0.04em;
   font-variant-numeric: lining-nums tabular-nums;
@@ -402,9 +375,9 @@
 .panel h3 {
   margin: 0;
   max-width: 21ch;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: clamp(1.9rem, 3vw, 2.7rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.07;
   letter-spacing: -0.028em;
   color: var(--slate);
@@ -418,9 +391,9 @@
 
 .proof b {
   margin-right: 8px;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 1.9rem;
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.025em;
   font-variant-numeric: lining-nums;
@@ -460,8 +433,12 @@
 .journey li::before { content: ""; position: absolute; top: 0; left: 0; width: 3px; height: 14px; background: var(--teal-dark); }
 .journeyNext::before { background: var(--line-strong) !important; }
 .journey small { display: block; min-height: 2.9em; font-size: 0.875rem; font-weight: 600; line-height: 1.45; color: var(--slate); }
-.journey h4 { font-family: var(--serif); font-size: 1.3rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.018em; color: var(--slate); margin: 0 0 8px; text-wrap: balance; }
+.journey h4 { font-family: var(--display); font-size: 1.3rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.018em; color: var(--slate); margin: 0 0 8px; text-wrap: balance; }
 .journey p { margin: 0; font-size: 0.9rem; line-height: 1.55; }
+
+/* On /about-us the milestones have no title: the date is what stands out. */
+.journeyDates small { min-height: 0; margin-bottom: 8px; font-size: 1.22rem; line-height: 1.2; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.journeyDates p { font-size: 0.98rem; }
 
 /* ─── 06 In their words ─── */
 
@@ -481,7 +458,7 @@
 .quoteMark {
   height: 0.35em;
   margin: 0 0 20px -0.03em;
-  font-family: var(--serif);
+  font-family: var(--display); font-weight: 600;
   font-size: clamp(12rem, 22vw, 20rem);
   line-height: 0.86;
   color: var(--teal);
@@ -495,9 +472,9 @@
 .quote blockquote {
   margin: 0;
   max-width: 24ch;
-  font-family: var(--serif);
+  font-family: var(--display); font-weight: 600;
   font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-style: italic;
+  font-style: normal;
   line-height: 1.16;
   letter-spacing: -0.022em;
   color: var(--slate);
@@ -575,7 +552,6 @@
 /* ─── Responsive ─── */
 
 @media (max-width: 1180px) {
-  .logosRow { grid-template-columns: minmax(0, 1fr); }
   .journey ol { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 44px; }
   .journeyLine { display: none; }
   .journey li { border-top: 1px solid var(--line-strong); }
@@ -632,7 +608,6 @@
   .proofLine dt { font-size: 0.82rem; }
   .framePhoto { aspect-ratio: 1; }
   .frameBar { flex-wrap: wrap; min-height: 124px; align-content: flex-start; }
-  .logosRow ul { --size: 0.8; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
   .steps li { grid-template-columns: 3.4rem minmax(0, 1fr); padding: 32px 0 34px; }
   .plateRow { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .plateFigure b { display: block; }
@@ -650,9 +625,4 @@
   .journeyLine { display: block; inset: 8px auto 0 0; width: 1px; height: auto; }
   .journeyAcross { display: none; }
   .journeyDown { display: block; width: 3px; height: 100%; margin-left: -1px; background: var(--teal); transform-origin: top; }
-}
-
-/* Two columns on the narrowest phones: the widest mark must still fit in one. */
-@media (max-width: 380px) {
-  .logosRow ul { --size: 0.64; }
 }

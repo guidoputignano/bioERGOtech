@@ -25,7 +25,7 @@ function words(source: string): Piece[][] {
 /**
  * The h1 of a page. Its words rise into place once, as the page opens, in CSS,
  * so it does not wait for JavaScript. The words between asterisks are set in
- * teal italic: once per page, and never in the headlines below.
+ * upright teal: once per page, and never in the headlines below.
  */
 export function Display({ text, className }: { text: string; className: string }) {
   const list = words(text);

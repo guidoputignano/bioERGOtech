@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Plus_Jakarta_Sans, Poppins } from "next/font/google";
+import { Geist, Poppins } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import CookieBanner from "@/components/cookie-banner";
 import NewsletterPopup from "@/components/newsletter-popup";
@@ -10,21 +10,15 @@ import "./globals.css";
 
 // Self-hosted via next/font: no render-blocking Google Fonts request and no
 // layout shift. Each one is a CSS variable, so every stylesheet can use it.
-//   --font-sans     Plus Jakarta Sans, the text font of the whole site
-//   --font-display  Newsreader, headlines and quotes of the editorial pages
+//   --font-sans     Geist, the one family of the whole site: a variable font,
+//                   so headlines, text and figures differ by weight and
+//                   tracking (components/site/editorial.module.css)
 //   --font-poppins  the previous font, still named by the portal stylesheet
 //                   and a few older components. Not preloaded: the browser
 //                   fetches it only on the pages that use it.
-const jakarta = Plus_Jakarta_Sans({
+const geist = Geist({
   subsets: ["latin"],
   variable: "--font-sans",
-  display: "swap",
-});
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-display",
   display: "swap",
 });
 const poppins = Poppins({
@@ -98,7 +92,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="/assets/css/main.css" />
         <link rel="stylesheet" href="/assets/css/article.css" />
       </head>
-      <body className={`antialiased ${jakarta.variable} ${newsreader.variable} ${poppins.variable}`}>
+      <body className={`antialiased ${geist.variable} ${poppins.variable}`}>
         <StructuredData />
         <ThemeProvider
           attribute="class"

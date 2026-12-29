@@ -1,11 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { Print } from "@/components/home/reveal";
-import { GUARANTEES, LOGOS, TIMELINE } from "@/lib/home/copia";
-import { Display } from "./display";
 import s from "./editorial.module.css";
-
-export { Arrow } from "./arrow";
 
 /** The nine photographs of 2026, one entry each: file, alt text and caption. */
 export const PHOTOS = {
@@ -58,16 +54,15 @@ export const PHOTOS = {
 
 export type Photo = { src: string; alt: string; caption: string };
 
-/** A photograph with its caption, 3:2 unless `tall`. */
-export function Figure({ photo, sizes, tall, priority }: { photo: Photo; sizes: string; tall?: boolean; priority?: boolean }) {
-  const image = (
-    <div className={`${s.photoFrame} ${tall ? s.photoTall : ""}`}>
-      <Image src={photo.src} alt={photo.alt} fill sizes={sizes} priority={priority} />
-    </div>
-  );
+/** A photograph with its caption, 3:2. */
+export function Figure({ photo, sizes }: { photo: Photo; sizes: string }) {
   return (
     <figure className={s.photo}>
-      {priority ? image : <Print>{image}</Print>}
+      <Print>
+        <div className={s.photoFrame}>
+          <Image src={photo.src} alt={photo.alt} fill sizes={sizes} />
+        </div>
+      </Print>
       <figcaption>{photo.caption}</figcaption>
     </figure>
   );
@@ -92,82 +87,6 @@ export function SectionHead({ n, label, title, children }: { n: string; label: s
         <h2 className={s.h2}>{title}</h2>
       </div>
       {children && <div>{children}</div>}
-    </div>
-  );
-}
-
-/** The opening of every interior page, with a framed photograph when there is one. */
-export function PageHero({
-  eyebrow,
-  title,
-  lead,
-  photo,
-  children,
-}: {
-  eyebrow: string;
-  /** Words between asterisks are set in teal italic. */
-  title: string;
-  lead: string;
-  photo?: Photo;
-  /** Buttons, inside an actions row. */
-  children?: ReactNode;
-}) {
-  return (
-    <header className={s.pageHero}>
-      <div className={`${s.wrap} ${photo ? s.pageHeroGrid : s.pageHeroOnly}`}>
-        <div>
-          <p className={`${s.eyebrow} ${s.eyebrowRule}`}>{eyebrow}</p>
-          <Display text={title} className={s.pageHeroTitle} />
-          <p className={s.lead}>{lead}</p>
-          {children && <div className={s.actions}>{children}</div>}
-        </div>
-        {photo && <Figure photo={photo} sizes="(max-width: 860px) 100vw, 46vw" tall priority />}
-      </div>
-    </header>
-  );
-}
-
-export type LedgerItem = { title: string; text: ReactNode };
-
-/** Hairline rows: a title and what it means. `two` sets them in two columns. */
-export function Ledger({ items, two = false }: { items: readonly LedgerItem[]; two?: boolean }) {
-  return (
-    <ul className={`${s.ledger} ${two ? s.ledgerTwo : ""}`}>
-      {items.map((x) => (
-        <li key={x.title} className={s.ledgerRow}>
-          <h3 className={s.h3}>{x.title}</h3>
-          {typeof x.text === "string" ? <p>{x.text}</p> : <div>{x.text}</div>}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** From the first Biotech Days to 2027, in full. */
-export function Timeline() {
-  return (
-    <ol className={s.timeline}>
-      {TIMELINE.map((m, i) => (
-        <li key={m.title} className={`${s.milestone} ${i === TIMELINE.length - 1 ? s.milestoneNext : ""}`}>
-          <small>{m.when}</small>
-          <h3 className={s.h3}>{m.title}</h3>
-          <p>{m.text}</p>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** The four guarantees. */
-export const Guarantees = () => <Ledger items={GUARANTEES} two />;
-
-/** The logo of a member or partner, cropped to its mark (see LOGOS in lib/home/copia.ts). */
-export function MemberLogo({ name }: { name: (typeof LOGOS)[number]["name"] }) {
-  const l = LOGOS.find((x) => x.name === name)!;
-  const file = Math.round(l.width / l.ink);
-  return (
-    <div className={s.memberLogo} style={{ width: l.width }}>
-      <Image src={l.src} alt="" width={l.file[0]} height={l.file[1]} sizes="320px" style={{ width: file }} />
     </div>
   );
 }

@@ -1,204 +1,218 @@
+import { Compass, FlaskConical, HeartHandshake, Leaf, Microscope, Mic, Orbit, Route, Share2, Users } from "lucide-react";
+import { Milestones, type Milestone } from "@/components/home/milestones";
 import { EditorialPage } from "@/components/site/editorial-page";
-import { Figure, Index, Ledger, PageHero, PHOTOS, SectionHead, Timeline } from "@/components/site/parts";
+import { Closing, SplitHero } from "@/components/site/inner";
+import { PHOTOS } from "@/components/site/parts";
+import { Rise } from "@/components/site/rise";
+import { TeamWall } from "@/components/site/team-wall";
 import s from "@/components/site/editorial.module.css";
+import i from "@/components/site/inner.module.css";
 import { PUBLICATIONS } from "@/lib/publications";
-import { TEAM, ADVISORS, type Member } from "@/lib/team";
-import { COPIA_ABOUT } from "@/lib/home/copia";
+import { ADVISORS, TEAM } from "@/lib/team";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { absolute: COPIA_ABOUT.metaTitle },
-  description: COPIA_ABOUT.metaDescription,
+  title: { absolute: "About us | bioERGOtech Foundation" },
+  description: "A non-profit foundation connecting research, industry, universities and schools around the life sciences.",
   alternates: { canonical: "/about-us" },
 };
 
+const PILLARS = [
+  { title: "Students build", text: "Teams work on real projects, with mentors from research and industry. Free." },
+  { title: "Members contribute", text: "Companies support the work and propose challenges, under Foundation rules." },
+  { title: "Italy, then Europe", text: "Established in Taranto, launched in Rome, building a national network." },
+];
+
+const HOW = [
+  { icon: FlaskConical, title: "Programmes", text: "Free student programmes, an open online course and expert talks." },
+  { icon: Users, title: "Mentors and Commission", text: "Mentors guide teams. An independent Commission evaluates every project delivered." },
+  { icon: Mic, title: "December on stage", text: "Ten finalist school teams presented on 10 December 2026." },
+  { icon: Microscope, title: "Research", text: "Peer-reviewed work with clinicians and scientists." },
+];
+
+const STORY: Milestone[] = [
+  { when: "Oct 2024", text: "First Biotech Days: 1,200+ participants." },
+  { when: "Apr 2025", text: "Foundation established as a non-profit." },
+  { when: "Oct 2025", text: "Official launch at Palazzo Montecitorio." },
+  { when: "May 2026", text: "Member companies begin joining." },
+  { when: "Jul to Sep 2026", text: "Free programme opens to schools, then universities." },
+  { when: "Dec 2026", text: "82 student projects delivered. Finalists on stage." },
+  { when: "2027", text: "Ambassadors build chapters. Europe in preparation." },
+];
+
 const VALUES = [
-  { title: "Servant Ambition", desc: "We pursue breakthroughs to serve humanity, matching our ambition with humility." },
-  { title: "Intelligent Agency", desc: "We act with autonomy and responsibility to solve problems and seize opportunities." },
-  { title: "Sustainable Impact", desc: "We build solutions that are both scientifically sound and economically viable." },
-  { title: "Generous Excellence", desc: "We share knowledge freely while demanding the highest standards from ourselves." },
-  { title: "Proximity to Genius", desc: "We bring together exceptional people to spark breakthrough discoveries." },
-  { title: "Adaptive Resilience", desc: "We reframe every setback as a redirection toward a better solution." },
+  { icon: HeartHandshake, title: "Servant Ambition", text: "Breakthroughs that serve people, pursued with humility." },
+  { icon: Compass, title: "Intelligent Agency", text: "Act with autonomy and responsibility." },
+  { icon: Leaf, title: "Sustainable Impact", text: "Scientifically sound, economically viable." },
+  { icon: Share2, title: "Generous Excellence", text: "Share freely. Set high standards." },
+  { icon: Orbit, title: "Proximity to Genius", text: "Bring exceptional people close together." },
+  { icon: Route, title: "Adaptive Resilience", text: "Treat setbacks as redirection." },
 ];
-
-const COMMUNITY = [
-  { title: "Our partners", desc: "Schools, universities, hospitals and companies that mentor students and evaluate their projects." },
-  { title: "Our supporters", desc: "Advisory board members, industry mentors, institutional endorsers, and key community voices." },
-  { title: "Our donors", desc: "Founding donors, institutional funders, and individual contributors who fuel our mission." },
-];
-
-function People({ list }: { list: Member[] }) {
-  return (
-    <ul className={s.people}>
-      {list.map((p) => (
-        <li key={p.name} className={s.person}>
-          <div className={s.personPhoto}>
-            <Image src={p.img} alt={`${p.name}, ${p.role}`} fill sizes="(max-width: 620px) 45vw, (max-width: 1080px) 30vw, 290px" />
-          </div>
-          <h4>{p.name}</h4>
-          <b>{p.role}</b>
-          <p>{p.desc}</p>
-          {p.href && (
-            <Link href={p.href} className={`${s.link} ${s.small}`}>
-              Research and publications
-            </Link>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export default function AboutUs() {
   return (
     <EditorialPage>
-      <PageHero eyebrow="About the Foundation" title={COPIA_ABOUT.heroTitle} lead={COPIA_ABOUT.heroIntro} photo={PHOTOS.press} />
+      <SplitHero
+        eyebrow="About the Foundation"
+        title="A foundation for the *life sciences*."
+        lead="A non-profit connecting the people who research, apply, teach and study the life sciences."
+        photo={PHOTOS.press}
+        focus="38% 50%"
+      >
+        <a href="#team" className={s.btn}>
+          Meet the team
+        </a>
+      </SplitHero>
 
-      <section className={s.bandSoft} id="mission">
+      <section className={`${s.bandDark} ${i.cinema}`} id="mission">
+        <div className={i.backdrop}>
+          <Image src={PHOTOS.president.src} alt={PHOTOS.president.alt} fill sizes="100vw" style={{ objectPosition: "60% 30%" }} />
+        </div>
         <div className={s.wrap}>
-          <SectionHead n="01" label="The mission" title={COPIA_ABOUT.statement} />
-          <div className={`${s.split} ${s.spaced}`}>
-            <Figure photo={PHOTOS.president} sizes="(max-width: 860px) 100vw, 560px" />
-            <div>
-              <p className={s.lead} style={{ color: "var(--slate)" }}>
-                {COPIA_ABOUT.narrative[0]}
-              </p>
-              {COPIA_ABOUT.narrative.slice(1).map((p) => (
-                <p key={p.slice(0, 24)} className={s.text}>
-                  {p}
-                </p>
-              ))}
-            </div>
-          </div>
+          <h2 className={i.cinemaTitle}>Research, industry and education, working together.</h2>
         </div>
       </section>
 
-      <section className={s.bandDark} id="how-we-work">
+      <section className={s.band} aria-label="What the Foundation brings together">
         <div className={s.wrap}>
-          <SectionHead n="02" label="The method" title="How we work." />
-          <div className={s.spaced}>
-            <Ledger items={COPIA_ABOUT.howWeWork} />
+          <Rise className={i.pillars}>
+            {PILLARS.map((p) => (
+              <li key={p.title}>
+                <h3 className={i.big}>{p.title}</h3>
+                <p>{p.text}</p>
+              </li>
+            ))}
+          </Rise>
+        </div>
+      </section>
+
+      <section className={`${s.band} ${i.mint} ${i.reason}`} aria-label="Our name">
+        <div className={s.wrap}>
+          <p className={i.words}>
+            <span>bio</span>
+            <i aria-hidden="true" />
+            <span lang="la">ergo</span>
+            <i aria-hidden="true" />
+            <span>tech</span>
+          </p>
+          <p className={i.therefore}>Biology, therefore technology.</p>
+        </div>
+      </section>
+
+      <section className={`${s.bandDark} ${s.bandDeep}`} id="how-we-work">
+        <div className={s.wrap}>
+          <div className={i.head}>
+            <h2 className={s.h2}>Four ways we do the work.</h2>
           </div>
+          <Rise className={`${i.tiles} ${i.onDark}`}>
+            {HOW.map((x) => (
+              <li key={x.title} className={i.tile}>
+                <x.icon size={40} strokeWidth={1.4} aria-hidden="true" />
+                <h3 className={i.big}>{x.title}</h3>
+                <p>{x.text}</p>
+              </li>
+            ))}
+          </Rise>
         </div>
       </section>
 
       <section className={s.band} id="story">
-        <div className={`${s.wrap} ${s.split}`}>
-          <div className={s.sticky}>
-            <Index n="03">2024 to 2027</Index>
-            <h2 className={s.h2}>The Foundation, year by year.</h2>
-          </div>
-          <Timeline />
-        </div>
-      </section>
-
-      {/* The founder's own words, as published: a quote is not rewritten. */}
-      <section className={s.bandSoft} id="founder">
         <div className={s.wrap}>
-          <figure className={s.statement}>
-            <Image
-              src="/assets/images/About-us/Guido-Putignano.webp"
-              width={400}
-              height={400}
-              sizes="200px"
-              className={s.statementPhoto}
-              alt="Guido Putignano"
-            />
-            <div>
-              <blockquote>
-                &ldquo;We founded bioERGOtech because we saw too many life-saving innovations trapped between the lab
-                bench and the patient bedside. Our mission is not to make research incrementally better. It is to make
-                it fundamentally smarter, so that breakthroughs reach the people who need them most.&rdquo;
-              </blockquote>
-              <figcaption>
-                <strong style={{ color: "var(--slate)" }}>Guido Putignano</strong>
-                <br />
-                President and Founder, bioERGOtech Foundation
-              </figcaption>
-            </div>
-          </figure>
+          <h2 className={s.h2}>From first gathering to regional chapters.</h2>
+          <Milestones items={STORY} />
         </div>
       </section>
 
-      {/* A journal name is checkable; a counter describing our own size is not. */}
+      {/* The founder's own words, as published: an excerpt, not rewritten. */}
+      <section id="founder" aria-label="From the founder">
+        <figure className={i.founder}>
+          <div className={i.founderPhoto}>
+            <Image
+              src="/assets/images/News/Interview-Guido-Putignano/Guido Putignano.jpg"
+              alt="Guido Putignano"
+              fill
+              sizes="(max-width: 960px) 100vw, 42vw"
+            />
+          </div>
+          <div className={i.founderWords}>
+            <blockquote>
+              &ldquo;Our mission is not to make research incrementally better. It is to make it fundamentally smarter, so
+              that breakthroughs reach the people who need them most.&rdquo;
+            </blockquote>
+            <figcaption>
+              <b>Guido Putignano</b>
+              President and Founder
+            </figcaption>
+          </div>
+        </figure>
+      </section>
+
       <section className={s.band} id="record">
         <div className={s.wrap}>
-          <SectionHead n="04" label="Research" title="Our research, published.">
-            <p className={s.lead}>
-              The Foundation also carries out its own research, with clinicians and scientists, from oncology and
-              rheumatology to rare disease. Each programme states its stage and its limits.
-            </p>
-            <p className={s.text}>
-              <Link href="/programmes#research" className={s.link}>
-                See the research programmes
-              </Link>
-            </p>
-          </SectionHead>
-          <div className={s.spaced}>
-            <Ledger
-              items={PUBLICATIONS.map((pub) => ({
-                title: `${pub.venue}, ${pub.year}`,
-                text: (
-                  <>
-                    <p>{pub.title}</p>
-                    <p>
-                      <a href={pub.href} target="_blank" rel="noopener noreferrer" className={s.link}>
-                        doi:{pub.doi}
-                      </a>
-                    </p>
-                  </>
-                ),
-              }))}
-            />
+          <div className={i.head}>
+            <h2 className={s.h2}>
+              Our research, <span className={i.nowrap}>peer-reviewed</span> and published.
+            </h2>
+            <Link href="/programmes#research" className={s.link}>
+              See research programmes
+            </Link>
           </div>
+          <Rise className={i.covers}>
+            {PUBLICATIONS.map((pub) => (
+              <li key={pub.doi}>
+                <a href={pub.href} target="_blank" rel="noopener noreferrer" className={i.cover}>
+                  <h3>{pub.venue}</h3>
+                  <p>{pub.title}</p>
+                  <div className={i.coverFoot}>
+                    <b>{pub.year}</b>
+                    <span>doi:{pub.doi}</span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </Rise>
         </div>
       </section>
 
       <section className={s.bandSoft} id="values">
         <div className={s.wrap}>
-          <Index n="05">What guides us</Index>
-          <h2 className={s.h2}>Our six core values.</h2>
-          <div className={s.spaced}>
-            <Ledger two items={VALUES.map((v) => ({ title: v.title, text: v.desc }))} />
+          <div className={i.head}>
+            <h2 className={s.h2}>Six values that guide us.</h2>
           </div>
+          <Rise className={`${i.cross} ${i.crossThree}`}>
+            {VALUES.map((v) => (
+              <li key={v.title}>
+                <v.icon size={34} strokeWidth={1.5} aria-hidden="true" />
+                <h3 className={i.big}>{v.title}</h3>
+                <p>{v.text}</p>
+              </li>
+            ))}
+          </Rise>
         </div>
       </section>
 
       <section className={s.band} id="team">
-        <div className={s.wrap}>
-          <Index n="06">The people</Index>
-          <h2 className={s.h2}>Who we are.</h2>
-          <h3 className={s.subhead}>Leadership and team</h3>
-          <People list={TEAM} />
-          <h3 className={s.subhead}>Advisory Board</h3>
-          <People list={ADVISORS} />
-          <div className={s.spaced}>
-            <Ledger items={COMMUNITY.map((c) => ({ title: c.title, text: c.desc }))} />
-          </div>
-        </div>
+        <TeamWall
+          title="The people behind the Foundation."
+          groups={[
+            { id: "leadership", label: "Leadership and team", people: TEAM },
+            { id: "advisors", label: "Advisory Board", people: ADVISORS },
+          ]}
+        />
       </section>
 
-      <section className={s.bandDark} id="get-involved">
-        <div className={`${s.wrap} ${s.head}`}>
-          <h2 className={s.h2}>Take part in the Foundation&rsquo;s work.</h2>
-          <div>
-            <p className={s.lead}>
-              We work with companies, universities, research centres and schools. We also welcome people ready to represent
-              the Foundation in their region.
-            </p>
-            <div className={s.actions}>
-              <Link href="/partner-with-us" className={s.btn}>
-                Partner with us
-              </Link>
-              <Link href="/ambassadors" className={s.btnLine}>
-                Become an Ambassador
-              </Link>
-            </div>
-          </div>
+      <Closing id="get-involved" title="Take part in the Foundation&rsquo;s work." photo={PHOTOS.hero} focus="70% 40%">
+        <div className={s.actions}>
+          <Link href="/partner-with-us" className={s.btn}>
+            Partner with us
+          </Link>
+          <Link href="/ambassadors" className={s.btnLine}>
+            Become an Ambassador
+          </Link>
         </div>
-      </section>
+      </Closing>
     </EditorialPage>
   );
 }
