@@ -5,6 +5,7 @@
  * named organisation, which supports brand search results and
  * knowledge-panel eligibility. Rendered once, in the root layout.
  */
+import { SITE } from "@/lib/home/copia";
 import { SOCIAL } from "@/lib/social";
 
 const BASE = "https://www.bioergotech.org";
@@ -15,8 +16,7 @@ const organisation = {
   name: "bioERGOtech Foundation",
   url: BASE,
   logo: `${BASE}/favicon.png`,
-  description:
-    "The bioERGOtech Foundation is a non-profit life science foundation. It brings young people closer to biotechnology and the life sciences, through hands-on projects alongside researchers and companies. For students, it is always free. It connects students, schools, universities, researchers and member companies across Italy, with European expansion ahead.",
+  description: SITE.description,
   address: {
     "@type": "PostalAddress",
     addressLocality: "Taranto",

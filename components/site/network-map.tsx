@@ -2,10 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ITALIAN_REGIONS, ITALY_VIEWBOX, MACRO_REGIONS, REGION_CENTRES, REGION_LINKS, regionByName, regionsOf } from "@/lib/italy-regions";
-import { useStill } from "@/lib/motion-pref";
-import { Arrow } from "./parts";
 import s from "./editorial.module.css";
 
 /** Fired when a region is chosen on /ambassadors; the application form listens to it. */
@@ -14,13 +12,8 @@ export const REGION_EVENT = "bioergotech:ambassador-region";
 const applyHref = (region: string) => `/ambassadors?region=${encodeURIComponent(region)}#apply`;
 const announce = (region: string) => window.dispatchEvent(new CustomEvent(REGION_EVENT, { detail: region }));
 
-/** From north to south, so that the pulse travels down the country. */
-const NORTH_TO_SOUTH = Object.entries(REGION_CENTRES)
-  .sort(([, a], [, b]) => a[1] - b[1])
-  .map(([name]) => name);
-
 /**
- * The 20 regions as a network. Pointing at a region shows it in the inspector;
+ * The 20 regions. Pointing at a region shows it in the inspector;
  * a click, a tap, the arrow keys or the list keep it there. For assistive
  * technology the map is a group of radio buttons, one per region.
  */
@@ -29,7 +22,6 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
   const [hovered, setHovered] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
   const paths = useRef<Record<string, SVGPathElement | null>>({});
-  const still = useStill();
   const active = hovered ?? chosen;
   const region = regionByName(active) ?? ITALIAN_REGIONS[0];
   const [cx, cy] = REGION_CENTRES[active];
@@ -80,10 +72,7 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
           <div className={s.inspector}>
             <p className={s.inspectorTop}>
               <span>{region.macro}</span>
-              <span className={s.chapterOpen}>
-                <span className={s.dot} aria-hidden="true" />
-                Chapter open
-              </span>
+              <span className={s.inspectorStatus}>Applications open</span>
             </p>
             <AnimatePresence mode="wait" initial={false}>
               <motion.h3
@@ -97,20 +86,14 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
                 {active}
               </motion.h3>
             </AnimatePresence>
-            <p className={s.inspectorText}>This chapter is welcoming Ambassadors for 2027.</p>
+            <p className={s.inspectorText}>We are looking for Ambassadors to help build this regional chapter.</p>
             <div className={s.inspectorFoot}>
               <Link href={applyHref(active)} className={s.btn} onClick={() => announce(active)}>
                 Apply for {active}
-                <Arrow />
               </Link>
               <label className={s.inspectorPick}>
-                or choose
-                <select
-                  name="region-picker"
-                  value={active}
-                  onChange={(e) => choose(e.target.value)}
-                  aria-label="Choose a region"
-                >
+                Choose another region
+                <select name="region-picker" value={active} onChange={(e) => choose(e.target.value)}>
                   {MACRO_REGIONS.map((m) => (
                     <optgroup key={m} label={m}>
                       {regionsOf(m).map((r) => (
@@ -125,7 +108,7 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
         </div>
 
         <svg
-          className={`${s.map} ${still ? s.still : ""}`}
+          className={s.map}
           viewBox={ITALY_VIEWBOX}
           role="radiogroup"
           aria-label="Map of Italy. Choose one of the 20 regions."
@@ -150,22 +133,14 @@ export function NetworkMap({ children, list = false }: { children?: ReactNode; /
             />
           ))}
           <g aria-hidden="true">
-            {REGION_LINKS.map(([a, b]) => {
+            {REGION_LINKS.filter((pair) => pair.includes(active)).map(([a, b]) => {
               const [x1, y1] = REGION_CENTRES[a];
               const [x2, y2] = REGION_CENTRES[b];
-              return (
-                <line key={a + b} x1={x1} y1={y1} x2={x2} y2={y2} className={`${s.mapLink} ${a === active || b === active ? s.mapLinkActive : ""}`} />
-              );
+              return <line key={a + b} x1={x1} y1={y1} x2={x2} y2={y2} className={s.mapLink} />;
             })}
-            {NORTH_TO_SOUTH.map((name, i) => {
-              const [x, y] = REGION_CENTRES[name];
-              return (
-                <g key={name}>
-                  <circle cx={x} cy={y} r={8} className={s.mapPulse} style={{ "--i": i } as CSSProperties} />
-                  <circle cx={x} cy={y} r={name === active ? 4.5 : 2.6} className={`${s.mapNode} ${name === active ? s.mapNodeActive : ""}`} />
-                </g>
-              );
-            })}
+            {Object.entries(REGION_CENTRES).map(([name, [x, y]]) => (
+              <circle key={name} cx={x} cy={y} r={name === active ? 4.5 : 2.6} className={`${s.mapNode} ${name === active ? s.mapNodeActive : ""}`} />
+            ))}
             <text className={s.mapName} x={cx} y={cy - 14} textAnchor="middle">
               {active}
             </text>

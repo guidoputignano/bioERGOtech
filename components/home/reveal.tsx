@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 export const EASE = [0.2, 0.7, 0.2, 1] as const;
 
@@ -28,45 +28,23 @@ export function useHidden(ref: RefObject<HTMLElement | SVGElement | null>) {
   return armed && !seen;
 }
 
-const TAGS = { div: motion.div, li: motion.li, figure: motion.figure };
-
 /**
- * Brings its content in when it scrolls into view.
- *   rise  text and rows: a short rise and a fade
- *   wipe  photographs: uncovered from the bottom edge, like a print
+ * Uncovers a photograph from its bottom edge when it scrolls into view, like a
+ * print. Only photographs do this: text is simply there. The wrapper is what
+ * gets observed: an element clipped to nothing never counts as in view.
  */
-export function Reveal({
-  children,
-  delay = 0,
-  kind = "rise",
-  className,
-  style,
-  as = "div",
-}: {
-  children: ReactNode;
-  /** Delay in seconds, to stagger a group. */
-  delay?: number;
-  kind?: "rise" | "wipe";
-  className?: string;
-  style?: CSSProperties;
-  as?: keyof typeof TAGS;
-}) {
-  const ref = useRef<HTMLDivElement & HTMLLIElement>(null);
+export function Print({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
   const hidden = useHidden(ref);
-  const Tag = TAGS[as] as typeof motion.div;
-  const off = kind === "rise" ? { opacity: 0, y: 22 } : { opacity: 1, clipPath: "inset(100% 0% 0% 0% round 24px)" };
-  const on = kind === "rise" ? { opacity: 1, y: 0 } : { opacity: 1, clipPath: "inset(0% 0% 0% 0% round 0px)" };
-
   return (
-    <Tag
-      ref={ref}
-      className={className}
-      style={style}
-      initial={false}
-      animate={hidden ? off : on}
-      transition={hidden ? { duration: 0 } : { duration: kind === "rise" ? 0.7 : 1, delay, ease: EASE }}
-    >
-      {children}
-    </Tag>
+    <div ref={ref}>
+      <motion.div
+        initial={false}
+        animate={{ clipPath: hidden ? "inset(100% 0% 0% 0% round 12px)" : "inset(0% 0% 0% 0% round 12px)" }}
+        transition={hidden ? { duration: 0 } : { duration: 1, ease: EASE }}
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }

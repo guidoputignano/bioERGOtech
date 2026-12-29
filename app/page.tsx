@@ -2,134 +2,114 @@ import { FaqSection } from "@/components/faq-section";
 import { AudienceStage, type Audience } from "@/components/home/audience-stage";
 import { HelixField } from "@/components/home/helix-field";
 import { HeroFrame } from "@/components/home/hero-frame";
-import { PhotoMarquee, Ticker, type Tile } from "@/components/home/marquee";
+import { LogoWall } from "@/components/home/logo-wall";
 import { Milestones } from "@/components/home/milestones";
-import { Reveal } from "@/components/home/reveal";
 import { Trajectory } from "@/components/home/trajectory";
 import { Display } from "@/components/site/display";
 import { EditorialPage } from "@/components/site/editorial-page";
-import { MotionToggle } from "@/components/site/motion-toggle";
 import { NetworkMap } from "@/components/site/network-map";
-import { Arrow, Guarantees, Index, Ledger, PHOTOS, SectionHead } from "@/components/site/parts";
+import { Figure, Guarantees, Index, PHOTOS, SectionHead } from "@/components/site/parts";
 import h from "@/components/home/home.module.css";
 import s from "@/components/site/editorial.module.css";
-import { GROWTH, LANDMARKS, MILESTONES, MISSION, PILLARS, PROOF, QUOTES, QUOTE_SOURCE, SURVEY_NOTE, TICKER } from "@/lib/home/copia";
+import { EDITION_2026, HERO, IMPROVING, PROOF, QUOTES, QUOTE_SOURCE, SITE, STEPS, SURVEY, SURVEY_SOURCE } from "@/lib/home/copia";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 /*
- * The homepage. Within five seconds a student, a teacher, a parent, a
- * researcher or a company should know what the Foundation does, that it is
- * free for students, how far it reaches and how to take part. The words and
- * the figures live in lib/home/copia.ts, with their sources.
+ * The homepage. Within five seconds a company, a researcher, a teacher or a
+ * student should know what the Foundation does and how to take part. The words
+ * and the figures live in lib/home/copia.ts, with their sources.
  */
 
-const TITLE = "bioERGOtech Foundation: advancing the life sciences";
-const IMAGE = "https://www.bioergotech.org/assets/images/og-foundation-2027.jpg";
-
 export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: MISSION,
+  title: { absolute: SITE.title },
+  description: SITE.description,
   alternates: { canonical: "/" },
-  openGraph: {
-    title: TITLE,
-    description: MISSION,
-    url: "https://www.bioergotech.org",
-    images: [{ url: IMAGE, width: 1200, height: 630, alt: "Advancing the life sciences, starting with the next generation" }],
-  },
-  twitter: { card: "summary_large_image", title: TITLE, description: MISSION, images: [IMAGE] },
 };
-
-const SCHOOLS = "/eventi/vivere-piu-a-lungo/licei";
-const UNIVERSITY = "/eventi/vivere-piu-a-lungo/universita";
 
 const AUDIENCES: Audience[] = [
   {
     id: "students",
-    tab: "Students & families",
-    title: "A first project in the life sciences, free from start to finish.",
-    brings: "Time, ideas and teamwork on a real question.",
-    receives: "Online lessons, mentors to turn to, and the chance to present on stage in December.",
-    proof: { figure: "4.2/5", text: "average rating from the 84 students who answered our 2026 survey" },
-    cta: { href: SCHOOLS, label: "High-school programme" },
-    more: { href: UNIVERSITY, label: "I am at university" },
-    photo: PHOTOS.hero,
-    focus: "88% 50%",
+    tab: "Students and families",
+    title: "Work on a life‑science project with a team and a mentor.",
+    brings: "Time, ideas and a willingness to work in a team.",
+    receives: "Free online lessons, guidance from mentors and the chance to present in December.",
+    proof: { figure: "4.2 / 5", text: "average rating from 84 students in our 2026 survey" },
+    cta: { href: "/programmes", label: "Explore programmes" },
+    photo: PHOTOS.president,
   },
   {
     id: "schools",
-    tab: "Schools & teachers",
-    title: "A structured programme your classes can join together.",
-    brings: "Their classes, and the teachers who know them best.",
-    receives: "A free programme with lessons online, mentors for the teams and an independent evaluation.",
-    proof: { figure: "4.6/5", text: "usefulness according to teachers, and 10 of 14 are ready to repeat it" },
-    cta: { href: SCHOOLS, label: "Bring it to your school" },
+    tab: "Schools and teachers",
+    title: "A free programme, organised and ready for your students.",
+    brings: "Their students, and a teacher who follows the teams.",
+    receives: "Online lessons, mentors, project evaluation and a certificate for students who complete the programme.",
+    proof: { figure: "4.6 / 5", text: "for usefulness. 10 of the 14 teachers surveyed are ready to repeat it." },
+    cta: { href: "/eventi/vivere-piu-a-lungo/licei", label: "Bring it to your school" },
     photo: PHOTOS.seats,
     focus: "60% 60%",
   },
   {
     id: "researchers",
-    tab: "Researchers & universities",
-    title: "Your research, in front of the people who may continue it.",
+    tab: "Researchers and universities",
+    title: "Bring your research to students who want to understand it.",
     brings: "Knowledge and method, as mentors, speakers or members of the Commission.",
-    receives: "A concrete way to bring their research to young people.",
-    proof: { figure: "82", text: "student projects delivered in 2026, by teams with mentors at their side" },
+    receives: "A practical way to share their field with schools and university students.",
+    proof: { figure: "82", text: "student projects delivered in 2026" },
     cta: { href: "/join-us", label: "Offer your expertise" },
-    photo: PHOTOS.press,
-    focus: "62% 50%",
+    photo: PHOTOS.spotlight,
+    focus: "60% 50%",
   },
   {
     id: "companies",
     tab: "Member companies",
-    title: "Real questions from your field, for students to work on.",
-    brings: "Support for the Foundation, expertise, and formative challenges from their own sector.",
-    receives: "The choice of a field students work in, and the chance to propose projects and give lessons.",
-    proof: { figure: "2", text: "first member companies since May 2026: Priver and Predict Healthcare" },
+    title: "Give students a real question from your field.",
+    brings: "Support for the Foundation, professional expertise and ideas for challenges.",
+    receives: "A choice among the programme's fields, and the opportunity to propose projects and give lessons.",
+    proof: { figure: "2", text: "first member companies since May 2026: Priver and Predict Life Care" },
     cta: { href: "/partner-with-us", label: "Become a member company" },
-    photo: PHOTOS.panel,
-    focus: "56% 50%",
+    photo: PHOTOS.fireside,
+    focus: "62% 50%",
   },
 ];
 
-const TOP_ROW: Tile[] = [
-  { photo: PHOTOS.president, ratio: 1.5 },
-  { photo: PHOTOS.panel, ratio: 1.25, focus: "55% 50%" },
-  { photo: PHOTOS.keynote, ratio: 1, focus: "44% 50%" },
-  { photo: PHOTOS.press, ratio: 1.5 },
-  { photo: PHOTOS.bigScreen, ratio: 1.35, focus: "50% 50%" },
-];
-
-const BOTTOM_ROW: Tile[] = [
-  { photo: PHOTOS.seats, ratio: 1.5 },
-  { photo: PHOTOS.spotlight, ratio: 1.1, focus: "62% 50%" },
-  { photo: PHOTOS.fireside, ratio: 1.5 },
-  { photo: PHOTOS.hero, ratio: 1.5 },
-];
+/** Figures set as a printed table: the label on the left, the number on the right. */
+function Figures({ title, rows, note }: { title: string; rows: readonly { figure: string; label: string }[]; note?: string }) {
+  return (
+    <div>
+      <h3 className={s.h3}>{title}</h3>
+      <dl className={h.figures}>
+        {rows.map((x) => (
+          <div key={x.label}>
+            <dt>{x.label}</dt>
+            <dd>{x.figure}</dd>
+          </div>
+        ))}
+      </dl>
+      {note && <p className={h.note}>{note}</p>}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
     <EditorialPage>
       {/* ── Hero ── */}
       <header className={h.hero} id="home">
-        <HelixField className={h.helix} />
         <div className={`${s.wrap} ${h.heroGrid}`}>
           <div>
-            <p className={`${h.live} ${s.enter}`}>
-              <span className={h.liveDot} aria-hidden="true" />
-              Italy now · Europe 2027 to 2028
-            </p>
-            <Display as="h1" className={h.heroTitle} text="Advancing the *life sciences*, starting with the next generation." entrance />
-            <p className={`${h.heroLead} ${s.enter}`}>{MISSION}</p>
-            <div className={`${s.actions} ${h.heroActions} ${s.enter}`}>
+            <p className={`${s.eyebrow} ${s.eyebrowRule}`}>{HERO.eyebrow}</p>
+            <Display className={h.heroTitle} text={HERO.title} />
+            <p className={h.heroLead}>{HERO.lead}</p>
+            <div className={`${s.actions} ${h.heroActions}`}>
               <Link href="/programmes" className={s.btn}>
                 Explore programmes
-                <Arrow />
               </Link>
-              <Link href="/ambassadors" className={s.btnLine}>
-                Become an Ambassador
+              <Link href="/partner-with-us" className={s.btnLine}>
+                Partner with us
               </Link>
             </div>
-            <dl className={`${h.proofLine} ${s.enter}`}>
+            <dl className={h.proofLine}>
               {PROOF.map((x) => (
                 <div key={x.label}>
                   <dt>{x.label}</dt>
@@ -138,6 +118,7 @@ export default function Home() {
               ))}
             </dl>
           </div>
+          <HelixField className={h.helix} />
           <HeroFrame
             photos={[PHOTOS.hero, PHOTOS.fireside, PHOTOS.president, PHOTOS.panel]}
             focus={["80% 50%", "62% 50%", "56% 50%", "50% 50%"]}
@@ -145,113 +126,124 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ── Results, and the places and organisations behind them ── */}
-      <section aria-label="Results and milestones" id="impact">
-        <Ticker items={TICKER} />
-        <ul className={h.landmarks}>
-          {LANDMARKS.map((l) => (
-            <li key={l.name}>
-              <strong>{l.name}</strong>
-              <span>{l.role}</span>
-            </li>
-          ))}
-        </ul>
+      <LogoWall />
+
+      {/* ── 01 How it works ── */}
+      <section className={s.bandSoft} id="mission">
+        <div className={`${s.wrap} ${h.pathway}`}>
+          <div className={s.sticky}>
+            <Index n="01">How it works</Index>
+            <h2 className={s.h2}>Four steps into the life sciences.</h2>
+            <p className={`${s.lead} ${h.under}`}>
+              A student needs access, a researcher to learn from, a real question to work on and a community to join. The
+              Foundation provides each in turn.
+            </p>
+          </div>
+          <ol className={h.steps}>
+            {STEPS.map((x, i) => (
+              <li key={x.title}>
+                <span className={h.stepNumber} aria-hidden="true">
+                  0{i + 1}
+                </span>
+                <div>
+                  <h3>{x.title}</h3>
+                  <p>{x.text}</p>
+                  <p className={h.evidence}>{x.evidence}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      {/* ── 01 The mission ── */}
-      <section className={s.band} id="mission">
-        <div className={`${s.wrap} ${h.mission}`}>
-          <div className={s.sticky}>
-            <Index n="01">The mission</Index>
-            <Display text="Students are the *first step*, not the only one." />
-            <Reveal delay={0.15} className={h.missionText}>
-              <p className={s.lead}>
-                Supporting the life sciences starts with the young people who will shape them. Give a student a real
-                question, a team and a researcher to turn to, and a subject on a timetable becomes a field they can see
-                themselves in.
-              </p>
-              <p className={s.text}>
-                It does not stop there. The Foundation connects students with schools, universities, research centres,
-                member companies and institutions, in Italy today and in Europe next.
-              </p>
-            </Reveal>
-          </div>
-          <div>
-            <Trajectory steps={GROWTH} />
-            <Ledger items={PILLARS} numbered />
+      {/* ── 02 Results to date ── */}
+      <section className={s.band} id="impact">
+        <div className={s.wrap}>
+          <SectionHead n="02" label="Results to date" title="The work so far, in numbers.">
+            <p className={s.lead}>
+              The first Biotech Days took place in October 2024. Two years later, students presented their own projects on
+              stage.
+            </p>
+          </SectionHead>
+          <Trajectory />
+          <div className={h.record}>
+            <Figures title="The first school edition, 2026" rows={EDITION_2026} />
+            <Figures title="What participants told us" rows={SURVEY} note={SURVEY_SOURCE} />
           </div>
         </div>
       </section>
 
-      {/* ── 02 Who we serve ── */}
+      {/* ── 03 Take part ── */}
       <section className={s.bandSoft} id="get-involved">
         <div className={s.wrap}>
-          <SectionHead n="02" label="Who we serve" title="Four groups, one *living ecosystem*.">
-            <p className={s.lead}>Each one brings something the others need. Choose yours to see where you come in.</p>
+          <SectionHead n="03" label="Take part" title="Find where you come in.">
+            <p className={s.lead}>Each group contributes something different. Choose yours.</p>
           </SectionHead>
           <AudienceStage audiences={AUDIENCES} />
         </div>
       </section>
 
-      {/* ── 03 National network ── */}
-      <section className={s.bandDark} id="ambassadors">
+      {/* ── 04 Ambassador Network ── */}
+      <section className={`${s.bandDark} ${s.bandDeep}`} id="ambassadors">
         <div className={s.wrap}>
           <NetworkMap>
-            <Index n="03">Ambassador Network 2027</Index>
-            <Display text="An *Ambassador* in every Italian region." />
-            <Reveal delay={0.15} className={h.missionText}>
-              <p className={s.lead}>
-                bioERGOtech is a national movement, not the project of a single city. In 2027 regional Ambassadors will
-                connect local schools, universities and researchers with the Foundation, and prepare the first European
-                chapters for 2027 to 2028.
-              </p>
-              <p className={s.text}>
-                <Link href="/ambassadors" className={s.link}>
-                  What an Ambassador does
-                </Link>
-              </p>
-            </Reveal>
+            <Index n="04">Ambassador Network</Index>
+            <h2 className={s.h2}>A chapter for every region of Italy.</h2>
+            <p className={`${s.lead} ${h.under}`}>
+              Ambassadors connect the schools, universities, researchers and companies around them with the Foundation.
+              Applications are open in all 20 regions, and European chapters will follow.
+            </p>
+            <p className={s.text}>
+              <Link href="/ambassadors" className={s.link}>
+                What an Ambassador does
+              </Link>
+            </p>
           </NetworkMap>
         </div>
       </section>
 
-      {/* ── 04 2026 in motion ── */}
+      {/* ── 05 December 2026, and the timeline ── */}
       <section className={s.band} id="story">
         <div className={s.wrap}>
-          <SectionHead n="04" label="2026 in motion" title="2026, *on stage*.">
+          <SectionHead n="05" label="December 2026" title="2026, on stage.">
             <p className={s.lead}>
-              On 10 December, ten finalist school teams presented their projects at the PalaMazzola. The next day, the
-              Innovation Showcase brought startups, spin-offs and research centres to Teatro Fusco.
+              On 10 December, ten finalist school teams presented their projects at the PalaMazzola. The following day,
+              the Innovation Showcase brought startups, spin-offs and research centres to Teatro Fusco.
             </p>
           </SectionHead>
-        </div>
-        <div className={h.gallery}>
-          <PhotoMarquee tiles={TOP_ROW} seconds={90} />
-          <PhotoMarquee tiles={BOTTOM_ROW} seconds={80} reverse />
-        </div>
-        <div className={s.wrap}>
-          <div className={h.galleryFoot}>
-            <MotionToggle />
+          <div className={h.essay}>
+            <Figure photo={PHOTOS.hero} sizes="(max-width: 860px) 100vw, 850px" />
+            <Figure photo={PHOTOS.panel} sizes="(max-width: 860px) 100vw, 420px" />
+            <Figure photo={PHOTOS.keynote} sizes="(max-width: 860px) 100vw, 420px" />
+            <Figure photo={PHOTOS.press} sizes="(max-width: 860px) 100vw, 740px" />
           </div>
-          <Milestones items={MILESTONES} />
+          <h3 className={`${s.h2Small} ${h.journeyTitle}`}>The Foundation, year by year.</h3>
+          <Milestones />
         </div>
       </section>
 
-      {/* ── 05 Voices and guarantees ── */}
+      {/* ── 06 In their words ── */}
       <section className={s.bandSoft} id="voices">
         <div className={s.wrap}>
-          <Index n="05">Voices &amp; guarantees</Index>
-          <h2 className={h.srOnly}>What students told us</h2>
+          <Index n="06">In their words</Index>
+          <h2 className={s.h2}>What students told us.</h2>
           <figure className={h.voices}>
-            {QUOTES.map((q, i) => (
-              <Display key={q} as="blockquote" text={`“${q}”`} className={`${h.quote} ${[h.quoteA, h.quoteB, h.quoteC][i]}`} />
+            {QUOTES.map((q) => (
+              <blockquote key={q}>&ldquo;{q}&rdquo;</blockquote>
             ))}
-            <figcaption>
-              {QUOTE_SOURCE} {SURVEY_NOTE}
-            </figcaption>
+            <figcaption>{QUOTE_SOURCE}</figcaption>
           </figure>
-          <div id="guarantees" className={h.guarantees}>
-            <Display text="Four guarantees behind *every partnership*." className={s.h2Small} />
+          <p className={h.improving}>{IMPROVING}</p>
+        </div>
+      </section>
+
+      {/* ── 07 Governance ── */}
+      <section className={s.band} id="guarantees">
+        <div className={s.wrap}>
+          <SectionHead n="07" label="Governance" title="Four guarantees for schools and families.">
+            <p className={s.lead}>These rules apply to every member company and every programme.</p>
+          </SectionHead>
+          <div className={s.spaced}>
             <Guarantees />
           </div>
         </div>
@@ -260,17 +252,17 @@ export default function Home() {
       <FaqSection />
 
       {/* ── Closing ── */}
-      <section className={`${s.bandDark} ${h.closing}`} id="contact">
-        <div className={s.wrap}>
-          <Display text="Help the next generation find its place in the *life sciences*." className={h.closingTitle} />
-          <div className={h.closingFoot}>
+      <section className={s.bandDark} id="contact">
+        <div className={`${s.wrap} ${s.head}`}>
+          <h2 className={`${s.h2} ${h.closingTitle}`}>Take part in the Foundation&rsquo;s work.</h2>
+          <div>
             <p className={s.lead}>
-              Companies, institutions and people in every region make this work possible. For students, it stays free.
+              We work with companies, universities, research centres and schools. We also welcome people ready to represent
+              the Foundation in their region.
             </p>
             <div className={s.actions}>
               <Link href="/partner-with-us" className={s.btn}>
                 Partner with us
-                <Arrow />
               </Link>
               <Link href="/ambassadors" className={s.btnLine}>
                 Become an Ambassador

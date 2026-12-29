@@ -1,7 +1,5 @@
 import { EditorialPage } from "@/components/site/editorial-page";
-import { Reveal } from "@/components/home/reveal";
-import { Display } from "@/components/site/display";
-import { Arrow, Figure, Index, Ledger, PageHero, PHOTOS, SectionHead, Timeline } from "@/components/site/parts";
+import { Figure, Index, Ledger, PageHero, PHOTOS, SectionHead, Timeline } from "@/components/site/parts";
 import s from "@/components/site/editorial.module.css";
 import { PUBLICATIONS } from "@/lib/publications";
 import { TEAM, ADVISORS, type Member } from "@/lib/team";
@@ -56,15 +54,15 @@ function People({ list }: { list: Member[] }) {
 export default function AboutUs() {
   return (
     <EditorialPage>
-      <PageHero eyebrow="Our mission" title={COPIA_ABOUT.heroTitle} lead={COPIA_ABOUT.heroIntro} photo={PHOTOS.press} />
+      <PageHero eyebrow="About the Foundation" title={COPIA_ABOUT.heroTitle} lead={COPIA_ABOUT.heroIntro} photo={PHOTOS.press} />
 
       <section className={s.bandSoft} id="mission">
         <div className={s.wrap}>
           <SectionHead n="01" label="The mission" title={COPIA_ABOUT.statement} />
           <div className={`${s.split} ${s.spaced}`}>
             <Figure photo={PHOTOS.president} sizes="(max-width: 860px) 100vw, 560px" />
-            <Reveal delay={0.1}>
-              <p className={s.lead} style={{ color: "var(--ink)" }}>
+            <div>
+              <p className={s.lead} style={{ color: "var(--slate)" }}>
                 {COPIA_ABOUT.narrative[0]}
               </p>
               {COPIA_ABOUT.narrative.slice(1).map((p) => (
@@ -72,14 +70,14 @@ export default function AboutUs() {
                   {p}
                 </p>
               ))}
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>
 
       <section className={s.bandDark} id="how-we-work">
         <div className={s.wrap}>
-          <SectionHead n="02" label="The method" title="How we *work*." />
+          <SectionHead n="02" label="The method" title="How we work." />
           <div className={s.spaced}>
             <Ledger items={COPIA_ABOUT.howWeWork} />
           </div>
@@ -89,8 +87,8 @@ export default function AboutUs() {
       <section className={s.band} id="story">
         <div className={`${s.wrap} ${s.split}`}>
           <div className={s.sticky}>
-            <Index n="03">The journey</Index>
-            <Display text="Our journey, *2024 to 2027*." />
+            <Index n="03">2024 to 2027</Index>
+            <h2 className={s.h2}>The Foundation, year by year.</h2>
           </div>
           <Timeline />
         </div>
@@ -115,7 +113,7 @@ export default function AboutUs() {
                 it fundamentally smarter, so that breakthroughs reach the people who need them most.&rdquo;
               </blockquote>
               <figcaption>
-                <strong style={{ color: "var(--ink)" }}>Guido Putignano</strong>
+                <strong style={{ color: "var(--slate)" }}>Guido Putignano</strong>
                 <br />
                 President and Founder, bioERGOtech Foundation
               </figcaption>
@@ -127,7 +125,7 @@ export default function AboutUs() {
       {/* A journal name is checkable; a counter describing our own size is not. */}
       <section className={s.band} id="record">
         <div className={s.wrap}>
-          <SectionHead n="04" label="Research" title="Our research, *published*.">
+          <SectionHead n="04" label="Research" title="Our research, published.">
             <p className={s.lead}>
               The Foundation also carries out its own research, with clinicians and scientists, from oncology and
               rheumatology to rare disease. Each programme states its stage and its limits.
@@ -161,7 +159,7 @@ export default function AboutUs() {
       <section className={s.bandSoft} id="values">
         <div className={s.wrap}>
           <Index n="05">What guides us</Index>
-          <Display text="Our six *core values*." />
+          <h2 className={s.h2}>Our six core values.</h2>
           <div className={s.spaced}>
             <Ledger two items={VALUES.map((v) => ({ title: v.title, text: v.desc }))} />
           </div>
@@ -171,7 +169,7 @@ export default function AboutUs() {
       <section className={s.band} id="team">
         <div className={s.wrap}>
           <Index n="06">The people</Index>
-          <Display text="Who *we are*." />
+          <h2 className={s.h2}>Who we are.</h2>
           <h3 className={s.subhead}>Leadership and team</h3>
           <People list={TEAM} />
           <h3 className={s.subhead}>Advisory Board</h3>
@@ -184,15 +182,15 @@ export default function AboutUs() {
 
       <section className={s.bandDark} id="get-involved">
         <div className={`${s.wrap} ${s.head}`}>
-          <Display text="Take part in *what comes next*." />
+          <h2 className={s.h2}>Take part in the Foundation&rsquo;s work.</h2>
           <div>
             <p className={s.lead}>
-              Whether you are a student, a teacher, a researcher or a company, there is a clear way to take part.
+              We work with companies, universities, research centres and schools. We also welcome people ready to represent
+              the Foundation in their region.
             </p>
             <div className={s.actions}>
-              <Link href="/join-us" className={s.btn}>
-                Get involved
-                <Arrow />
+              <Link href="/partner-with-us" className={s.btn}>
+                Partner with us
               </Link>
               <Link href="/ambassadors" className={s.btnLine}>
                 Become an Ambassador

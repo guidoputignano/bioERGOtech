@@ -2,13 +2,12 @@
 
 import { motion, useScroll, useSpring } from "framer-motion";
 import { useRef } from "react";
+import { TIMELINE } from "@/lib/home/copia";
 import { useReduced } from "@/lib/motion-pref";
 import h from "./home.module.css";
 
-export type Milestone = { when: string; title: string; text: string };
-
-/** The journey on one line, which draws itself as the page scrolls past it. */
-export function Milestones({ items }: { items: readonly Milestone[] }) {
+/** 2024 to 2027 on one line, which draws itself as the page scrolls past it. */
+export function Milestones() {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReduced();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.92", "end 0.6"] });
@@ -21,11 +20,11 @@ export function Milestones({ items }: { items: readonly Milestone[] }) {
         <motion.div className={h.journeyDown} style={{ scaleY: reduced ? 1 : drawn }} />
       </div>
       <ol>
-        {items.map((m, i) => (
-          <li key={m.when} className={i === items.length - 1 ? h.journeyNext : undefined}>
+        {TIMELINE.map((m, i) => (
+          <li key={m.when} className={i === TIMELINE.length - 1 ? h.journeyNext : undefined}>
             <small>{m.when}</small>
-            <h3>{m.title}</h3>
-            <p>{m.text}</p>
+            <h4>{m.title}</h4>
+            <p>{m.short}</p>
           </li>
         ))}
       </ol>

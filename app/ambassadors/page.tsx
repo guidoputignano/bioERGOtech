@@ -1,11 +1,10 @@
 import { EditorialPage } from "@/components/site/editorial-page";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
-import { Reveal } from "@/components/home/reveal";
 import { AmbassadorForm } from "@/components/site/ambassador-form";
-import { Display } from "@/components/site/display";
 import { NetworkMap } from "@/components/site/network-map";
-import { Arrow, Index, Ledger, PageHero, PHOTOS, SectionHead } from "@/components/site/parts";
+import { Index, Ledger, PageHero, PHOTOS, SectionHead } from "@/components/site/parts";
 import s from "@/components/site/editorial.module.css";
+import { SITE } from "@/lib/home/copia";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -15,7 +14,7 @@ import type { Metadata } from "next";
  */
 
 const DESCRIPTION =
-  "Represent the bioERGOtech Foundation in your region. Ambassadors connect local schools, universities and researchers with free life-science programmes for students, across Italy and soon in Europe.";
+  "Represent the bioERGOtech Foundation in your region. Ambassadors connect schools, universities, researchers and companies in the life sciences.";
 
 export const metadata: Metadata = {
   title: "Ambassador Network",
@@ -25,35 +24,33 @@ export const metadata: Metadata = {
     title: "Ambassador Network | bioERGOtech Foundation",
     description: DESCRIPTION,
     url: "https://www.bioergotech.org/ambassadors",
-    images: [{ url: "https://www.bioergotech.org/assets/images/og-foundation-2027.jpg", width: 1200, height: 630, alt: "bioERGOtech Foundation" }],
+    images: [SITE.ogImage],
   },
 };
 
 const ROLE = [
   {
     title: "Connect schools and universities",
-    text: "Introduce the free programmes to local schools and universities, and help teachers take the first step.",
+    text: "Present the free programmes and help teachers and departments take part.",
   },
   {
     title: "Introduce researchers and mentors",
-    text: "Bring in the people who can guide a team, give a talk or join the evaluation Commission.",
+    text: "Find people who can guide a team, give a talk or join the Commission.",
   },
   {
-    title: "Build regional events",
-    text: "Help create moments where students, researchers and companies in the region meet around the life sciences.",
+    title: "Bring companies into contact",
+    text: "Introduce life-science companies interested in membership. The Foundation manages every agreement.",
   },
-  {
-    title: "Represent the Foundation",
-    text: "Be the local voice of bioERGOtech with institutions, associations and the wider community.",
-  },
+  { title: "Organise regional meetings", text: "Help students, researchers and companies meet in person." },
+  { title: "Represent the Foundation", text: "Act as its point of contact for local institutions and associations." },
 ];
 
 const PROFILES = [
-  { title: "Researchers", text: "Who want their work to reach young people in their own region." },
-  { title: "Educators", text: "Teachers and school leaders who know what works in a classroom." },
-  { title: "Life-science professionals", text: "From biotechnology, health care, industry and the public sector." },
-  { title: "University leads", text: "Who can open departments, laboratories and student communities." },
-  { title: "Institutional connectors", text: "People trusted by local authorities, associations and foundations." },
+  { title: "Researchers", text: "Who want to share their field with schools and students nearby." },
+  { title: "Educators", text: "Teachers and school leaders who know how a programme fits into the school year." },
+  { title: "Life-science professionals", text: "In biotechnology, health care, industry or the public sector." },
+  { title: "University staff", text: "Who can involve departments, laboratories and student groups." },
+  { title: "Institutional representatives", text: "Who work with local authorities, associations or foundations." },
 ];
 
 export default function Ambassadors() {
@@ -61,14 +58,13 @@ export default function Ambassadors() {
     <EditorialPage>
       <JsonLd data={breadcrumbs([{ name: "Ambassador Network", path: "/ambassadors" }])} />
       <PageHero
-        eyebrow="National and European network"
-        title="Represent bioERGOtech in *your region*."
-        lead="Ambassadors bring free, hands-on life-science programmes to the students around them, by connecting the people and places they already know."
+        eyebrow="Ambassador Network · Italy and Europe"
+        title="Represent the Foundation in *your region*."
+        lead="Ambassadors build the Foundation's regional chapters. They introduce its programmes to local schools and universities, and bring researchers and companies into the work."
         photo={PHOTOS.seats}
       >
         <a href="#apply" className={s.btn}>
           Apply to be an Ambassador
-          <Arrow />
         </a>
         <a href="#regions" className={s.btnLine}>
           See the regions
@@ -77,38 +73,36 @@ export default function Ambassadors() {
 
       <section className={s.bandSoft} id="why">
         <div className={s.wrap}>
-          <SectionHead n="01" label="Why it matters" title="From *2,800* to 20,000 students.">
+          <SectionHead n="01" label="Why regions matter" title="National work depends on local knowledge.">
             <p className={s.lead}>
-              We have reached over 2,800 students so far. In 2027 the target is 20,000, in every part of Italy. A
-              programme grows that far only when someone local carries it: a person who knows the schools, the
-              laboratories and the people behind them.
+              Every region has its own schools, universities, laboratories and companies. An Ambassador knows them, and
+              knows whom to call.
             </p>
             <p className={s.text}>
-              That is why the Network comes first. Regional Ambassadors in 2027 give the Foundation a presence across
-              the country, and prepare the way for its expansion into Europe in 2028.
+              In 2026 the first school edition brought 82 student projects to completion. Regional chapters will allow
+              schools in other parts of Italy to take part, with someone nearby to support them.
             </p>
           </SectionHead>
         </div>
       </section>
 
-      <section className={s.bandDark} id="regions">
+      <section className={`${s.bandDark} ${s.bandDeep}`} id="regions">
         <div className={s.wrap}>
           <NetworkMap list>
-            <Index n="02">Ambassador Network 2027</Index>
-            <Display text="Twenty regions, *all open*." />
-            <Reveal delay={0.15} style={{ marginTop: 32 }}>
+            <Index n="02">The regions</Index>
+            <h2 className={s.h2}>Twenty regions, open to applications.</h2>
+            <div style={{ marginTop: 32 }}>
               <p className={s.lead}>
-                Every regional chapter is welcoming Ambassadors. Choose yours to start an application with the region
-                already filled in.
+                Choose your region on the map or from the list. The application form will open with it already selected.
               </p>
-            </Reveal>
+            </div>
           </NetworkMap>
           <div className={s.callout}>
-            <Display text="*European* chapters, 2027 to 2028." className={s.h2Small} />
+            <h2 className={s.h2Small}>The next chapters, in Europe.</h2>
             <div>
               <p className={s.text}>
-                The Italian network is the foundation for the European one. If you live or work in another European
-                country and would like to help open a chapter there, we would like to hear from you now.
+                The Italian network will provide the model for chapters in other European countries. If you would like to
+                help open one, we would be glad to hear from you.
               </p>
               <p className={s.text}>
                 <a href="#apply" className={s.link}>
@@ -124,7 +118,7 @@ export default function Ambassadors() {
         <div className={`${s.wrap} ${s.split}`}>
           <div className={s.sticky}>
             <Index n="03">The role</Index>
-            <Display text="What an *Ambassador* does." />
+            <h2 className={s.h2}>What an Ambassador does.</h2>
           </div>
           <Ledger items={ROLE} />
         </div>
@@ -134,17 +128,17 @@ export default function Ambassadors() {
         <div className={`${s.wrap} ${s.split}`}>
           <div className={s.sticky}>
             <Index n="04">Who can apply</Index>
-            <Display text="A real connection with *your region*." />
-            <Reveal delay={0.15} style={{ marginTop: 32 }}>
-              <p className={s.lead}>What matters is knowing the place you come from, and an interest in the life sciences.</p>
-            </Reveal>
+            <h2 className={s.h2}>People who know their region.</h2>
+            <div style={{ marginTop: 32 }}>
+              <p className={s.lead}>You need an interest in the life sciences and an active local network. Your profession matters less.</p>
+            </div>
           </div>
           <ul className={s.nameList}>
             {PROFILES.map((p) => (
-              <Reveal key={p.title} as="li">
+              <li key={p.title}>
                 <h3>{p.title}</h3>
                 <p>{p.text}</p>
-              </Reveal>
+              </li>
             ))}
           </ul>
         </div>
@@ -154,9 +148,10 @@ export default function Ambassadors() {
         <div className={`${s.wrap} ${s.split}`}>
           <div className={s.sticky}>
             <Index n="05">Apply</Index>
-            <Display text="Join the *Network*." />
+            <h2 className={s.h2}>Apply to join the Network.</h2>
             <p className={s.lead} style={{ marginTop: 32 }}>
-              Tell us where you are and who you could bring together. The Foundation reads every application.
+              Tell us where you are, what you do and whom you could bring together. The Foundation reads every
+              application.
             </p>
             <p className={s.text} style={{ marginTop: 18 }}>
               Representing a company or an institution? See{" "}

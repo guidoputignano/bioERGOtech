@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
               We have received your message regarding <strong>${html.subject}</strong> and will get back to you within 1 to 2 business days.
             </p>
             <p style="color: #4A5568; font-size: 15px; line-height: 1.7; margin: 0 0 28px;">
-              In the meantime, you can explore our programmes: hands-on projects in the life sciences, alongside researchers and companies. For students, they are always free.
+              In the meantime, you can explore our programmes in biotechnology and the life sciences. They are free for students and schools.
             </p>
 
             <a href="https://www.bioergotech.org/programmes"

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MACRO_REGIONS, regionByName, regionsOf } from "@/lib/italy-regions";
 import { REGION_EVENT } from "./network-map";
-import { Arrow } from "./arrow";
 import s from "./editorial.module.css";
 
 const ABROAD = "Another European country";
@@ -13,8 +12,8 @@ const PROFILES = [
   "Researcher",
   "Teacher or educator",
   "Life-science professional",
-  "University lead",
-  "Institutional connector",
+  "University staff",
+  "Institutional representative",
   "Other",
 ];
 
@@ -102,8 +101,8 @@ export function AmbassadorForm() {
       <div className={s.formStatus} ref={done} tabIndex={-1} role="status">
         <h3 className={s.h3}>Your application has been sent</h3>
         <p className={s.text}>
-          Thank you for offering to represent bioERGOtech. A confirmation is on its way to {fields.email.trim()}, and the
-          team will write to you at the same address.
+          Thank you for your interest in representing the Foundation. A confirmation is on its way to{" "}
+          {fields.email.trim()}, and we will reply to the same address.
         </p>
       </div>
     );
@@ -186,7 +185,6 @@ export function AmbassadorForm() {
       <div className={s.fieldWide}>
         <button type="submit" className={s.btn} disabled={state === "sending"}>
           {state === "sending" ? "Sending your application…" : "Send your application"}
-          <Arrow />
         </button>
         <p className={s.small} style={{ marginTop: 16 }}>
           We use these details only to handle your application. Read the{" "}

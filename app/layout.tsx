@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans, Poppins } from "next/font/google";
+import { Newsreader, Plus_Jakarta_Sans, Poppins } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import CookieBanner from "@/components/cookie-banner";
 import NewsletterPopup from "@/components/newsletter-popup";
 import { StructuredData } from "@/components/structured-data";
+import { SITE } from "@/lib/home/copia";
 import { SCRIPT_TRADUTTORI } from "@/lib/traduttori";
 import "./globals.css";
 
@@ -11,7 +12,6 @@ import "./globals.css";
 // layout shift. Each one is a CSS variable, so every stylesheet can use it.
 //   --font-sans     Plus Jakarta Sans, the text font of the whole site
 //   --font-display  Newsreader, headlines and quotes of the editorial pages
-//   --font-mono     JetBrains Mono, section indices, photo tags and the ticker
 //   --font-poppins  the previous font, still named by the portal stylesheet
 //                   and a few older components. Not preloaded: the browser
 //                   fetches it only on the pages that use it.
@@ -27,11 +27,6 @@ const newsreader = Newsreader({
   variable: "--font-display",
   display: "swap",
 });
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
@@ -40,48 +35,36 @@ const poppins = Poppins({
   preload: false,
 });
 
-const TITLE = "bioERGOtech Foundation: advancing the life sciences";
-const DESCRIPTION =
-  "The bioERGOtech Foundation brings young people closer to biotechnology and the life sciences, through hands-on projects alongside researchers and companies. For students, it is always free.";
-const OG_IMAGE = "https://www.bioergotech.org/assets/images/og-foundation-2027.jpg";
-
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.bioergotech.org"),
   title: {
-    default: TITLE,
+    default: SITE.title,
     template: "%s | bioERGOtech Foundation",
   },
-  description: DESCRIPTION,
+  description: SITE.description,
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
     apple: "/favicon.png",
   },
   openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
+    title: SITE.ogTitle,
+    description: SITE.ogDescription,
     url: "https://www.bioergotech.org",
     siteName: "bioERGOtech Foundation",
-    images: [
-      {
-        url: OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: "bioERGOtech Foundation: advancing the life sciences, starting with the next generation",
-      },
-    ],
+    images: [SITE.ogImage],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [OG_IMAGE],
+    title: SITE.ogTitle,
+    description: SITE.ogDescription,
+    images: [SITE.ogImage],
   },
 };
 
-// The browser chrome takes the warm paper of the header.
-export const viewport: Viewport = { themeColor: "#F8F5EE" };
+// The browser chrome takes the white of the header.
+export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
 export default function RootLayout({
   children,
@@ -115,7 +98,7 @@ export default function RootLayout({
         <link rel="stylesheet" href="/assets/css/main.css" />
         <link rel="stylesheet" href="/assets/css/article.css" />
       </head>
-      <body className={`antialiased ${jakarta.variable} ${newsreader.variable} ${jetbrains.variable} ${poppins.variable}`}>
+      <body className={`antialiased ${jakarta.variable} ${newsreader.variable} ${poppins.variable}`}>
         <StructuredData />
         <ThemeProvider
           attribute="class"

@@ -4,9 +4,9 @@ import { useSyncExternalStore } from "react";
 
 /*
  * One switch for everything that moves by itself on a page: the photographs of
- * the hero, the marquees, the helix and the pulses on the map. Movement that
- * lasts longer than five seconds needs a way to stop it (WCAG 2.2.2), and one
- * button that stops all of it is easier to find than one per element.
+ * the hero and the helix beside them. Movement that lasts longer than five
+ * seconds needs a way to stop it (WCAG 2.2.2), and one button that stops all
+ * of it is easier to find than one per element.
  */
 
 let paused = false;

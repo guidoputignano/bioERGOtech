@@ -61,7 +61,7 @@ export function SiteFooter() {
               bioERGOtech Foundation
             </Link>
             <p className={c.brandText}>
-              Advancing the life sciences, starting with the next generation. For students, it is always free.
+              Advancing the life sciences across Italy and Europe. Free for students and schools.
             </p>
             <div className={c.social}>
               {[

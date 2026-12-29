@@ -4,8 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
-import { EASE } from "./reveal";
-import { Arrow, type Photo } from "@/components/site/parts";
+import type { Photo } from "@/components/site/parts";
 import s from "@/components/site/editorial.module.css";
 import h from "./home.module.css";
 
@@ -17,7 +16,6 @@ export type Audience = {
   receives: string;
   proof: { figure: string; text: string };
   cta: { href: string; label: string };
-  more?: { href: string; label: string };
   photo: Photo;
   focus?: string;
 };
@@ -49,7 +47,7 @@ export function AudienceStage({ audiences }: { audiences: readonly Audience[] })
 
   return (
     <>
-      <div className={h.tabs} role="tablist" aria-label="Who we serve" onKeyDown={onKeyDown}>
+      <div className={h.tabs} role="tablist" aria-label="Choose a group" onKeyDown={onKeyDown}>
         {audiences.map((a, i) => (
           <button
             key={a.id}
@@ -66,9 +64,9 @@ export function AudienceStage({ audiences }: { audiences: readonly Audience[] })
             onClick={() => setActive(i)}
           >
             {i === active && (
-              <motion.span layoutId="audience-pill" className={h.tabPill} transition={{ type: "spring", stiffness: 380, damping: 34 }} />
+              <motion.span layoutId="audience-line" className={h.tabLine} transition={{ type: "spring", stiffness: 380, damping: 34 }} />
             )}
-            <span className={h.tabText}>{a.tab}</span>
+            {a.tab}
           </button>
         ))}
       </div>
@@ -88,12 +86,7 @@ export function AudienceStage({ audiences }: { audiences: readonly Audience[] })
               animate={on ? { opacity: 1, visibility: "visible" } : { opacity: 0, transitionEnd: { visibility: "hidden" } }}
               transition={{ duration: on ? 0.45 : 0.2, delay: on ? 0.12 : 0 }}
             >
-              <motion.div
-                className={h.panelText}
-                initial={false}
-                animate={{ y: on ? 0 : 18 }}
-                transition={{ duration: on ? 0.6 : 0, delay: on ? 0.1 : 0.2, ease: EASE }}
-              >
+              <div className={h.panelText}>
                 <h3>{a.title}</h3>
                 <dl>
                   <div>
@@ -106,30 +99,17 @@ export function AudienceStage({ audiences }: { audiences: readonly Audience[] })
                   </div>
                 </dl>
                 <p className={h.proof}>
-                  <b>{a.proof.figure}</b>
-                  <span>{a.proof.text}</span>
+                  <b>{a.proof.figure}</b> {a.proof.text}
                 </p>
-                <div className={h.panelActions}>
-                  <Link href={a.cta.href} className={s.btn}>
-                    {a.cta.label}
-                    <Arrow />
-                  </Link>
-                  {a.more && (
-                    <Link href={a.more.href} className={s.link}>
-                      {a.more.label}
-                    </Link>
-                  )}
-                </div>
-              </motion.div>
-              <figure className={h.panelPhoto}>
-                <motion.div
-                  initial={false}
-                  animate={{ scale: on ? 1 : 1.08 }}
-                  transition={{ duration: on ? 1.1 : 0, delay: on ? 0 : 0.2, ease: EASE }}
-                >
+                <Link href={a.cta.href} className={s.btn}>
+                  {a.cta.label}
+                </Link>
+              </div>
+              <figure className={s.photo}>
+                <div className={`${s.photoFrame} ${h.panelPhoto}`}>
                   <Image src={a.photo.src} alt={a.photo.alt} fill sizes="(max-width: 960px) 100vw, 620px" style={{ objectPosition: a.focus }} />
-                </motion.div>
-                <figcaption>{a.photo.tag}</figcaption>
+                </div>
+                <figcaption>{a.photo.caption}</figcaption>
               </figure>
             </motion.div>
           );

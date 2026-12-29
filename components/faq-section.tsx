@@ -6,7 +6,6 @@
  * requirement for FAQ rich results). Answers target what a student, a parent,
  * a school, a researcher or a company asks first.
  */
-import { Display } from "@/components/site/display";
 import s from "@/components/site/editorial.module.css";
 
 const EVENTO = "/eventi/vivere-piu-a-lungo";
@@ -14,7 +13,7 @@ const EVENTO = "/eventi/vivere-piu-a-lungo";
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What does the bioERGOtech Foundation do?",
-    a: `It is a non-profit foundation that supports the life sciences, starting with the next generation. Students work in teams on hands-on projects in biotechnology and the life sciences, alongside researchers and companies. Read more <a href="/about-us">about us</a>.`,
+    a: `It is a non-profit foundation that advances biotechnology and the life sciences. It brings together research, industry, universities and schools through programmes, public events and a national network. Read more <a href="/about-us">about us</a>.`,
   },
   {
     q: "Is it really free for students?",
@@ -25,8 +24,8 @@ const FAQS: { q: string; a: string }[] = [
     a: `High-school students take part through their school (<a href="${EVENTO}/licei">school programme</a>) and university students apply directly (<a href="${EVENTO}/universita">university track</a>). Any student can also follow the free <a href="/courses/agentic-ai">online course</a>. No prior experience is required.`,
   },
   {
-    q: "Is the Foundation active only in Taranto?",
-    a: `No. The Foundation was established in Taranto in 2025, and its mission covers all of Italy. The first school edition, in 2026, involved schools in Taranto and its province. In 2027 a national <a href="/ambassadors">Ambassador Network</a> will bring the programmes to more regions, ahead of European expansion.`,
+    q: "Where does the Foundation work?",
+    a: `Across Italy, with European chapters to follow. The first school edition, in 2026, involved schools in Taranto and its province. <a href="/ambassadors">Ambassador applications</a> are now open in all 20 Italian regions.`,
   },
   {
     q: "What is the role of artificial intelligence?",
@@ -54,14 +53,14 @@ export function FaqSection() {
   };
 
   return (
-    <section className={s.band} id="faq">
+    <section className={s.bandSoft} id="faq">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className={`${s.wrap} ${s.split}`}>
         <div className={s.sticky}>
-          <Display text="Questions we are *often asked*." className={s.h2Small} />
+          <h2 className={s.h2Small}>Questions we are often asked</h2>
         </div>
         <div className={s.faq}>
           {FAQS.map((f) => (

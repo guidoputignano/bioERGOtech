@@ -1,7 +1,5 @@
 import { EditorialPage } from "@/components/site/editorial-page";
-import { Reveal } from "@/components/home/reveal";
-import { Display } from "@/components/site/display";
-import { Arrow, Guarantees, Index, Ledger, PageHero, PHOTOS, SectionHead } from "@/components/site/parts";
+import { Guarantees, Index, Ledger, MemberLogo, PageHero, PHOTOS, SectionHead } from "@/components/site/parts";
 import s from "@/components/site/editorial.module.css";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -16,7 +14,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: { absolute: "Partner with us | bioERGOtech Foundation" },
   description:
-    "Become a member company of the bioERGOtech Foundation: support young people in the life sciences, propose formative challenges in your field, and rely on four clear guarantees.",
+    "Become a member company of the bioERGOtech Foundation: support its work in the life sciences, propose challenges from your field, and rely on four clear guarantees.",
   alternates: { canonical: "/partner-with-us" },
 };
 
@@ -25,19 +23,18 @@ const CONTACT = "/contact?subject=member-company";
 const EXCHANGE = [
   {
     who: "Member companies",
-    brings: "Support for the Foundation, their expertise, and projects for students to work on.",
-    receives:
-      "A choice, among the programme's fields, of the one students work in. The chance to propose projects close to their sector and to give lessons.",
+    brings: "Support for the Foundation, professional expertise and ideas for challenges.",
+    receives: "A choice among the programme's fields, and the opportunity to propose projects and give lessons.",
   },
   {
     who: "Researchers and universities",
-    brings: "Knowledge and method, as mentors, speakers and members of the Commission.",
-    receives: "A concrete way to bring their research to young people.",
+    brings: "Knowledge and method, as mentors, speakers or members of the Commission.",
+    receives: "A practical way to share their field with schools and university students.",
   },
   {
     who: "Students",
-    brings: "Time, ideas and teamwork on a project.",
-    receives: "A free programme, mentors to turn to, and the chance to present on stage in December.",
+    brings: "Time, ideas and a willingness to work in a team.",
+    receives: "Free online lessons, guidance from mentors and the chance to present in December.",
   },
 ];
 
@@ -71,13 +68,12 @@ export default function PartnerWithUs() {
     <EditorialPage>
       <PageHero
         eyebrow="Member companies and partners"
-        title="Bring your field closer to *young people*."
-        lead="Member companies support the Foundation and give students real questions from the life sciences to work on. For students, taking part stays free."
+        title="Give students a real question from *your field*."
+        lead="Member companies support the Foundation and propose challenges they know from their own fields in the life sciences. The Foundation approves each one for its educational value."
         photo={PHOTOS.panel}
       >
         <Link href={CONTACT} className={s.btn}>
           Talk to us about membership
-          <Arrow />
         </Link>
         <a href="#collaborations" className={s.btnLine}>
           Research collaborations
@@ -86,11 +82,10 @@ export default function PartnerWithUs() {
 
       <section className={s.bandSoft} id="membership">
         <div className={s.wrap}>
-          <SectionHead n="01" label="The exchange" title="What each side *brings*, and what it receives.">
+          <SectionHead n="01" label="The exchange" title="What each side brings, and what it receives.">
             <p className={s.lead}>
-              The Foundation brings together three groups that need one another: students looking for a concrete way into
-              the life sciences, researchers with knowledge and method, and companies that want to contribute to the
-              growth of young people in their field.
+              Students, researchers and companies each contribute something different, and each receives something in
+              return. Company challenges open with the 2027 programme.
             </p>
           </SectionHead>
           <table className={s.exchange}>
@@ -116,9 +111,9 @@ export default function PartnerWithUs() {
 
       <section className={s.bandDark} id="guarantees">
         <div className={s.wrap}>
-          <SectionHead n="02" label="Governance" title="Four guarantees for *schools and families*.">
+          <SectionHead n="02" label="Governance" title="Four guarantees for schools and families.">
             <p className={s.lead}>
-              Every member company accepts them. They are what makes the programme credible for the people it is made for.
+              These rules apply to every member company and every programme.
             </p>
           </SectionHead>
           <div className={s.spaced}>
@@ -130,14 +125,14 @@ export default function PartnerWithUs() {
       <section className={s.band} id="process">
         <div className={s.wrap}>
           <Index n="03">The year</Index>
-          <Display text="One cycle, *every year*." />
+          <h2 className={s.h2}>One cycle, every year.</h2>
           <ol className={s.steps}>
             {CYCLE.map((c, i) => (
-              <Reveal key={c.title} as="li" delay={i * 0.12} className={s.step}>
+              <li key={c.title} className={s.step}>
                 <span>Step {i + 1}</span>
                 <h3 className={s.h3}>{c.title}</h3>
                 <p>{c.text}</p>
-              </Reveal>
+              </li>
             ))}
           </ol>
         </div>
@@ -145,7 +140,7 @@ export default function PartnerWithUs() {
 
       <section className={s.bandSoft} id="members">
         <div className={s.wrap}>
-          <SectionHead n="04" label="Members" title="Our *first members*.">
+          <SectionHead n="04" label="Members" title="Our first members.">
             <p className={s.lead}>
               Two companies joined the Foundation in May 2026. Membership levels and fees are being finalised, and we
               share them with each company when it gets in touch.
@@ -153,6 +148,7 @@ export default function PartnerWithUs() {
           </SectionHead>
           <ul className={s.members}>
             <li className={s.member}>
+              <MemberLogo name="Priver" />
               <h3>Priver</h3>
               <p>Industrial systems, in Carosino (Taranto), active since 1982.</p>
               <Link href="/articles/news-priver-joins-2026" className={s.link}>
@@ -160,10 +156,11 @@ export default function PartnerWithUs() {
               </Link>
             </li>
             <li className={s.member}>
-              <h3>Predict Healthcare</h3>
+              <MemberLogo name="Predict Life Care" />
+              <h3>Predict Life Care</h3>
               <p>In-vivo diagnostics and medical imaging, in Bari.</p>
               <Link href="/articles/news-predict-healthcare-joins-2026" className={s.link}>
-                Why Predict Healthcare joined
+                Why Predict Life Care joined
               </Link>
             </li>
           </ul>
@@ -174,14 +171,14 @@ export default function PartnerWithUs() {
         <div className={`${s.wrap} ${s.split}`}>
           <div className={s.sticky}>
             <Index n="05">Collaborations</Index>
-            <Display text="Research and *institutional* work." />
-            <Reveal delay={0.15} style={{ marginTop: 32 }}>
+            <h2 className={s.h2}>Research and institutional work.</h2>
+            <div style={{ marginTop: 32 }}>
               <p className={s.lead}>
                 Hospitals, universities, research centres and public bodies also work with us. A collaboration takes one
                 of three shapes. They are not levels, and nothing here is bought: the right one depends on the question
                 you bring.
               </p>
-            </Reveal>
+            </div>
           </div>
           <Ledger
             items={COLLABORATIONS.map((c) => ({
@@ -190,7 +187,7 @@ export default function PartnerWithUs() {
                 <>
                   <p>{c.text}</p>
                   <p>
-                    <strong style={{ color: "var(--ink)" }}>What it needs:</strong> {c.needs}
+                    <strong style={{ color: "var(--slate)" }}>What it needs:</strong> {c.needs}
                   </p>
                 </>
               ),
@@ -202,7 +199,7 @@ export default function PartnerWithUs() {
       <section className={s.bandDark} id="contact">
         <div className={s.wrap}>
           <div className={s.head}>
-            <Display text="Start with a *conversation*." />
+            <h2 className={s.h2}>Start with a conversation.</h2>
             <div>
               <p className={s.lead}>
                 Tell us about your company and the part of the life sciences you work in. We will explain how membership
@@ -211,7 +208,6 @@ export default function PartnerWithUs() {
               <div className={s.actions}>
                 <Link href={CONTACT} className={s.btn}>
                   Contact us about membership
-                  <Arrow />
                 </Link>
                 <Link href="/join-us#apply" className={s.btnLine}>
                   Go to the application form

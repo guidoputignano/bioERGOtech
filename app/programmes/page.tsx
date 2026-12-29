@@ -1,8 +1,8 @@
 import { EditorialPage } from "@/components/site/editorial-page";
-import { Display } from "@/components/site/display";
 import { Arrow, Figure, PageHero, PHOTOS, SectionHead } from "@/components/site/parts";
 import s from "@/components/site/editorial.module.css";
 import { PROGRAMMES, STAGE_STYLE } from "@/lib/programmes";
+import { SITE } from "@/lib/home/copia";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     title: "Programmes | bioERGOtech Foundation",
     description: DESCRIPTION,
     url: "https://www.bioergotech.org/programmes",
-    images: [{ url: "https://www.bioergotech.org/assets/images/og-foundation-2027.jpg", width: 1200, height: 630, alt: "bioERGOtech Foundation" }],
+    images: [SITE.ogImage],
   },
 };
 
@@ -53,7 +53,7 @@ const STUDENT_PROGRAMMES = [
     href: EVENTO,
     title: "The December event",
     who: "For students, schools, families and the public",
-    text: "The moment where the year comes together. In 2026, two days in December: the finalist teams on stage, then the Innovation Showcase.",
+    text: "Two days that close the year. In 2026, the finalist teams presented on stage, followed by the Innovation Showcase.",
   },
 ];
 
@@ -62,14 +62,13 @@ export default function ProgrammesPage() {
     <EditorialPage>
       <JsonLd data={breadcrumbs([{ name: "Programmes", path: "/programmes" }])} />
       <PageHero
-        eyebrow="Programmes"
+        eyebrow="Programmes and research"
         title="Learn the life sciences by *working in them*."
-        lead="Students work in teams on real projects, alongside researchers and companies. Every programme for students is free."
+        lead="Students work in teams on projects in biotechnology and the life sciences, with guidance from active researchers. Every programme for students is free."
         photo={PHOTOS.keynote}
       >
         <a href="#students" className={s.btn}>
           Programmes for students
-          <Arrow />
         </a>
         <a href="#research" className={s.btnLine}>
           Research programmes
@@ -78,7 +77,7 @@ export default function ProgrammesPage() {
 
       <section className={s.band} id="students">
         <div className={s.wrap}>
-          <SectionHead n="01" label="For students" title="For students, *always free*.">
+          <SectionHead n="01" label="For students" title="Free access for students.">
             <p className={s.lead}>
               Each programme can be followed on its own. The pages for schools, students and families are in Italian.
             </p>
@@ -109,7 +108,7 @@ export default function ProgrammesPage() {
 
       <section className={s.bandSoft} id="research">
         <div className={s.wrap}>
-          <SectionHead n="02" label="Research" title="Research, with its *real stage*.">
+          <SectionHead n="02" label="Research" title="Research, with its real stage.">
             <p className={s.lead}>
               Each one starts from a problem somebody already had. Each page says what exists, what it does not do, and
               what has not been established, because a reader cannot tell those apart from the outside.
@@ -143,7 +142,7 @@ export default function ProgrammesPage() {
 
       <section className={s.bandDark} id="contact">
         <div className={`${s.wrap} ${s.head}`}>
-          <Display text="Bring us *a problem*." />
+          <h2 className={s.h2}>Bring us a problem.</h2>
           <div>
             <p className={s.lead}>
               Every research programme began with somebody who owned the problem and could not solve it. If that is
@@ -152,7 +151,6 @@ export default function ProgrammesPage() {
             <div className={s.actions}>
               <Link href="/contact" className={s.btn}>
                 Start a conversation
-                <Arrow />
               </Link>
               <Link href="/agents" className={s.btnLine}>
                 See the software we have built
