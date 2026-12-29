@@ -1,0 +1,56 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bioergotech",
+  "account_id": "344634ff633ac9d3daaca0092ba8600a",
+  "main": "./custom-worker.ts",
+  "compatibility_date": "2026-12-29",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "upload_source_maps": true,
+  // Wrangler keepNames injects __name() into next-themes inline scripts, which
+  // then throw in the browser. See OpenNext keep names howto.
+  "keep_names": false,
+  // Cron and certificate routes can run for several minutes. On Workers Paid the
+  // default CPU budget is 30 seconds; 5 minutes matches the previous maxDuration.
+  "limits": {
+    "cpu_ms": 300000
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "bioergotech"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  // Same UTC schedules as the former Vercel Cron jobs. The scheduled handler
+  // calls the existing /api/cron/* routes with Authorization: Bearer CRON_SECRET.
+  "triggers": {
+    "crons": [
+      "0 8 * * *",
+      "0 9 * * *",
+      "0 17 * * 1-5",
+      "0 7 * * *",
+      "30 7 * * *",
+      "35 7 * * *"
+    ]
+  },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://www.bioergotech.org",
+    "NEXT_PUBLIC_GA_MEASUREMENT_ID": "G-GWKKXQ2S7M",
+    "NEXT_PUBLIC_GOOGLE_ADS_ID": "AW-17391421551",
+    "NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL": "WzWCCLW5-tEcEO-Q8ORA"
+  }
+}

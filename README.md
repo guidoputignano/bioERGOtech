@@ -126,6 +126,7 @@ Project conventions, including the writing style for copy, are documented in
 
 ## Deployment
 
-The app is configured for deployment on Vercel (see `vercel.json`). Set the
-Supabase environment variables in your Vercel project settings, then connect
-the repository and deploy.
+The app is prepared for Cloudflare Workers on the Eurekene account. See
+`docs/cloudflare.md` for the Worker config, secrets, cron triggers, and the
+separate DNS cutover. `vercel.json` stays in the repository until that cutover,
+so the current Vercel deployment keeps its cron jobs.

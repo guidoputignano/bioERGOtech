@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
-import fs from "fs";
-import path from "path";
 
 // ── Get a fresh DocuSign access token using the stored refresh token ──────────
 async function getDocuSignToken(): Promise<string> {

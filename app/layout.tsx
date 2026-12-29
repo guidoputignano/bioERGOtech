@@ -94,6 +94,7 @@ export default function RootLayout({
           defaultTheme="light"
           enableSystem
           disableTransitionOnChange
+          scriptProps={{ "data-cfasync": "false" }}
         >
           {children}
           <NewsletterPopup />

@@ -1,9 +1,8 @@
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { notFound } from "next/navigation";
-import fs from "fs";
-import path from "path";
 import type { Metadata } from "next";
+import articleHtml from "@/lib/article-html.json";
 
 export const articleMeta: Record<string, { title: string; description: string }> = {
   "news-hands-on-experience-gap-2026": {
@@ -82,15 +81,8 @@ export async function generateMetadata({
 }
 
 function getArticleContent(slug: string): string | null {
-  const filePath = path.join(
-    process.cwd(),
-    "bioERGOtech-saved-before",
-    "articles",
-    `${slug}.html`
-  );
-  if (!fs.existsSync(filePath)) return null;
-
-  const html = fs.readFileSync(filePath, "utf-8");
+  const html = (articleHtml as Record<string, string>)[slug];
+  if (!html) return null;
 
   // Extract body content
   const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);

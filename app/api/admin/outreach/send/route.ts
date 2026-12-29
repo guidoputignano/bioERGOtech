@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
-import fs from "fs";
-import path from "path";
+import { readBundledFile } from "@/lib/bundled-file";
 
 // POST /api/admin/outreach/send
 // Body: { contacts: Contact[], subject: string, body: string, senderName: string, sentBy: string }
@@ -29,11 +28,11 @@ export async function POST(request: Request) {
     // Load intro PDF from public folder (filesystem read — no HTTP call)
     let pdfAttachment: { filename: string; content: string } | null = null;
     try {
-      const pdfPath = path.join(process.cwd(), "intro.pdf");
-      if (fs.existsSync(pdfPath)) {
+      const pdf = readBundledFile("intro.pdf");
+      if (pdf) {
         pdfAttachment = {
           filename: "bioERGOtech-Foundation-Introduction.pdf",
-          content: fs.readFileSync(pdfPath).toString("base64"),
+          content: pdf.toString("base64"),
         };
       }
     } catch { /* PDF is optional */ }

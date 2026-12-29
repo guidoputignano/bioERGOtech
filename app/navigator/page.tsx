@@ -15,6 +15,7 @@ import {
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { NAVIGATOR_QUESTIONS, NavigatorQuestion } from "@/lib/navigator/questions";
+import { googleAdsConversionSendTo } from "@/lib/tracking";
 
 type Answers = Record<string, string | string[]>;
 type EligibleScheme = { scheme_name: string; scheme_description: string };
@@ -372,8 +373,9 @@ function NavigatorResults({ schemes, email }: { schemes: EligibleScheme[]; email
     if (hasFiredConversion.current) return;
     hasFiredConversion.current = true;
 
-    if (typeof window !== "undefined" && typeof window.gtag === "function") {
-      window.gtag("event", "conversion", { send_to: "AW-17391421551/WzWCCLW5-tEcEO-Q8ORA" });
+    const sendTo = googleAdsConversionSendTo();
+    if (typeof window !== "undefined" && typeof window.gtag === "function" && sendTo) {
+      window.gtag("event", "conversion", { send_to: sendTo });
     } else if (process.env.NODE_ENV !== "production") {
       console.warn("[Navigator] gtag is not available — conversion event was not sent.");
     }
