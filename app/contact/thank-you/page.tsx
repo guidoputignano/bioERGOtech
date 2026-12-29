@@ -20,26 +20,26 @@ export default function ContactThankYouPage() {
           </svg>
         </div>
 
-        <h1 className="text-3xl font-bold text-[#0A1628] mb-3">Message Sent!</h1>
+        <h1 className="text-3xl font-bold text-[#0A1628] mb-3">Message sent</h1>
         <p className="text-[#4A5568] text-lg mb-2">
           Thank you for reaching out to the bioERGOtech Foundation.
         </p>
         <p className="text-[#718096] text-sm mb-8">
-          We've received your message and will get back to you within 1–2 business days.
+          We have received your message and will get back to you within 1 to 2 business days.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
-            href="/courses/agentic-ai"
+            href="/programmes"
             className="bg-[#0A1628] hover:bg-[#008F6B] text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 text-sm"
           >
-            Explore the AI Course
+            Explore our programmes
           </Link>
           <Link
             href="/"
             className="border border-[#E2E8F0] hover:border-[#00C896] text-[#0A1628] font-semibold py-3 px-6 rounded-lg transition-all duration-200 text-sm"
           >
-            Back to Home
+            Back to home
           </Link>
         </div>
       </div>

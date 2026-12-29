@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -19,6 +19,26 @@ interface FormErrors {
   message?: string;
 }
 
+const SUBJECTS = [
+  'Student Enrolment',
+  'School / Institution Partnership',
+  'Becoming a Member Company',
+  'Ambassador Network',
+  'Mentoring and Research',
+  'Agentic AI Course Enquiry',
+  'Media / Press Enquiry',
+  'Technical Support',
+  'General Enquiry',
+];
+
+/** Links around the site open this page with the subject already chosen: /contact?subject=<key>. */
+const SUBJECT_KEYS: Record<string, string> = {
+  'member-company': 'Becoming a Member Company',
+  ambassador: 'Ambassador Network',
+  school: 'School / Institution Partnership',
+  researcher: 'Mentoring and Research',
+};
+
 export default function ContactPage() {
   const router = useRouter();
   const [formData, setFormData] = useState<FormData>({
@@ -31,6 +51,11 @@ export default function ContactPage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+
+  useEffect(() => {
+    const subject = SUBJECT_KEYS[new URLSearchParams(window.location.search).get('subject') ?? ''];
+    if (subject) setFormData((prev) => ({ ...prev, subject: prev.subject || subject }));
+  }, []);
 
   const validate = (): boolean => {
     const newErrors: FormErrors = {};
@@ -106,9 +131,9 @@ export default function ContactPage() {
             </svg>
             Back to home
           </Link>
-          <h1 className="text-4xl font-bold text-[#0A1628] mb-3">Get in Touch</h1>
+          <h1 className="text-4xl font-bold text-[#0A1628] mb-3">Get in touch</h1>
           <p className="text-[#4A5568] text-lg">
-            Have a question about the Agentic AI Program or a partnership inquiry? We'd love to hear from you.
+            Write to us about our programmes for students, the Ambassador Network, or how your organisation can take part.
           </p>
         </div>
 
@@ -202,12 +227,9 @@ export default function ContactPage() {
                 style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A0AEC0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundPosition: 'right 12px center', paddingRight: '40px' }}
               >
                 <option value="" disabled>Select a subject</option>
-                <option value="Agentic AI Course Enquiry">Agentic AI Course Enquiry</option>
-                <option value="Student Enrolment">Student Enrolment</option>
-                <option value="School / Institution Partnership">School / Institution Partnership</option>
-                <option value="Media / Press Enquiry">Media / Press Enquiry</option>
-                <option value="Technical Support">Technical Support</option>
-                <option value="General Enquiry">General Enquiry</option>
+                {SUBJECTS.map((x) => (
+                  <option key={x} value={x}>{x}</option>
+                ))}
               </select>
               {errors.subject && <p className="text-red-500 text-xs mt-1">{errors.subject}</p>}
             </div>
@@ -269,7 +291,7 @@ export default function ContactPage() {
             </button>
 
             <p className="text-xs text-[#A0AEC0] text-center">
-              We typically respond within 1–2 business days.
+              We typically respond within 1 to 2 business days.
             </p>
           </div>
         </div>
