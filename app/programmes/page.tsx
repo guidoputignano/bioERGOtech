@@ -117,7 +117,7 @@ export default function ProgrammesPage() {
         <Link href="/auth/sign-up" className={s.btn}>
           Register for free
         </Link>
-        <a href="#students" className={s.btnLine}>
+        <a href="#agentic-ai" className={s.btnLine}>
           Explore curriculum
         </a>
       </SplitHero>
