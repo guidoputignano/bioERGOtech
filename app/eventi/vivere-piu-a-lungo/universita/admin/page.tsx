@@ -76,7 +76,7 @@ export default async function UniversitaAdminPage() {
                 altro indirizzo: lo trovi nell&apos;email con cui ti abbiamo scritto.
               </p>
               <div className="flex flex-col gap-3">
-                <Link href="/auth/login" className="btn-primary">
+                <Link href={`/auth/login?returnTo=${encodeURIComponent("/eventi/vivere-piu-a-lungo/universita/admin")}`} className="btn-primary">
                   Accedi
                 </Link>
                 <Link href={UNIVERSITA_PATH} className="btn-outline">

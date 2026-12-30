@@ -22,7 +22,7 @@ import p from "./portal.module.css";
  * read is not shown as zero.
  */
 
-export type Role = "Participant" | "Student" | "Teacher" | "Partner" | "Admin";
+export type Role = "Participant" | "Student" | "Teacher" | "Judge" | "Partner" | "Admin";
 
 const COURSE = "/courses/agentic-ai";
 const EMAIL = "info@bioergotech.org";
@@ -43,13 +43,19 @@ type Props = {
   isTeacher: boolean;
   /** Registered with a school code: team, mentors and certificate are in the student area. */
   isSchoolStudent: boolean;
+  /** The student area of a university participant. */
+  universityArea: string | null;
+  /** The committee area of an active judge, with the scorecards. */
+  committeeArea: string | null;
+  /** A judge with no other role: no course step, project or certificate to chase. */
+  judgeOnly: boolean;
   course: StudentState | null;
   upcoming: { items: UpcomingItem[]; failed: boolean };
   documents: PublicDocument[];
   details: Details;
 };
 
-export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStudent, course, upcoming, documents, details }: Props) {
+export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStudent, universityArea, committeeArea, judgeOnly, course, upcoming, documents, details }: Props) {
   const step = nextStep(course, isSchoolStudent);
   return (
     <div className={p.space}>
@@ -93,24 +99,47 @@ export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStude
           </section>
         )}
 
-        <section className={`${s.bandDark} ${p.next}`} aria-labelledby="next-title">
-          <div>
-            <p className={p.eyebrow}>Next step</p>
-            <h2 id="next-title">{step.title}</h2>
-            <p>{step.text}</p>
-          </div>
-          <Link href={step.cta.href} className={s.btn}>
-            {step.cta.label}
-          </Link>
-        </section>
+        {committeeArea && (
+          <Area
+            id="committee"
+            eyebrow="Evaluation committee"
+            title="Your scorecards"
+            text="Read and score the projects assigned to you."
+            href={committeeArea}
+            label="Open committee area"
+          />
+        )}
+        {isSchoolStudent && (
+          <Area id="school" eyebrow="School edition" title="Your student area" text="Your team, your mentors and your certificate." href={STUDENTE_PATH} label="Open student area" />
+        )}
+        {universityArea && (
+          <Area id="university" eyebrow="University path" title="Your student area" text="Your team and your mentors." href={universityArea} label="Open student area" />
+        )}
+
+        {!judgeOnly && (
+          <section className={`${s.bandDark} ${p.next}`} aria-labelledby="next-title">
+            <div>
+              <p className={p.eyebrow}>Next step</p>
+              <h2 id="next-title">{step.title}</h2>
+              <p>{step.text}</p>
+            </div>
+            <Link href={step.cta.href} className={s.btn}>
+              {step.cta.label}
+            </Link>
+          </section>
+        )}
 
         <div className={p.columns}>
           <Lessons course={course} />
 
           <div className={p.side}>
             <Upcoming {...upcoming} />
-            <Project isSchoolStudent={isSchoolStudent} isTeacher={isTeacher} />
-            <Certificate isSchoolStudent={isSchoolStudent} isTeacher={isTeacher} />
+            {!judgeOnly && (
+              <>
+                <Project isSchoolStudent={isSchoolStudent} askSchoolCode={!isSchoolStudent && !isTeacher && !universityArea && !committeeArea} />
+                <Certificate isSchoolStudent={isSchoolStudent} isTeacher={isTeacher} />
+              </>
+            )}
             <Resources isSchoolStudent={isSchoolStudent} documents={documents} />
           </div>
         </div>
@@ -126,6 +155,24 @@ export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStude
         </section>
       </div>
     </div>
+  );
+}
+
+/** A link to another area of the account, which checks the session on its own. */
+function Area({ id, eyebrow, title, text, href, label }: { id: string; eyebrow: string; title: string; text: string; href: string; label: string }) {
+  return (
+    <section className={p.referente} aria-labelledby={`${id}-title`}>
+      <div>
+        <p className={p.eyebrow}>{eyebrow}</p>
+        <h2 id={`${id}-title`}>{title}</h2>
+        <p>{text}</p>
+      </div>
+      <div className={p.referenteActions}>
+        <Link href={href} className={s.btn}>
+          {label}
+        </Link>
+      </div>
+    </section>
   );
 }
 
@@ -266,7 +313,7 @@ function Row({ title, text, href, label }: { title: string; text: string; href: 
   );
 }
 
-function Project({ isSchoolStudent, isTeacher }: { isSchoolStudent: boolean; isTeacher: boolean }) {
+function Project({ isSchoolStudent, askSchoolCode }: { isSchoolStudent: boolean; askSchoolCode: boolean }) {
   return (
     <section id="project" aria-labelledby="project-title">
       <h2 id="project-title">My team and project</h2>
@@ -281,7 +328,7 @@ function Project({ isSchoolStudent, isTeacher }: { isSchoolStudent: boolean; isT
           href={`${COURSE}/github`}
           label="Open the guide"
         />
-        {!isSchoolStudent && !isTeacher && (
+        {askSchoolCode && (
           <Row
             title="Have a school code?"
             text="Register with it so your teacher can find you."

@@ -40,7 +40,7 @@ export default async function BandoAdminPage() {
                 Questa area è riservata alla Commissione e allo staff della Fondazione. Accedi con un
                 account admin.
               </p>
-              <Link href="/auth/login" className="btn-primary inline-block">
+              <Link href={`/auth/login?returnTo=${encodeURIComponent("/eventi/vivere-piu-a-lungo/bando/admin")}`} className="btn-primary inline-block">
                 Accedi
               </Link>
             </div>

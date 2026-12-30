@@ -120,7 +120,7 @@
 
 .drawer .cta { width: 100%; min-height: 52px; margin-top: 28px; font-size: 1.02rem; }
 
-/* On a narrow desktop "Get involved" stays in the footer, and the rest keeps its room. */
+/* On a narrow desktop the event pages, with one button more, leave "Get involved" to the footer. */
 @media (max-width: 1199px) {
   .desktop .wide { display: none; }
 }

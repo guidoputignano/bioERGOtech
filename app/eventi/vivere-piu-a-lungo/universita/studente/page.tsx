@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { StudenteUniversitaConsole } from "./StudenteUniversitaConsole";
-import { NOTA_ACCESSO_CORSO_STUDENTE, UNIVERSITA_PATH } from "../content";
+import { NOTA_ACCESSO_CORSO_STUDENTE, STUDENTE_PATH, UNIVERSITA_PATH } from "../content";
 import { prossimoTalk, schedaTalk } from "../../talk/content";
 import { TalkAreaCard } from "../../talk/TalkAreaCard";
 
@@ -62,7 +62,7 @@ export default async function StudenteUniversitaPage() {
                 {NOTA_ACCESSO_CORSO_STUDENTE}
               </p>
               <div className="flex flex-col gap-3">
-                <Link href="/auth/login" className="btn-primary">
+                <Link href={`/auth/login?returnTo=${encodeURIComponent(STUDENTE_PATH)}`} className="btn-primary">
                   Accedi
                 </Link>
                 <Link href={`${UNIVERSITA_PATH}#candidatura`} className="btn-outline">

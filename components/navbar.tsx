@@ -19,45 +19,50 @@ const navLinks = [
   { href: "/articles", label: "Stories" },
 ];
 
-// A quiet link on the right: "My space", or their own area for the students
-// and judges who have one.
-const portal = { href: "/member-portal", label: "My space" };
-// Registering is the one thing the site asks for. Whoever is already signed in
-// has done it, and sees "Get involved" in its place.
-const register = { href: "/auth/sign-up", label: "Register" };
+// One way in for visitors: the page where they sign in or register. Whoever is
+// signed in sees their space instead.
+const access = { href: "/auth/login", label: "Access" };
+const space = { href: "/member-portal", label: "My space" };
 const involved = { href: "/join-us", label: "Get involved" };
 // The event pages are in Italian, and so is their button: it leads to the
 // event page, which says on its own whether registrations are open.
 const ctaEventi = { href: "/eventi/vivere-piu-a-lungo", label: "L'evento" };
+
+// A session cookie of Supabase, whole or in chunks. The code verifier that a
+// sign-up leaves behind has a similar name and is not a session.
+const SESSION_COOKIE = /-auth-token(\.\d+)?=/;
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement | null>(null);
   const drawer = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname() ?? "";
-  // Students of the programmes do not use the portal: they see "Student
-  // area", pointing to their area. Asked only when a Supabase session cookie
-  // is there, so visitors make no request; the server decides from the
-  // session (/api/account/area).
-  const [portale, setPortale] = useState(portal);
-  const [entrato, setEntrato] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const eventi = pathname === "/eventi" || pathname.startsWith("/eventi/");
-  const azione = eventi ? ctaEventi : entrato ? involved : register;
+  const account = signedIn ? space : access;
+  const azione = eventi ? ctaEventi : account;
 
+  // Follows the session, also when it changes in this tab or another one.
+  // Supabase is loaded only for a session cookie or on the sign-in pages:
+  // other visitors download nothing and make no request.
   useEffect(() => {
-    if (!document.cookie.includes("-auth-token")) return;
-    setEntrato(true);
-    let attivo = true;
-    fetch("/api/account/area", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { area?: { href: string; etichetta: string } | null } | null) => {
-        if (attivo && d?.area?.href?.startsWith("/")) setPortale({ href: d.area.href, label: d.area.etichetta });
+    const cookie = SESSION_COOKIE.test(document.cookie);
+    setSignedIn(cookie);
+    if (!cookie && !window.location.pathname.startsWith("/auth/")) return;
+    let active = true;
+    let stop: (() => void) | undefined;
+    import("@/lib/supabase/client")
+      .then(({ createClient }) => {
+        if (!active) return;
+        const { data } = createClient().auth.onAuthStateChange((_event, session) => setSignedIn(!!session));
+        stop = () => data.subscription.unsubscribe();
       })
       .catch(() => {});
     return () => {
-      attivo = false;
+      active = false;
+      stop?.();
     };
-  }, []);
+  }, [pathname]);
 
   // The open menu covers the page: the page behind it does not scroll, and
   // Escape closes it and gives the focus back to the button.
@@ -112,15 +117,15 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          {azione !== involved && (
-            <Link href={involved.href} className={`${c.link} ${c.quiet} ${c.wide}`} aria-current={current(involved.href)}>
-              {involved.label}
+          <Link href={involved.href} className={`${c.link} ${c.quiet} ${eventi ? c.wide : ""}`} aria-current={current(involved.href)}>
+            {involved.label}
+          </Link>
+          {azione !== account && (
+            <Link href={account.href} className={`${c.link} ${c.quiet}`} aria-current={current(account.href)}>
+              {account.label}
             </Link>
           )}
-          <Link href={portale.href} className={`${c.link} ${c.quiet}`} aria-current={current(portale.href)}>
-            {portale.label}
-          </Link>
-          <Link href={azione.href} className={c.cta}>
+          <Link href={azione.href} className={c.cta} aria-current={current(azione.href)}>
             {azione.label}
           </Link>
         </div>
@@ -156,14 +161,14 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            {azione !== involved && (
-              <Link href={involved.href} aria-current={current(involved.href)}>
-                {involved.label}
+            <Link href={involved.href} aria-current={current(involved.href)}>
+              {involved.label}
+            </Link>
+            {azione !== account && (
+              <Link href={account.href} aria-current={current(account.href)}>
+                {account.label}
               </Link>
             )}
-            <Link href={portale.href} aria-current={current(portale.href)}>
-              {portale.label}
-            </Link>
             <Link href={azione.href} className={c.cta}>
               {azione.label}
             </Link>

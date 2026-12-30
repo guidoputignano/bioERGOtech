@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { STUDENTE_PATH as SCHOOL_STUDENT_PATH } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
@@ -9,7 +8,7 @@ import { EditorialPage } from "@/components/site/editorial-page";
 import { SchoolNote } from "@/components/site/school-note";
 import s from "@/components/site/editorial.module.css";
 import { requireMember } from "@/lib/auth/admin";
-import { areaAccount, areaAlPostoDelPortale } from "@/lib/eventi/area-account";
+import { areaAccount } from "@/lib/eventi/area-account";
 import { createClient } from "@/lib/supabase/server";
 import { AdminTools } from "./admin-tools";
 import { readCourse, readDocuments, readUpcoming } from "./data";
@@ -78,13 +77,9 @@ export default async function MemberPortal({ searchParams }: { searchParams: Pro
   } = await supabase.auth.getUser();
   if (!user || authError) return <Gate />;
 
-  // Students and judges of the programmes have an area of their own, with
-  // their team, their mentors and their scorecards: they go there, also when
-  // they follow a link or the navbar. Members, partners, staff and teachers
-  // stay here, like everyone who registered on the site.
+  // Everyone who signs in stays here. Students, teachers and judges of the
+  // programmes also get a link to their own area.
   const area = await areaAccount(user.id);
-  const elsewhere = areaAlPostoDelPortale(area);
-  if (elsewhere) redirect(elsewhere);
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -120,6 +115,9 @@ export default async function MemberPortal({ searchParams }: { searchParams: Pro
     guard.client ? readDocuments(guard.client) : [],
   ]);
 
+  // A judge and nothing else: the committee area is what they came for.
+  const judgeOnly = !!area?.commissione && !area.studente && !area.docente && !area.portale;
+
   const role: Role = isAdmin
     ? "Admin"
     : area?.docente
@@ -128,7 +126,9 @@ export default async function MemberPortal({ searchParams }: { searchParams: Pro
         ? "Partner"
         : level === "student" || area?.studente
           ? "Student"
-          : "Participant";
+          : judgeOnly
+            ? "Judge"
+            : "Participant";
 
   return (
     <EditorialPage>
@@ -138,6 +138,9 @@ export default async function MemberPortal({ searchParams }: { searchParams: Pro
         isAdmin={isAdmin}
         isTeacher={!!area?.docente}
         isSchoolStudent={area?.studente === SCHOOL_STUDENT_PATH}
+        universityArea={area?.studente && area.studente !== SCHOOL_STUDENT_PATH ? area.studente : null}
+        committeeArea={area?.commissione ?? null}
+        judgeOnly={judgeOnly}
         course={course}
         upcoming={upcoming}
         documents={documents}

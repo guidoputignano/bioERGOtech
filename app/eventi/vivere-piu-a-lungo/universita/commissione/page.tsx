@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { CommissioneUniversitaConsole } from "./CommissioneUniversitaConsole";
-import { UNIVERSITA_PATH } from "../content";
+import { COMMISSIONE_PATH, UNIVERSITA_PATH } from "../content";
 
 /**
  * L'area della Commissione del percorso universitario.
@@ -54,7 +54,7 @@ export default async function CommissioneUniversitaPage() {
                 universitario. Acceda con l&apos;email a cui ha ricevuto la nomina.
               </p>
               <div className="flex flex-col gap-3">
-                <Link href="/auth/login" className="btn-primary">
+                <Link href={`/auth/login?returnTo=${encodeURIComponent(COMMISSIONE_PATH)}`} className="btn-primary">
                   Accedi
                 </Link>
                 <Link href={UNIVERSITA_PATH} className="btn-outline">

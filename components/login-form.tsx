@@ -1,45 +1,11 @@
 "use client";
-import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { safeReturnTo } from "@/lib/auth/return-to";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, Suspense } from "react";
-
-/**
- * Where to go after signing in. Only a page on this site: anything else in
- * returnTo (another host, "//host", a path that normalises to one, or an
- * API route that acts on the student's behalf) falls back to the account's
- * own area.
- */
-function safeReturnTo(returnTo: string | null): string {
-  // Without a returnTo, each account goes to its own area: the programme
-  // areas for students and teachers, the portal for everyone else.
-  const fallback = "/auth/dopo-accesso";
-  if (!returnTo || !returnTo.startsWith("/")) return fallback;
-  try {
-    const u = new URL(returnTo, window.location.origin);
-    if (u.origin !== window.location.origin) return fallback;
-    // Checked decoded as well: the server routes "/api%2Fcourses/..." to the
-    // same handler as "/api/courses/...".
-    const decoded = decodeURIComponent(u.pathname).toLowerCase();
-    for (const p of [u.pathname.toLowerCase(), decoded]) {
-      if (p.startsWith("//") || p.startsWith("/\\") || p === "/api" || p.startsWith("/api/")) return fallback;
-    }
-    return `${u.pathname}${u.search}${u.hash}`;
-  } catch {
-    return fallback;
-  }
-}
+import { useState, useEffect, Suspense } from "react";
+import a from "@/components/site/auth.module.css";
+import s from "@/components/site/editorial.module.css";
 
 /**
  * What the sign-in error means, in words people can act on. Supabase answers
@@ -63,10 +29,7 @@ function messaggioAccesso(error: unknown): string {
   return message || "An error occurred";
 }
 
-function LoginFormInner({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+function LoginFormInner() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +37,23 @@ function LoginFormInner({
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnTo = searchParams.get("returnTo");
+  const code = searchParams.get("code");
+
+  // The link in the confirmation email comes back here with a code, which
+  // Supabase exchanges for a session when it opens in the same browser: then
+  // there is nothing left to type.
+  useEffect(() => {
+    if (!code) return;
+    let active = true;
+    createClient()
+      .auth.getSession()
+      .then(({ data }) => {
+        if (active && data.session) router.replace(safeReturnTo(returnTo));
+      });
+    return () => {
+      active = false;
+    };
+  }, [code, returnTo, router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,79 +77,62 @@ function LoginFormInner({
   };
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin}>
-            <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  name="username"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  inputMode="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                  <Link
-                    href="/auth/forgot-password"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    First time, or forgot your password?
-                  </Link>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  name="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Logging in..." : "Login"}
-              </Button>
-            </div>
-            <div className="mt-4 text-center text-sm">
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/auth/sign-up"
-                className="underline underline-offset-4"
-              >
-                Sign up
-              </Link>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <form onSubmit={handleLogin} className={a.form}>
+      <div className={a.field}>
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          name="username"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          inputMode="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </div>
+      <div className={a.field}>
+        <div className={a.labelRow}>
+          <label htmlFor="password">Password</label>
+          <Link href="/auth/forgot-password" className={`${s.link} ${a.small}`}>
+            First time, or forgot your password?
+          </Link>
+        </div>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </div>
+      {error && (
+        <p role="alert" className={a.error}>
+          {error}
+        </p>
+      )}
+      <button type="submit" className={`${s.btn} ${a.submit}`} disabled={isLoading}>
+        {isLoading ? "Signing in..." : "Sign in"}
+      </button>
+      <p className={a.after}>
+        New here?{" "}
+        <Link href={returnTo ? `/auth/sign-up?returnTo=${encodeURIComponent(returnTo)}` : "/auth/sign-up"} className={s.link}>
+          Register for free
+        </Link>
+      </p>
+    </form>
   );
 }
 
-export function LoginForm(props: React.ComponentPropsWithoutRef<"div">) {
+export function LoginForm() {
   return (
     <Suspense>
-      <LoginFormInner {...props} />
+      <LoginFormInner />
     </Suspense>
   );
 }
