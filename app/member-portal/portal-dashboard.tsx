@@ -1,8 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import a from "./portal.module.css";
 import { AttendanceModal } from "@/components/AttendanceModal";
 import CourseMonitorPanel from "@/components/CourseMonitorPanel";
 import { AdminOverview, AdminSectionBar, AdminJumpTo, type AdminGroup, type AdminSection, type AttentionItem } from "@/components/admin/AdminNav";
@@ -73,55 +73,31 @@ type KnowledgeDocument = { id: string; title: string; category: string; descript
 
 export type PartnershipLevel = "viewer" | "student" | "member" | "partner" | "admin";
 
-// Chi ha fatto l'accesso vede la scienza. Il livello governa il fare, non il vedere.
-//
-// Prima di questo blocco un `viewer` aveva solo la dashboard e trovava sfocate
-// programmi, metodi, persone ed eventi, con sopra un invito a passare di
-// livello. La pagina di accesso di questo stesso portale promette "Programmes,
-// methods, facilities, and the people running them": o la promessa era falsa o
-// la matrice era sbagliata.
-//
-// Restano dietro un livello solo due sezioni, e per una ragione che si spiega
-// da sola: le attrezzature si chiedono con una dichiarazione d'uso, e il
-// registro dei contributi presuppone un accordo firmato.
-//
-// `profile` era assente da ogni riga, admin compreso: la voce "My Profile"
-// risultava percio bloccata per tutti.
-const PARTNERSHIP_ACCESS: Record<PartnershipLevel, string[]> = {
-  viewer: ["dashboard", "projects", "events", "members", "knowledge", "profile"],
-  student: ["dashboard", "projects", "events", "members", "knowledge", "profile"],
-  member: ["dashboard", "projects", "events", "members", "knowledge", "profile"],
-  partner: ["dashboard", "projects", "events", "members", "knowledge", "lab", "rewards", "profile"],
-  admin: ["dashboard", "projects", "events", "members", "knowledge", "lab", "rewards", "profile", "outreach", "admin"],
-};
 const PARTNERSHIP_LABELS: Record<PartnershipLevel, { label: string; color: string; bg: string }> = {
-  viewer: { label: "Viewer", color: "#8896A6", bg: "#F3F5F8" },
+  viewer: { label: "Participant", color: TEAL_DARK, bg: TEAL_LIGHT },
   student: { label: "Student", color: "#00B4D8", bg: "#E0F7FA" },
   member: { label: "Member", color: "#0D9373", bg: "#E6F9F5" },
   partner: { label: "Partner", color: "#7C5CFC", bg: "#F0EDFF" },
   admin: { label: "Admin", color: "#E74C6F", bg: "#FDECF1" },
 };
-// Nessuna sezione scientifica viene piu sfocata. Solo attrezzature e registro.
-const LOCKED_SECTIONS: Record<PartnershipLevel, { id: string; requiredLevel: string }[]> = {
-  viewer: [{ id: "lab", requiredLevel: "Partner" }, { id: "rewards", requiredLevel: "Partner" }],
-  student: [{ id: "lab", requiredLevel: "Partner" }, { id: "rewards", requiredLevel: "Partner" }],
-  member: [{ id: "lab", requiredLevel: "Partner" }, { id: "rewards", requiredLevel: "Partner" }],
-  partner: [], admin: [],
-};
-// Solo le etichette. Gli id restano quelli, cosi nessun link salvato si rompe
-// e il dispatch di renderContent non va toccato.
-const navItems = [
-  { id: "dashboard", label: "Dashboard", icon: "grid" },
-  { id: "projects", label: "Programmes", icon: "layers" },
+// The staff tools. The ids go in the address bar (?tool=outreach), so a refresh
+// and a saved link open the same one.
+const TOOLS = [
+  { id: "admin", label: "Admin Panel", icon: "shield" },
+  { id: "outreach", label: "Outreach", icon: "mail" },
+  { id: "projects", label: "Research programmes", icon: "layers" },
   { id: "lab", label: "Facilities", icon: "cpu" },
   { id: "events", label: "Events", icon: "calendar" },
   { id: "members", label: "People", icon: "users" },
-  { id: "knowledge", label: "Methods and evidence", icon: "book" },
-  { id: "rewards", label: "Contribution record", icon: "star" },
-  { id: "profile", label: "My Profile", icon: "user" },
-  { id: "outreach", label: "Outreach", icon: "mail" },
-  { id: "admin", label: "Admin Panel", icon: "shield" },
-];
+  { id: "knowledge", label: "Documents", icon: "book" },
+  { id: "profile", label: "My profile", icon: "user" },
+] as const;
+type ToolId = (typeof TOOLS)[number]["id"];
+
+function readTool(): ToolId {
+  const v = new URLSearchParams(window.location.search).get("tool");
+  return TOOLS.find((x) => x.id === v)?.id ?? "admin";
+}
 
 // ─── CHANGE 3: STATIC_EQUIPMENT REMOVED ───────────────────────────────────────
 // Equipment is now fetched purely from the DB (equipment_proposals, status = "approved").
@@ -171,16 +147,6 @@ const Icon = ({ name, size = 18 }: { name: string; size?: number }) => {
   return <>{icons[name] || null}</>;
 };
 
-const AnimNum = ({ target, dur = 1200 }: { target: number; dur?: number }) => {
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    let s = 0; const step = target / (dur / 16);
-    const t = setInterval(() => { s += step; if (s >= target) { setV(target); clearInterval(t); } else setV(Math.floor(s)); }, 16);
-    return () => clearInterval(t);
-  }, [target, dur]);
-  return <span>{v}</span>;
-};
-
 const StatusBadge = ({ status }: { status: string }) => {
   const m: Record<string, { bg: string; color: string; label: string }> = {
     "on-track": { bg: "#E6F9F5", color: "#0D9373", label: "On Track" },
@@ -188,24 +154,11 @@ const StatusBadge = ({ status }: { status: string }) => {
     blocked: { bg: "#FEE9EE", color: "#D63563", label: "Blocked" },
   };
   const s = m[status] || m["on-track"];
-  return <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: s.bg, color: s.color, fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}>{s.label}</span>;
+  return <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 20, background: s.bg, color: s.color, fontWeight: 600, fontFamily: "var(--font-sans), sans-serif" }}>{s.label}</span>;
 };
 
-function LockedOverlay({ requiredLevel, sectionName }: { requiredLevel: string; sectionName: string }) {
-  return (
-    <div style={{ position: "absolute", inset: 0, borderRadius: 16, zIndex: 10, background: "rgba(247,249,252,0.92)", backdropFilter: "blur(4px)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12, padding: 32 }}>
-      <div style={{ width: 52, height: 52, borderRadius: 16, background: "#F3F5F8", display: "flex", alignItems: "center", justifyContent: "center", color: TEXT_LIGHT }}><Icon name="lock" size={24} /></div>
-      <div style={{ textAlign: "center" }}>
-        <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 6 }}>{sectionName} Locked</div>
-        <div style={{ fontSize: 13, color: TEXT_MID, fontFamily: "'DM Sans', sans-serif", lineHeight: 1.55 }}>This section requires <strong>{requiredLevel}</strong> partnership level or above.</div>
-      </div>
-      <div style={{ marginTop: 4, padding: "8px 20px", borderRadius: 10, background: TEAL_LIGHT, color: TEAL_DARK, fontSize: 12, fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>Upgrade to {requiredLevel}</div>
-    </div>
-  );
-}
-
-const modalInputStyle: React.CSSProperties = { width: "100%", padding: "9px 14px", borderRadius: 10, border: `1.5px solid ${BORDER}`, fontSize: 13, fontFamily: "'DM Sans', sans-serif", color: TEXT, outline: "none", background: "#FAFBFC" };
-const modalLabelStyle: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: TEXT_MID, fontFamily: "'DM Sans', sans-serif", marginBottom: 6, display: "block" };
+const modalInputStyle: React.CSSProperties = { width: "100%", padding: "9px 14px", borderRadius: 10, border: `1.5px solid ${BORDER}`, fontSize: 13, fontFamily: "var(--font-sans), sans-serif", color: TEXT, outline: "none", background: "#FAFBFC" };
+const modalLabelStyle: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif", marginBottom: 6, display: "block" };
 
 // ─── EVENT MODAL ──────────────────────────────────────────────────────────────
 type EventFormState = { title: string; event_date: string; event_type: string; location: string; description: string; video_link: string; is_public: boolean; is_approved: boolean; };
@@ -234,7 +187,7 @@ function EventModal({ event, onClose, onSave }: { event: Partial<Event> | null; 
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(26,35,50,0.45)", backdropFilter: "blur(3px)" }} />
       <div style={{ position: "relative", width: 520, background: CARD, borderRadius: 20, boxShadow: "0 20px 60px rgba(0,0,0,0.15)", overflow: "hidden", animation: "fadeUp 0.2s ease both" }}>
         <div style={{ padding: "20px 28px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{isEdit ? "Edit Event" : "Add New Event"}</div>
+          <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{isEdit ? "Edit Event" : "Add New Event"}</div>
           <button onClick={onClose} style={{ background: "#F3F5F8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: TEXT_MID }}><Icon name="x" size={16} /></button>
         </div>
         <div style={{ padding: "20px 28px", display: "flex", flexDirection: "column", gap: 14, maxHeight: "65vh", overflowY: "auto" }}>
@@ -243,13 +196,13 @@ function EventModal({ event, onClose, onSave }: { event: Partial<Event> | null; 
           <div><label style={modalLabelStyle}>Event Type *</label><select value={form.event_type} onChange={e => setForm(p => ({ ...p, event_type: e.target.value }))} style={modalInputStyle}>{EVENT_TYPES.map(t => (<option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>))}</select></div>
           <div><label style={modalLabelStyle}>Description</label><textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} rows={3} placeholder="Optional..." style={{ ...modalInputStyle, resize: "vertical" as const }} /></div>
           <div style={{ display: "flex", gap: 16 }}>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: TEXT_MID, fontFamily: "'DM Sans', sans-serif" }}><input type="checkbox" checked={form.is_public} onChange={e => setForm(p => ({ ...p, is_public: e.target.checked }))} style={{ accentColor: TEAL, width: 15, height: 15 }} />Public</label>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: TEXT_MID, fontFamily: "'DM Sans', sans-serif" }}><input type="checkbox" checked={form.is_approved} onChange={e => setForm(p => ({ ...p, is_approved: e.target.checked }))} style={{ accentColor: TEAL, width: 15, height: 15 }} />Approved</label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif" }}><input type="checkbox" checked={form.is_public} onChange={e => setForm(p => ({ ...p, is_public: e.target.checked }))} style={{ accentColor: TEAL, width: 15, height: 15 }} />Public</label>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif" }}><input type="checkbox" checked={form.is_approved} onChange={e => setForm(p => ({ ...p, is_approved: e.target.checked }))} style={{ accentColor: TEAL, width: 15, height: 15 }} />Approved</label>
           </div>
         </div>
         <div style={{ padding: "16px 28px", borderTop: `1px solid ${BORDER}`, display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <button onClick={onClose} style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>Cancel</button>
-          <button onClick={handle} disabled={saving} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: "'DM Sans', sans-serif", opacity: saving ? 0.7 : 1 }}>{saving ? "Saving…" : isEdit ? "Save Changes" : "Add Event"}</button>
+          <button onClick={onClose} style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif" }}>Cancel</button>
+          <button onClick={handle} disabled={saving} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: "var(--font-sans), sans-serif", opacity: saving ? 0.7 : 1 }}>{saving ? "Saving…" : isEdit ? "Save Changes" : "Add Event"}</button>
         </div>
       </div>
     </div>
@@ -277,7 +230,7 @@ function ProjectModal({ project, onClose, onSave }: { project: Partial<Project> 
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(26,35,50,0.45)", backdropFilter: "blur(3px)" }} />
       <div style={{ position: "relative", width: 560, background: CARD, borderRadius: 20, boxShadow: "0 20px 60px rgba(0,0,0,0.15)", overflow: "hidden", animation: "fadeUp 0.2s ease both" }}>
         <div style={{ padding: "20px 28px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{isEdit ? "Edit Project" : "Add New Project"}</div>
+          <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{isEdit ? "Edit Project" : "Add New Project"}</div>
           <button onClick={onClose} style={{ background: "#F3F5F8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: TEXT_MID }}><Icon name="x" size={16} /></button>
         </div>
         <div style={{ padding: "20px 28px", display: "flex", flexDirection: "column", gap: 14, maxHeight: "65vh", overflowY: "auto" }}>
@@ -296,11 +249,11 @@ function ProjectModal({ project, onClose, onSave }: { project: Partial<Project> 
           <div><label style={modalLabelStyle}>Progress ({form.progress}%)</label><input type="range" min={0} max={100} value={form.progress} onChange={e => setForm(p => ({ ...p, progress: Number(e.target.value) }))} style={{ width: "100%", accentColor: TEAL }} /></div>
           <div><label style={modalLabelStyle}>Colour</label><div style={{ display: "flex", gap: 8, flexWrap: "wrap" as const }}>{PROJECT_COLORS.map(c => (<button key={c} onClick={() => setForm(p => ({ ...p, color: c }))} style={{ width: 28, height: 28, borderRadius: "50%", background: c, border: form.color === c ? `3px solid ${TEXT}` : "3px solid transparent", cursor: "pointer", flexShrink: 0 }} />))}</div></div>
           <div><label style={modalLabelStyle}>Description</label><textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} rows={3} placeholder="Brief project description..." style={{ ...modalInputStyle, resize: "vertical" as const }} /></div>
-          <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: TEXT_MID, fontFamily: "'DM Sans', sans-serif" }}><input type="checkbox" checked={form.is_public} onChange={e => setForm(p => ({ ...p, is_public: e.target.checked }))} style={{ accentColor: TEAL, width: 15, height: 15 }} />Public</label>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif" }}><input type="checkbox" checked={form.is_public} onChange={e => setForm(p => ({ ...p, is_public: e.target.checked }))} style={{ accentColor: TEAL, width: 15, height: 15 }} />Public</label>
         </div>
         <div style={{ padding: "16px 28px", borderTop: `1px solid ${BORDER}`, display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <button onClick={onClose} style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>Cancel</button>
-          <button onClick={handle} disabled={saving} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: "'DM Sans', sans-serif", opacity: saving ? 0.7 : 1 }}>{saving ? "Saving…" : isEdit ? "Save Changes" : "Add Project"}</button>
+          <button onClick={onClose} style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif" }}>Cancel</button>
+          <button onClick={handle} disabled={saving} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: "var(--font-sans), sans-serif", opacity: saving ? 0.7 : 1 }}>{saving ? "Saving…" : isEdit ? "Save Changes" : "Add Project"}</button>
         </div>
       </div>
     </div>
@@ -331,15 +284,15 @@ function ProposeEquipmentModal({ userEmail, userName, onClose, onSave }: { userE
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(26,35,50,0.45)", backdropFilter: "blur(3px)" }} />
       <div style={{ position: "relative", width: 500, background: CARD, borderRadius: 20, boxShadow: "0 20px 60px rgba(0,0,0,0.15)", overflow: "hidden", animation: "fadeUp 0.2s ease both" }}>
         <div style={{ padding: "20px 28px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div><div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Propose Equipment</div><div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 2, fontFamily: "'DM Sans', sans-serif" }}>Submit a machine for the Distributed Lab network</div></div>
+          <div><div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Propose Equipment</div><div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 2, fontFamily: "var(--font-sans), sans-serif" }}>Submit a machine for the Distributed Lab network</div></div>
           <button onClick={onClose} style={{ background: "#F3F5F8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: TEXT_MID }}><Icon name="x" size={16} /></button>
         </div>
         {success ? (
           <div style={{ padding: 40, textAlign: "center" }}>
             <div style={{ width: 56, height: 56, borderRadius: "50%", background: TEAL_LIGHT, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", color: TEAL }}><Icon name="check" size={28} /></div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 8 }}>Proposal Submitted!</div>
-            <div style={{ fontSize: 13, color: TEXT_MID, fontFamily: "'DM Sans', sans-serif", marginBottom: 24 }}>The admin team will review your proposal and get back to you.</div>
-            <button onClick={onClose} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>Close</button>
+            <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif", marginBottom: 8 }}>Proposal Submitted!</div>
+            <div style={{ fontSize: 13, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif", marginBottom: 24 }}>The admin team will review your proposal and get back to you.</div>
+            <button onClick={onClose} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif" }}>Close</button>
           </div>
         ) : (
           <>
@@ -349,11 +302,11 @@ function ProposeEquipmentModal({ userEmail, userName, onClose, onSave }: { userE
               <div><label style={modalLabelStyle}>Category</label><select value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))} style={modalInputStyle}><option value="">Select a category…</option>{EQUIPMENT_CATEGORIES.map(c => (<option key={c} value={c}>{c}</option>))}</select></div>
               <div><label style={modalLabelStyle}>Location / Hub *</label><input value={form.location} onChange={e => setForm(p => ({ ...p, location: e.target.value }))} placeholder="e.g. Taranto Lab A or Zurich UZH" style={modalInputStyle} /></div>
               <div><label style={modalLabelStyle}>Description</label><textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} rows={3} placeholder="Describe the equipment, its capabilities and availability…" style={{ ...modalInputStyle, resize: "vertical" as const }} /></div>
-              <div style={{ padding: "12px 16px", borderRadius: 10, background: TEAL_LIGHT, border: `1px solid ${TEAL_MUTED}`, fontSize: 12, color: TEAL_DARK, fontFamily: "'DM Sans', sans-serif" }}>Your proposal will be reviewed by the admin team. Once approved, the equipment will appear in the Distributed Lab network.</div>
+              <div style={{ padding: "12px 16px", borderRadius: 10, background: TEAL_LIGHT, border: `1px solid ${TEAL_MUTED}`, fontSize: 12, color: TEAL_DARK, fontFamily: "var(--font-sans), sans-serif" }}>Your proposal will be reviewed by the admin team. Once approved, the equipment will appear in the Distributed Lab network.</div>
             </div>
             <div style={{ padding: "16px 28px", borderTop: `1px solid ${BORDER}`, display: "flex", gap: 10, justifyContent: "flex-end" }}>
-              <button onClick={onClose} style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>Cancel</button>
-              <button onClick={handle} disabled={saving} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: "'DM Sans', sans-serif", opacity: saving ? 0.7 : 1 }}>{saving ? "Submitting…" : "Submit Proposal"}</button>
+              <button onClick={onClose} style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif" }}>Cancel</button>
+              <button onClick={handle} disabled={saving} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: "var(--font-sans), sans-serif", opacity: saving ? 0.7 : 1 }}>{saving ? "Submitting…" : "Submit Proposal"}</button>
             </div>
           </>
         )}
@@ -381,7 +334,7 @@ function EquipmentAdminModal({ equipment, onClose, onSave }: { equipment: Partia
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(26,35,50,0.45)", backdropFilter: "blur(3px)" }} />
       <div style={{ position: "relative", width: 620, background: CARD, borderRadius: 20, boxShadow: "0 20px 60px rgba(0,0,0,0.15)", overflow: "hidden" }}>
         <div style={{ padding: "20px 28px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{isEdit ? "Edit Equipment" : "Add Equipment"}</div>
+          <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{isEdit ? "Edit Equipment" : "Add Equipment"}</div>
           <button onClick={onClose} style={{ background: "#F3F5F8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: TEXT_MID }}><Icon name="x" size={16} /></button>
         </div>
         <div style={{ padding: "20px 28px", display: "flex", flexDirection: "column", gap: 14, maxHeight: "70vh", overflowY: "auto" }}>
@@ -400,11 +353,11 @@ function EquipmentAdminModal({ equipment, onClose, onSave }: { equipment: Partia
             <div><label style={modalLabelStyle}>Bookings Count</label><input type="number" min={0} value={form.bookings_count} onChange={e => setForm(p => ({ ...p, bookings_count: Number(e.target.value) }))} style={modalInputStyle} /></div>
             <div><label style={modalLabelStyle}>Cost Savings Text</label><input value={form.cost_savings_text} onChange={e => setForm(p => ({ ...p, cost_savings_text: e.target.value }))} style={modalInputStyle} /></div>
           </div>
-          <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: TEXT_MID, fontFamily: "'DM Sans', sans-serif" }}><input type="checkbox" checked={form.is_available} onChange={e => setForm(p => ({ ...p, is_available: e.target.checked }))} style={{ accentColor: TEAL, width: 15, height: 15 }} />Available for booking</label>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif" }}><input type="checkbox" checked={form.is_available} onChange={e => setForm(p => ({ ...p, is_available: e.target.checked }))} style={{ accentColor: TEAL, width: 15, height: 15 }} />Available for booking</label>
         </div>
         <div style={{ padding: "16px 28px", borderTop: `1px solid ${BORDER}`, display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <button onClick={onClose} style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}>Cancel</button>
-          <button onClick={handle} disabled={saving} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: "'DM Sans', sans-serif", opacity: saving ? 0.7 : 1 }}>{saving ? "Saving…" : isEdit ? "Save Changes" : "Add Equipment"}</button>
+          <button onClick={onClose} style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif" }}>Cancel</button>
+          <button onClick={handle} disabled={saving} style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: saving ? "default" : "pointer", fontFamily: "var(--font-sans), sans-serif", opacity: saving ? 0.7 : 1 }}>{saving ? "Saving…" : isEdit ? "Save Changes" : "Add Equipment"}</button>
         </div>
       </div>
     </div>
@@ -412,240 +365,6 @@ function EquipmentAdminModal({ equipment, onClose, onSave }: { equipment: Partia
 }
 
 // ─── DASHBOARD VIEW ───────────────────────────────────────────────────────────
-
-function DashboardView({
-  projects,
-  events,
-  members,
-  approvedEquipmentCount,
-  partnershipLevel,
-  displayName,
-  onQuickNavigate,
-}: {
-  projects: Project[];
-  events: Event[];
-  members: Organisation[];
-  approvedEquipmentCount: number;
-  partnershipLevel: PartnershipLevel;
-  displayName?: string;
-  onQuickNavigate?: (section: string) => void;
-}) {
-  // Quello che si apre per primo dice cos'e questo posto. Il testo di prima
-  // diceva a un membro che il patrimonio e la rete di contatti: "esplora chi
-  // c'e nella rete". Qui il patrimonio e il lavoro, e la porta d'ingresso e un
-  // programma, non una directory.
-  const onboardingCopy: Record<
-    PartnershipLevel,
-    {
-      title: string;
-      text: string;
-      actions: { label: string; target: string }[];
-    }
-  > = {
-    viewer: {
-      title: "What we are working on",
-      text: "You can read every programme, the methods and evidence behind them, and who is working on each. Requesting instrument access or contributing to a programme needs a review first.",
-      actions: [
-        { label: "Browse programmes", target: "projects" },
-        { label: "Open methods and evidence", target: "knowledge" },
-      ],
-    },
-    student: {
-      title: "Your training track",
-      text: "Your course materials are under Methods and evidence. Everything else on this portal is open to you as well: the programmes, the people running them, and the events.",
-      actions: [
-        { label: "Open methods and evidence", target: "knowledge" },
-        { label: "Browse programmes", target: "projects" },
-      ],
-    },
-    member: {
-      title: "Full access to the science",
-      text: "Every active programme is open to you, along with the methods behind them and the people working on each. The most direct way in is a programme whose question overlaps something you already know.",
-      actions: [
-        { label: "Browse programmes", target: "projects" },
-        { label: "See who is working on what", target: "members" },
-      ],
-    },
-    partner: {
-      title: "You can contribute",
-      text: "You can work across programmes, request instrument use with a short declaration of what it is for, and be named on outputs. Contributions are recorded in the contribution record.",
-      actions: [
-        { label: "Open programmes", target: "projects" },
-        { label: "Request instrument access", target: "lab" },
-      ],
-    },
-    admin: {
-      title: "Staff",
-      text: "Manage programmes, people, organisations, instruments, methods and subscribers. Pending applications are the queue that keeps everything else moving.",
-      actions: [
-        { label: "Open Admin Panel", target: "admin" },
-        { label: "Review programmes", target: "projects" },
-      ],
-    },
-  };
-
-  const onboarding = onboardingCopy[partnershipLevel];
-
-  const [bannerDismissed, setBannerDismissed] = useState(() => {
-    try { return localStorage.getItem(`onboarding_dismissed_${partnershipLevel}`) === "true"; }
-    catch { return false; }
-  });
-  const handleDismissBanner = () => {
-    try { localStorage.setItem(`onboarding_dismissed_${partnershipLevel}`, "true"); } catch {}
-    setBannerDismissed(true);
-  };
-
-  const stats = [
-    { label: "Active Projects", value: projects.length, icon: "layers", color: TEAL, bg: TEAL_LIGHT },
-    { label: "Member Organizations", value: members.length, icon: "users", color: "#7C5CFC", bg: "#F0EDFF" },
-    { label: "Equipment Shared", value: approvedEquipmentCount, icon: "cpu", color: "#E74C6F", bg: "#FDECF1" },
-    { label: "Upcoming Events", value: events.length, icon: "calendar", color: "#F0A500", bg: "#FFF8E6" },
-  ];
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-    {!bannerDismissed && (
-      <div
-        style={{
-          background: CARD,
-          border: `1px solid ${BORDER}`,
-          borderRadius: 18,
-          padding: "22px 24px",
-          boxShadow: SHADOW,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: 18,
-          flexWrap: "wrap",
-          position: "relative",
-        }}
-      >
-        <div style={{ maxWidth: 760 }}>
-          <div
-            style={{
-              fontSize: 12,
-              fontWeight: 700,
-              color: TEAL_DARK,
-              textTransform: "uppercase",
-              letterSpacing: "0.07em",
-              marginBottom: 8,
-            }}
-          >
-            Getting Started
-          </div>
-
-          <div
-            style={{
-              fontSize: 20,
-              fontWeight: 700,
-              color: TEXT,
-              fontFamily: "'Sora', sans-serif",
-              marginBottom: 8,
-            }}
-          >
-            {displayName ? `Welcome, ${displayName}` : "Welcome to your portal"}
-          </div>
-
-          <div
-            style={{
-              fontSize: 14,
-              color: TEXT_MID,
-              lineHeight: 1.65,
-              maxWidth: 700,
-            }}
-          >
-            <strong>{onboarding.title}</strong>
-            <div style={{ marginTop: 6 }}>{onboarding.text}</div>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          {onboarding.actions.map((action) => (
-            <button
-              key={action.target}
-              onClick={() => onQuickNavigate?.(action.target)}
-              style={{
-                padding: "10px 16px",
-                borderRadius: 10,
-                border: "none",
-                background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`,
-                color: "#fff",
-                fontSize: 13,
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              {action.label}
-            </button>
-          ))}
-        </div>
-        <button
-          onClick={handleDismissBanner}
-          title="Dismiss"
-          style={{ background: "none", border: "none", cursor: "pointer", color: TEXT_LIGHT, padding: 4, borderRadius: 6, display: "flex", alignItems: "flex-start", flexShrink: 0, alignSelf: "flex-start" }}
-        >
-          <Icon name="x" size={15} />
-        </button>
-      </div>
-    )}
-      <div className="portal-stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-        {stats.map((s, i) => (
-          <div key={i} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: "20px 22px", boxShadow: SHADOW, animation: `fadeUp 0.45s ease ${i * 0.08}s both` }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-              <div style={{ width: 38, height: 38, borderRadius: 12, background: s.bg, color: s.color, display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name={s.icon} size={18} /></div>
-              <span style={{ fontSize: 12, color: TEXT_LIGHT, fontWeight: 500, fontFamily: "'DM Sans', sans-serif" }}>{s.label}</span>
-            </div>
-            <div style={{ fontSize: 34, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", lineHeight: 1 }}><AnimNum target={s.value} dur={900 + i * 250} /></div>
-          </div>
-        ))}
-      </div>
-      <div className="portal-dashboard-grid" style={{ display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: 20 }}>
-        <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24, boxShadow: SHADOW }}>
-          <h3 style={{ margin: "0 0 18px", fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Active Projects</h3>
-          {projects.slice(0, 4).map((p, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, padding: "13px 0", borderBottom: i < 3 ? `1px solid ${BORDER}` : "none" }}>
-              <div style={{ width: 4, height: 40, borderRadius: 3, background: p.color, flexShrink: 0 }} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: TEXT, fontFamily: "'DM Sans', sans-serif" }}>{p.name}</div>
-                <div style={{ fontSize: 12, color: TEXT_LIGHT, fontFamily: "'DM Sans', sans-serif", marginTop: 2 }}>{p.pillar} · {p.lead}</div>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-                <div style={{ width: 64, height: 5, borderRadius: 3, background: `${p.color}18`, overflow: "hidden" }}><div style={{ width: `${p.progress}%`, height: "100%", borderRadius: 3, background: p.color }} /></div>
-                <span style={{ fontSize: 12, color: TEXT_MID, fontFamily: "'Sora', sans-serif", fontWeight: 600, width: 34, textAlign: "right" }}>{p.progress}%</span>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24, boxShadow: SHADOW }}>
-          <h3 style={{ margin: "0 0 18px", fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Upcoming Events</h3>
-          {events.slice(0, 5).map((e, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, padding: "11px 0", borderBottom: i < 4 ? `1px solid ${BORDER}` : "none" }}>
-              <div style={{ width: 46, height: 46, borderRadius: 12, flexShrink: 0, background: e.event_type === "national" ? TEAL_LIGHT : "#F3F5F8", border: `1px solid ${e.event_type === "national" ? TEAL_MUTED : BORDER}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-                <span style={{ fontSize: 11, color: e.event_type === "national" ? TEAL_DARK : TEXT_MID, fontWeight: 700, lineHeight: 1.2 }}>{e.event_date.split(" ")[0]}</span>
-                {e.event_date.split(" ")[1] && <span style={{ fontSize: 9, color: TEXT_LIGHT }}>{e.event_date.split(" ")[1]}</span>}
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: TEXT, fontFamily: "'DM Sans', sans-serif" }}>{e.title}</div>
-                <div style={{ fontSize: 11, color: TEXT_LIGHT, marginTop: 2, display: "flex", alignItems: "center", gap: 4, fontFamily: "'DM Sans', sans-serif" }}><Icon name="mapPin" size={11} /> {e.location}</div>
-              </div>
-              <span style={{ fontSize: 10, padding: "3px 9px", borderRadius: 20, fontWeight: 600, background: e.event_type === "national" ? TEAL_LIGHT : "#F3F5F8", color: e.event_type === "national" ? TEAL_DARK : TEXT_LIGHT, fontFamily: "'DM Sans', sans-serif", textTransform: "uppercase" as const, letterSpacing: "0.04em" }}>{e.event_type}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
-        {[{ city: "Taranto", country: "Italy", role: "Experimental Hub", icon: "flask", count: 4, color: TEAL, bg: TEAL_LIGHT }, { city: "Zurich", country: "Switzerland", role: "Talent & Innovation Hub", icon: "dna", count: 3, color: "#7C5CFC", bg: "#F0EDFF" }, { city: "Riyadh", country: "Saudi Arabia", role: "Clinical Translation Hub", icon: "globe", count: 1, color: "#E74C6F", bg: "#FDECF1" }].map((h, i) => (
-          <div key={i} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 22, boxShadow: SHADOW, position: "relative", overflow: "hidden" }}>
-            <div style={{ position: "absolute", bottom: -16, right: -12, opacity: 0.06, color: h.color }}><Icon name={h.icon} size={90} /></div>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: h.bg, color: h.color, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}><Icon name={h.icon} size={20} /></div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{h.city}</div>
-            <div style={{ fontSize: 12, color: TEXT_LIGHT, marginBottom: 6 }}>{h.country}</div>
-            <div style={{ fontSize: 12, color: h.color, fontWeight: 600 }}>{h.role}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 // ─── PROJECT DRAWER ───────────────────────────────────────────────────────────
 // CHANGE 1: Objectives are now tappable checkboxes for all roles.
@@ -691,7 +410,7 @@ function ProjectDrawer({ project, isAdmin, onClose, onSave }: { project: Project
           <div style={{ minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
               <div style={{ width: 12, height: 12, borderRadius: 4, background: project.color || TEAL, flexShrink: 0 }} />
-              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{project.name}</h2>
+              <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{project.name}</h2>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
               <span style={{ fontSize: 11, padding: "4px 10px", borderRadius: 20, background: `${project.color || TEAL}12`, color: project.color || TEAL, fontWeight: 700 }}>{project.phase}</span>
@@ -703,7 +422,7 @@ function ProjectDrawer({ project, isAdmin, onClose, onSave }: { project: Project
             </div>
             <button
               onClick={() => { const m = document.getElementById("contact-lead-modal"); if (m) m.style.display = "flex"; }}
-              style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, border: `1.5px solid ${TEAL}`, background: TEAL_LIGHT, color: TEAL_DARK, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}
+              style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 14px", borderRadius: 8, border: `1.5px solid ${TEAL}`, background: TEAL_LIGHT, color: TEAL_DARK, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif" }}
             >
               <Icon name="mail" size={13} /> Contact Lead
             </button>
@@ -711,14 +430,14 @@ function ProjectDrawer({ project, isAdmin, onClose, onSave }: { project: Project
                 <div onClick={() => { const m = document.getElementById("contact-lead-modal"); if (m) m.style.display = "none"; }} style={{ position: "absolute", inset: 0, background: "rgba(26,35,50,0.5)", backdropFilter: "blur(4px)" }} />
                 <div style={{ position: "relative", width: 440, background: CARD, borderRadius: 20, boxShadow: "0 24px 80px rgba(0,0,0,0.22)", padding: 28, display: "flex", flexDirection: "column", gap: 16, zIndex: 501 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Contact Project Lead</div>
+                    <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Contact Project Lead</div>
                     <button onClick={() => { const m = document.getElementById("contact-lead-modal"); if (m) m.style.display = "none"; }} style={{ background: "#F3F5F8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: TEXT_MID }}><Icon name="x" size={15} /></button>
                   </div>
                   <div style={{ background: "#FAFBFC", border: `1px solid ${BORDER}`, borderRadius: 14, padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <div style={{ width: 40, height: 40, borderRadius: 12, background: TEAL_LIGHT, color: TEAL_DARK, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 700 }}>{project.lead?.charAt(0) || "L"}</div>
                       <div>
-                        <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{project.lead}</div>
+                        <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{project.lead}</div>
                         <div style={{ fontSize: 12, color: TEXT_LIGHT }}>Project Lead · {project.name}</div>
                       </div>
                     </div>
@@ -739,7 +458,7 @@ function ProjectDrawer({ project, isAdmin, onClose, onSave }: { project: Project
                     )}
                   </div>
                   {project.lead_email && (
-                    <a href={`mailto:${project.lead_email}?subject=Re: ${encodeURIComponent(project.name)}`} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 20px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, textDecoration: "none", fontFamily: "'DM Sans', sans-serif" }}>
+                    <a href={`mailto:${project.lead_email}?subject=Re: ${encodeURIComponent(project.name)}`} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 20px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, textDecoration: "none", fontFamily: "var(--font-sans), sans-serif" }}>
                       <Icon name="mail" size={14} /> Open Email
                     </a>
                   )}
@@ -952,7 +671,7 @@ function ProjectsView({
                   cursor: "pointer",
                   fontSize: 12,
                   fontWeight: 600,
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: "var(--font-sans), sans-serif",
                 }}
               >
                 {p}
@@ -968,7 +687,7 @@ function ProjectsView({
             {!isAdmin && (
               <button
                 onClick={() => onAddProject?.()}
-                style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans', sans-serif", whiteSpace: "nowrap" as const }}
+                style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif", whiteSpace: "nowrap" as const }}
               >
                 <Icon name="plus" size={14} /> Add Project
               </button>
@@ -1026,7 +745,7 @@ function ProjectsView({
                         fontSize: 17,
                         fontWeight: 700,
                         color: TEXT,
-                        fontFamily: "'Sora', sans-serif",
+                        fontFamily: "var(--font-sans), sans-serif",
                       }}
                     >
                       {p.name}
@@ -1172,7 +891,7 @@ function EquipmentDrawer({ equipment, isAdmin, onClose, onEdit, onDelete }: { eq
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(26,35,50,0.38)", backdropFilter: "blur(3px)" }} />
       <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 540, background: CARD, boxShadow: "-6px 0 28px rgba(0,0,0,0.12)", display: "flex", flexDirection: "column" }}>
         <div style={{ padding: "22px 28px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div><div style={{ fontSize: 20, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{equipment.name}</div><div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 6 }}>{equipment.category || "Uncategorized"} · {equipment.location}</div></div>
+          <div><div style={{ fontSize: 20, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{equipment.name}</div><div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 6 }}>{equipment.category || "Uncategorized"} · {equipment.location}</div></div>
           <button onClick={onClose} style={{ background: "#F3F5F8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: TEXT_MID }}><Icon name="x" size={16} /></button>
         </div>
         <div style={{ flex: 1, overflowY: "auto", padding: "24px 28px", display: "flex", flexDirection: "column", gap: 20 }}>
@@ -1404,7 +1123,7 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
       <div style={{ padding: "14px 18px", borderRadius: 12, background: TEAL_LIGHT, border: `1px solid ${TEAL_MUTED}`, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ color: TEAL_DARK, flexShrink: 0 }}><Icon name="cpu" size={16} /></span>
-          <span style={{ fontSize: 13, color: TEAL_DARK, fontFamily: "'DM Sans', sans-serif" }}>
+          <span style={{ fontSize: 13, color: TEAL_DARK, fontFamily: "var(--font-sans), sans-serif" }}>
             {isAdmin
               ? "Add equipment directly to the Distributed Lab, or edit existing shared equipment."
               : "Have equipment to share? Click Propose Equipment to submit it for admin approval."}
@@ -1434,7 +1153,7 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
         ) : (
           statCards.map(s => (
             <div key={s.key} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 20, boxShadow: SHADOW }}>
-              <div style={{ fontSize: 11, color: TEXT_LIGHT, marginBottom: 10, textTransform: "uppercase" as const, letterSpacing: "0.06em", fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}>
+              <div style={{ fontSize: 11, color: TEXT_LIGHT, marginBottom: 10, textTransform: "uppercase" as const, letterSpacing: "0.06em", fontWeight: 600, fontFamily: "var(--font-sans), sans-serif" }}>
                 {s.label}
               </div>
               {editingStats && isAdmin && statsDraft ? (
@@ -1456,10 +1175,10 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
               ) : (
                 // Display mode — show saved values
                 <>
-                  <div style={{ fontSize: 30, fontWeight: 700, color: s.color, fontFamily: "'Sora', sans-serif", lineHeight: 1 }}>
+                  <div style={{ fontSize: 30, fontWeight: 700, color: s.color, fontFamily: "var(--font-sans), sans-serif", lineHeight: 1 }}>
                     {s.value}
                   </div>
-                  <div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 6, fontFamily: "'DM Sans', sans-serif" }}>
+                  <div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 6, fontFamily: "var(--font-sans), sans-serif" }}>
                     {s.sub}
                   </div>
                 </>
@@ -1474,13 +1193,13 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
           <button
             onClick={cancelEditingStats}
-            style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}
+            style={{ padding: "10px 20px", borderRadius: 10, border: `1.5px solid ${BORDER}`, background: CARD, color: TEXT_MID, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif" }}
           >
             Cancel
           </button>
           <button
             onClick={handleSaveStats}
-            style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" }}
+            style={{ padding: "10px 24px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif" }}
           >
             Save Stats
           </button>
@@ -1489,7 +1208,7 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
 
       {/* Equipment table */}
       <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 120px 140px 100px", padding: "14px 24px", borderBottom: `1px solid ${BORDER}`, fontSize: 11, color: TEXT_LIGHT, textTransform: "uppercase" as const, letterSpacing: "0.07em", fontWeight: 700, background: "#FAFBFC", fontFamily: "'DM Sans', sans-serif" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 120px 140px 100px", padding: "14px 24px", borderBottom: `1px solid ${BORDER}`, fontSize: 11, color: TEXT_LIGHT, textTransform: "uppercase" as const, letterSpacing: "0.07em", fontWeight: 700, background: "#FAFBFC", fontFamily: "var(--font-sans), sans-serif" }}>
           <span>Equipment</span>
           <span>Location</span>
           <span>Status</span>
@@ -1498,7 +1217,7 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
         </div>
 
         {filteredEquipment.length === 0 ? (
-          <div style={{ padding: "40px 24px", textAlign: "center", color: TEXT_LIGHT, fontSize: 13, fontFamily: "'DM Sans', sans-serif" }}>
+          <div style={{ padding: "40px 24px", textAlign: "center", color: TEXT_LIGHT, fontSize: 13, fontFamily: "var(--font-sans), sans-serif" }}>
             {isAdmin
               ? "No equipment yet. Use the Add Equipment button above."
               : "No approved equipment in the network yet."}
@@ -1513,10 +1232,10 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
               onMouseLeave={el => (el.currentTarget as HTMLElement).style.background = "transparent"}
             >
               <div>
-                <div style={{ fontSize: 13, color: TEXT, fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}>{e.name}</div>
-                {e.category && <div style={{ fontSize: 11, color: TEXT_LIGHT, marginTop: 2, fontFamily: "'DM Sans', sans-serif" }}>{e.category}</div>}
+                <div style={{ fontSize: 13, color: TEXT, fontWeight: 600, fontFamily: "var(--font-sans), sans-serif" }}>{e.name}</div>
+                {e.category && <div style={{ fontSize: 11, color: TEXT_LIGHT, marginTop: 2, fontFamily: "var(--font-sans), sans-serif" }}>{e.category}</div>}
               </div>
-              <span style={{ fontSize: 12, color: TEXT_LIGHT, fontFamily: "'DM Sans', sans-serif" }}>{e.location}</span>
+              <span style={{ fontSize: 12, color: TEXT_LIGHT, fontFamily: "var(--font-sans), sans-serif" }}>{e.location}</span>
               <span>
                 <span style={{ fontSize: 10, padding: "3px 10px", borderRadius: 20, fontWeight: 700, background: e.is_available ? "#E6F9F5" : "#FDECF1", color: e.is_available ? "#0D9373" : "#D63563", textTransform: "capitalize" as const }}>
                   {e.is_available ? "Available" : "Unavailable"}
@@ -1526,11 +1245,11 @@ function LabView({ userEmail, userName, isAdmin }: { userEmail: string; userName
                 <div style={{ flex: 1, height: 6, borderRadius: 3, background: "#EEF0F4" }}>
                   <div style={{ width: `${e.utilization ?? 0}%`, height: "100%", borderRadius: 3, background: (e.utilization ?? 0) > 70 ? "#F0A500" : TEAL }} />
                 </div>
-                <span style={{ fontSize: 12, color: TEXT_MID, fontWeight: 600, width: 30, fontFamily: "'Sora', sans-serif" }}>{e.utilization ?? 0}%</span>
+                <span style={{ fontSize: 12, color: TEXT_MID, fontWeight: 600, width: 30, fontFamily: "var(--font-sans), sans-serif" }}>{e.utilization ?? 0}%</span>
               </div>
               <button
                 onClick={evt => { evt.stopPropagation(); }}
-                style={{ padding: "6px 16px", borderRadius: 8, border: e.is_available ? `1.5px solid ${TEAL}` : `1px solid ${BORDER}`, background: e.is_available ? TEAL_LIGHT : "#FAFBFC", color: e.is_available ? TEAL_DARK : TEXT_LIGHT, cursor: e.is_available ? "pointer" : "default", fontSize: 12, fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}
+                style={{ padding: "6px 16px", borderRadius: 8, border: e.is_available ? `1.5px solid ${TEAL}` : `1px solid ${BORDER}`, background: e.is_available ? TEAL_LIGHT : "#FAFBFC", color: e.is_available ? TEAL_DARK : TEXT_LIGHT, cursor: e.is_available ? "pointer" : "default", fontSize: 12, fontWeight: 600, fontFamily: "var(--font-sans), sans-serif" }}
               >
                 {e.is_available ? "Book" : "N/A"}
               </button>
@@ -1558,7 +1277,7 @@ function EventsView({ events, isAdmin, onEdit, onDelete }: { events: Event[]; is
                 {isAdmin && <div style={{ display: "flex", gap: 4 }}><button onClick={() => onEdit?.(e)} style={{ background: "#F3F5F8", border: "none", borderRadius: 6, padding: "4px 6px", cursor: "pointer", color: TEXT_MID }}><Icon name="edit" size={13} /></button><button onClick={() => { if (confirm("Delete this event?")) onDelete?.(e.id!); }} style={{ background: "#FDECF1", border: "none", borderRadius: 6, padding: "4px 6px", cursor: "pointer", color: "#D63563" }}><Icon name="trash" size={13} /></button></div>}
               </div>
             </div>
-            <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 8 }}>{e.title}</div>
+            <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif", marginBottom: 8 }}>{e.title}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: e.description ? 8 : 20 }}><span style={{ color: TEXT_LIGHT }}><Icon name="mapPin" size={13} /></span><span style={{ fontSize: 13, color: TEXT_MID }}>{e.location}</span></div>
             {e.description && <p style={{ fontSize: 12, color: TEXT_LIGHT, lineHeight: 1.5, marginBottom: 16 }}>{e.description}</p>}
             <button style={{ width: "100%", padding: "9px 0", borderRadius: 10, border: hl ? "none" : `1.5px solid ${BORDER}`, background: hl ? `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})` : CARD, color: hl ? "#fff" : TEXT_MID, cursor: "pointer", fontSize: 13, fontWeight: 700 }}>RSVP</button>
@@ -1589,7 +1308,7 @@ function OrganisationModal({ organisation, onClose, onSave }: { organisation: Pa
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(26,35,50,0.50)", backdropFilter: "blur(4px)", zIndex: 3000 }} />
       <div style={{ position: "relative", zIndex: 3001, width: 620, maxWidth: "92vw", maxHeight: "88vh", overflow: "hidden", background: CARD, borderRadius: 20, boxShadow: "0 24px 80px rgba(0,0,0,0.22)", display: "flex", flexDirection: "column" }}>
         <div style={{ padding: "20px 28px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{isEdit ? "Edit Organisation" : "Add Organisation"}</div>
+          <div style={{ fontSize: 17, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{isEdit ? "Edit Organisation" : "Add Organisation"}</div>
           <button onClick={onClose} style={{ background: "#F3F5F8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: TEXT_MID }}><Icon name="x" size={16} /></button>
         </div>
         <div style={{ padding: "20px 28px", display: "flex", flexDirection: "column", gap: 14, overflowY: "auto" }}>
@@ -1669,7 +1388,7 @@ function MemberDrawer({ member, isAdmin, onClose, onEdit, onDelete }: { member: 
       <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(26,35,50,0.38)", backdropFilter: "blur(3px)" }} />
       <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 540, background: CARD, boxShadow: "-6px 0 28px rgba(0,0,0,0.12)", display: "flex", flexDirection: "column", zIndex: 1001 }}>
         <div style={{ padding: "22px 28px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-          <div><div style={{ fontSize: 20, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{member.name}</div><div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 6 }}>{member.org_type || "Organisation"} · {member.location || "No location"}</div></div>
+          <div><div style={{ fontSize: 20, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{member.name}</div><div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 6 }}>{member.org_type || "Organisation"} · {member.location || "No location"}</div></div>
           <button onClick={onClose} style={{ background: "#F3F5F8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: TEXT_MID }}><Icon name="x" size={16} /></button>
         </div>
         <div style={{ flex: 1, overflowY: "auto", padding: "24px 28px", display: "flex", flexDirection: "column", gap: 20 }}>
@@ -1773,7 +1492,7 @@ function MembersView({ members, isAdmin }: { members: Organisation[]; isAdmin?: 
       {/* Map */}
       <div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Member Network Map</h3>
+          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Member Network Map</h3>
           <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{memberList.length} organisations</span>
         </div>
         <div style={{ position: "relative", zIndex: 1, borderRadius: 16, overflow: "hidden" }}>
@@ -1783,7 +1502,7 @@ function MembersView({ members, isAdmin }: { members: Organisation[]; isAdmin?: 
 
       {/* Header row */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>
+        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>
           {membersTab === "organisations" ? "Member Organisations" : "Community Members"}
         </h3>
         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
@@ -1819,7 +1538,7 @@ function MembersView({ members, isAdmin }: { members: Organisation[]; isAdmin?: 
                         {(p.full_name || p.email || "?").charAt(0).toUpperCase()}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{p.full_name || "n/a"}</div>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{p.full_name || "n/a"}</div>
                         <div style={{ fontSize: 12, color: TEXT_LIGHT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>{p.email}</div>
                       </div>
                     </div>
@@ -1872,8 +1591,8 @@ function MembersView({ members, isAdmin }: { members: Organisation[]; isAdmin?: 
 
                 {/* Name + location */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: TEXT, fontFamily: "'DM Sans', sans-serif" }}>{m.name}</div>
-                  <div style={{ fontSize: 12, color: TEXT_LIGHT, display: "flex", alignItems: "center", gap: 4, marginTop: 1, fontFamily: "'DM Sans', sans-serif" }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{m.name}</div>
+                  <div style={{ fontSize: 12, color: TEXT_LIGHT, display: "flex", alignItems: "center", gap: 4, marginTop: 1, fontFamily: "var(--font-sans), sans-serif" }}>
                     <Icon name="mapPin" size={11} /> {m.location || "No location"}
                   </div>
                 </div>
@@ -1900,7 +1619,7 @@ function MembersView({ members, isAdmin }: { members: Organisation[]; isAdmin?: 
               </div>
 
               {/* Type badge */}
-              <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 14, background: tbg[m.org_type] || TEAL_LIGHT, color: tc[m.org_type] || TEAL, fontWeight: 700, fontFamily: "'DM Sans', sans-serif" }}>
+              <span style={{ fontSize: 11, padding: "3px 10px", borderRadius: 14, background: tbg[m.org_type] || TEAL_LIGHT, color: tc[m.org_type] || TEAL, fontWeight: 700, fontFamily: "var(--font-sans), sans-serif" }}>
                 {m.org_type || "Organisation"}
               </span>
             </div>
@@ -2020,7 +1739,7 @@ function KnowledgeView({ isAdmin, currentUserId, currentUserName }: { isAdmin?: 
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ width: 36, height: 36, borderRadius: 10, background: selectedCategory.bg, color: selectedCategory.color, display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name={selectedCategory.icon} size={18} /></div>
               <div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{selectedCategory.name}</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{selectedCategory.name}</div>
                 <div style={{ fontSize: 12, color: TEXT_LIGHT }}>{docCounts[selectedCategory.name] || 0} documents</div>
               </div>
             </div>
@@ -2042,7 +1761,7 @@ function KnowledgeView({ isAdmin, currentUserId, currentUserName }: { isAdmin?: 
         {/* Admin add form */}
         {addingDoc && isAdmin && (
           <div style={{ background: CARD, border: `1.5px solid ${TEAL_MUTED}`, borderRadius: 16, padding: 24, boxShadow: SHADOW }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 16, fontFamily: "'Sora', sans-serif" }}>Add Document to {selectedCategory.name}</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 16, fontFamily: "var(--font-sans), sans-serif" }}>Add Document to {selectedCategory.name}</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div><label style={modalLabelStyle}>Title *</label><input value={newDoc.title} onChange={e => setNewDoc(p => ({ ...p, title: e.target.value }))} placeholder="Document title" style={modalInputStyle} /></div>
               <div><label style={modalLabelStyle}>Description</label><input value={newDoc.description} onChange={e => setNewDoc(p => ({ ...p, description: e.target.value }))} placeholder="Brief description" style={modalInputStyle} /></div>
@@ -2058,7 +1777,7 @@ function KnowledgeView({ isAdmin, currentUserId, currentUserName }: { isAdmin?: 
         {/* Member/partner propose form */}
         {proposingDoc && !isAdmin && (
           <div style={{ background: CARD, border: `1.5px solid ${TEAL_MUTED}`, borderRadius: 16, padding: 24, boxShadow: SHADOW }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 4, fontFamily: "'Sora', sans-serif" }}>Propose a Document</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 4, fontFamily: "var(--font-sans), sans-serif" }}>Propose a Document</div>
             <div style={{ fontSize: 12, color: TEXT_LIGHT, marginBottom: 16 }}>Your proposal will be reviewed by an admin before appearing publicly.</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div><label style={modalLabelStyle}>Title *</label><input value={proposalDoc.title} onChange={e => setProposalDoc(p => ({ ...p, title: e.target.value }))} placeholder="Document title" style={modalInputStyle} /></div>
@@ -2081,7 +1800,7 @@ function KnowledgeView({ isAdmin, currentUserId, currentUserName }: { isAdmin?: 
         ) : filteredDocs.length === 0 ? (
           <div style={{ padding: 48, textAlign: "center" }}>
             <div style={{ color: "#E8EDF3", marginBottom: 12 }}><Icon name="book" size={48} /></div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: TEXT_MID, fontFamily: "'Sora', sans-serif" }}>No documents yet</div>
+            <div style={{ fontSize: 15, fontWeight: 600, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif" }}>No documents yet</div>
             {isAdmin && <div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 4 }}>Click &quot;Add Document&quot; to add the first document to this category.</div>}
             {!isAdmin && <div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 4 }}>Click &quot;Propose Document&quot; to suggest a resource for this category.</div>}
           </div>
@@ -2090,7 +1809,7 @@ function KnowledgeView({ isAdmin, currentUserId, currentUserName }: { isAdmin?: 
             {filteredDocs.map(doc => (
               <div key={doc.id} style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: "18px 22px", boxShadow: SHADOW, display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 4 }}>{doc.title}</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif", marginBottom: 4 }}>{doc.title}</div>
                   {doc.description && <div style={{ fontSize: 13, color: TEXT_MID, marginBottom: 8, lineHeight: 1.5 }}>{doc.description}</div>}
                   {doc.url && <a href={doc.url} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, color: TEAL_DARK, fontWeight: 600, textDecoration: "none", padding: "5px 12px", borderRadius: 8, background: TEAL_LIGHT, border: `1px solid ${TEAL_MUTED}` }}><Icon name="link" size={13} /> Open Document</a>}
                   <div style={{ fontSize: 11, color: TEXT_LIGHT, marginTop: 8 }}>{new Date(doc.created_at).toLocaleDateString("en-GB")}</div>
@@ -2118,7 +1837,7 @@ function KnowledgeView({ isAdmin, currentUserId, currentUserName }: { isAdmin?: 
               <div style={{ width: 44, height: 44, borderRadius: 12, background: c.bg, color: c.color, display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name={c.icon} size={20} /></div>
               <span style={{ fontSize: 12, color: TEXT_LIGHT, fontWeight: 600 }}>{docCounts[c.name] !== undefined ? docCounts[c.name] : "…"} docs</span>
             </div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 6 }}>{c.name}</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif", marginBottom: 6 }}>{c.name}</div>
             <div style={{ fontSize: 13, color: TEXT_MID, lineHeight: 1.5 }}>{c.desc}</div>
             <div style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: c.color, fontWeight: 700 }}>View documents <Icon name="chevronRight" size={14} /></div>
           </div>
@@ -2135,7 +1854,6 @@ function KnowledgeView({ isAdmin, currentUserId, currentUserName }: { isAdmin?: 
 // non si convertono e non si riscattano: la scala a livelli e le medaglie sono
 // state rimosse perche classificavano le persone invece dei contributi.
 type CoinBalance = { user_id: string; balance: number; lifetime_earned: number; tier: string; };
-type CoinTransaction = { id: string; amount: number; reason: string; type: string; created_at: string; };
 
 
 // ─── ADMIN TYPES ──────────────────────────────────────────────────────────────
@@ -2217,7 +1935,7 @@ function ApplicationDrawer({
                 fontSize: 17,
                 fontWeight: 700,
                 color: TEXT,
-                fontFamily: "'Sora', sans-serif",
+                fontFamily: "var(--font-sans), sans-serif",
               }}
             >
               {app.full_name || app.email}
@@ -2562,7 +2280,7 @@ function ApplicationDrawer({
               >
                 Standard approved applicants should usually be granted <strong>Member</strong>.
                 Strategic partnership applications should usually be granted <strong>Partner</strong>.
-                Viewer is reserved for limited-access cases and is not part of normal approvals.
+                Participant is the default level of a new account and is not part of normal approvals.
               </div>
             </div>
           )}
@@ -2682,10 +2400,9 @@ function readAdminParam(): AdminTab {
   return v && (ADMIN_SECTION_IDS as readonly string[]).includes(v) ? (v as AdminSectionId) : "overview";
 }
 
-function writeAdminParam(tab: AdminTab | null, mode: "push" | "replace") {
+function writeAdminParam(tab: AdminTab, mode: "push" | "replace") {
   const url = new URL(window.location.href);
-  if (tab === null) url.searchParams.delete("admin");
-  else url.searchParams.set("admin", tab);
+  url.searchParams.set("admin", tab);
   if (url.href === window.location.href) return;
   if (mode === "push") window.history.pushState(null, "", url);
   else window.history.replaceState(null, "", url);
@@ -2775,7 +2492,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
     writeAdminParam(next, "push");
   }, []);
 
-  // Keep the address bar in step with the panel, follow Back and Forward, and tidy the URL when the panel closes.
+  // Keep the address bar in step with the panel, and follow Back and Forward.
   const tabRef = useRef(tab);
   useEffect(() => { tabRef.current = tab; }, [tab]);
   useEffect(() => {
@@ -2784,7 +2501,6 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);
-      writeAdminParam(null, "replace");
     };
   }, []);
 
@@ -2911,11 +2627,11 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
             </div>
             <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
               <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{appFilter === "all" ? "All" : appFilter.charAt(0).toUpperCase() + appFilter.slice(1)} Applications</h3>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{appFilter === "all" ? "All" : appFilter.charAt(0).toUpperCase() + appFilter.slice(1)} Applications</h3>
                 <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{applications.length} total</span>
               </div>
               {loadingApps ? <div style={{ padding: 40, textAlign: "center", color: TEXT_LIGHT, fontSize: 14 }}>Loading…</div>
-                : applications.length === 0 ? <div style={{ padding: 48, textAlign: "center" }}><div style={{ color: "#E8EDF3", marginBottom: 12 }}><Icon name="inbox" size={48} /></div><div style={{ fontSize: 15, fontWeight: 600, color: TEXT_MID, fontFamily: "'Sora', sans-serif" }}>No {appFilter} applications</div></div>
+                : applications.length === 0 ? <div style={{ padding: 48, textAlign: "center" }}><div style={{ color: "#E8EDF3", marginBottom: 12 }}><Icon name="inbox" size={48} /></div><div style={{ fontSize: 15, fontWeight: 600, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif" }}>No {appFilter} applications</div></div>
                 : applications.map((app, i) => {
                   const sc = app.application_status === "approved" ? TEAL : app.application_status === "declined" ? "#E74C6F" : "#F0A500";
                   const sb = app.application_status === "approved" ? TEAL_LIGHT : app.application_status === "declined" ? "#FDECF1" : "#FFF8E6";
@@ -2935,7 +2651,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
         {tab === "users" && (
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
             <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>All Users</h3>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>All Users</h3>
               <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{users.length} users</span>
             </div>
             {loadingUsers ? <div style={{ padding: 40, textAlign: "center", color: TEXT_LIGHT, fontSize: 14 }}>Loading…</div>
@@ -2964,7 +2680,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
                         </select>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <select value={u.partnership_level} onChange={e => updateLevel(u.id, e.target.value as PartnershipLevel)} disabled={saving === u.id} style={{ padding: "6px 10px", borderRadius: 8, border: `1.5px solid ${lbl.color}30`, background: lbl.bg, color: lbl.color, fontSize: 12, fontWeight: 700, cursor: "pointer", outline: "none", opacity: saving === u.id ? 0.6 : 1 }}>
-                            <option value="viewer">Viewer</option><option value="member">Member</option><option value="partner">Partner</option><option value="admin">Admin</option>
+                            <option value="viewer">Participant</option><option value="member">Member</option><option value="partner">Partner</option><option value="admin">Admin</option>
                           </select>
                           {saving === u.id && <span style={{ fontSize: 11, color: TEXT_LIGHT }}>Saving…</span>}
                         </div>
@@ -2980,7 +2696,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
         {tab === "events" && (
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
             <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Events</h3>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Events</h3>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{adminEvents.length} total</span>
                 <button onClick={() => setEventModal({ open: true, event: null })} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}><Icon name="plus" size={14} /> Add Event</button>
@@ -3013,7 +2729,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
         {tab === "projects" && (
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
             <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Projects</h3>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Projects</h3>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{adminProjects.length} total</span>
                 <button onClick={() => setProjectModal({ open: true, project: null })} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}><Icon name="plus" size={14} /> Add Project</button>
@@ -3040,11 +2756,11 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
         {tab === "equipment" && (
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
             <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Equipment Proposals</h3>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Equipment Proposals</h3>
               <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{proposals.length} total · {pendingProposals} pending</span>
             </div>
             {loadingProposals ? <div style={{ padding: 40, textAlign: "center", color: TEXT_LIGHT, fontSize: 14 }}>Loading…</div>
-              : proposals.length === 0 ? (<div style={{ padding: 48, textAlign: "center" }}><div style={{ color: "#E8EDF3", marginBottom: 12 }}><Icon name="cpu" size={48} /></div><div style={{ fontSize: 15, fontWeight: 600, color: TEXT_MID, fontFamily: "'Sora', sans-serif" }}>No equipment proposals yet</div></div>)
+              : proposals.length === 0 ? (<div style={{ padding: 48, textAlign: "center" }}><div style={{ color: "#E8EDF3", marginBottom: 12 }}><Icon name="cpu" size={48} /></div><div style={{ fontSize: 15, fontWeight: 600, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif" }}>No equipment proposals yet</div></div>)
               : (<div>
                 <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 100px 120px 160px", padding: "12px 24px", background: "#FAFBFC", borderBottom: `1px solid ${BORDER}`, fontSize: 11, color: TEXT_LIGHT, textTransform: "uppercase" as const, letterSpacing: "0.07em", fontWeight: 700 }}><span>Equipment</span><span>Location</span><span>Category</span><span>Status</span><span>Actions</span></div>
                 {proposals.map((p, i) => {
@@ -3073,7 +2789,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
               <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Knowledge Documents</h3>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Knowledge Documents</h3>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                   <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{knowledgeDocs.length} total</span>
                   <button onClick={() => setAddingKnowledgeDoc(true)} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", borderRadius: 10, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}><Icon name="plus" size={14} /> Add Document</button>
@@ -3120,14 +2836,14 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
         {tab === "pending_docs" && (
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
             <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Pending Document Proposals</h3>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Pending Document Proposals</h3>
               <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{pendingDocs.length} pending</span>
             </div>
             {loadingPendingDocs ? <div style={{ padding: 40, textAlign: "center", color: TEXT_LIGHT, fontSize: 14 }}>Loading…</div>
               : pendingDocs.length === 0 ? (
                 <div style={{ padding: 48, textAlign: "center" }}>
                   <div style={{ color: "#E8EDF3", marginBottom: 12 }}><Icon name="book" size={48} /></div>
-                  <div style={{ fontSize: 15, fontWeight: 600, color: TEXT_MID, fontFamily: "'Sora', sans-serif" }}>No pending proposals</div>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: TEXT_MID, fontFamily: "var(--font-sans), sans-serif" }}>No pending proposals</div>
                   <div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 4 }}>Members and partners can propose documents from the Knowledge Base section.</div>
                 </div>
               ) : (
@@ -3160,7 +2876,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
               <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Contribution record</h3>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Contribution record</h3>
                 <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{allCoinBalances.length} members</span>
               </div>
               {loadingCoins ? <div style={{ padding: 40, textAlign: "center", color: TEXT_LIGHT, fontSize: 14 }}>Loading…</div>
@@ -3194,7 +2910,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
             <div onClick={() => setCoinTopUp(null)} style={{ position: "absolute", inset: 0, background: "rgba(26,35,50,0.5)", backdropFilter: "blur(4px)" }} />
             <div style={{ position: "relative", width: 400, background: CARD, borderRadius: 20, padding: 28, boxShadow: "0 24px 80px rgba(0,0,0,0.22)", display: "flex", flexDirection: "column", gap: 16, zIndex: 3001 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Record a contribution</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Record a contribution</div>
                 <button onClick={() => setCoinTopUp(null)} style={{ background: "#F3F5F8", border: "none", borderRadius: 8, padding: 8, cursor: "pointer", color: TEXT_MID }}><Icon name="x" size={15} /></button>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -3228,7 +2944,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
               <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Redemption requests (historic)</h3>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Redemption requests (historic)</h3>
                 <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{pendingRedemptions.filter(r => r.status === "pending").length} pending</span>
               </div>
               {loadingRedemptions ? (
@@ -3289,7 +3005,7 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
         {tab === "newsletter" && (
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
             <div style={{ padding: "16px 24px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Newsletter Subscribers</h3>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Newsletter Subscribers</h3>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <span style={{ fontSize: 12, color: TEXT_LIGHT }}>{subscribers.length} subscribers</span>
                 <button onClick={exportCSV} style={{ padding: "7px 16px", borderRadius: 10, border: `1.5px solid ${TEAL}`, background: TEAL_LIGHT, color: TEAL_DARK, fontSize: 12, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>↓ Export CSV</button>
@@ -3321,79 +3037,6 @@ function AdminPanel({ onEventsChanged, onProjectsChanged, adminUserId, adminName
         />
       )}
     </>
-  );
-}
-
-
-
-// ─── REWARDS VIEW ─────────────────────────────────────────────────────────────
-function RewardsView({ coinBalance, currentUserId }: {
-  coinBalance: CoinBalance | null;
-  currentUserId: string;
-}) {
-  const [transactions, setTransactions] = useState<CoinTransaction[]>([]);
-  const [loadingTx, setLoadingTx] = useState(true);
-
-  useEffect(() => {
-    if (!currentUserId) return;
-    fetch(`/api/coins?userId=${currentUserId}`)
-      .then(r => r.json())
-      .then(d => { setTransactions(d.transactions || []); setLoadingTx(false); })
-      .catch(() => setLoadingTx(false));
-  }, [currentUserId]);
-
-  const balance = coinBalance?.balance ?? 0;
-  const lifetime = coinBalance?.lifetime_earned ?? 0;
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-
-      {/* Riepilogo. Un conteggio, non un saldo da spendere. */}
-      <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: "24px 28px", boxShadow: SHADOW }}>
-        <div style={{ fontSize: 13, color: TEXT_LIGHT, fontWeight: 600, marginBottom: 10, textTransform: "uppercase" as const, letterSpacing: "0.07em" }}>Contribution record</div>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 28, flexWrap: "wrap" as const }}>
-          <div>
-            <div style={{ fontSize: 40, fontWeight: 800, color: TEXT, fontFamily: "'Sora', sans-serif", lineHeight: 1 }}>{balance}</div>
-            <div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 4 }}>currently recorded</div>
-          </div>
-          <div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: TEXT_MID, fontFamily: "'Sora', sans-serif", lineHeight: 1 }}>{lifetime}</div>
-            <div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 4 }}>recorded in total</div>
-          </div>
-        </div>
-        <p style={{ fontSize: 13, color: TEXT_LIGHT, lineHeight: 1.6, marginTop: 18, maxWidth: 620 }}>
-          This is an internal record of contributions to the Foundation, kept
-          for tracking only. Entries are added by staff with a written reason:
-          nothing here accrues automatically from using the portal. It is not a
-          balance, it cannot be exchanged for anything, and it does not affect
-          what you can access.
-        </p>
-      </div>
-
-      {/* Storico */}
-      <div>
-        <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 16 }}>History</div>
-        <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW }}>
-          {loadingTx ? (
-            <div style={{ padding: 32, textAlign: "center", color: TEXT_LIGHT, fontSize: 14 }}>Loading…</div>
-          ) : transactions.length === 0 ? (
-            <div style={{ padding: 32, textAlign: "center", color: TEXT_LIGHT, fontSize: 14 }}>Nothing recorded yet.</div>
-          ) : (
-            transactions.map((tx, i) => (
-              <div key={tx.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", borderBottom: i < transactions.length - 1 ? `1px solid ${BORDER}` : "none" }}>
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: TEXT }}>{tx.reason}</div>
-                  <div style={{ fontSize: 11, color: TEXT_LIGHT, marginTop: 2 }}>{new Date(tx.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</div>
-                </div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: TEXT_MID }}>
-                  {tx.amount > 0 ? "+" : ""}{tx.amount}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -3466,9 +3109,9 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
     finally { setSaving(false); }
   };
 
-  const inputStyle: React.CSSProperties = { width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${BORDER}`, fontSize: 14, color: TEXT, fontFamily: "'DM Sans', sans-serif", outline: "none", background: "#FAFBFC" };
+  const inputStyle: React.CSSProperties = { width: "100%", padding: "10px 14px", borderRadius: 10, border: `1px solid ${BORDER}`, fontSize: 14, color: TEXT, fontFamily: "var(--font-sans), sans-serif", outline: "none", background: "#FAFBFC" };
   const labelStyle: React.CSSProperties = { fontSize: 12, fontWeight: 700, color: TEXT_LIGHT, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 6, display: "block" };
-  const sectionBtnStyle = (active: boolean): React.CSSProperties => ({ padding: "8px 18px", borderRadius: 20, border: "none", background: active ? TEAL : "#F3F5F8", color: active ? "#fff" : TEXT_MID, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans', sans-serif" });
+  const sectionBtnStyle = (active: boolean): React.CSSProperties => ({ padding: "8px 18px", borderRadius: 20, border: "none", background: active ? TEAL : "#F3F5F8", color: active ? "#fff" : TEXT_MID, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif" });
 
   if (loading) return <div style={{ padding: 40, textAlign: "center", color: TEXT_LIGHT }}>Loading profile…</div>;
 
@@ -3482,13 +3125,13 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
           {profile.profile_photo_url ? (
             <img src={profile.profile_photo_url as string} alt="Profile" style={{ width: 80, height: 80, borderRadius: "50%", objectFit: "cover", border: `3px solid ${TEAL_LIGHT}` }} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
           ) : (
-            <div style={{ width: 80, height: 80, borderRadius: "50%", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700, color: "#fff", fontFamily: "'Sora', sans-serif" }}>
+            <div style={{ width: 80, height: 80, borderRadius: "50%", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, fontWeight: 700, color: "#fff", fontFamily: "var(--font-sans), sans-serif" }}>
               {((profile.full_name as string) || userEmail).charAt(0).toUpperCase()}
             </div>
           )}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 22, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{(profile.full_name as string) || "Your Name"}</div>
+          <div style={{ fontSize: 22, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{(profile.full_name as string) || "Your Name"}</div>
           <div style={{ fontSize: 14, color: TEXT_LIGHT, marginTop: 2 }}>{(profile.job_title as string) || "Add your job title"}</div>
           <div style={{ fontSize: 13, color: TEXT_LIGHT, marginTop: 2 }}>{userEmail}</div>
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" as const }}>
@@ -3513,7 +3156,7 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
         {/* ── Personal ── */}
         {activeSection === "personal" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 4 }}>Personal Information</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif", marginBottom: 4 }}>Personal Information</div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <div>
@@ -3591,7 +3234,7 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
         {/* ── Professional ── */}
         {activeSection === "professional" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 4 }}>Professional Background</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif", marginBottom: 4 }}>Professional Background</div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <div>
@@ -3651,7 +3294,7 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
         {/* ── Ecosystem ── */}
         {activeSection === "ecosystem" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 4 }}>Your Role in the Ecosystem</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif", marginBottom: 4 }}>Your Role in the Ecosystem</div>
 
             <div>
               <label style={labelStyle}>What you bring to bioERGOtech</label>
@@ -3671,7 +3314,7 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
                 >
                   <div style={{ position: "absolute", top: 3, left: profile.open_to_collaboration ? 23 : 3, width: 18, height: 18, borderRadius: "50%", background: "#fff", transition: "left 0.2s", boxShadow: "0 1px 4px rgba(0,0,0,0.15)" }} />
                 </div>
-                <span style={{ fontSize: 14, color: TEXT, fontFamily: "'DM Sans', sans-serif" }}>Open to collaboration with other members</span>
+                <span style={{ fontSize: 14, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Open to collaboration with other members</span>
               </label>
 
               <label style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
@@ -3681,7 +3324,7 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
                 >
                   <div style={{ position: "absolute", top: 3, left: profile.open_to_mentoring ? 23 : 3, width: 18, height: 18, borderRadius: "50%", background: "#fff", transition: "left 0.2s", boxShadow: "0 1px 4px rgba(0,0,0,0.15)" }} />
                 </div>
-                <span style={{ fontSize: 14, color: TEXT, fontFamily: "'DM Sans', sans-serif" }}>Open to mentoring other members</span>
+                <span style={{ fontSize: 14, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Open to mentoring other members</span>
               </label>
             </div>
           </div>
@@ -3690,7 +3333,7 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
         {/* ── Visibility ── */}
         {activeSection === "visibility" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif", marginBottom: 4 }}>Visibility Settings</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif", marginBottom: 4 }}>Visibility Settings</div>
             <div style={{ fontSize: 13, color: TEXT_LIGHT, lineHeight: 1.6, marginBottom: 8 }}>Control what other members can see on your profile card in the Members section.</div>
 
             <label style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer", padding: "14px 18px", borderRadius: 12, border: `1px solid ${BORDER}`, background: "#FAFBFC" }}>
@@ -3731,12 +3374,12 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
         <div style={{ background: "linear-gradient(135deg, #1A2332, #2C3E50)", borderRadius: 16, padding: "20px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" as const }}>
           <div>
             <div style={{ fontSize: 12, color: "#8896A6", fontWeight: 600, textTransform: "uppercase" as const, letterSpacing: "0.07em", marginBottom: 6 }}>Your Referral Code</div>
-            <div style={{ fontSize: 28, fontWeight: 800, color: "#fff", fontFamily: "'Sora', sans-serif", letterSpacing: "0.1em" }}>{profile.referral_code as string}</div>
+            <div style={{ fontSize: 28, fontWeight: 800, color: "#fff", fontFamily: "var(--font-sans), sans-serif", letterSpacing: "0.1em" }}>{profile.referral_code as string}</div>
             <div style={{ fontSize: 12, color: "#8896A6", marginTop: 6 }}>Share this code with colleagues so their application is linked back to you.</div>
           </div>
           <button
             onClick={() => { navigator.clipboard.writeText(profile.referral_code as string); }}
-            style={{ padding: "10px 20px", borderRadius: 10, border: "1.5px solid #2EC4B6", background: "transparent", color: "#2EC4B6", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans', sans-serif", flexShrink: 0 }}
+            style={{ padding: "10px 20px", borderRadius: 10, border: "1.5px solid #2EC4B6", background: "transparent", color: "#2EC4B6", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif", flexShrink: 0 }}
           >
             📋 Copy Code
           </button>
@@ -3746,7 +3389,7 @@ function ProfileView({ currentUserId, userEmail }: { currentUserId: string; user
       <button
         onClick={handleSave}
         disabled={saving}
-        style={{ padding: "13px 28px", borderRadius: 12, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 14, fontWeight: 700, cursor: saving ? "default" : "pointer", opacity: saving ? 0.7 : 1, fontFamily: "'DM Sans', sans-serif", alignSelf: "flex-start" }}
+        style={{ padding: "13px 28px", borderRadius: 12, border: "none", background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 14, fontWeight: 700, cursor: saving ? "default" : "pointer", opacity: saving ? 0.7 : 1, fontFamily: "var(--font-sans), sans-serif", alignSelf: "flex-start" }}
       >{saving ? "Saving…" : "Save Profile"}</button>
     </div>
   );
@@ -4181,13 +3824,13 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
 
   // ── Shared style helpers
   const cardStyle: React.CSSProperties = { background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 20, boxShadow: SHADOW };
-  const inputStyle: React.CSSProperties = { width: "100%", padding: "8px 12px", borderRadius: 10, border: `1px solid ${BORDER}`, fontSize: 13, color: TEXT, fontFamily: "'DM Sans', sans-serif", outline: "none", background: "#FAFBFC" };
+  const inputStyle: React.CSSProperties = { width: "100%", padding: "8px 12px", borderRadius: 10, border: `1px solid ${BORDER}`, fontSize: 13, color: TEXT, fontFamily: "var(--font-sans), sans-serif", outline: "none", background: "#FAFBFC" };
   const labelStyle: React.CSSProperties = { fontSize: 11, fontWeight: 700, color: TEXT_LIGHT, textTransform: "uppercase" as const, letterSpacing: "0.07em", marginBottom: 5, display: "block" };
   const tabBtn = (id: typeof tab): React.CSSProperties => ({
     padding: "8px 18px", borderRadius: 20, border: "none",
     background: tab === id ? TEAL : "#F3F5F8",
     color: tab === id ? "#fff" : TEXT_MID,
-    fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
+    fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif",
   });
 
   // ── OVERVIEW TAB ──────────────────────────────────────────────────────────
@@ -4227,7 +3870,7 @@ function OutreachView({ adminUserId }: { adminUserId: string }) {
           },
         ].map((s) => (
           <div key={s.label} style={{ ...cardStyle, padding: 16, borderLeft: `3px solid ${s.color}` }}>
-            <div style={{ fontSize: 26, fontWeight: 800, color: s.color, fontFamily: "'Sora', sans-serif" }}>{s.value}</div>
+            <div style={{ fontSize: 26, fontWeight: 800, color: s.color, fontFamily: "var(--font-sans), sans-serif" }}>{s.value}</div>
             <div style={{ fontSize: 11, color: TEXT_LIGHT, textTransform: "uppercase" as const, letterSpacing: "0.06em", marginTop: 3 }}>{s.label}</div>
             {s.sub && <div style={{ fontSize: 11, color: "#D63563", marginTop: 2 }}>{s.sub}</div>}
           </div>
@@ -4727,7 +4370,7 @@ function OutreachHub({ adminUserId }: { adminUserId: string }) {
       style={{
         flex: 1, minWidth: 220, textAlign: "left" as const, padding: "12px 16px", borderRadius: 14, cursor: "pointer",
         border: `1.5px solid ${system === id ? TEAL : BORDER}`, background: system === id ? "rgba(46,196,182,0.08)" : CARD,
-        fontFamily: "'DM Sans', sans-serif",
+        fontFamily: "var(--font-sans), sans-serif",
       }}
     >
       <div style={{ fontSize: 14, fontWeight: 800, color: system === id ? TEAL : TEXT }}>{title}</div>
@@ -4745,404 +4388,176 @@ function OutreachHub({ adminUserId }: { adminUserId: string }) {
   );
 }
 
-function SectionWrapper({ sectionId, sectionName, partnershipLevel, children }: { sectionId: string; sectionName: string; partnershipLevel: PartnershipLevel; children: React.ReactNode }) {
-  const lockedEntry = LOCKED_SECTIONS[partnershipLevel]?.find(s => s.id === sectionId);
-  if (lockedEntry) {
-    return (
-      <div style={{ position: "relative", minHeight: 300 }}>
-        <div style={{ filter: "blur(6px)", pointerEvents: "none", userSelect: "none" as const, opacity: 0.4 }}>{children}</div>
-        <LockedOverlay requiredLevel={lockedEntry.requiredLevel} sectionName={sectionName} />
-      </div>
-    );
-  }
-  return <>{children}</>;
-}
-
 export interface PortalUser { email: string; sub: string; full_name?: string; partnership_level: PartnershipLevel; initials?: string; display_name?: string; }
 
-export default function BioERGOtechPortal({ user }: { user: PortalUser }) {
-  const [activeNav, setActiveNav] = useState("dashboard");
-  const [collapsed, setCollapsed] = useState(false);
+/**
+ * The staff tools of the Foundation: page.tsx renders them only for an account
+ * whose partnership_level is "admin", and every route they call checks it
+ * again. Participants never load this file: their space is participant-space.tsx.
+ */
+export default function AdminTools({ user }: { user: PortalUser }) {
+  // Loaded in the browser only (admin-tools.tsx), so the address bar is there to read.
+  const [tool, setTool] = useState<ToolId>(readTool);
   const [projects, setProjects] = useState<Project[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
   const [members, setMembers] = useState<Organisation[]>([]);
-  // CHANGE 4: Pure DB count — no STATIC_EQUIPMENT offset
-  const [approvedEquipmentCount, setApprovedEquipmentCount] = useState(0);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [addingProject, setAddingProject] = useState(false);
-  const [coinBalance, setCoinBalance] = useState<CoinBalance | null>(null);
 
-  const fetchCoinBalance = () => {
-    fetch(`/api/coins?userId=${user.sub}`).then(r => r.json()).then(d => { if (d.balance) setCoinBalance(d.balance); }).catch(() => {});
-  };
-  const fetchProjects = () => fetch("/api/projects").then(r => r.json()).then(d => setProjects(d.projects || []));
-  const fetchEvents = () => fetch("/api/events").then(r => r.json()).then(d => setEvents(d.events || []));
+  const fetchProjects = () => fetch("/api/projects").then(r => r.json()).then(d => setProjects(d.projects || [])).catch(() => {});
+  const fetchEvents = () => fetch("/api/events").then(r => r.json()).then(d => setEvents(d.events || [])).catch(() => {});
 
   useEffect(() => {
-    fetchProjects(); fetchEvents();
-    // Fetch coin balance
-    fetchCoinBalance();
-    fetch("/api/organisations").then(r => r.json()).then(d => setMembers(d.organisations || []));
-    // Pure DB count — no static offset added
-    fetch("/api/admin/equipment").then(r => r.json()).then(d => {
-      const approved = (d.proposals || []).filter((p: EquipmentProposal) => p.status === "approved").length;
-      setApprovedEquipmentCount(approved);
-    }).catch(() => setApprovedEquipmentCount(0));
-  }, []);
+    if (tool === "projects") fetchProjects();
+    if (tool === "events") fetchEvents();
+    if (tool === "members") fetch("/api/organisations").then(r => r.json()).then(d => setMembers(d.organisations || [])).catch(() => {});
+  }, [tool]);
 
-  const partnershipLevel = user.partnership_level;
-  const isAdmin = partnershipLevel === "admin";
-
-  // A link like /member-portal?admin=course opens the Admin Panel on that section, and Back
-  // and Forward open or close the panel to match the address they land on.
   useEffect(() => {
-    if (!isAdmin) return;
-    const sync = () => {
-      const inAdmin = new URLSearchParams(window.location.search).has("admin");
-      setActiveNav(n => (inAdmin ? "admin" : n === "admin" ? "dashboard" : n));
-    };
-    sync();
+    const sync = () => setTool(readTool());
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
-  }, [isAdmin]);
-  const canCreateProjects = partnershipLevel === "partner" || partnershipLevel === "admin";
-  const accessibleSections = PARTNERSHIP_ACCESS[partnershipLevel] || PARTNERSHIP_ACCESS.viewer;
-  const levelInfo = PARTNERSHIP_LABELS[partnershipLevel] || PARTNERSHIP_LABELS.viewer;
-  const sectionNames: Record<string, string> = { dashboard: "Dashboard", projects: "Project Tracker", lab: "Distributed Laboratory", events: "Events & Meetings", members: "Member Network", knowledge: "Knowledge Base", outreach: "Outreach & MoU Pipeline", admin: "Admin Panel" };
-  // Le due voci da staff spariscono per tutti gli altri. Attrezzature e registro
-  // invece restano visibili e bloccate: sono richieste che si possono fare, e
-  // nasconderle vorrebbe dire nascondere che esistono.
-  const visibleNav = navItems.filter(item => {
-    if (item.id === "admin" || item.id === "outreach") return isAdmin;
-    return true;
-  });
+  }, []);
+
+  const choose = (id: ToolId) => {
+    const url = new URL(window.location.href);
+    if (id === "admin") url.searchParams.delete("tool");
+    else url.searchParams.set("tool", id);
+    if (url.href !== window.location.href) window.history.pushState(null, "", url);
+    setTool(id);
+  };
 
   const handleSaveEventInline = async (event: Partial<Event>) => { const res = await fetch("/api/admin/events", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(event) }); if (res.ok) { fetchEvents(); setEditingEvent(null); } };
   const handleSaveProjectInline = async (project: Partial<Project>) => { const res = await fetch("/api/admin/projects", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(project) }); if (res.ok) { fetchProjects(); setEditingProject(null); } };
 
-  // ─── renderContent ────────────────────────────────────────────────────────────
-  const renderContent = () => {
-    switch (activeNav) {
-      case "dashboard":
-        return (
-          <DashboardView
-            projects={projects}
-            events={events}
-            members={members}
-            approvedEquipmentCount={approvedEquipmentCount}
-            partnershipLevel={partnershipLevel}
-            displayName={user.display_name || user.full_name || user.email}
-            onQuickNavigate={(section) => setActiveNav(section)}
-          />
-        );
+  const displayName = user.display_name || user.full_name || user.email;
 
+  const renderTool = () => {
+    switch (tool) {
       case "projects":
         return (
-          <SectionWrapper sectionId="projects" sectionName="Projects" partnershipLevel={partnershipLevel}>
-            <>
-              {editingProject && (
-                <ProjectModal
-                  project={editingProject}
-                  onClose={() => setEditingProject(null)}
-                  onSave={handleSaveProjectInline}
-                />
-              )}
-              {addingProject && (
-                <ProjectModal
-                  project={null}
-                  onClose={() => setAddingProject(false)}
-                  onSave={async (project) => {
-                    const res = await fetch("/api/projects", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ ...project, created_by: user.sub }),
-                    });
-                    const data = await res.json();
-                    if (!res.ok) throw new Error(data.error || "Failed to create project");
-                    setAddingProject(false);
-                    fetchProjects();
-                  }}
-                />
-              )}
-              <ProjectsView
-                projects={projects}
-                isAdmin={isAdmin}
-                canCreateProjects={canCreateProjects}
-                currentUserId={user.sub}
-                onAddProject={() => setAddingProject(true)}
-                onEdit={(p) => setEditingProject(p)}
-                onDelete={async (id) => {
-                  await fetch("/api/admin/projects", {
-                    method: "DELETE",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ id }),
-                  });
-                  fetchProjects();
-                }}
-                onSaveProjectDetails={async (payload) => {
+          <>
+            {editingProject && (
+              <ProjectModal project={editingProject} onClose={() => setEditingProject(null)} onSave={handleSaveProjectInline} />
+            )}
+            {addingProject && (
+              <ProjectModal
+                project={null}
+                onClose={() => setAddingProject(false)}
+                onSave={async (project) => {
                   const res = await fetch("/api/projects", {
-                    method: "PATCH",
+                    method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
+                    body: JSON.stringify({ ...project, created_by: user.sub }),
                   });
                   const data = await res.json();
-                  if (!res.ok) throw new Error(data.error || "Failed to update project");
+                  if (!res.ok) throw new Error(data.error || "Failed to create project");
+                  setAddingProject(false);
                   fetchProjects();
                 }}
               />
-            </>
-          </SectionWrapper>
+            )}
+            <ProjectsView
+              projects={projects}
+              isAdmin
+              canCreateProjects
+              currentUserId={user.sub}
+              onAddProject={() => setAddingProject(true)}
+              onEdit={(p) => setEditingProject(p)}
+              onDelete={async (id) => {
+                await fetch("/api/admin/projects", {
+                  method: "DELETE",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ id }),
+                });
+                fetchProjects();
+              }}
+              onSaveProjectDetails={async (payload) => {
+                const res = await fetch("/api/projects", {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Failed to update project");
+                fetchProjects();
+              }}
+            />
+          </>
         );
 
       case "lab":
-        return (
-          <SectionWrapper sectionId="lab" sectionName="Distributed Lab" partnershipLevel={partnershipLevel}>
-            <LabView userEmail={user.email} userName={user.display_name || user.full_name || user.email} isAdmin={isAdmin} />
-          </SectionWrapper>
-        );
+        return <LabView userEmail={user.email} userName={displayName} isAdmin />;
 
       case "events":
         return (
-          <SectionWrapper sectionId="events" sectionName="Events" partnershipLevel={partnershipLevel}>
-            <>
-              {editingEvent && (
-                <EventModal event={editingEvent} onClose={() => setEditingEvent(null)} onSave={handleSaveEventInline} />
-              )}
-              <EventsView
-                events={events}
-                isAdmin={isAdmin}
-                onEdit={(e) => setEditingEvent(e)}
-                onDelete={async (id) => {
-                  await fetch("/api/admin/events", {
-                    method: "DELETE",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ id }),
-                  });
-                  fetchEvents();
-                }}
-              />
-            </>
-          </SectionWrapper>
+          <>
+            {editingEvent && (
+              <EventModal event={editingEvent} onClose={() => setEditingEvent(null)} onSave={handleSaveEventInline} />
+            )}
+            <EventsView
+              events={events}
+              isAdmin
+              onEdit={(e) => setEditingEvent(e)}
+              onDelete={async (id) => {
+                await fetch("/api/admin/events", {
+                  method: "DELETE",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ id }),
+                });
+                fetchEvents();
+              }}
+            />
+          </>
         );
 
       case "members":
-        return (
-          <SectionWrapper sectionId="members" sectionName="Members" partnershipLevel={partnershipLevel}>
-            <MembersView members={members} isAdmin={isAdmin} />
-          </SectionWrapper>
-        );
+        return <MembersView members={members} isAdmin />;
 
       case "knowledge":
-        return (
-          <SectionWrapper sectionId="knowledge" sectionName="Knowledge Base" partnershipLevel={partnershipLevel}>
-            <KnowledgeView
-              isAdmin={isAdmin}
-              currentUserId={user.sub}
-              currentUserName={user.display_name || user.full_name || user.email}
-            />
-          </SectionWrapper>
-        );
+        return <KnowledgeView isAdmin currentUserId={user.sub} currentUserName={displayName} />;
 
       case "profile":
-        return (
-          <ProfileView
-            currentUserId={user.sub}
-            userEmail={user.email}
-          />
-        );
-
-      case "rewards":
-        return (
-          <RewardsView
-            coinBalance={coinBalance}
-            currentUserId={user.sub}
-          />
-        );
+        return <ProfileView currentUserId={user.sub} userEmail={user.email} />;
 
       case "outreach":
-        return isAdmin ? (
-          <OutreachHub adminUserId={user.sub} />
-        ) : (
-          <div style={{ padding: 40, textAlign: "center", color: TEXT_LIGHT, fontSize: 14 }}>
-            Admin access required for Outreach.
-          </div>
-        );
-
-      case "admin":
-        return isAdmin ? <AdminPanel onEventsChanged={fetchEvents} onProjectsChanged={fetchProjects} adminUserId={user.sub} adminName={user.full_name || user.display_name} /> : null;
+        return <OutreachHub adminUserId={user.sub} />;
 
       default:
-        return (
-          <DashboardView
-            projects={projects}
-            events={events}
-            members={members}
-            approvedEquipmentCount={approvedEquipmentCount}
-            partnershipLevel={partnershipLevel}
-            displayName={user.display_name || user.full_name || user.email}
-            onQuickNavigate={(section) => setActiveNav(section)}
-          />
-        );
+        return <AdminPanel adminUserId={user.sub} adminName={user.full_name || user.display_name} />;
     }
-  }; // ← closes renderContent
+  };
 
-  const isLocked = (sectionId: string) => !accessibleSections.includes(sectionId);
-
-  // ─── RENDER ───────────────────────────────────────────────────────────────────
   return (
-    <div style={{ display: "flex", height: "100vh", width: "100%", background: BG, fontFamily: "'DM Sans', sans-serif", overflow: "hidden" }}>
+    <div className={a.tools}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap');
         @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        * { box-sizing: border-box; }
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #D5DAE3; border-radius: 10px; }
-        ::placeholder { color: #A8B5C4; }
-        button:hover { filter: brightness(0.97); }
-        @media (max-width: 768px) {
-          .portal-sidebar { display: none !important; }
-          .portal-main { margin-left: 0 !important; padding-bottom: 70px !important; }
-          .portal-bottom-nav { display: flex !important; }
-          .portal-stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .portal-dashboard-grid { grid-template-columns: 1fr !important; }
-          .portal-header { padding: 16px 16px !important; }
-          .portal-content { padding: 16px 16px !important; }
-        }
-        @media (min-width: 769px) {
-          .portal-bottom-nav { display: none !important; }
-        }
       `}</style>
-
-      {/* ── Sidebar ── */}
-<div className="portal-sidebar" style={{ width: collapsed ? 68 : 240, background: "#fff", borderRight: `1px solid ${BORDER}`, display: "flex", flexDirection: "column", transition: "width 0.3s ease", flexShrink: 0, boxShadow: "1px 0 8px rgba(0,0,0,0.02)" }}>
-  
-  {/* Logo row — logo links home, arrow toggles collapse */}
-  <div style={{ padding: collapsed ? "22px 14px" : "22px 22px", borderBottom: `1px solid ${BORDER}`, display: "flex", alignItems: "center", gap: 12 }}>
-    <Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0, overflow: "hidden" }}>
-      {collapsed ? (
-        <img src="/assets/images/Logo/short_logo.webp" alt="bioERGOtech" style={{ width: 40, height: 40, objectFit: "contain", flexShrink: 0, display: "block" }} />
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-          <img src="/assets/images/Logo/full_bioergotech.webp" alt="bioERGOtech" style={{ height: 38, width: "auto", maxWidth: 170, objectFit: "contain", flexShrink: 0 }} />
-          <div style={{ fontSize: 12, color: TEXT_LIGHT, letterSpacing: "0.08em", textTransform: "uppercase" as const, fontWeight: 700, whiteSpace: "nowrap" as const, paddingLeft: 2 }}>Research Portal</div>
+      <header className={a.toolsTop}>
+        <div>
+          <h1>Admin tools</h1>
+          <p>Visible to Foundation staff only.</p>
         </div>
-      )}
-    </Link>
-    <button
-      onClick={() => setCollapsed(!collapsed)}
-      style={{ background: "none", border: "none", cursor: "pointer", color: TEXT_LIGHT, padding: 4, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}
-      title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-    >
-      <Icon name={collapsed ? "chevronRight" : "chevronLeft"} size={14} />
-    </button>
-  </div>
-
-  <nav style={{ flex: 1, padding: "16px 10px", display: "flex", flexDirection: "column", gap: 2 }}>
-    {visibleNav.map(item => {
-      const active = activeNav === item.id;
-      const locked = isLocked(item.id);
-      return (
-        <button
-          key={item.id}
-          onClick={() => setActiveNav(item.id)}
-          title={locked ? "Requires higher partnership level" : item.label}
-          style={{ display: "flex", alignItems: "center", gap: 12, padding: collapsed ? "11px 14px" : "11px 16px", borderRadius: 12, border: "none", cursor: "pointer", background: active ? TEAL_LIGHT : "transparent", color: active ? TEAL_DARK : locked ? "#C5CED8" : TEXT_MID, fontSize: 13, fontWeight: active ? 700 : 500, transition: "all 0.15s ease", justifyContent: collapsed ? "center" : "flex-start", position: "relative" }}
-        >
-          {active && <div style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", width: 3, height: 22, borderRadius: 2, background: TEAL }} />}
-          <Icon name={item.icon} size={18} />
-          {!collapsed && <span style={{ flex: 1 }}>{item.label}</span>}
-          {!collapsed && locked && <span style={{ color: "#C5CED8" }}><Icon name="lock" size={13} /></span>}
-        </button>
-      );
-    })}
-  </nav>
-
-  <div style={{ padding: collapsed ? "16px 10px" : "16px 18px", borderTop: `1px solid ${BORDER}`, display: "flex", flexDirection: "column", gap: 8 }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <div style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: "#fff" }}>
-        {user.initials || user.email.slice(0, 2).toUpperCase()}
-      </div>
-      {!collapsed && (
-        <div style={{ minWidth: 0 }}>
-          <div
-            onClick={() => setActiveNav("profile")}
-            style={{ fontSize: 13, fontWeight: 600, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const, cursor: "pointer" }}
-            title="View your profile"
-          >
-            {user.display_name || user.full_name || user.email}
-          </div>
-          <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 10, background: levelInfo.bg, color: levelInfo.color, fontWeight: 700 }}>{levelInfo.label}</span>
-        </div>
-      )}
-    </div>
-    {!collapsed && (
-      <a href="/auth/sign-out" style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 8, color: TEXT_LIGHT, fontSize: 12, textDecoration: "none" }}>
-        <Icon name="logout" size={14} /> Sign out
-      </a>
-    )}
-  </div>
-
-</div>
-
-      {/* ── Main content ── */}
-      <div className="portal-main" style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <div style={{ padding: "16px 30px", borderBottom: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(255,255,255,0.85)", backdropFilter: "blur(12px)" }}>
-          <div>
-            <h1 style={{ margin: 0, fontSize: 23, fontWeight: 800, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{sectionNames[activeNav]}</h1>
-            <p style={{ margin: "3px 0 0", fontSize: 13, color: TEXT_LIGHT }}>Fondazione bioERGOtech ETS · {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}</p>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ padding: "7px 14px", borderRadius: 10, background: levelInfo.bg, border: `1px solid ${levelInfo.color}30`, display: "flex", alignItems: "center", gap: 6 }}>
-              <Icon name="star" size={13} />
-              <span style={{ fontSize: 12, fontWeight: 700, color: levelInfo.color }}>{levelInfo.label}</span>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 16px", background: "#F3F5F8", border: `1px solid ${BORDER}`, borderRadius: 10 }}>
-              <span style={{ color: TEXT_LIGHT }}><Icon name="search" size={14} /></span>
-              <input placeholder="Quick search..." style={{ background: "transparent", border: "none", outline: "none", color: TEXT, width: 140, fontSize: 13 }} />
-            </div>
-            <div style={{ width: 38, height: 38, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "#F3F5F8", border: `1px solid ${BORDER}`, color: TEXT_LIGHT, cursor: "pointer", position: "relative" }}>
-              <Icon name="bell" size={16} />
-              <div style={{ position: "absolute", top: 8, right: 8, width: 7, height: 7, borderRadius: "50%", background: "#E74C6F", border: "2px solid #fff" }} />
-            </div>
-          </div>
-        </div>
-
-        <div style={{ flex: 1, overflow: "auto", padding: "26px 30px" }}>
-          {renderContent()}
-        </div>
-      </div>
-
-
-      {/* ── Mobile Bottom Navigation ── */}
-      <div className="portal-bottom-nav" style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 200, background: "#fff", borderTop: `1px solid ${BORDER}`, padding: "8px 0", justifyContent: "space-around", alignItems: "center" }}>
-        {[
-          { id: "dashboard", icon: "grid", label: "Home" },
-          { id: "projects", icon: "layers", label: "Projects" },
-          { id: "lab", icon: "cpu", label: "Lab" },
-          { id: "events", icon: "calendar", label: "Events" },
-          { id: "members", icon: "users", label: "Members" },
-          { id: "rewards", icon: "star", label: "Rewards" },
-          { id: "profile", icon: "user", label: "Profile" },
-          ...(isAdmin ? [{ id: "outreach", icon: "mail", label: "Outreach" }, { id: "admin", icon: "shield", label: "Admin" }] : []),
-        ].map(item => (
-          <button
-            key={item.id}
-            onClick={() => setActiveNav(item.id as typeof activeNav)}
-            style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, background: "none", border: "none", cursor: "pointer", padding: "4px 8px", color: activeNav === item.id ? TEAL : TEXT_LIGHT, minWidth: 44 }}
-          >
-            <Icon name={item.icon} size={20} />
-            <span style={{ fontSize: 9, fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}>{item.label}</span>
+        {/* A full page load: the tools change the address on their own, and this always lands on a fresh space. */}
+        <a href="/member-portal" className={a.toolsBack}>
+          Back to my space
+        </a>
+      </header>
+      <nav className={a.toolsNav} aria-label="Admin tools">
+        {TOOLS.map((x) => (
+          <button key={x.id} type="button" onClick={() => choose(x.id)} aria-current={tool === x.id ? "page" : undefined}>
+            <Icon name={x.icon} size={16} />
+            {x.label}
           </button>
         ))}
-      </div>
-
-      {/* ── Coin Toast Notification ── */}
+      </nav>
+      <div className={a.toolsBody}>{renderTool()}</div>
     </div>
   );
-} // ← closes BioERGOtechPortal
+}
+
 // ─── ORG TYPE ICON MAP ────────────────────────────────────────────────────────
 const ORG_TYPE_ICON: Record<string, string> = {
   startup: "rocket",

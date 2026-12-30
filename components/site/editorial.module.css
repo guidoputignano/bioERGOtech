@@ -139,6 +139,8 @@
 /* The one marked phrase of an h1: upright, in the brand teal. */
 .page em { font-style: normal; color: var(--teal-dark); }
 
+.bandDark em { color: var(--teal); }
+
 .bandDark .h2,
 .bandDark .h2Small { color: #fff; }
 
@@ -241,6 +243,12 @@
   gap: 12px;
   margin-top: 36px;
 }
+
+.actionsMixed.actionsMixed { align-items: center; gap: 16px 28px; }
+
+/* Fine print beside a register button, for students who have a school code. */
+.schoolNote { margin: 20px 0 0; max-width: 46ch; font-size: 0.9rem; line-height: 1.6; text-wrap: pretty; }
+.schoolNote .link { text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
 .btn,
 .btnLine {
@@ -552,6 +560,7 @@
 @media (max-width: 620px) {
   .form { grid-template-columns: minmax(0, 1fr); }
   .actions > * { width: 100%; }
+  .actionsMixed > .link { width: auto; }
   .faqAnswer { padding-right: 0; }
   .inspectorFoot > a { width: 100%; }
 }

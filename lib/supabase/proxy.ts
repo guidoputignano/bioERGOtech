@@ -47,11 +47,14 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  // Only protect the /member-portal route — all other pages are public
-  if (
-    request.nextUrl.pathname.startsWith("/member-portal") &&
-    !user
-  ) {
+  // Only what is under /member-portal is protected: all other pages are public.
+  // The page itself opens for visitors too, with the invitation to sign in or
+  // register: it asks Supabase for the user on its own, and without one it
+  // reads and shows no data. A visitor who arrives from the confirmation email
+  // (?code=) has just registered, and goes to the sign-in form as before.
+  const { pathname, searchParams } = request.nextUrl;
+  const invitation = pathname === "/member-portal" && !searchParams.has("code");
+  if (pathname.startsWith("/member-portal") && !invitation && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     url.searchParams.set("redirectTo", request.nextUrl.pathname);

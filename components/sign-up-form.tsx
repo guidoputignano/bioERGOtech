@@ -119,14 +119,14 @@ function SignUpFormInner({ className, ...props }: React.ComponentPropsWithoutRef
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">Sign up</CardTitle>
-          <CardDescription>Create your bioERGOtech account</CardDescription>
+          <CardTitle className="text-2xl">Register for free</CardTitle>
+          <CardDescription>One account for your lessons, your project and your certificate</CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Arriva da una lezione del corso dei licei: prima di creare un
-              account dal sito, lo studente del percorso deve iscriversi con
-              il codice della scuola. */}
-          {returnTo?.startsWith("/courses/agentic-ai") && (
+          {/* Arriva dai pulsanti "Register for free" del sito o da una lezione
+              del corso: prima di creare un account da qui, lo studente del
+              percorso licei deve iscriversi con il codice della scuola. */}
+          {(!returnTo || returnTo.startsWith("/courses/agentic-ai")) && (
             <div style={{ marginBottom: 20 }}>
               <AvvisoStudentiLicei />
             </div>
@@ -135,7 +135,7 @@ function SignUpFormInner({ className, ...props }: React.ComponentPropsWithoutRef
             <div className="flex flex-col gap-6">
               <div className="grid gap-2">
                 <Label htmlFor="full-name">Full Name *</Label>
-                <Input id="full-name" type="text" placeholder="Dr. Maria Rossi" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                <Input id="full-name" type="text" placeholder="Maria Rossi" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
               </div>
 
               <div className="grid gap-2">
@@ -218,16 +218,16 @@ function SignUpFormInner({ className, ...props }: React.ComponentPropsWithoutRef
                 </div>
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: isStudent ? "#1A9E92" : "#1A2332", marginBottom: 3 }}>
-                    🎓 I am a student enrolling in the Agentic AI Program
+                    🎓 I am a student joining the Agentic AI High School Innovation Program
                   </div>
                   <div style={{ fontSize: 12, color: "#8896A6", lineHeight: 1.5 }}>
-                    Tick this box to get immediate access to the Agentic AI course in the Knowledge Base. You can upgrade your membership later.
+                    The course is free. Your lessons open as soon as you confirm your email and sign in.
                   </div>
                 </div>
               </div>
 
               <div style={{ padding: "10px 14px", borderRadius: 10, background: "#F7F9FC", border: "1px solid #E8EDF3", fontSize: 12, color: "#8896A6", lineHeight: 1.5 }}>
-                After signing up you can complete your profile: add your photo, organisation, research area, LinkedIn and more.
+                After you sign in, your space shows your lessons, your project, the next dates and your certificate.
               </div>
 
               {error && <p className="text-sm text-red-500">{error}</p>}

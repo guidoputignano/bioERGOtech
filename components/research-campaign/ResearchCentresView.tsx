@@ -124,7 +124,7 @@ const priorityPill = (p: string | null) => p
   : pill("n/a", "#F3F5F8", TEXT_LIGHT);
 
 const cardStyle: React.CSSProperties = { background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 20, boxShadow: SHADOW };
-const inputStyle: React.CSSProperties = { width: "100%", padding: "8px 12px", borderRadius: 10, border: `1px solid ${BORDER}`, fontSize: 13, color: TEXT, fontFamily: "'DM Sans', sans-serif", outline: "none", background: "#FAFBFC", boxSizing: "border-box" };
+const inputStyle: React.CSSProperties = { width: "100%", padding: "8px 12px", borderRadius: 10, border: `1px solid ${BORDER}`, fontSize: 13, color: TEXT, fontFamily: "var(--font-sans), sans-serif", outline: "none", background: "#FAFBFC", boxSizing: "border-box" };
 const labelStyle: React.CSSProperties = { fontSize: 11, fontWeight: 700, color: TEXT_LIGHT, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 5, display: "block" };
 const btn = (kind: "primary" | "ghost" | "danger" = "primary", disabled = false): React.CSSProperties => ({
   padding: "7px 14px", borderRadius: 9, fontSize: 12, fontWeight: 700, cursor: disabled ? "not-allowed" : "pointer", whiteSpace: "nowrap",
@@ -190,7 +190,7 @@ export default function ResearchCentresView() {
 
   const tabBtn = (id: typeof tab): React.CSSProperties => ({
     padding: "8px 18px", borderRadius: 20, border: "none", background: tab === id ? TEAL : "#F3F5F8",
-    color: tab === id ? "#fff" : TEXT_MID, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
+    color: tab === id ? "#fff" : TEXT_MID, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "var(--font-sans), sans-serif",
   });
   const badge = (n: number, active: boolean) => n > 0 && (
     <span style={{ marginLeft: 6, background: active ? "rgba(255,255,255,0.3)" : "#E0E5EC", borderRadius: 10, padding: "1px 7px", fontSize: 11, fontFamily: "'DM Mono', monospace" }}>{n}</span>
@@ -243,7 +243,7 @@ function CampaignBanner({ campaign, readiness }: { campaign: Campaign; readiness
   return (
     <div style={{ ...cardStyle, padding: 16, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", borderLeft: `3px solid ${live ? GREEN : AMBER}` }}>
       <div style={{ flex: 1, minWidth: 240 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{campaign.name}</div>
+        <div style={{ fontSize: 15, fontWeight: 800, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{campaign.name}</div>
         <div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 3 }}>
           From {campaign.sender_name ? `${campaign.sender_name} ` : ""}&lt;{campaign.sender_email || "not set"}&gt; via {campaign.sender_provider === "gmail" ? "Gmail" : "Resend"}
           {readiness && !readiness.senderAllowed && <span style={{ color: RED }}> · not in RC_ALLOWED_SENDERS</span>}
@@ -297,7 +297,7 @@ function Dashboard({ metrics, institutions, tasks, onOpen }: { metrics: Metrics;
         {tiles.map((s) => (
           <button key={s.key} type="button" onClick={() => setDrill(drill === s.key ? null : s.key)} aria-pressed={drill === s.key} title="Show the list behind this number"
             style={{ ...cardStyle, padding: 14, borderLeft: `3px solid ${s.color}`, textAlign: "left", cursor: "pointer", font: "inherit", outline: drill === s.key ? `2px solid ${s.color}` : "none" }}>
-            <div style={{ fontSize: 24, fontWeight: 800, color: s.color, fontFamily: "'Sora', sans-serif" }}>{s.value}</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: s.color, fontFamily: "var(--font-sans), sans-serif" }}>{s.value}</div>
             <div style={{ fontSize: 10, color: TEXT_LIGHT, textTransform: "uppercase", letterSpacing: "0.06em", marginTop: 3 }}>{s.label} ›</div>
           </button>
         ))}
@@ -384,7 +384,7 @@ function DrillMessageRow({ m, onOpen }: { m: Message; onOpen: (id: string) => vo
         <div style={{ marginTop: 8, marginLeft: 22 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: TEXT, marginBottom: 6 }}>{m.subject}</div>
           {(m.cc_emails?.length ?? 0) > 0 && <div style={{ fontSize: 12, color: TEXT_MID, marginBottom: 6 }}><b>Cc:</b> {m.cc_emails!.join(", ")}</div>}
-          <pre style={{ whiteSpace: "pre-wrap", fontFamily: "'DM Sans', sans-serif", fontSize: 12.5, color: TEXT_MID, background: "#FAFBFC", border: `1px solid ${BORDER}`, borderRadius: 10, padding: 12, margin: 0, maxHeight: 420, overflowY: "auto" }}>{m.body}</pre>
+          <pre style={{ whiteSpace: "pre-wrap", fontFamily: "var(--font-sans), sans-serif", fontSize: 12.5, color: TEXT_MID, background: "#FAFBFC", border: `1px solid ${BORDER}`, borderRadius: 10, padding: 12, margin: 0, maxHeight: 420, overflowY: "auto" }}>{m.body}</pre>
           <button style={{ ...btn("ghost"), marginTop: 8 }} onClick={() => onOpen(m.institution_id)}>Open the whole conversation</button>
         </div>
       )}
@@ -643,7 +643,7 @@ function InstitutionDrawer({ inst, campaign, onClose, onChanged, notify }: { ins
       <div role="dialog" aria-label={inst.name} onClick={(e) => e.stopPropagation()} style={{ width: "min(780px, 100vw)", height: "100%", background: "#F7F9FB", overflowY: "auto", padding: 22, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 18, fontWeight: 800, color: TEXT, fontFamily: "'Sora', sans-serif" }}>{inst.name}</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>{inst.name}</div>
             <div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 4, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               {priorityPill(inst.priority)} {statusPill(inst.status)} <span>Score {inst.score}</span>
               {inst.website && <a href={inst.website} target="_blank" rel="noreferrer" style={{ color: TEAL }}>{inst.domain || "website"}</a>}
@@ -920,7 +920,7 @@ function MessageCard({ m, inst, onChanged, notify, showInstitution = false, onOp
           ) : (
             <>
               {(m.cc_emails?.length ?? 0) > 0 && <div style={{ fontSize: 12, color: TEXT_MID, marginBottom: 6 }}><b>Cc:</b> {m.cc_emails!.join(", ")}</div>}
-              <pre style={{ whiteSpace: "pre-wrap", fontFamily: "'DM Sans', sans-serif", fontSize: 12.5, color: TEXT_MID, background: "#FAFBFC", border: `1px solid ${BORDER}`, borderRadius: 10, padding: 12, margin: 0, maxHeight: 420, overflowY: "auto" }}>{m.body}</pre>
+              <pre style={{ whiteSpace: "pre-wrap", fontFamily: "var(--font-sans), sans-serif", fontSize: 12.5, color: TEXT_MID, background: "#FAFBFC", border: `1px solid ${BORDER}`, borderRadius: 10, padding: 12, margin: 0, maxHeight: 420, overflowY: "auto" }}>{m.body}</pre>
             </>
           )}
           {m.personalisation_source && <div style={{ marginTop: 6, fontSize: 11, color: TEXT_LIGHT }}>Personalisation source: <a href={m.personalisation_source} target="_blank" rel="noreferrer" style={{ color: TEAL }}>{m.personalisation_source}</a>{m.template_key ? ` · template ${m.template_key} v${m.template_version}` : ""}</div>}
@@ -1158,7 +1158,7 @@ function SendView({ notify, onSent, onOpen }: { notify: Notify; onSent: () => vo
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ fontSize: 12, color: TEXT_LIGHT, overflowWrap: "anywhere" }}>From: {meta?.campaign.sender_name} &lt;{meta?.campaign.sender_email}&gt;<br />To: {preview.email}</div>
               <div style={{ fontSize: 13, fontWeight: 700, color: TEXT }}>{preview.subject}</div>
-              <pre style={{ whiteSpace: "pre-wrap", fontFamily: "'DM Sans', sans-serif", fontSize: 12.5, color: TEXT_MID, background: "#FAFBFC", border: `1px solid ${BORDER}`, borderRadius: 10, padding: 12, margin: 0, maxHeight: 480, overflowY: "auto" }}>{preview.body}</pre>
+              <pre style={{ whiteSpace: "pre-wrap", fontFamily: "var(--font-sans), sans-serif", fontSize: 12.5, color: TEXT_MID, background: "#FAFBFC", border: `1px solid ${BORDER}`, borderRadius: 10, padding: 12, margin: 0, maxHeight: 480, overflowY: "auto" }}>{preview.body}</pre>
               <div style={{ fontSize: 11, color: TEXT_LIGHT }}>The greeting and &quot;your institution&apos;s work in …&quot; come from the institution record. To change the wording for everyone, edit Template 1 in Settings.</div>
             </div>
           )}

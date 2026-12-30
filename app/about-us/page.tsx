@@ -203,7 +203,7 @@ export default function AboutUs() {
         />
       </section>
 
-      <Closing id="get-involved" title="Take part in the Foundation&rsquo;s work." photo={PHOTOS.hero} focus="70% 40%">
+      <Closing id="get-involved" title="Take part in the Foundation&rsquo;s work." photo={PHOTOS.auditorium} focus="50% 60%">
         <div className={s.actions}>
           <Link href="/partner-with-us" className={s.btn}>
             Partner with us

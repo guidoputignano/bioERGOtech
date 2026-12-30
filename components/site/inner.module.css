@@ -284,6 +284,39 @@
 .whoList li:nth-child(3n + 2) { background: var(--slate); color: #fff; }
 .whoList li:nth-child(3n) { background: var(--teal); color: var(--slate-deep); }
 
+/* ─── /programmes: the flagship ─── */
+
+.flagship { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(40px, 6vw, 96px); align-items: stretch; }
+.flagship h2 { font-size: clamp(2.2rem, 4vw, 3.6rem); }
+.flagshipPhoto { position: relative; min-height: 420px; overflow: hidden; border-radius: 14px; background: var(--slate); }
+.flagshipPhoto img { object-fit: cover; }
+.glance.glance { margin-top: 28px; }
+.forWhom { margin: 34px 0 6px; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; color: var(--slate); }
+.flagshipTitle.flagshipTitle { max-width: none; margin-top: clamp(72px, 8vw, 116px); }
+
+/* Two, two, four and two weeks: a ruler of ten. */
+.phases { display: grid; grid-template-columns: repeat(2, minmax(0, 5fr)) minmax(0, 8fr) minmax(0, 5fr); gap: 10px; margin: 32px 0 0; padding: 0; list-style: none; }
+.phase { display: flex; flex-direction: column; min-height: 250px; padding: 24px 24px 28px; border-radius: 14px; background: var(--mint); color: var(--body); }
+.phase:nth-child(3) { background: var(--teal); color: var(--slate-deep); }
+.phase:nth-child(4) { background: var(--slate); color: rgba(255, 255, 255, 0.86); }
+.phase:nth-child(4) h4 { color: #fff; }
+.phaseWeeks { font-size: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.phase h4 { margin-top: auto; padding-top: 40px; font-size: clamp(1.45rem, 2vw, 1.85rem); }
+.phase p { margin: 10px 0 0; max-width: 36ch; line-height: 1.5; text-wrap: pretty; }
+
+.tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(28px, 4vw, 64px); margin: 32px 0 0; padding: 0; list-style: none; }
+.tracks li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; padding-top: 24px; border-top: 1px solid var(--line-strong); }
+.tracks b { font-size: 4rem; font-weight: 600; line-height: 0.8; letter-spacing: -0.05em; color: var(--teal-dark); }
+.tracks h4 { font-size: 1.45rem; }
+.tracks p { margin: 8px 0 0; line-height: 1.5; }
+.tracks .tools { font-size: 0.9rem; font-weight: 600; color: var(--slate); }
+
+.edition.edition { padding: clamp(56px, 6vw, 84px) 0; }
+.editionTop { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 14px 32px; }
+.editionStats.editionStats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 40px; }
+.editionStats.editionStats dd { color: #fff; font-size: clamp(3rem, 6vw, 5.2rem); }
+.editionStats.editionStats dt { max-width: 20ch; margin-top: 12px; font-size: 1rem; }
+
 /* ─── /programmes: the selector ─── */
 
 .selector { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 32px clamp(32px, 5vw, 80px); align-items: stretch; }
@@ -464,7 +497,11 @@
   .heroText { padding: 48px 24px 44px; }
   .heroText > p:not([class*="eyebrow"]) { max-width: 54ch; }
   .heroPhoto { min-height: 0; aspect-ratio: 4 / 3; }
-  .why, .selector, .founder, .feature { grid-template-columns: minmax(0, 1fr); }
+  .why, .selector, .founder, .feature, .flagship { grid-template-columns: minmax(0, 1fr); }
+  .flagshipPhoto { min-height: 0; aspect-ratio: 3 / 2; }
+  .phases, .editionStats.editionStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phase { min-height: 210px; }
+  .tracks { grid-template-columns: minmax(0, 1fr); }
   .founderPhoto { min-height: 0; aspect-ratio: 4 / 3; }
   .founderWords { padding: 48px 24px 56px; }
   .crossThree { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -497,6 +534,9 @@
 @media (max-width: 620px) {
   .pillars, .studies, .stories, .cross { grid-template-columns: minmax(0, 1fr); }
   .tiles { grid-template-columns: minmax(0, 1fr); }
+  .phases { grid-template-columns: minmax(0, 1fr); }
+  .phase { min-height: 0; }
+  .phase h4 { padding-top: 24px; }
   .tile { min-height: 210px; }
   .heroTitle { font-size: clamp(2.6rem, 12.4vw, 3.6rem); }
   .stats { gap: 22px 26px; }

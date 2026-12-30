@@ -19,11 +19,13 @@ const navLinks = [
   { href: "/articles", label: "Stories" },
 ];
 
-// A quiet link on the right: "Portal" for visitors, the account for whoever is
-// already signed in, and their own area when they have one.
-const portal = { href: "/member-portal", label: "Portal" };
-const account = { href: "/member-portal", label: "My account" };
-const cta = { href: "/join-us", label: "Get involved" };
+// A quiet link on the right: "My space", or their own area for the students
+// and judges who have one.
+const portal = { href: "/member-portal", label: "My space" };
+// Registering is the one thing the site asks for. Whoever is already signed in
+// has done it, and sees "Get involved" in its place.
+const register = { href: "/auth/sign-up", label: "Register" };
+const involved = { href: "/join-us", label: "Get involved" };
 // The event pages are in Italian, and so is their button: it leads to the
 // event page, which says on its own whether registrations are open.
 const ctaEventi = { href: "/eventi/vivere-piu-a-lungo", label: "L'evento" };
@@ -33,16 +35,18 @@ export function Navbar() {
   const toggle = useRef<HTMLButtonElement | null>(null);
   const drawer = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname() ?? "";
-  const azione = pathname === "/eventi" || pathname.startsWith("/eventi/") ? ctaEventi : cta;
   // Students of the programmes do not use the portal: they see "Student
   // area", pointing to their area. Asked only when a Supabase session cookie
   // is there, so visitors make no request; the server decides from the
   // session (/api/account/area).
   const [portale, setPortale] = useState(portal);
+  const [entrato, setEntrato] = useState(false);
+  const eventi = pathname === "/eventi" || pathname.startsWith("/eventi/");
+  const azione = eventi ? ctaEventi : entrato ? involved : register;
 
   useEffect(() => {
     if (!document.cookie.includes("-auth-token")) return;
-    setPortale(account);
+    setEntrato(true);
     let attivo = true;
     fetch("/api/account/area", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -108,6 +112,11 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
+          {azione !== involved && (
+            <Link href={involved.href} className={`${c.link} ${c.quiet} ${c.wide}`} aria-current={current(involved.href)}>
+              {involved.label}
+            </Link>
+          )}
           <Link href={portale.href} className={`${c.link} ${c.quiet}`} aria-current={current(portale.href)}>
             {portale.label}
           </Link>
@@ -147,6 +156,11 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
+            {azione !== involved && (
+              <Link href={involved.href} aria-current={current(involved.href)}>
+                {involved.label}
+              </Link>
+            )}
             <Link href={portale.href} aria-current={current(portale.href)}>
               {portale.label}
             </Link>

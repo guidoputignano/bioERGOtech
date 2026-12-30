@@ -26,6 +26,8 @@ export interface LessonProgress {
   /** Submittable lessons with a saved reflection, any track. */
   done: number;
   total: number;
+  /** Which ones, in course order: the lesson list of the participant's space marks them. */
+  doneSlugs: string[];
   /** Core lessons still missing, in course order. */
   missingCore: { slug: string; number: string; title: string }[];
   trackDone: boolean;
@@ -40,8 +42,10 @@ export function lessonProgress(submittedSlugs: Iterable<string>): LessonProgress
     title: l.title,
   }));
   const trackDone = TRACK_LESSONS.some((l) => done.has(l.slug));
+  const doneSlugs = SUBMITTABLE_LESSONS.filter((l) => done.has(l.slug)).map((l) => l.slug);
   return {
-    done: SUBMITTABLE_LESSONS.filter((l) => done.has(l.slug)).length,
+    done: doneSlugs.length,
+    doneSlugs,
     total: SUBMITTABLE_LESSONS.length,
     missingCore,
     trackDone,

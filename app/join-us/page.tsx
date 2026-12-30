@@ -89,42 +89,42 @@ const ROLES: Role[] = [
   {
     id: "student",
     title: "Student",
-    text: "Join through school or university, or take the free online course.",
-    cta: { href: "/programmes#students", label: "See programmes" },
-    photo: PHOTOS.president,
-    focus: "50% 50%",
+    text: "Join the Agentic AI High School Innovation Program: free online lessons, no coding experience required.",
+    cta: { href: "/auth/sign-up", label: "Register for free" },
+    photo: PHOTOS.auditorium,
+    focus: "50% 70%",
   },
   {
     id: "school",
     title: "School or teacher",
     text: "A free programme with lessons, mentors and project evaluation.",
     cta: { href: "/eventi/vivere-piu-a-lungo/licei", label: "Explore the programme" },
-    photo: PHOTOS.seats,
-    focus: "46% 50%",
+    photo: PHOTOS.courtyard,
+    focus: "50% 70%",
   },
   {
     id: "researcher",
     title: "Researcher and Mentor",
     text: "Mentor teams, give a talk or join the Commission.",
     cta: { href: "/contact?subject=researcher", label: "Offer your expertise" },
-    photo: PHOTOS.spotlight,
-    focus: "58% 50%",
+    photo: PHOTOS.mentoring,
+    focus: "30% 50%",
   },
   {
     id: "ambassador",
     title: "Ambassador",
     text: "Connect your region with the Foundation.",
     cta: { href: "/ambassadors#apply", label: "Apply as Ambassador" },
-    photo: PHOTOS.hero,
-    focus: "72% 50%",
+    photo: PHOTOS.banners,
+    focus: "26% 50%",
   },
   {
     id: "company",
     title: "Member Company",
     text: "Support the Foundation and propose challenges from your field.",
     cta: { href: "#apply", label: "Apply below" },
-    photo: PHOTOS.keynote,
-    focus: "52% 50%",
+    photo: PHOTOS.fireside,
+    focus: "62% 50%",
   },
 ];
 
@@ -545,7 +545,7 @@ export default function JoinUs() {
                 )}
               </div>
             </div>
-            <p className="text-center text-sm text-gray-500 mt-6">Already a member?{" "}<Link href="/member-portal" className={s.link}>Sign in to your portal</Link></p>
+            <p className="text-center text-sm text-gray-500 mt-6">Already have an account?{" "}<Link href="/member-portal" className={s.link}>Go to my space</Link></p>
           </div>
         </div>
       </section>

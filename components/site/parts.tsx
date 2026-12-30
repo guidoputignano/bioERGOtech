@@ -3,7 +3,11 @@ import type { ReactNode } from "react";
 import { Print } from "@/components/home/reveal";
 import s from "./editorial.module.css";
 
-/** The nine photographs of 2026, one entry each: file, alt text and caption. */
+/**
+ * The photographs of the events, one entry each: file, alt text and caption.
+ * No page shows the same one twice, and each page of the main menu opens with
+ * a photograph of its own.
+ */
 export const PHOTOS = {
   hero: {
     src: "/assets/images/2026/hero-arena-stage.webp",
@@ -49,6 +53,31 @@ export const PHOTOS = {
     src: "/assets/images/2026/speaker-spotlight.webp",
     alt: "A speaker with a microphone under a spotlight on a dark stage",
     caption: "A speaker under the spotlight, 10 December 2026",
+  },
+  auditorium: {
+    src: "/assets/images/2026/tbd-auditorium-crowd.webp",
+    alt: "A full auditorium of students at Taranto Biotech Days, seen from behind the speakers.",
+    caption: "A full auditorium at Taranto Biotech Days, October 2024",
+  },
+  courtyard: {
+    src: "/assets/images/2026/tbd-courtyard-crowd.webp",
+    alt: "Hundreds of students in coloured T-shirts in a historic stone courtyard, seen from above",
+    caption: "Students in the courtyard at Taranto Biotech Days, October 2024",
+  },
+  banners: {
+    src: "/assets/images/2026/tbd-courtyard-banners.webp",
+    alt: "A stone courtyard with large Biotech Taranto letters, white tables and event banners on the arches",
+    caption: "The courtyard before the doors open, Taranto Biotech Days, October 2024",
+  },
+  bioshot: {
+    src: "/assets/images/2026/tbd-panel-bioshot.webp",
+    alt: "Three panellists seated on stage, one speaking into a microphone, in front of a BioShot backdrop",
+    caption: "The BioShot panel at Taranto Biotech Days, October 2024",
+  },
+  mentoring: {
+    src: "/assets/images/2026/tbd-mentoring-group.webp",
+    alt: "A small group in conversation, seated in a circle of orange chairs in a meeting room",
+    caption: "A small-group session at Taranto Biotech Days, October 2024",
   },
 } as const;
 

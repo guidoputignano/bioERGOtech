@@ -13,7 +13,7 @@ const REPEATS = 4;
 const COPIES = Array.from({ length: REPEATS * 2 }, (_, i) => i);
 
 /**
- * Members and partners, on a line that never ends. The track holds two equal
+ * Members and partners in their own colours, on a line that never ends. The track holds two equal
  * halves and moves by exactly one of them, so the loop has no seam. It holds
  * still under the cursor or with the "Pause motion" button; with "reduce
  * motion" on, or in print, only the first five marks are there, centred and

@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
     const recipientName = profile?.full_name?.replace(/\s+/g, " ").trim();
     if (!recipientName) {
       return NextResponse.json(
-        { error: "This student has no name on their profile. Ask them to add it (Member portal, profile), then issue." },
+        { error: "This student has no name on their profile. Ask them to add it (My space, My details), then issue." },
         { status: 422 },
       );
     }

@@ -151,7 +151,7 @@ export default function MemberMap({ isAdmin = false }: { isAdmin?: boolean }) {
               <div style="transform:rotate(45deg);display:flex;align-items:center;justify-content:center;">
                 ${pinSvg
                   ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pinSvg}</svg>`
-                  : `<span style="color:white;font-size:14px;font-weight:800;font-family:'Sora',sans-serif;">${org.name.charAt(0)}</span>`
+                  : `<span style="color:white;font-size:14px;font-weight:800;font-family:var(--font-sans),sans-serif;">${org.name.charAt(0)}</span>`
                 }
               </div>
             </div>`,
@@ -161,7 +161,7 @@ export default function MemberMap({ isAdmin = false }: { isAdmin?: boolean }) {
         });
 
         const popupContent = `
-          <div style="font-family:'DM Sans',-apple-system,sans-serif;min-width:200px;padding:4px;">
+          <div style="font-family:var(--font-sans),-apple-system,sans-serif;min-width:200px;padding:4px;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
               <div style="width:32px;height:32px;border-radius:8px;background:${bg};color:${color};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;">${org.name.charAt(0)}</div>
               <div>
@@ -211,7 +211,7 @@ export default function MemberMap({ isAdmin = false }: { isAdmin?: boolean }) {
       {/* Legend */}
       {!loading && (
         <div style={{ position: "absolute", bottom: 16, left: 16, background: "rgba(255,255,255,0.95)", backdropFilter: "blur(8px)", borderRadius: 12, padding: "10px 14px", boxShadow: "0 2px 12px rgba(0,0,0,0.1)", border: "1px solid #E8EDF3", zIndex: 1000, maxHeight: 320, overflowY: "auto" }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: "#8896A6", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8, fontFamily: "'DM Sans',sans-serif" }}>Organisation Type</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: "#8896A6", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8, fontFamily: "var(--font-sans),sans-serif" }}>Organisation Type</div>
           {LEGEND_TYPES.map((type) => {
             const color = TYPE_COLORS[type] || "#8896A6";
             const svg = PIN_SVG[type] || null;
@@ -223,7 +223,7 @@ export default function MemberMap({ isAdmin = false }: { isAdmin?: boolean }) {
                     : <span style={{ color: "white", fontSize: 10, fontWeight: 700 }}>?</span>
                   }
                 </div>
-                <span style={{ fontSize: 11, color: "#4A5568", fontFamily: "'DM Sans',sans-serif" }}>{TYPE_LABELS[type]}</span>
+                <span style={{ fontSize: 11, color: "#4A5568", fontFamily: "var(--font-sans),sans-serif" }}>{TYPE_LABELS[type]}</span>
               </div>
             );
           })}
@@ -234,7 +234,7 @@ export default function MemberMap({ isAdmin = false }: { isAdmin?: boolean }) {
       {!loading && (
         <div style={{ position: "absolute", top: 16, right: 16, background: "rgba(255,255,255,0.95)", backdropFilter: "blur(8px)", borderRadius: 10, padding: "6px 12px", boxShadow: "0 2px 12px rgba(0,0,0,0.1)", border: "1px solid #E8EDF3", zIndex: 1000, display: "flex", alignItems: "center", gap: 6 }}>
           <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#2EC4B6" }} />
-          <span style={{ fontSize: 12, fontWeight: 700, color: "#1A2332", fontFamily: "'DM Sans',sans-serif" }}>{orgs.length} organisation{orgs.length !== 1 ? "s" : ""}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: "#1A2332", fontFamily: "var(--font-sans),sans-serif" }}>{orgs.length} organisation{orgs.length !== 1 ? "s" : ""}</span>
         </div>
       )}
     </div>

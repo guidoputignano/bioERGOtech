@@ -709,7 +709,7 @@ function FunnelView({ data }: { data: Overview }) {
   const max = Math.max(1, ...data.lessonFunnel.map((l) => l.students));
   return (
     <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: "20px 24px", boxShadow: SHADOW }}>
-      <h3 style={{ margin: "0 0 4px", fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "'Sora', sans-serif" }}>Students who submitted each lesson</h3>
+      <h3 style={{ margin: "0 0 4px", fontSize: 15, fontWeight: 700, color: TEXT, fontFamily: "var(--font-sans), sans-serif" }}>Students who submitted each lesson</h3>
       <p style={{ margin: "0 0 16px", fontSize: 12, color: TEXT_LIGHT }}>
         Out of {data.totals.students} students who started. A sharp drop marks a lesson worth revisiting. Track lessons 4.1 to 4.3 are lower by design: each student takes one.
       </p>
@@ -741,7 +741,7 @@ function FunnelView({ data }: { data: Overview }) {
 function Tile({ label, value, accent, warn }: { label: string; value: number | undefined; accent?: boolean; warn?: boolean }) {
   return (
     <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderTop: `3px solid ${accent ? TEAL : warn ? "#F0A500" : BORDER}`, borderRadius: 12, padding: "14px 16px", boxShadow: SHADOW }}>
-      <div style={{ fontSize: 24, fontWeight: 800, color: TEXT, fontFamily: "'Sora', sans-serif", fontVariantNumeric: "tabular-nums" }}>{value ?? "–"}</div>
+      <div style={{ fontSize: 24, fontWeight: 800, color: TEXT, fontFamily: "var(--font-sans), sans-serif", fontVariantNumeric: "tabular-nums" }}>{value ?? "–"}</div>
       <div style={{ fontSize: 12, color: TEXT_LIGHT, marginTop: 2 }}>{label}</div>
     </div>
   );

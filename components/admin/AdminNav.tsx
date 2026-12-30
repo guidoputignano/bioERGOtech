@@ -118,7 +118,7 @@ export function AdminOverview({
         <div style={{ position: "relative", display: "flex", justifyContent: "space-between", gap: 18, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: TEAL, marginBottom: 8 }}>Admin Panel</div>
-            <h2 style={{ margin: 0, fontFamily: "'Sora', sans-serif", fontSize: "clamp(22px, 3vw, 28px)", fontWeight: 800, lineHeight: 1.2 }}>
+            <h2 style={{ margin: 0, fontFamily: "var(--font-sans), sans-serif", fontSize: "clamp(22px, 3vw, 28px)", fontWeight: 800, lineHeight: 1.2 }}>
               {greeting}{firstName ? `, ${firstName}` : ""}
             </h2>
             <p style={{ margin: "8px 0 0", fontSize: 14, color: "rgba(255,255,255,0.75)", maxWidth: 520, lineHeight: 1.6 }}>
@@ -169,7 +169,7 @@ export function AdminOverview({
                     <span style={{ fontSize: 12, fontWeight: 600, color: a.color }}>Review →</span>
                   )}
                 </div>
-                <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 28, fontWeight: 800, color: quiet ? TEXT_LIGHT : TEXT, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+                <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 28, fontWeight: 800, color: quiet ? TEXT_LIGHT : TEXT, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
                   {loading ? "–" : a.count ?? "–"}
                 </div>
                 <div style={{ fontSize: 13, color: TEXT_MID, marginTop: 6 }}>{a.label}</div>

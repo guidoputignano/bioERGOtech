@@ -62,8 +62,8 @@ export default function Ambassadors() {
         eyebrow="Ambassador Network · Italy and Europe"
         title="Represent the Foundation in *your region*."
         lead="Connect local schools, universities, researchers and companies."
-        photo={PHOTOS.seats}
-        focus="40% 60%"
+        photo={PHOTOS.bioshot}
+        focus="52% 50%"
       >
         <a href="#apply" className={s.btn}>
           Apply now
@@ -118,7 +118,7 @@ export default function Ambassadors() {
               </li>
             ))}
             <li className={i.tilePhoto}>
-              <Image src={PHOTOS.president.src} alt={PHOTOS.president.alt} fill sizes="(max-width: 620px) 100vw, 420px" style={{ objectPosition: "72% 40%" }} />
+              <Image src={PHOTOS.banners.src} alt={PHOTOS.banners.alt} fill sizes="(max-width: 620px) 100vw, 420px" style={{ objectPosition: "22% 50%" }} />
             </li>
           </Rise>
         </div>

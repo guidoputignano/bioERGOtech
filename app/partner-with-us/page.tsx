@@ -150,7 +150,7 @@ export default function PartnerWithUs() {
               <li key={x.title} className={i.stair}>
                 {k === 2 && (
                   <div className={i.backdrop}>
-                    <Image src={PHOTOS.hero.src} alt="" fill sizes="(max-width: 960px) 100vw, 420px" style={{ objectPosition: "72% 50%" }} />
+                    <Image src={PHOTOS.keynote.src} alt="" fill sizes="(max-width: 960px) 100vw, 420px" style={{ objectPosition: "46% 40%" }} />
                   </div>
                 )}
                 <b aria-hidden="true">{k + 1}</b>

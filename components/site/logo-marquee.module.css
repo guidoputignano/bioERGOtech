@@ -3,6 +3,7 @@
 .logos { background: #fff; border-block: 1px solid #E8EDF3; padding: 34px 0 30px; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.top > button { flex-shrink: 0; }
 .top h2 { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.45; letter-spacing: -0.015em; color: var(--slate); text-wrap: balance; }
 
 .window { position: relative; overflow: hidden; margin-top: 18px; }
@@ -51,12 +52,11 @@
   max-width: none;
   height: auto;
   transform: translate(-50%, -50%);
-  filter: grayscale(1);
-  opacity: 0.6;
-  transition: filter 0.35s ease, opacity 0.35s ease;
+  transition: transform 0.35s ease;
 }
 
-.group li:hover img { filter: grayscale(0); opacity: 1; }
+/* The marks are always in their own colours: under the cursor one only grows a little. */
+.group li:hover img { transform: translate(-50%, -50%) scale(1.05); }
 
 @media (max-width: 620px) {
   .logos { padding: 26px 0 20px; }

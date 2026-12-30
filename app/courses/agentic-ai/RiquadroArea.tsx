@@ -56,7 +56,7 @@ export function RiquadroArea({ percorso }: { percorso: PercorsoArea }) {
       </div>
       <h2
         style={{
-          fontFamily: "'Sora', sans-serif",
+          fontFamily: "var(--font-sans), sans-serif",
           fontSize: 20,
           fontWeight: 700,
           color: "#1A2B4A",
