@@ -14,7 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
-const DESCRIPTION = 
+const DESCRIPTION =
   "The free Agentic AI High School Innovation Program, more programmes for students, and the Foundation's research.";
 
 export const metadata: Metadata = {
@@ -108,9 +108,9 @@ export default function ProgrammesPage() {
       <JsonLd data={breadcrumbs([{ name: "Programmes", path: "/programmes" }])} />
       <SplitHero
         dark
-        eyebrow="Programmes and research"
-        title="Learn the life sciences by *doing them*."
-        lead="Team projects in biotechnology, guided by active researchers. Free for every student."
+        eyebrow="Featured programme for high school students"
+        title="Agentic AI High School Innovation Program"
+        lead="A free, ten-week programme in AI agents and biotechnology. Choose one of three tracks and build a working prototype."
         photo={PHOTOS.courtyard}
         focus="50% 60%"
       >
@@ -118,7 +118,7 @@ export default function ProgrammesPage() {
           Register for free
         </Link>
         <a href="#students" className={s.btnLine}>
-          See all programmes
+          Explore curriculum
         </a>
       </SplitHero>
 
@@ -149,7 +149,7 @@ export default function ProgrammesPage() {
                   Register for free
                 </Link>
                 <Link href="/courses/agentic-ai" className={s.btnLine}>
-                  View curriculum
+                  Explore curriculum
                 </Link>
               </div>
               <SchoolNote />
