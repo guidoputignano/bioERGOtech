@@ -7,6 +7,14 @@
 /** Where the button keeps returnTo while the visitor is away at Google. */
 export const OAUTH_NEXT_COOKIE = "oauth_next";
 
+/**
+ * Left by the callback for a new account, for the sign_up event: the server
+ * cannot send it. The browser reads it once (components/google-sign-up-event.tsx).
+ * `at` tells two accounts apart on a shared computer, and is not sent to Google.
+ */
+export const NEW_SIGN_UP_COOKIE = "new_google_sign_up";
+export type NewSignUp = { at: number; to: string };
+
 export const GOOGLE_ERROR_PARAM = "google_error";
 
 const MESSAGES = {

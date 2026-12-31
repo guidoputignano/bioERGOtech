@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { trackEvent } from "@/lib/track-event";
 
 /**
  * The event pages have their own call to action (registering for the event):
@@ -75,6 +76,7 @@ export default function NewsletterPopup() {
         setMessage(data.error || "Something went wrong.");
       } else {
         setMessage("Thanks for subscribing.");
+        trackEvent("newsletter_signup");
         setEmail("");
         setFullName("");
         setConsent(false);

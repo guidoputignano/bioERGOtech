@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { CONSENT_MISSING, CONSENT_TEXT, type ConsentShown, type ConsentVersions } from "@/lib/auth/consent";
 import { afterSignUp, leadsToJoin, schoolCodeIn } from "@/lib/auth/join";
+import { eventPath, trackEvent } from "@/lib/track-event";
 import { refusoEmail } from "@/lib/eventi/email-refusi";
 import { ConsentBox } from "@/components/consent-box";
 import { GoogleSignIn } from "@/components/google-sign-in";
@@ -112,6 +113,9 @@ function SignUpFormInner({ versions }: { versions: ConsentVersions }) {
         options: { emailRedirectTo: `${window.location.origin}/member-portal`, data: { full_name: fullName.trim(), ...(schoolCode && { school_code: schoolCode }), consenso: shown } },
       });
       if (error) throw error;
+      // An address that already has an account gets the same answer, only with
+      // no identities: nobody has registered then.
+      if (data.user?.identities?.length !== 0) trackEvent("sign_up", { method: "email", return_to: eventPath(next) });
       if (data.user && fullName.trim()) {
         await supabase.from("profiles").update({ updated_at: new Date().toISOString(), full_name: fullName.trim() }).eq("id", data.user.id);
       }

@@ -15,6 +15,7 @@ const STUBS = {
   "@/lib/supabase/server": "export const createClient = async () => globalThis.__sessionClient();",
   "@/lib/supabase/client": "export const createClient = () => globalThis.__browserClient();",
   "next/headers": "export const cookies = async () => globalThis.__cookies ?? { get: () => undefined, delete() {} };",
+  "next/image": "export default () => null;",
   "@/components/navbar": "export const Navbar = () => null;",
   "@/components/site-footer": "export const SiteFooter = () => null;",
   "@/components/site/editorial-page": "export const EditorialPage = ({ children }) => children;",
