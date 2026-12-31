@@ -5,7 +5,7 @@
  * (CONSENSO_PUBBLICAZIONE_MENTOR_TESTO) does not name photographs, so each one
  * needs the mentor's own yes. To remove a photograph, delete its line and its
  * file: the card goes back to the initials. Where each one comes from is in
- * public/assets/mentors/SOURCES.md.
+ * docs/mentor-photos-sources.md.
  */
 const MENTOR_PHOTOS: Partial<Record<string, string>> = {
   "bab3e9c1-299e-452d-97a8-6665deb10ffb": "/assets/mentors/nuofan-gao.webp",

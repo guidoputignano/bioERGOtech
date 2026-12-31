@@ -90,7 +90,7 @@ function Portrait({ id, name, initials }: { id: string; name: string; initials: 
   }
   return (
     <span className={`${m.portrait} ${m.photo}`}>
-      <Image src={photo} alt={name} width={76} height={76} />
+      <Image src={photo} alt={name} width={76} height={76} sizes="(max-width: 620px) 56px, 76px" />
     </span>
   );
 }
