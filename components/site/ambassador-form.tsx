@@ -99,10 +99,8 @@ export function AmbassadorForm() {
   if (state === "sent") {
     return (
       <div className={s.formStatus} ref={done} tabIndex={-1} role="status">
-        <h3 className={s.h3}>Your application has been sent</h3>
         <p className={s.text}>
-          Thank you for your interest in representing the Foundation. A confirmation is on its way to{" "}
-          {fields.email.trim()}, and we will reply to the same address.
+          Application sent. A confirmation is on its way to {fields.email.trim()}.
         </p>
       </div>
     );

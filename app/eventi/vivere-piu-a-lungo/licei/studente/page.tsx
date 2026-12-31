@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { StudenteConsole } from "./StudenteConsole";
-import { ISCRIZIONE_PATH, LICEI_PATH } from "../content";
+import { ISCRIZIONE_PATH, LICEI_PATH, STUDENTE_PATH } from "../content";
 import { prossimoTalk, schedaTalk } from "../../talk/content";
 import { TalkAreaCard } from "../../talk/TalkAreaCard";
 
@@ -34,7 +34,7 @@ export default async function StudentePage() {
                 con cui ti sei iscritto: è la stessa con cui segui le lezioni.
               </p>
               <div className="flex flex-col gap-3">
-                <Link href="/auth/login" className="btn-primary">
+                <Link href={`/auth/login?returnTo=${encodeURIComponent(STUDENTE_PATH)}`} className="btn-primary">
                   Accedi
                 </Link>
                 <Link href={ISCRIZIONE_PATH} className="btn-outline">

@@ -6,11 +6,11 @@
  * Every figure is a result already achieved: the site publishes no numeric
  * target. Teams, projects, ratings and quotes come from the report on the
  * anonymous end-of-programme survey (closed on 5 December 2026: 84 students
- * and 14 teachers answered). The founding, the launch in Rome and the first
- * members are documented in app/articles. The conditions for the certificate are
+ * and 14 teachers answered). The founding and the launch in Rome are
+ * documented in app/articles. The conditions for the certificate are
  * those of the school programme (app/eventi/vivere-piu-a-lungo/licei/attestato).
  *
- * Words between *asterisks* are set in teal italic by
+ * Words between *asterisks* are set in teal by
  * components/site/display.tsx. Only the h1 of a page uses them.
  *
  * The survey answers were in Italian: the quotes are translations and say so.
@@ -73,7 +73,7 @@ export const STEPS = [
   {
     title: "Real questions from member companies",
     text: "Member companies propose challenges they know from their own fields in the life sciences. The Foundation approves each one for its educational value. Students are there to learn, and their work is never commissioned.",
-    evidence: "First members joined in May 2026. Company challenges open with the 2027 programme.",
+    evidence: "Company challenges open with the 2027 programme.",
   },
   {
     title: "A network across Italy and into Europe",
@@ -142,49 +142,42 @@ export const SURVEY = {
 export const SURVEY_SOURCE =
   "Anonymous end-of-programme survey, December 2026.";
 
-/** `short` is the text on the homepage, `text` the one on /about-us. */
+/** The homepage timeline. /about-us has a shorter one of its own. */
 export const TIMELINE = [
   {
     when: "October 2024",
     title: "The first Biotech Days",
-    text: "More than 1,200 participants meet researchers and innovators at the Taranto Biotech Days.",
-    short: "More than 1,200 participants meet researchers and innovators.",
+    text: "More than 1,200 participants meet researchers and innovators.",
   },
   {
     when: "April 2025",
     title: "The Foundation is established",
-    text: "Fondazione bioERGOtech ETS is established as a non-profit under the Italian Third Sector Code.",
-    short: "Fondazione bioERGOtech ETS is established as a non-profit.",
+    text: "Fondazione bioERGOtech ETS is established as a non-profit.",
   },
   {
     when: "October 2025",
     title: "Launch in Rome",
-    text: "The Foundation is officially launched in the Sala della Regina at Palazzo Montecitorio.",
-    short: "The official launch at Palazzo Montecitorio.",
+    text: "The official launch at Palazzo Montecitorio.",
   },
   {
     when: "May 2026",
-    title: "The first member companies",
-    text: "Priver and Predict Healthcare join as the Foundation's first members.",
-    short: "Priver and Predict Healthcare join.",
+    title: "Member companies join",
+    text: "Companies begin joining as members.",
   },
   {
     when: "July to September 2026",
     title: "The free programme opens",
-    text: "Biotechnology and Artificial Intelligence opens to high schools in July and to university students in September.",
-    short: "Open to high schools, then to university students.",
+    text: "Open to high schools, then to university students.",
   },
   {
     when: "December 2026",
     title: "Projects on stage",
-    text: "Ten finalist school teams present their work, followed by the Innovation Showcase. 82 projects were delivered during the school edition.",
-    short: "Ten finalist teams and the Innovation Showcase.",
+    text: "Ten finalist teams and the Innovation Showcase.",
   },
   {
     when: "2027",
     title: "Regional chapters",
-    text: "Ambassadors begin building chapters across Italy and preparing the first in Europe. The next December event closes the year.",
-    short: "Ambassadors across Italy, and preparation for Europe.",
+    text: "Ambassadors across Italy, and preparation for Europe.",
   },
 ] as const;
 
@@ -200,7 +193,7 @@ export const QUOTE_NOTE = "Answers were voluntary and anonymous. Translated from
 export const IMPROVING =
   "Students and teachers also asked for more time and a schedule better suited to the school year. We are using their answers to plan the 2027 edition.";
 
-/** What a head teacher asks first. The full guarantees are on /partner-with-us. */
+/** What a head teacher asks first. The guarantees are on /partner-with-us. */
 export const FOR_SCHOOLS = [
   {
     title: "Zero cost, full structure",
@@ -216,56 +209,22 @@ export const FOR_SCHOOLS = [
   },
 ] as const;
 
-/** The four guarantees, in full on /partner-with-us: what makes the model credible for schools and families. */
+/** The four guarantees, on /partner-with-us: what makes the model credible for schools and families. */
 export const GUARANTEES = [
   {
     title: "Independent evaluation",
-    text: "The Foundation sets the programme, and its Commission evaluates the projects. A member never evaluates work that began with its own proposal.",
+    text: "Our Commission evaluates. A member never judges work from its own proposal.",
   },
   {
     title: "A life-science focus",
-    text: "Every project belongs to the life sciences, or to a field that meets them.",
+    text: "Every project belongs to the life sciences, or a field that meets them.",
   },
   {
     title: "Education, never commissioned work",
-    text: "Members may propose challenges. The Foundation approves them for what students will learn.",
+    text: "Members may propose challenges. The Foundation approves them for what students learn.",
   },
   {
     title: "Student data stays protected",
-    text: "Member companies receive no student data. Any contact goes through the Foundation and, for high schools, through the school.",
+    text: "Members receive no student data. Contact goes through the Foundation and, for high schools, schools.",
   },
 ] as const;
-
-/** The About page. */
-export const COPIA_ABOUT = {
-  metaTitle: "About us | bioERGOtech Foundation",
-  metaDescription:
-    "Fondazione bioERGOtech ETS is a non-profit foundation for biotechnology and the life sciences, connecting research, industry, universities and schools.",
-  heroTitle: "A foundation for the *life sciences*.",
-  heroIntro:
-    "Fondazione bioERGOtech ETS is a non-profit working in biotechnology and the life sciences. We connect people who do research, use it in industry, teach it and study it.",
-  statement: "Research, industry and education, working together.",
-  narrative: [
-    "Progress in the life sciences depends on people who rarely share a room. The Foundation gives researchers, companies, universities and schools practical reasons to work together.",
-    "Our programmes put students in teams, with mentors from research and industry. Participation is free. Member companies support the work and can propose challenges from their fields, under rules set by the Foundation.",
-    "The Foundation was established in Taranto in April 2025 and launched in Rome that October. It now works to a national mission, with European expansion ahead. Our name gives the reasoning in three words: bio, ergo, tech. Biology, therefore technology.",
-  ],
-  howWeWork: [
-    {
-      title: "Programmes for students",
-      text: "Free programmes for high-school and university students, an online course open to anyone who wants to learn, and talks with experts.",
-    },
-    {
-      title: "Mentors and a Commission",
-      text: "Mentors from research and industry support the teams. An independent Commission evaluates every project delivered.",
-    },
-    {
-      title: "Public events in December",
-      text: "The best school projects are presented in public. In 2026, ten finalist teams took the stage on 10 December.",
-    },
-    {
-      title: "Research",
-      text: "The Foundation carries out its own research, published in peer-reviewed journals, with clinicians and scientists.",
-    },
-  ],
-} as const;

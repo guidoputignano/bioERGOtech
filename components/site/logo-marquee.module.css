@@ -1,0 +1,80 @@
+/* The endless line of members and partners (logo-marquee.tsx). */
+
+.logos { background: #fff; border-block: 1px solid #E8EDF3; padding: 34px 0 30px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.top > button { flex-shrink: 0; }
+.top h2 { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.45; letter-spacing: -0.015em; color: var(--slate); text-wrap: balance; }
+
+.window { position: relative; overflow: hidden; margin-top: 18px; }
+
+/* The white shadow: the marks come out of the page and go back into it. */
+.window::before,
+.window::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: clamp(56px, 15vw, 260px);
+  pointer-events: none;
+}
+
+.window::before { left: 0; background: linear-gradient(to right, #fff 12%, rgba(255, 255, 255, 0.86) 38%, rgba(255, 255, 255, 0)); }
+.window::after { right: 0; background: linear-gradient(to left, #fff 12%, rgba(255, 255, 255, 0.86) 38%, rgba(255, 255, 255, 0)); }
+
+.track { display: flex; width: max-content; animation: drift 130s linear infinite; will-change: transform; }
+.window:hover .track,
+.track[data-paused] { animation-play-state: paused; }
+
+@keyframes drift {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.group { display: flex; align-items: center; flex-shrink: 0; margin: 0; padding: 0; list-style: none; }
+
+/* The space is inside each group, so that all the copies are equally wide.
+   The files have wide margins: each one is centred and cropped to its mark. */
+.group li {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  width: calc(var(--w) * var(--size));
+  height: 88px;
+  margin-right: clamp(56px, 6.4vw, 104px);
+  --size: 1.12;
+}
+
+.group img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--file) * var(--size));
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%);
+  transition: transform 0.35s ease;
+}
+
+/* The marks are always in their own colours: under the cursor one only grows a little. */
+.group li:hover img { transform: translate(-50%, -50%) scale(1.05); }
+
+@media (max-width: 620px) {
+  .logos { padding: 26px 0 20px; }
+  .window { margin-top: 8px; }
+  .group li { --size: 0.92; height: 76px; margin-right: 48px; }
+  .track { animation-duration: 95s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window::before,
+  .window::after,
+  .group ~ .group { display: none; }
+  .track { width: 100%; justify-content: center; }
+  .group { box-sizing: border-box; flex: 0 1 100%; min-width: 0; max-width: 1280px; flex-wrap: wrap; justify-content: center; gap: 4px 0; padding: 0 24px; }
+  .group li { margin-inline: clamp(12px, 2.4vw, 36px); }
+}
+
+@media print {
+  .group ~ .group { display: none; }
+  .track { width: 100%; animation: none; }
+}

@@ -35,7 +35,7 @@ const p: React.CSSProperties = { fontSize: 15, color: TEXT_MID, lineHeight: 1.75
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 36, marginBottom: 24, boxShadow: SHADOW }}>
-      <h2 style={{ fontFamily: "'Sora', sans-serif", fontSize: 20, fontWeight: 700, color: TEXT, marginBottom: 16, paddingBottom: 12, borderBottom: `2px solid ${TEAL_LIGHT}` }}>
+      <h2 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 20, fontWeight: 700, color: TEXT, marginBottom: 16, paddingBottom: 12, borderBottom: `2px solid ${TEAL_LIGHT}` }}>
         {title}
       </h2>
       {children}
@@ -44,7 +44,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function SubHeading({ children }: { children: React.ReactNode }) {
-  return <h3 style={{ fontFamily: "'Sora', sans-serif", fontSize: 16, fontWeight: 700, color: TEXT, margin: "20px 0 10px" }}>{children}</h3>;
+  return <h3 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 16, fontWeight: 700, color: TEXT, margin: "20px 0 10px" }}>{children}</h3>;
 }
 
 function KeyInsight({ children }: { children: React.ReactNode }) {
@@ -83,8 +83,8 @@ function ExampleCard({ number, title, children }: { number: string; title: strin
   return (
     <div style={{ border: `1px solid ${BORDER}`, borderRadius: 12, padding: 20, marginBottom: 16, background: "#FAFBFC" }}>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 12 }}>
-        <div style={{ width: 32, height: 32, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "'Sora', sans-serif" }}>{number}</div>
-        <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 15, fontWeight: 700, color: TEXT, paddingTop: 4 }}>{title}</div>
+        <div style={{ width: 32, height: 32, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "var(--font-sans), sans-serif" }}>{number}</div>
+        <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 15, fontWeight: 700, color: TEXT, paddingTop: 4 }}>{title}</div>
       </div>
       {children}
     </div>
@@ -883,9 +883,9 @@ function Lesson_4_4({ separateTrack }: { separateTrack?: boolean }) {
           { num: "06", title: "Ethical Consideration", desc: "Name one ethical concern your agent raises and describe one design decision you will make to address it." },
         ].map(({ num, title, desc }) => (
           <div key={num} style={{ display: "flex", gap: 16, padding: "14px 0", borderBottom: `1px solid ${BORDER}` }}>
-            <div style={{ width: 36, height: 36, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "'Sora', sans-serif" }}>{num}</div>
+            <div style={{ width: 36, height: 36, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "var(--font-sans), sans-serif" }}>{num}</div>
             <div>
-              <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 4 }}>{title}</div>
+              <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 4 }}>{title}</div>
               <div style={{ fontSize: 14, color: TEXT_MID }}>{desc}</div>
             </div>
           </div>
@@ -905,7 +905,7 @@ function Lesson_4_4({ separateTrack }: { separateTrack?: boolean }) {
             "Add the repository link in the box at the end of this lesson",
           ].map((step, i) => (
             <div key={i} style={{ display: "flex", gap: 12, padding: "6px 0", fontSize: 14 }}>
-              <div style={{ width: 22, height: 22, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "'Sora', sans-serif" }}>{i + 1}</div>
+              <div style={{ width: 22, height: 22, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "var(--font-sans), sans-serif" }}>{i + 1}</div>
               <span style={{ color: TEXT_MID, lineHeight: 1.55 }}>{step}</span>
             </div>
           ))}
@@ -946,7 +946,7 @@ function Lesson_5_1() {
           ["Q5: Where does the feedback loop sit?", "What does the agent check before considering a task complete? What triggers a retry? What escalates to a human?"],
         ].map(([q, a]) => (
           <div key={q as string} style={{ padding: "14px 0", borderBottom: `1px solid ${BORDER}` }}>
-            <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 14, fontWeight: 700, color: TEAL, marginBottom: 6 }}>{q}</div>
+            <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 14, fontWeight: 700, color: TEAL, marginBottom: 6 }}>{q}</div>
             <div style={{ fontSize: 14, color: TEXT_MID }}>{a}</div>
           </div>
         ))}
@@ -1049,7 +1049,7 @@ function Lesson_6_1() {
           ["05: Define done before you start.", "What does 'working' mean for your agent? Write it down before you start building. 'The agent reads a CSV and returns the three highest-revenue regions' is a definition of done. 'The agent works' is not."],
         ].map(([title, desc]) => (
           <div key={title as string} style={{ padding: "14px 0", borderBottom: `1px solid ${BORDER}` }}>
-            <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 14, fontWeight: 700, color: TEAL, marginBottom: 4 }}>{title}</div>
+            <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 14, fontWeight: 700, color: TEAL, marginBottom: 4 }}>{title}</div>
             <div style={{ fontSize: 14, color: TEXT_MID }}>{desc}</div>
           </div>
         ))}
@@ -1092,7 +1092,7 @@ function Lesson_6_2() {
           ["06: Ethics review.", "Privacy, bias, transparency, accountability, each with a named concern and a specific design decision you made to address it."],
         ].map(([title, desc]) => (
           <div key={title as string} style={{ display: "flex", gap: 16, padding: "12px 0", borderBottom: `1px solid ${BORDER}` }}>
-            <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 13, fontWeight: 700, color: TEAL, minWidth: 36 }}>{(title as string).split(": ")[0]}</div>
+            <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 13, fontWeight: 700, color: TEAL, minWidth: 36 }}>{(title as string).split(": ")[0]}</div>
             <div>
               <div style={{ fontWeight: 700, color: TEXT, fontSize: 14, marginBottom: 3 }}>{(title as string).split(": ")[1]}</div>
               <div style={{ fontSize: 13, color: TEXT_MID }}>{desc}</div>
@@ -1304,7 +1304,7 @@ function CourseClosing({ separateTrack }: { separateTrack?: boolean }) {
           { phase: "Phase 4: Showcase (Weeks 9 to 10)", items: ["How to record a compelling 3-minute demo", "How to present your work to a real audience", "How to receive and incorporate feedback on a live prototype"] },
         ].map(({ phase, items }) => (
           <div key={phase} style={{ marginBottom: 20 }}>
-            <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 14, fontWeight: 700, color: NAVY, marginBottom: 8, paddingBottom: 6, borderBottom: `1px solid ${BORDER}` }}>{phase}</div>
+            <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 14, fontWeight: 700, color: NAVY, marginBottom: 8, paddingBottom: 6, borderBottom: `1px solid ${BORDER}` }}>{phase}</div>
             {items.map((item, i) => (
               <div key={i} style={{ display: "flex", gap: 10, fontSize: 14, color: TEXT_MID, padding: "3px 0" }}>
                 <span style={{ color: TEAL, flexShrink: 0 }}>✓</span>{item}
@@ -1324,9 +1324,9 @@ function CourseClosing({ separateTrack }: { separateTrack?: boolean }) {
           ["04", "Ethics Review", "The four-dimension ethics review. This is assessed separately from the README. Put it in ethics-review.md in the root of your repository."],
         ].map(({ "0": num, "1": title, "2": desc }) => (
           <div key={num} style={{ display: "flex", gap: 16, padding: "14px 0", borderBottom: `1px solid ${BORDER}` }}>
-            <div style={{ width: 36, height: 36, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "'Sora', sans-serif" }}>{num}</div>
+            <div style={{ width: 36, height: 36, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "var(--font-sans), sans-serif" }}>{num}</div>
             <div>
-              <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 4 }}>{title}</div>
+              <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 4 }}>{title}</div>
               <div style={{ fontSize: 14, color: TEXT_MID }}>{desc}</div>
             </div>
           </div>
@@ -1377,7 +1377,7 @@ function CourseClosing({ separateTrack }: { separateTrack?: boolean }) {
               : "Submit the repository link in the box at the end of this lesson",
           ].map((step, i) => (
             <div key={i} style={{ display: "flex", gap: 12, padding: "6px 0", fontSize: 14 }}>
-              <div style={{ width: 22, height: 22, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "'Sora', sans-serif" }}>{i + 1}</div>
+              <div style={{ width: 22, height: 22, borderRadius: "50%", background: TEAL, color: "#fff", fontWeight: 800, fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontFamily: "var(--font-sans), sans-serif" }}>{i + 1}</div>
               <span style={{ color: TEXT_MID, lineHeight: 1.55 }}>{step}</span>
             </div>
           ))}
@@ -1387,7 +1387,7 @@ function CourseClosing({ separateTrack }: { separateTrack?: boolean }) {
 
 <div style={{ background: `linear-gradient(135deg, ${NAVY} 0%, #1a3a5c 100%)`, borderRadius: 14, padding: 36, textAlign: "center", color: "#fff", marginBottom: 24 }}>
         <div style={{ fontSize: 32, marginBottom: 12 }}>🎓</div>
-        <h2 style={{ fontFamily: "'Sora', sans-serif", fontSize: 22, fontWeight: 800, color: "#fff", marginBottom: 10 }}>You started with an idea.</h2>
+        <h2 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 22, fontWeight: 800, color: "#fff", marginBottom: 10 }}>You started with an idea.</h2>
         <p style={{ fontSize: 16, color: "rgba(255,255,255,0.75)", lineHeight: 1.65, maxWidth: 480, margin: "0 auto" }}>You built something real. You thought carefully about what it means to build with AI. That combination of technical capability, domain knowledge, and ethical awareness is genuinely rare and genuinely valuable.</p>
       </div>
     </>
@@ -1462,9 +1462,8 @@ export default function LessonPageClient({ lesson, isAuthenticated, gateOpen = f
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap');
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #F7F9FC; }
+        body { margin: 0; font-family: var(--font-sans), system-ui, sans-serif; background: #F7F9FC; }
         .lesson-body { display: flex; gap: 40px; align-items: flex-start; }
         .lesson-content { flex: 1; min-width: 0; }
         .lesson-sidebar { display: block; }
@@ -1496,7 +1495,7 @@ export default function LessonPageClient({ lesson, isAuthenticated, gateOpen = f
       {/* Lesson title */}
       <div style={{ background: `linear-gradient(135deg, ${NAVY} 0%, #1a3a5c 100%)`, padding: "36px 24px 32px", color: "#fff", textAlign: "center" }}>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" as const, color: TEAL, marginBottom: 10 }}>Lesson {lesson.number}</div>
-        <h1 style={{ fontFamily: "'Sora', sans-serif", fontSize: "clamp(20px, 4vw, 34px)", fontWeight: 800, color: "#fff", margin: 0, lineHeight: 1.2 }}>{lesson.title}</h1>
+        <h1 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: "clamp(20px, 4vw, 34px)", fontWeight: 800, color: "#fff", margin: 0, lineHeight: 1.2 }}>{lesson.title}</h1>
       </div>
 
       {/* Body */}
@@ -1507,7 +1506,7 @@ export default function LessonPageClient({ lesson, isAuthenticated, gateOpen = f
           ) : (
             <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 48, textAlign: "center", boxShadow: SHADOW }}>
               <div style={{ fontSize: 48, marginBottom: 16 }}>🚧</div>
-              <h2 style={{ fontFamily: "'Sora', sans-serif", fontSize: 20, fontWeight: 700, color: TEXT, marginBottom: 8 }}>Lesson Coming Soon</h2>
+              <h2 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 20, fontWeight: 700, color: TEXT, marginBottom: 8 }}>Lesson Coming Soon</h2>
               <p style={{ fontSize: 15, color: TEXT_LIGHT }}>This lesson is being prepared. Check back soon.</p>
             </div>
           )}

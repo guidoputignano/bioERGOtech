@@ -1,146 +1,157 @@
 export const dynamic = "force-dynamic";
 
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { areaAccount, areaAlPostoDelPortale } from "@/lib/eventi/area-account";
 import Link from "next/link";
 import type { Metadata } from "next";
-import BioERGOtechPortal, { type PortalUser, type PartnershipLevel } from "./portal-dashboard";
-import { Navbar } from "@/components/navbar";
-import { SiteFooter } from "@/components/site-footer";
+import { STUDENTE_PATH as SCHOOL_STUDENT_PATH } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { Display } from "@/components/site/display";
+import { EditorialPage } from "@/components/site/editorial-page";
+import { SchoolNote } from "@/components/site/school-note";
+import s from "@/components/site/editorial.module.css";
+import { requireMember } from "@/lib/auth/admin";
+import { areaAccount } from "@/lib/eventi/area-account";
+import { createClient } from "@/lib/supabase/server";
+import { AdminTools } from "./admin-tools";
+import { readCourse, readDocuments, readUpcoming } from "./data";
+import { ParticipantSpace, type Role } from "./participant-space";
+import type { PartnershipLevel } from "./portal-dashboard";
+import p from "./portal.module.css";
 
 export const metadata: Metadata = {
-  title: "Research Portal",
+  title: "My space",
   description:
-    "The bioERGOtech Foundation research portal: active programmes, methods and evidence, facilities, and the people working on them.",
+    "Your space for the Agentic AI High School Innovation Program: lessons, project, events and certificate.",
   // Behind authentication and already disallowed in robots.txt. noindex is what
   // actually keeps it out of the index if something links to it.
   robots: { index: false, follow: false },
 };
 
-export default async function MemberPortal() {
-  const supabase = await createClient();
+const INSIDE = ["Your lessons, in four phases", "Your project guide", "Talks and dates", "Your certificate"];
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-  if (!user || authError) {
-    return (
-      <>
-        <Navbar />
-        <div style={{ paddingTop: "70px" }}>
-          <section className="bg-light-gray" style={{ padding: "60px 0 40px" }}>
-            <div className="container mx-auto px-6 text-center">
-              <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-800">
-                Research Portal
-              </h1>
-              <p className="text-lg max-w-2xl mx-auto text-gray-600">
-                Where the work is documented. Programmes, methods, facilities,
-                and the people running them.
-              </p>
+/** What a visitor who is not signed in sees. */
+function Gate() {
+  return (
+    <EditorialPage>
+      <section className={p.gate}>
+        <div className={`${s.wrap} ${p.gateGrid}`}>
+          <div>
+            <p className={`${s.eyebrow} ${s.eyebrowRule}`}>Agentic AI High School Innovation Program</p>
+            <Display text="Your space to *learn and build*." className={p.gateTitle} />
+            <p className={s.lead}>Sign in to continue your lessons and project, or register for free.</p>
+            <div className={s.actions}>
+              <Link href="/auth/sign-up" className={s.btn}>
+                Register for free
+              </Link>
+              <Link href="/auth/login" className={s.btnLine}>
+                Sign in
+              </Link>
             </div>
-          </section>
-
-          <section className="section" style={{ paddingTop: "60px", paddingBottom: "60px" }}>
-            <div className="max-w-md mx-auto px-6">
-              <div className="card">
-                <h2 className="text-2xl font-bold text-gray-800 mb-2 text-center">
-                  Welcome Back
-                </h2>
-                <p className="text-gray-600 mb-8 text-center">
-                  Sign in to access your portal dashboard.
-                </p>
-                <div className="flex flex-col gap-4">
-                  <Link
-                    href="/auth/login"
-                    className="btn-primary text-center w-full block"
-                    style={{ textDecoration: "none" }}
-                  >
-                    <i className="fas fa-sign-in-alt mr-2" /> Sign In
-                  </Link>
-                  <div className="flex items-center gap-3 my-2">
-                    <div className="flex-1 h-px bg-gray-200" />
-                    <span className="text-sm text-gray-500">or</span>
-                    <div className="flex-1 h-px bg-gray-200" />
-                  </div>
-                  <Link
-                    href="/auth/sign-up"
-                    className="btn-outline text-center w-full block"
-                    style={{ textDecoration: "none" }}
-                  >
-                    <i className="fas fa-user-plus mr-2" /> Create an account
-                  </Link>
-                </div>
-                <p className="text-center text-sm text-gray-500 mt-6">
-                  <Link href="/auth/forgot-password" style={{ color: "var(--primary)" }}>
-                    First time, or forgot your password?
-                  </Link>
-                </p>
-              </div>
-
-              <div className="mt-10">
-                <h3 className="text-lg font-bold text-gray-800 mb-4 text-center">
-                  What is inside
-                </h3>
-                <div className="space-y-3">
-                  {[
-                    { icon: "fa-project-diagram", label: "Programmes, with pillar, phase and lead" },
-                    { icon: "fa-book", label: "Methods and evidence: protocols, reports, shared documents" },
-                    { icon: "fa-flask", label: "Facilities, and how to request instrument use" },
-                    { icon: "fa-address-book", label: "People, and what each is working on" },
-                    { icon: "fa-calendar", label: "Events" },
-                  ].map((b) => (
-                    <div key={b.label} className="flex items-center gap-3 text-gray-700">
-                      <i className={`fas ${b.icon}`} style={{ color: "var(--primary)", width: "20px" }} />
-                      <span>{b.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
+            <p className={p.gateForgot}>
+              <Link href="/auth/forgot-password" className={s.link}>
+                First time here, or forgot your password?
+              </Link>
+            </p>
+            <SchoolNote />
+          </div>
+          <div className={p.gateInside}>
+            <h2>Inside</h2>
+            <ol>
+              {INSIDE.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ol>
+          </div>
         </div>
-        <SiteFooter />
-      </>
-    );
-  }
+      </section>
+    </EditorialPage>
+  );
+}
 
-  // Students of the programmes have their own area and do not use the
-  // portal: here they read "Viewer" and find the Foundation's members. They
-  // go to their area instead, also when they follow a link or the navbar.
-  // Members, partners, staff and teachers keep the portal.
-  const alPosto = areaAlPostoDelPortale(await areaAccount(user.id));
-  if (alPosto) redirect(alPosto);
+/** "Prof.ssa Maria Rossi" is greeted as Maria. */
+const firstName = (name: string) => name.trim().replace(/^((dr|prof|dott|ing)(\.?ssa)?\.?\s+)+/i, "").split(/\s+/)[0] ?? "";
+
+export default async function MemberPortal({ searchParams }: { searchParams: Promise<{ admin?: string | string[]; tool?: string | string[] }> }) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (!user || authError) return <Gate />;
+
+  // Everyone who signs in stays here. Students, teachers and judges of the
+  // programmes also get a link to their own area.
+  const area = await areaAccount(user.id);
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, partnership_level, organisation_name")
+    .select("full_name, partnership_level, organisation_name, city, country")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
 
+  const level = (profile?.partnership_level as PartnershipLevel | undefined) ?? "viewer";
+  const fullName: string = profile?.full_name?.trim() || "";
+  const isAdmin = level === "admin";
 
-  // Il fallback torna a "viewer", che e anche il default della tabella profiles.
-  //
-  // Era stato alzato a "member" perche un viewer non vedeva nulla: la vecchia
-  // matrice gli lasciava solo la dashboard. Ora un viewer legge programmi,
-  // metodi, persone ed eventi, quindi il motivo e sparito, e le due parti
-  // tornano a dire la stessa cosa: le rotte API leggono il livello vero dal
-  // profilo, e questa pagina ne inventava uno piu alto per la sola interfaccia.
-  const partnershipLevel: PartnershipLevel =
-    (profile?.partnership_level as PartnershipLevel) ?? "viewer";
+  const params = await searchParams;
+  if (isAdmin && (params.admin !== undefined || params.tool !== undefined)) {
+    return (
+      <EditorialPage>
+        <AdminTools
+          user={{
+            email: user.email ?? "",
+            sub: user.id,
+            full_name: fullName || undefined,
+            partnership_level: level,
+            display_name: fullName || profile?.organisation_name || user.email || undefined,
+          }}
+        />
+      </EditorialPage>
+    );
+  }
 
-  const fullName = profile?.full_name || "";
-  const initials = fullName
-    ? fullName.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2)
-    : user.email!.slice(0, 2).toUpperCase();
+  const guard = await requireMember();
+  const [course, upcoming, documents] = await Promise.all([
+    guard.client ? readCourse(guard.client, user.id) : null,
+    readUpcoming(guard.client),
+    guard.client ? readDocuments(guard.client) : [],
+  ]);
 
-  const portalUser: PortalUser = {
-    email: user.email!,
-    sub: user.id,
-    full_name: fullName || undefined,
-    partnership_level: partnershipLevel,
-    initials,
-    display_name: fullName || profile?.organisation_name || user.email!,
-  };
+  // A judge and nothing else: the committee area is what they came for.
+  const judgeOnly = !!area?.commissione && !area.studente && !area.docente && !area.portale;
 
-  return <BioERGOtechPortal user={portalUser} />;
+  const role: Role = isAdmin
+    ? "Admin"
+    : area?.docente
+      ? "Teacher"
+      : level === "member" || level === "partner"
+        ? "Partner"
+        : level === "student" || area?.studente
+          ? "Student"
+          : judgeOnly
+            ? "Judge"
+            : "Participant";
+
+  return (
+    <EditorialPage>
+      <ParticipantSpace
+        name={firstName(fullName)}
+        role={role}
+        isAdmin={isAdmin}
+        isTeacher={!!area?.docente}
+        isSchoolStudent={area?.studente === SCHOOL_STUDENT_PATH}
+        universityArea={area?.studente && area.studente !== SCHOOL_STUDENT_PATH ? area.studente : null}
+        committeeArea={area?.commissione ?? null}
+        judgeOnly={judgeOnly}
+        course={course}
+        upcoming={upcoming}
+        documents={documents}
+        details={{
+          email: user.email ?? "",
+          full_name: fullName,
+          organisation_name: profile?.organisation_name ?? "",
+          city: profile?.city ?? "",
+          country: profile?.country ?? "",
+        }}
+      />
+    </EditorialPage>
+  );
 }

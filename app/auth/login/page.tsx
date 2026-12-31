@@ -1,11 +1,14 @@
+import type { Metadata } from "next";
 import { LoginForm } from "@/components/login-form";
+import { AuthShell } from "@/components/site/auth-shell";
 
-export default function Page() {
+export const metadata: Metadata = { title: "Sign in" };
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ returnTo?: string | string[] }> }) {
+  const { returnTo } = await searchParams;
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <LoginForm />
-      </div>
-    </div>
+    <AuthShell tab="sign-in" returnTo={returnTo} title="Sign in" lead="Welcome back. Continue where you left off.">
+      <LoginForm />
+    </AuthShell>
   );
 }

@@ -69,7 +69,7 @@ export default function GateModal({ onClose }: GateModalProps) {
             fontSize: 21,
             fontWeight: 800,
             color: "#0D1B32",
-            fontFamily: "'Sora', sans-serif",
+            fontFamily: "var(--font-sans), sans-serif",
             marginBottom: 10,
           }}
         >

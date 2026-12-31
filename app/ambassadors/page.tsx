@@ -1,10 +1,15 @@
+import { Building2, Landmark, Microscope, School, UsersRound } from "lucide-react";
 import { EditorialPage } from "@/components/site/editorial-page";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
 import { AmbassadorForm } from "@/components/site/ambassador-form";
 import { NetworkMap } from "@/components/site/network-map";
-import { Index, Ledger, PageHero, PHOTOS, SectionHead } from "@/components/site/parts";
+import { SplitHero, Stats } from "@/components/site/inner";
+import { Index, PHOTOS } from "@/components/site/parts";
+import { Rise } from "@/components/site/rise";
 import s from "@/components/site/editorial.module.css";
+import i from "@/components/site/inner.module.css";
 import { SITE } from "@/lib/home/copia";
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -14,7 +19,7 @@ import type { Metadata } from "next";
  */
 
 const DESCRIPTION =
-  "Represent the bioERGOtech Foundation in your region. Ambassadors connect schools, universities, researchers and companies in the life sciences.";
+  "Represent the bioERGOtech Foundation in your region and connect schools, researchers and companies.";
 
 export const metadata: Metadata = {
   title: "Ambassador Network",
@@ -28,82 +33,67 @@ export const metadata: Metadata = {
   },
 };
 
+const REASONS = [
+  { value: "82", label: "student projects delivered in 2026" },
+  { value: "20", label: "regions open to applications" },
+];
+
 const ROLE = [
-  {
-    title: "Connect schools and universities",
-    text: "Present the free programmes and help teachers and departments take part.",
-  },
-  {
-    title: "Introduce researchers and mentors",
-    text: "Find people who can guide a team, give a talk or join the Commission.",
-  },
-  {
-    title: "Bring companies into contact",
-    text: "Introduce life-science companies interested in membership. The Foundation manages every agreement.",
-  },
-  { title: "Organise regional meetings", text: "Help students, researchers and companies meet in person." },
-  { title: "Represent the Foundation", text: "Act as its point of contact for local institutions and associations." },
+  { icon: School, title: "Schools and universities", text: "Present free programmes and help teachers and departments join." },
+  { icon: Microscope, title: "Researchers and mentors", text: "Find people to guide teams, give talks or join the Commission." },
+  { icon: Building2, title: "Companies", text: "Introduce interested life-science companies. The Foundation manages agreements." },
+  { icon: UsersRound, title: "Regional meetings", text: "Bring students, researchers and companies together in person." },
+  { icon: Landmark, title: "Representation", text: "Be the Foundation's contact for local institutions and associations." },
 ];
 
 const PROFILES = [
-  { title: "Researchers", text: "Who want to share their field with schools and students nearby." },
-  { title: "Educators", text: "Teachers and school leaders who know how a programme fits into the school year." },
-  { title: "Life-science professionals", text: "In biotechnology, health care, industry or the public sector." },
-  { title: "University staff", text: "Who can involve departments, laboratories and student groups." },
-  { title: "Institutional representatives", text: "Who work with local authorities, associations or foundations." },
+  "Researchers",
+  "Teachers and school leaders",
+  "Life-science professionals",
+  "University staff",
+  "Institutional representatives",
 ];
 
 export default function Ambassadors() {
   return (
     <EditorialPage>
       <JsonLd data={breadcrumbs([{ name: "Ambassador Network", path: "/ambassadors" }])} />
-      <PageHero
+      <SplitHero
         eyebrow="Ambassador Network · Italy and Europe"
         title="Represent the Foundation in *your region*."
-        lead="Ambassadors build the Foundation's regional chapters. They introduce its programmes to local schools and universities, and bring researchers and companies into the work."
-        photo={PHOTOS.seats}
+        lead="Connect local schools, universities, researchers and companies."
+        photo={PHOTOS.bioshot}
+        focus="52% 50%"
       >
         <a href="#apply" className={s.btn}>
-          Apply to be an Ambassador
+          Apply now
         </a>
         <a href="#regions" className={s.btnLine}>
           See the regions
         </a>
-      </PageHero>
+      </SplitHero>
 
-      <section className={s.bandSoft} id="why">
-        <div className={s.wrap}>
-          <SectionHead n="01" label="Why regions matter" title="National work depends on local knowledge.">
-            <p className={s.lead}>
-              Every region has its own schools, universities, laboratories and companies. An Ambassador knows them, and
-              knows whom to call.
-            </p>
-            <p className={s.text}>
-              In 2026 the first school edition brought 82 student projects to completion. Regional chapters will allow
-              schools in other parts of Italy to take part, with someone nearby to support them.
-            </p>
-          </SectionHead>
+      <section className={`${s.band} ${i.mint}`} id="why">
+        <div className={`${s.wrap} ${i.why}`}>
+          <div>
+            <h2 className={s.h2}>National reach starts with local knowledge.</h2>
+            <p className={s.lead}>You know the schools, labs and companies near you.</p>
+          </div>
+          <Stats items={REASONS} className={i.whyStats} />
         </div>
       </section>
 
       <section className={`${s.bandDark} ${s.bandDeep}`} id="regions">
         <div className={s.wrap}>
-          <NetworkMap list>
-            <Index n="02">The regions</Index>
+          <NetworkMap>
+            <Index>The regions</Index>
             <h2 className={s.h2}>Twenty regions, open to applications.</h2>
-            <div style={{ marginTop: 32 }}>
-              <p className={s.lead}>
-                Choose your region on the map or from the list. The application form will open with it already selected.
-              </p>
-            </div>
+            <p className={`${s.lead} ${i.under}`}>Pick yours. The form opens with it selected.</p>
           </NetworkMap>
           <div className={s.callout}>
-            <h2 className={s.h2Small}>The next chapters, in Europe.</h2>
+            <h3 className={s.h2Small}>Next: regional chapters across Europe.</h3>
             <div>
-              <p className={s.text}>
-                The Italian network will provide the model for chapters in other European countries. If you would like to
-                help open one, we would be glad to hear from you.
-              </p>
+              <p className={s.lead}>Italy provides the model. Interested in opening a chapter abroad?</p>
               <p className={s.text}>
                 <a href="#apply" className={s.link}>
                   Express your interest
@@ -115,46 +105,46 @@ export default function Ambassadors() {
       </section>
 
       <section className={s.band} id="role">
-        <div className={`${s.wrap} ${s.split}`}>
-          <div className={s.sticky}>
-            <Index n="03">The role</Index>
+        <div className={s.wrap}>
+          <div className={i.head}>
             <h2 className={s.h2}>What an Ambassador does.</h2>
           </div>
-          <Ledger items={ROLE} />
+          <Rise className={`${i.tiles} ${i.tilesThree} ${i.tilesLight}`}>
+            {ROLE.map((x) => (
+              <li key={x.title} className={i.tile}>
+                <x.icon size={40} strokeWidth={1.4} aria-hidden="true" />
+                <h3 className={i.big}>{x.title}</h3>
+                <p>{x.text}</p>
+              </li>
+            ))}
+            <li className={i.tilePhoto}>
+              <Image src={PHOTOS.banners.src} alt={PHOTOS.banners.alt} fill sizes="(max-width: 620px) 100vw, 420px" style={{ objectPosition: "22% 50%" }} />
+            </li>
+          </Rise>
         </div>
       </section>
 
       <section className={s.bandSoft} id="who">
-        <div className={`${s.wrap} ${s.split}`}>
-          <div className={s.sticky}>
-            <Index n="04">Who can apply</Index>
+        <div className={s.wrap}>
+          <div className={i.head}>
             <h2 className={s.h2}>People who know their region.</h2>
-            <div style={{ marginTop: 32 }}>
-              <p className={s.lead}>You need an interest in the life sciences and an active local network. Your profession matters less.</p>
-            </div>
+            <p>Interest in the life sciences and an active local network matter most.</p>
           </div>
-          <ul className={s.nameList}>
+          <Rise className={i.whoList}>
             {PROFILES.map((p) => (
-              <li key={p.title}>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-              </li>
+              <li key={p}>{p}</li>
             ))}
-          </ul>
+          </Rise>
         </div>
       </section>
 
       <section className={s.band} id="apply">
         <div className={`${s.wrap} ${s.split}`}>
           <div className={s.sticky}>
-            <Index n="05">Apply</Index>
             <h2 className={s.h2}>Apply to join the Network.</h2>
-            <p className={s.lead} style={{ marginTop: 32 }}>
-              Tell us where you are, what you do and whom you could bring together. The Foundation reads every
-              application.
-            </p>
-            <p className={s.text} style={{ marginTop: 18 }}>
-              Representing a company or an institution? See{" "}
+            <p className={`${s.lead} ${i.under}`}>The Foundation reads every application.</p>
+            <p className={s.text}>
+              Representing a company or institution? See{" "}
               <Link href="/partner-with-us" className={s.link}>
                 how to partner with us
               </Link>

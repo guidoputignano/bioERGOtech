@@ -178,7 +178,7 @@ export default function LessonSubmissionBox({
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, paddingBottom: 14, borderBottom: `2px solid ${TEAL_LIGHT}` }}>
         <div>
-          <h2 style={{ fontFamily: "'Sora', sans-serif", fontSize: 18, fontWeight: 700, color: TEXT, margin: 0, marginBottom: 4 }}>
+          <h2 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 18, fontWeight: 700, color: TEXT, margin: 0, marginBottom: 4 }}>
             📝 Your Lesson Submission
           </h2>
           <p style={{ fontSize: 13, color: TEXT_LIGHT, margin: 0 }}>

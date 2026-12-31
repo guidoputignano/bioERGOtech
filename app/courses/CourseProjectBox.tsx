@@ -144,7 +144,7 @@ export default function CourseProjectBox({ mode, lessonSubmitted }: Props) {
   return (
     <div id="project" style={{ background: CARD, border: `1px solid ${BORDER}`, borderTop: `3px solid ${TEAL}`, borderRadius: 14, padding: "28px clamp(18px, 4vw, 36px)", marginTop: 32, boxShadow: SHADOW, scrollMarginTop: 90 }}>
       <div style={{ marginBottom: 18, paddingBottom: 14, borderBottom: `2px solid ${TEAL_LIGHT}` }}>
-        <h2 style={{ fontFamily: "'Sora', sans-serif", fontSize: 18, fontWeight: 700, color: TEXT, margin: "0 0 4px" }}>
+        <h2 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 18, fontWeight: 700, color: TEXT, margin: "0 0 4px" }}>
           {mode === "setup" ? "🗂️ Your Project Repository" : "🎓 Submit Your Project for the Certificate"}
         </h2>
         <p style={{ fontSize: 13, color: TEXT_LIGHT, margin: 0, lineHeight: 1.6 }}>
@@ -339,11 +339,11 @@ function LessonsLine({ lessons }: { lessons: CourseState["lessons"] }) {
 function Step({ n, title, done, disabled, last, children }: { n: number; title: string; done: boolean; disabled?: boolean; last?: boolean; children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", gap: 14, paddingBottom: last ? 0 : 18, marginBottom: last ? 0 : 18, borderBottom: last ? "none" : `1px solid ${BORDER}`, opacity: disabled ? 0.55 : 1 }}>
-      <div aria-hidden style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, fontFamily: "'Sora', sans-serif", background: done ? TEAL : TEAL_LIGHT, color: done ? "#fff" : TEAL_DARK }}>
+      <div aria-hidden style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, fontFamily: "var(--font-sans), sans-serif", background: done ? TEAL : TEAL_LIGHT, color: done ? "#fff" : TEAL_DARK }}>
         {done ? "✓" : n}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 15, fontWeight: 700, color: TEXT, marginBottom: 8, paddingTop: 3 }}>{title}</div>
+        <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 15, fontWeight: 700, color: TEXT, marginBottom: 8, paddingTop: 3 }}>{title}</div>
         {children}
       </div>
     </div>

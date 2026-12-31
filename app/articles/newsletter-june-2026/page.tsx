@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Newsletter: Founding Edition, June 2026",
-  description: "bioERGOtech is live. Read our founding newsletter covering our launch, research pillars, first members, and upcoming events.",
+  description: "bioERGOtech is live. Read our founding newsletter covering our launch, research pillars, members, and upcoming events.",
   alternates: { canonical: "/articles/newsletter-june-2026" },
 };
 
@@ -143,8 +143,8 @@ export default function NewsletterJune2026() {
               <div className="nl-strip">Digital twins predict the design &middot; Synthetic biology engineers it &middot; Automation produces it &middot; Multi-omics validates it</div>
 
               <span className="nl-kicker">03 / Member spotlight</span>
-              <h2>Welcome to the first two members.</h2>
-              <p>Two organisations have joined the Foundation as founding members, bringing complementary expertise rooted in the Puglia region and directly aligned with bioERGOtech&apos;s mission.</p>
+              <h2>Welcome to our members.</h2>
+              <p>Meet member organisations bringing complementary expertise from Puglia, aligned with the Foundation&apos;s mission.</p>
 
               <div className="nl-members">
                 <div className="nl-member">

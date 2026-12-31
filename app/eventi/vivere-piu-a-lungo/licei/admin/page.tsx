@@ -39,7 +39,7 @@ export default async function LiceiAdminPage() {
               <p className="text-gray-600 mb-6">
                 Questa area è riservata allo staff della Fondazione. Accedi con un account admin.
               </p>
-              <Link href="/auth/login" className="btn-primary inline-block">
+              <Link href={`/auth/login?returnTo=${encodeURIComponent("/eventi/vivere-piu-a-lungo/licei/admin")}`} className="btn-primary inline-block">
                 Accedi
               </Link>
             </div>

@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Photo } from "@/components/site/parts";
 import s from "@/components/site/editorial.module.css";
 import h from "./home.module.css";
@@ -12,10 +12,17 @@ export type Audience = {
   id: string;
   tab: string;
   title: string;
+  body?: string;
+  /** The names of the two lines below, when the panel speaks to the reader. */
+  labels?: readonly [string, string];
   brings: string;
   receives: string;
   proof: { figure: string; text: string };
   cta: { href: string; label: string };
+  /** A second, quieter link beside the button. */
+  more?: { href: string; label: string };
+  /** Fine print under the button. */
+  note?: ReactNode;
   photo: Photo;
   focus?: string;
 };
@@ -88,22 +95,31 @@ export function AudienceStage({ audiences }: { audiences: readonly Audience[] })
             >
               <div className={h.panelText}>
                 <h3>{a.title}</h3>
+                {a.body && <p className={h.panelBody}>{a.body}</p>}
                 <dl>
                   <div>
-                    <dt>What they bring</dt>
+                    <dt>{a.labels?.[0] ?? "What they bring"}</dt>
                     <dd>{a.brings}</dd>
                   </div>
                   <div>
-                    <dt>What they receive</dt>
+                    <dt>{a.labels?.[1] ?? "What they receive"}</dt>
                     <dd>{a.receives}</dd>
                   </div>
                 </dl>
                 <p className={h.proof}>
                   <b>{a.proof.figure}</b> {a.proof.text}
                 </p>
-                <Link href={a.cta.href} className={s.btn}>
-                  {a.cta.label}
-                </Link>
+                <div className={`${s.actions} ${s.actionsMixed}`}>
+                  <Link href={a.cta.href} className={s.btn}>
+                    {a.cta.label}
+                  </Link>
+                  {a.more && (
+                    <Link href={a.more.href} className={s.link}>
+                      {a.more.label}
+                    </Link>
+                  )}
+                </div>
+                {a.note}
               </div>
               <figure className={s.photo}>
                 <div className={`${s.photoFrame} ${h.panelPhoto}`}>

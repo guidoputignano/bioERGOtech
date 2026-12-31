@@ -36,7 +36,7 @@ const a: React.CSSProperties = { color: TEAL_DARK, fontWeight: 600 };
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: "28px clamp(18px, 4vw, 36px)", marginBottom: 20, boxShadow: SHADOW }}>
-      <h2 style={{ fontFamily: "'Sora', sans-serif", fontSize: 19, fontWeight: 700, color: TEXT, margin: "0 0 14px", display: "flex", gap: 12, alignItems: "center" }}>
+      <h2 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 19, fontWeight: 700, color: TEXT, margin: "0 0 14px", display: "flex", gap: 12, alignItems: "center" }}>
         <span aria-hidden style={{ width: 30, height: 30, borderRadius: "50%", background: TEAL, color: "#fff", fontSize: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{n}</span>
         {title}
       </h2>
@@ -74,7 +74,7 @@ export default function GitHubGuidePage() {
 
       <div style={{ background: `linear-gradient(135deg, ${NAVY} 0%, #1a3a5c 100%)`, padding: "36px 24px 32px", color: "#fff", textAlign: "center" }}>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: TEAL, marginBottom: 10 }}>Project guide</div>
-        <h1 style={{ fontFamily: "'Sora', sans-serif", fontSize: "clamp(22px, 4vw, 34px)", fontWeight: 800, margin: 0, lineHeight: 1.2 }}>
+        <h1 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: "clamp(22px, 4vw, 34px)", fontWeight: 800, margin: 0, lineHeight: 1.2 }}>
           Set Up GitHub for Your Project
         </h1>
         <p style={{ maxWidth: 640, margin: "12px auto 0", fontSize: 15, color: "rgba(255,255,255,0.75)", lineHeight: 1.6 }}>

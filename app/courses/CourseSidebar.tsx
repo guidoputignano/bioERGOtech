@@ -97,7 +97,7 @@ export default function CourseSidebar({
               🎓 Enrol. It&apos;s Free
             </Link>
             <Link
-              href="/auth/login"
+              href={`/auth/login?returnTo=${encodeURIComponent(pathname)}`}
               style={{
                 display: "block",
                 textAlign: "center",

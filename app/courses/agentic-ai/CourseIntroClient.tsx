@@ -39,7 +39,7 @@ function BlockTitle({ children }: { children: React.ReactNode }) {
   return (
     <h2
       style={{
-        fontFamily: "'Sora', sans-serif",
+        fontFamily: "var(--font-sans), sans-serif",
         fontSize: 20,
         fontWeight: 700,
         color: TEXT,
@@ -72,7 +72,7 @@ function DefBlock({
     >
       <div
         style={{
-          fontFamily: "'Sora', sans-serif",
+          fontFamily: "var(--font-sans), sans-serif",
           fontSize: 14,
           fontWeight: 700,
           color: NAVY,
@@ -166,9 +166,8 @@ export default function CourseIntroClient({
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap');
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #F7F9FC; }
+        body { margin: 0; font-family: var(--font-sans), system-ui, sans-serif; background: #F7F9FC; }
         a { transition: opacity 0.15s; }
         a:hover { opacity: 0.85; }
         details summary { cursor: pointer; list-style: none; }
@@ -185,7 +184,7 @@ export default function CourseIntroClient({
           Free Program · Open Enrollment
         </div>
         {/* H1 */}
-        <h1 style={{ fontFamily: "'Sora', sans-serif", fontSize: 'clamp(30px, 5vw, 52px)', fontWeight: 800, lineHeight: 1.12, margin: '0 auto 20px', maxWidth: 720, color: '#fff', position: 'relative', zIndex: 1 }}>
+        <h1 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 'clamp(30px, 5vw, 52px)', fontWeight: 800, lineHeight: 1.12, margin: '0 auto 20px', maxWidth: 720, color: '#fff', position: 'relative', zIndex: 1 }}>
           Agentic AI{" "}
           <span style={{ color: '#0A1628' }}>High School</span>
           <br />Innovation Program
@@ -203,7 +202,7 @@ export default function CourseIntroClient({
             { num: '100%', label: 'Free Forever' },
           ].map(({ num, label }, i) => (
             <div key={label} style={{ textAlign: 'center', padding: '0 44px', borderLeft: i > 0 ? '1px solid #E2E8F0' : 'none' }}>
-              <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 34, fontWeight: 800, color: '#0A1628', lineHeight: 1 }}>{num}</div>
+              <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 34, fontWeight: 800, color: '#0A1628', lineHeight: 1 }}>{num}</div>
               <div style={{ fontSize: 11, color: '#718096', letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700, marginTop: 6 }}>{label}</div>
             </div>
           ))}
@@ -257,7 +256,7 @@ export default function CourseIntroClient({
             </p>
             <h3
               style={{
-                fontFamily: "'Sora', sans-serif",
+                fontFamily: "var(--font-sans), sans-serif",
                 fontSize: 15,
                 fontWeight: 700,
                 color: TEXT,
@@ -437,7 +436,7 @@ export default function CourseIntroClient({
                   <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: t.color, marginBottom: 6 }}>
                     {t.tag}
                   </div>
-                  <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 15, fontWeight: 700, color: TEXT, marginBottom: 6 }}>
+                  <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 15, fontWeight: 700, color: TEXT, marginBottom: 6 }}>
                     {t.name}
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: t.color, marginBottom: 6 }}>
@@ -550,13 +549,13 @@ export default function CourseIntroClient({
                     alignItems: "center",
                     justifyContent: "center",
                     flexShrink: 0,
-                    fontFamily: "'Sora', sans-serif",
+                    fontFamily: "var(--font-sans), sans-serif",
                   }}
                 >
                   {d.num}
                 </div>
                 <div>
-                  <div style={{ fontFamily: "'Sora', sans-serif", fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 4 }}>
+                  <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 4 }}>
                     {d.title}
                   </div>
                   <div style={{ fontSize: 13, color: TEXT_LIGHT, lineHeight: 1.55 }}>
@@ -685,7 +684,7 @@ export default function CourseIntroClient({
                 fontSize: 15,
                 fontWeight: 700,
                 cursor: "pointer",
-                fontFamily: "'Sora', sans-serif",
+                fontFamily: "var(--font-sans), sans-serif",
               }}
             >
               Next: Lesson 1.1, What Is AI? →

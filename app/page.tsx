@@ -3,18 +3,19 @@ import { AudienceStage, type Audience } from "@/components/home/audience-stage";
 import { EditionFlow } from "@/components/home/edition-flow";
 import { HelixField } from "@/components/home/helix-field";
 import { HeroFrame } from "@/components/home/hero-frame";
-import { LogoWall } from "@/components/home/logo-wall";
 import { Milestones } from "@/components/home/milestones";
 import { SurveyCharts } from "@/components/home/survey-charts";
 import { Trajectory } from "@/components/home/trajectory";
 import { Voices } from "@/components/home/voices";
 import { Display } from "@/components/site/display";
 import { EditorialPage } from "@/components/site/editorial-page";
+import { LogoMarquee } from "@/components/site/logo-marquee";
 import { NetworkMap } from "@/components/site/network-map";
 import { Figure, Index, PHOTOS, SectionHead } from "@/components/site/parts";
+import { SchoolNote } from "@/components/site/school-note";
 import h from "@/components/home/home.module.css";
 import s from "@/components/site/editorial.module.css";
-import { FOR_SCHOOLS, HERO, IMPROVING, PROOF, SITE, STEPS } from "@/lib/home/copia";
+import { FOR_SCHOOLS, HERO, IMPROVING, PROOF, SITE, STEPS, TIMELINE } from "@/lib/home/copia";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -33,13 +34,18 @@ export const metadata: Metadata = {
 const AUDIENCES: Audience[] = [
   {
     id: "students",
-    tab: "Students and families",
-    title: "Work on a life‑science project with a team and a mentor.",
-    brings: "Time, ideas and a willingness to work in a team.",
-    receives: "Free online lessons, guidance from mentors and the chance to present in December.",
-    proof: { figure: "4.2 / 5", text: "average student rating in our 2026 survey" },
-    cta: { href: "/programmes", label: "Explore programmes" },
-    photo: PHOTOS.president,
+    tab: "For students",
+    title: "Agentic AI High School Innovation Program",
+    body: "A free, hands-on programme in AI agents and biotechnology. Four phases, three technical tracks, one working prototype.",
+    labels: ["You bring", "You get"],
+    brings: "Curiosity, a real problem and 4 to 6 hours a week for 10 weeks.",
+    receives: "Online lessons and, in the school edition, guidance from active researchers.",
+    proof: { figure: "82", text: "team projects delivered in the 2026 school edition" },
+    cta: { href: "/auth/sign-up", label: "Register for free" },
+    more: { href: "/courses/agentic-ai", label: "Explore the curriculum" },
+    note: <SchoolNote />,
+    photo: PHOTOS.auditorium,
+    focus: "50% 60%",
   },
   {
     id: "schools",
@@ -49,8 +55,8 @@ const AUDIENCES: Audience[] = [
     receives: "Online lessons, mentors, project evaluation and a certificate for students who complete the programme.",
     proof: { figure: "4.6 / 5", text: "for usefulness. 71% of teachers are ready to repeat it." },
     cta: { href: "/eventi/vivere-piu-a-lungo/licei", label: "Bring it to your school" },
-    photo: PHOTOS.seats,
-    focus: "60% 60%",
+    photo: PHOTOS.courtyard,
+    focus: "50% 70%",
   },
   {
     id: "researchers",
@@ -60,8 +66,8 @@ const AUDIENCES: Audience[] = [
     receives: "A practical way to share their field with schools and university students.",
     proof: { figure: "82", text: "student projects delivered in 2026" },
     cta: { href: "/join-us", label: "Offer your expertise" },
-    photo: PHOTOS.spotlight,
-    focus: "60% 50%",
+    photo: PHOTOS.mentoring,
+    focus: "40% 50%",
   },
   {
     id: "companies",
@@ -69,10 +75,10 @@ const AUDIENCES: Audience[] = [
     title: "Give students a real question from your field.",
     brings: "Support for the Foundation, professional expertise and ideas for challenges.",
     receives: "A choice among the programme's fields, and the opportunity to propose projects and give lessons.",
-    proof: { figure: "2", text: "first member companies since May 2026: Priver and Predict Healthcare" },
+    proof: { figure: "2027", text: "Company challenges open with the next programme." },
     cta: { href: "/partner-with-us", label: "Become a member company" },
-    photo: PHOTOS.fireside,
-    focus: "62% 50%",
+    photo: PHOTOS.bioshot,
+    focus: "50% 50%",
   },
 ];
 
@@ -87,11 +93,11 @@ export default function Home() {
             <Display className={h.heroTitle} text={HERO.title} />
             <p className={h.heroLead}>{HERO.lead}</p>
             <div className={`${s.actions} ${h.heroActions}`}>
-              <Link href="/programmes" className={s.btn}>
-                Explore programmes
+              <Link href="/auth/sign-up" className={s.btn}>
+                Register for free
               </Link>
-              <Link href="/partner-with-us" className={s.btnLine}>
-                Partner with us
+              <Link href="/programmes" className={s.btnLine}>
+                Explore programmes
               </Link>
             </div>
             <dl className={h.proofLine}>
@@ -105,13 +111,13 @@ export default function Home() {
           </div>
           <HelixField className={h.helix} />
           <HeroFrame
-            photos={[PHOTOS.hero, PHOTOS.fireside, PHOTOS.president, PHOTOS.panel]}
-            focus={["80% 50%", "62% 50%", "56% 50%", "50% 50%"]}
+            photos={[PHOTOS.hero, PHOTOS.fireside, PHOTOS.president]}
+            focus={["80% 50%", "62% 50%", "56% 50%"]}
           />
         </div>
       </header>
 
-      <LogoWall />
+      <LogoMarquee title="Members and partners who work with the Foundation." />
 
       {/* ── 01 How it works ── */}
       <section className={s.bandSoft} id="mission">
@@ -195,13 +201,13 @@ export default function Home() {
             </p>
           </SectionHead>
           <div className={h.essay}>
-            <Figure photo={PHOTOS.hero} sizes="(max-width: 860px) 100vw, 850px" />
-            <Figure photo={PHOTOS.panel} sizes="(max-width: 760px) 115vw, 640px" />
+            <Figure photo={PHOTOS.panel} sizes="(max-width: 860px) 100vw, 850px" />
+            <Figure photo={PHOTOS.seats} sizes="(max-width: 760px) 115vw, 640px" />
             <Figure photo={PHOTOS.spotlight} sizes="(max-width: 760px) 140vw, 740px" />
             <Figure photo={PHOTOS.press} sizes="(max-width: 860px) 100vw, 740px" />
           </div>
           <h3 className={`${s.h2Small} ${h.journeyTitle}`}>The Foundation, year by year.</h3>
-          <Milestones />
+          <Milestones items={TIMELINE} />
         </div>
       </section>
 
@@ -248,24 +254,40 @@ export default function Home() {
 
       <FaqSection />
 
-      {/* ── Closing ── */}
-      <section className={s.bandDark} id="contact">
-        <div className={`${s.wrap} ${s.head}`}>
-          <h2 className={`${s.h2} ${h.closingTitle}`}>Take part in the Foundation&rsquo;s work.</h2>
-          <div>
-            <p className={s.lead}>
-              We work with companies, universities, research centres and schools. We also welcome people ready to represent
-              the Foundation in their region.
-            </p>
-            <div className={s.actions}>
-              <Link href="/partner-with-us" className={s.btn}>
-                Partner with us
-              </Link>
-              <Link href="/ambassadors" className={s.btnLine}>
-                Become an Ambassador
-              </Link>
+      {/* ── Closing: registration first, partners and Ambassadors after it ── */}
+      <section className={s.bandDark} id="register">
+        <div className={s.wrap}>
+          <div className={s.head}>
+            <div>
+              <Index>For students</Index>
+              <h2 className={`${s.h2} ${h.closingTitle}`}>
+                Build your first <em>AI agent</em>.
+              </h2>
+            </div>
+            <div>
+              <p className={s.lead}>
+                Join the Agentic AI High School Innovation Program. Free, online lessons, no coding experience required.
+              </p>
+              <div className={`${s.actions} ${s.actionsMixed}`}>
+                <Link href="/auth/sign-up" className={s.btn}>
+                  Register for free
+                </Link>
+                <Link href="/courses/agentic-ai" className={s.link}>
+                  Explore the curriculum
+                </Link>
+              </div>
+              <SchoolNote />
             </div>
           </div>
+          <p className={h.closingOthers} id="contact">
+            Working with us?
+            <Link href="/partner-with-us" className={s.link}>
+              Partner with us
+            </Link>
+            <Link href="/ambassadors" className={s.link}>
+              Become an Ambassador
+            </Link>
+          </p>
         </div>
       </section>
     </EditorialPage>

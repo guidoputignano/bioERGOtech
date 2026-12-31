@@ -82,7 +82,7 @@ trascrizione, resta possibile: basta che lo staff tenga gli account.
 | Progresso sul corso | `lib/eventi/licei-progresso.ts` |
 | Email sbagliate | `lib/eventi/email-refusi.ts` (refusi nel dominio, per il modulo e le rotte), `lib/eventi/licei-correggi-email.ts` (la correzione dalla console), `app/courses/AvvisoStudentiLicei.tsx` (l'avviso nel cancello del corso e nella registrazione dal sito) |
 | Traduzione automatica | `lib/traduttori.ts` (in `app/layout.tsx`), `components/LinguaItaliana.tsx` e `LinguaPagina.tsx` (`lang="it"`, nei layout di `app/eventi`, `app/legal/informativa-privacy` e `app/cookie-policy/it`), `translate="no"` nelle pagine delle aree riservate |
-| Dove si arriva dopo l'accesso, e il portale vietato agli studenti | `lib/eventi/area-account.ts` (la regola), `app/auth/dopo-accesso/page.tsx`, `app/member-portal/page.tsx`, `app/api/account/area/route.ts` e `components/navbar.tsx` ("Student area") |
+| Dove si arriva dopo l'accesso, e i collegamenti alle aree | `lib/auth/return-to.ts`, `app/member-portal/page.tsx`, `lib/eventi/area-account.ts` (quali aree ha l'account), `components/navbar.tsx` ("Access" e "My space") |
 | Email | `lib/eventi/licei-email.ts` (conferme, invito dei docenti, avviso alla scuola, avviso sulle riflessioni) |
 | Elenco dei mentor nell'area dello studente e in quella dei docenti | `app/eventi/vivere-piu-a-lungo/mentor/MentorElenco.tsx` (`percorso="docenti"` nella console dei docenti), rotta `app/api/eventi/mentor/route.ts` |
 | Linee guida per i mentor | `app/eventi/vivere-piu-a-lungo/linee-guida-mentor/` |
@@ -853,6 +853,14 @@ del progetto, non il referente. Ora:
   Se la riga ha un'email diversa da quella di un account che lo studente usa
   davvero, il docente puo scrivere quella: allora la riga si allinea
   all'account e le lezioni si contano.
+
+**Oggi.** Dopo l'accesso o la registrazione, senza un `returnTo`, tutti
+arrivano in `/member-portal`, il nuovo spazio personale: non mostra piu
+livelli come "Viewer" ne la rubrica, e a studenti, docenti e giudici da il
+collegamento alla loro area. Nessuno viene piu rimandato altrove, e la
+navbar mostra "My space" a chiunque sia entrato. I tre paragrafi che seguono,
+"Dopo l'accesso, le lezioni" e "Dopo l'accesso i giudici" raccontano le
+regole di prima.
 
 **"Spettatori".** Dopo aver scelto la password (`update-password-form.tsx`)
 e dopo un accesso senza `returnTo` (`login-form.tsx`) si arrivava sempre a

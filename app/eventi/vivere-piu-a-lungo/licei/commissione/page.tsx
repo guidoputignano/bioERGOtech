@@ -43,7 +43,7 @@ export default async function CommissionePage({
                   href={
                     altri
                       ? `/auth/login?returnTo=${encodeURIComponent(`${COMMISSIONE_PATH}?altri=${altri}#altri`)}`
-                      : "/auth/login"
+                      : `/auth/login?returnTo=${encodeURIComponent(COMMISSIONE_PATH)}`
                   }
                   className="btn-primary"
                 >

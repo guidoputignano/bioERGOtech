@@ -1,0 +1,50 @@
+/*
+ * Sign-in, sign-up and the pages around them. Tokens and buttons come from
+ * .page in editorial.module.css.
+ */
+
+.ground { padding: calc(70px + clamp(32px, 6vw, 80px)) 16px clamp(64px, 8vw, 112px); background: var(--porcelain); }
+.card { width: 100%; max-width: 480px; margin: 0 auto; padding: clamp(22px, 5vw, 40px); border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 30px; padding: 4px; border-radius: 12px; background: var(--mint); }
+.tabs a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 10px; border-radius: 8px; font-size: 0.95rem; font-weight: 600; text-align: center; color: var(--slate); text-decoration: none; }
+.tabs a:hover { background: rgba(255, 255, 255, 0.6); }
+.tabs a[aria-current="page"] { background: var(--slate); color: #fff; }
+
+.card h1 { margin: 0 0 8px; font-family: var(--display); font-size: clamp(2rem, 6vw, 2.5rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; color: var(--slate); text-wrap: balance; }
+.card .lead { margin: 0 0 26px; line-height: 1.6; }
+
+.form { display: grid; gap: 18px; }
+.field { display: grid; gap: 7px; min-width: 0; }
+.labelRow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.form label { font-size: 0.93rem; font-weight: 600; color: var(--slate); }
+.form input:not([type="checkbox"]) { width: 100%; height: 48px; margin: 0; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; font-size: 1rem; color: var(--slate); box-shadow: none; }
+.form input:not([type="checkbox"]):focus-visible { border-color: var(--teal-dark); }
+.form input[aria-invalid="true"] { border-color: #B4234B; }
+.reveal { position: relative; }
+.form .reveal input { padding-right: 70px; }
+.reveal button { position: absolute; top: 2px; right: 2px; bottom: 2px; min-width: 60px; border: 0; border-radius: 6px; background: none; font-size: 0.875rem; font-weight: 600; color: var(--slate); }
+
+.small { font-size: 0.875rem; }
+.textButton { padding: 0; border: 0; background: none; font-size: 0.875rem; }
+.note { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--slate); }
+.error { margin: 0; padding: 12px 14px; border: 1px solid #F3C4D0; border-radius: 8px; background: #FDF0F3; font-size: 0.9rem; line-height: 1.55; color: #97153A; }
+.fieldError { margin: 0; font-size: 0.875rem; color: #B4234B; }
+
+.strength { height: 4px; overflow: hidden; border-radius: 2px; background: var(--line); }
+.strength span { display: block; height: 100%; border-radius: 2px; }
+
+.generated { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 8px; background: var(--mint); color: var(--slate); }
+.generated div { min-width: 0; font-size: 0.875rem; }
+.generated code { display: block; margin-top: 2px; overflow-wrap: anywhere; font-size: 0.95rem; }
+.generated button { flex-shrink: 0; min-height: 36px; padding: 6px 14px; border: 1px solid var(--slate); border-radius: 6px; background: #fff; font-size: 0.875rem; font-weight: 600; color: var(--slate); }
+
+.form .check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 10px; font-weight: 500; line-height: 1.45; cursor: pointer; }
+.check:has(input:checked) { border-color: var(--teal-dark); background: var(--mint); }
+.check input { flex-shrink: 0; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #1A9E92; }
+
+.form .submit { width: 100%; cursor: pointer; }
+.form .submit:disabled { opacity: 0.55; cursor: default; }
+.after { margin: 20px 0 0; text-align: center; font-size: 0.95rem; }
+.notice { margin: 0 0 18px; padding: 12px 14px; border-radius: 8px; background: var(--mint); font-size: 0.93rem; color: var(--slate); }
+.stack { display: grid; margin-top: 22px; }
