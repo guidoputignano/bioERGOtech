@@ -61,7 +61,7 @@ const STILE = `
 .lc-nota { font-size: 13.5px; color: var(--text-light); line-height: 1.7; }
 
 .gd-hero {
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #EEF3FF 100%);
+  background: #E1F5EE;
   padding: 116px 0 52px;
 }
 .gd-catena { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 26px; }
@@ -69,7 +69,7 @@ const STILE = `
   font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
   background: #fff; border: 1px solid var(--border-color); color: var(--text-mid);
 }
-.gd-anello[data-noi="1"] { background: var(--primary-light); border-color: transparent; color: var(--primary-dark); }
+.gd-anello[data-noi="1"] { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
 
 /* ── Passi ── */
 .gd-passi { list-style: none; margin: 28px 0 0; padding: 0; }

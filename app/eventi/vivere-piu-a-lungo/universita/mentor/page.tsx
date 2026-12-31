@@ -101,11 +101,11 @@ const STILE = `
   border-color: #CFE9E4;
 }
 
-/* Stessa testata in gradiente della pagina del bando: si arriva qui da li,
-   e due gradienti diversi farebbero sembrare questa pagina un altro sito. */
+/* Stessa testata della pagina del bando: si arriva qui da li, e due sfondi
+   diversi farebbero sembrare questa pagina un altro sito. */
 .mn-page .hero {
   min-height: auto; display: block;
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #EEF3FF 100%);
+  background: #E1F5EE;
 }
 .mn-page .hero .container { padding-top: 26px; padding-bottom: 60px; }
 

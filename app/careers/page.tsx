@@ -13,7 +13,7 @@ export default function Careers() {
     <EditorialPage>
 
       {/* Hero */}
-      <section className="hero bg-[#E1F5EE]" style={{ paddingTop: "70px" }}>
+      <section className="hero bg-[#E1F5EE]" style={{ paddingTop: "120px", paddingBottom: "60px" }}>
         <div className="container mx-auto px-6 pt-20 pb-12 relative z-10 text-center">
           <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
             Build a career that{" "}

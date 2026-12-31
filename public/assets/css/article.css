@@ -335,17 +335,6 @@
     box-shadow: 0 15px 30px rgba(0, 0, 0, .15);
 }
 
-/* --- Hero (generic article hero section) --- */
-.hero {
-    position: relative;
-    min-height: 70vh;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
-    padding-top: 4rem;
-}
-
 /* --- Tech Lines & Particles (decorative backgrounds) --- */
 .tech-lines {
     position: absolute;

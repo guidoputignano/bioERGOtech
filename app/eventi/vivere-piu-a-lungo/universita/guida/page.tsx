@@ -63,7 +63,7 @@ const STILE = `
 .gu-page section[id] { scroll-margin-top: 96px; }
 
 .gu-hero {
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #EEF3FF 100%);
+  background: #E1F5EE;
   padding: 116px 0 52px;
 }
 .gu-kicker {
