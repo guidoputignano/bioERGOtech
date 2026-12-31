@@ -126,6 +126,15 @@ test("gli impegni e le FAQ sull'evento non impegnano la scuola a una data", () =
   assert.match(contenuti.DICHIARAZIONE_ACCETTAZIONE_LICEI_TESTO, /nuova edizione/);
 });
 
+test("la migrazione rimuove anche l'indice unico autonomo usato in produzione", () => {
+  const migrazione = readFileSync(
+    new URL("../supabase/migrations/20270101000000_licei_edizione.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(migrazione, /drop index if exists public\.licei_adesioni_meccanografico_unique/i);
+  assert.match(migrazione, /unique \(codice_meccanografico, edizione\)/i);
+});
+
 test("le email al referente non hanno date del 2026", () => {
   const dati = { referente: "Anna Bianchi", istituto: "Liceo Archita", codice: "LIC-X", studentiPrevisti: 25 };
   for (const aggiornata of [false, true]) {

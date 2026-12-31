@@ -73,6 +73,12 @@ end $$;
 alter table public.licei_adesioni
   drop constraint if exists licei_adesioni_meccanografico_unique;
 
+-- In produzione la stessa chiave e stata creata come indice unico autonomo
+-- (non come constraint). DROP CONSTRAINT non lo vede e lo lascia attivo:
+-- aggiungere il vincolo composto sopra non basta, perche l'indice vecchio
+-- continuerebbe a impedire alla scuola di aderire una seconda volta.
+drop index if exists public.licei_adesioni_meccanografico_unique;
+
 create index if not exists licei_adesioni_edizione_idx on public.licei_adesioni (edizione);
 
 comment on column public.licei_adesioni.edizione is
