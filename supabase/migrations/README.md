@@ -123,3 +123,30 @@ the unique key from the school code alone to school code plus edition, so a
 
 The default stays `'2026'` on purpose. The new site always writes the edition,
 so a row inserted without one never lands in the open edition by accident.
+
+## Account consent: apply before merging
+
+`20270102000000_account_consensi.sql` adds `profiles.consensi`, the proof that
+an account declared to be at least 14 and accepted the privacy notice and the
+rules. It only adds: one column, two functions, two triggers.
+
+**Order: migration first, then the site**, like the editions one above.
+
+- The old site ignores the column and keeps working.
+- The new site without the column still lets people register and sign in, but
+  it cannot save the consent, so nobody can join a school.
+
+Users can update their own `profiles` row, so a trigger keeps this column as it
+was for every write that does not come from the server. As with the privileges,
+the SQL editor runs as `postgres` and is let through: the block only shows from
+the browser. The second trigger is on `auth.users`. Registration with an email
+goes from the browser straight to Supabase Auth, so the database is the only
+server that sees it. An error there never stops a registration: the site asks
+again at the first access.
+
+## Last use of an account: apply before closing an edition
+
+`20270103000000_account_ultimo_uso.sql` adds one read-only function, callable
+only with the service role: the last sign-in or session refresh of the given
+accounts. The licei closure uses it to keep the accounts people still use.
+Without it the closure refuses to run, and nothing else on the site changes.

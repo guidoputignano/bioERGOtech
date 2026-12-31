@@ -1,6 +1,7 @@
 "use client";
 
 import { OAUTH_NEXT_COOKIE, messageForGoogleError } from "@/lib/auth/google";
+import { OAUTH_CONSENT_COOKIE, type ConsentShown } from "@/lib/auth/consent";
 import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState } from "react";
 import a from "@/components/site/auth.module.css";
@@ -19,10 +20,11 @@ async function googleIsOff(): Promise<boolean> {
   return settings.external?.google === false;
 }
 
-function rememberReturnTo(returnTo: string | null) {
+/** For the callback, which runs on the server. Without a value it removes what an earlier attempt left. */
+function remember(name: string, text: string | null) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  const value = returnTo ? `${encodeURIComponent(returnTo)}; Max-Age=600` : "; Max-Age=0";
-  document.cookie = `${OAUTH_NEXT_COOKIE}=${value}; Path=/; SameSite=Lax${secure}`;
+  const value = text ? `${encodeURIComponent(text)}; Max-Age=600` : "; Max-Age=0";
+  document.cookie = `${name}=${value}; Path=/; SameSite=Lax${secure}`;
 }
 
 /** Google's "G", unaltered: https://developers.google.com/identity/branding-guidelines */
@@ -40,15 +42,22 @@ function GoogleLogo() {
 /**
  * The button, its error and the divider above the email form. It both signs in
  * and registers: Supabase creates the account the first time.
+ *
+ * On the sign-up page it needs `consent`, the box above it: without the tick it
+ * does not leave the site. The sign-in page does not pass it, because there the
+ * button is mostly for people who already have an account. A new account made
+ * from there is asked by the callback, before going anywhere else.
  */
 export function GoogleSignIn({
   returnTo,
   callbackError = null,
   note,
+  consent,
 }: {
   returnTo: string | null;
   callbackError?: string | null;
   note?: string;
+  consent?: { given: ConsentShown | null; onMissing: () => void };
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(callbackError);
@@ -64,6 +73,7 @@ export function GoogleSignIn({
   }, []);
 
   const handleClick = async () => {
+    if (consent && !consent.given) return consent.onMissing();
     setIsLoading(true);
     setError(null);
     try {
@@ -72,7 +82,8 @@ export function GoogleSignIn({
         setIsLoading(false);
         return;
       }
-      rememberReturnTo(returnTo);
+      remember(OAUTH_NEXT_COOKIE, returnTo);
+      remember(OAUTH_CONSENT_COOKIE, consent?.given ? JSON.stringify(consent.given) : null);
       const { error } = await createClient().auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: `${window.location.origin}/auth/callback` },

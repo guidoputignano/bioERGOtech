@@ -8,7 +8,7 @@ import { validateIscrizione, type IscrizioneInput } from "@/lib/eventi/licei-isc
 import { scuolaDaCodice, type ScuolaDaCodice } from "@/lib/eventi/licei-scuola";
 import { studenteEmailHtml, studenteEmailSubject } from "@/lib/eventi/licei-email";
 import { DICHIARAZIONE_STUDENTE_TESTO } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
-import { INFORMATIVA_STUDENTI, REGOLAMENTO } from "@/app/eventi/vivere-piu-a-lungo/licei/documenti";
+import { currentConsent } from "@/lib/auth/consent-server";
 
 /**
  * L'iscrizione di uno studente alla sua scuola, dal passo "Join your school"
@@ -30,6 +30,7 @@ type Rifiuto =
   | "edizione_conclusa"
   | "gia_iscritto"
   | "altro_ruolo"
+  | "consenso"
   | "troppi_tentativi"
   | "errore";
 
@@ -189,6 +190,15 @@ export async function POST(request: Request) {
       if (ruolo && ruolo !== "iscrizione") return rifiuta(409, "altro_ruolo", NON_STUDENTE);
     }
 
+    // ── Il consenso dell'account ──
+    // Eta, informativa e regolamento si accettano una volta sola, con l'account.
+    // Chi non l'ha fatto per i documenti in vigore passa prima da /auth/consent.
+    const consenso = await currentConsent(client, userId);
+    if (consenso === undefined) return rifiuta(500, "errore", NON_REGISTRATA);
+    if (!consenso) {
+      return rifiuta(403, "consenso", "Prima di iscriverti conferma l'età e accetta l'informativa privacy e il regolamento.");
+    }
+
     const adesso = new Date().toISOString();
 
     const { error: erroreInsert } = await client.from("licei_iscrizioni").insert({
@@ -200,27 +210,27 @@ export async function POST(request: Request) {
       classe: input.classe.trim(),
       anno_corso: Number(input.anno_corso),
       consenso_privacy: true,
-      consenso_privacy_ts: adesso,
+      // Quando lo ha dato davvero: con l'account, non adesso.
+      consenso_privacy_ts: consenso.ts,
       // La colonna dichiara_autorizzazione resta per le iscrizioni fatte con il
       // modello precedente (modulo dei genitori). Le dichiarazioni di adesso
       // vivono nel jsonb, con il testo esatto mostrato e l'ora: così non serve
       // una migrazione per registrarle.
       dichiara_autorizzazione: false,
       dichiarazioni_testo: {
-        // La casella e una sola: il testo accettato e questo, e le tre chiavi
-        // dicono che cosa copre. Nelle iscrizioni di prima le stesse chiavi
-        // contengono il testo della loro casella.
-        combinata: DICHIARAZIONE_STUDENTE_TESTO,
+        // La casella di questo passo, e il consenso dell'account con la sua
+        // frase, la sua ora e da dove viene. Le tre chiavi dicono che cosa copre
+        // quel consenso. Nelle iscrizioni di prima contengono il testo della loro
+        // casella, oppure `combinata` ha la frase unica di allora.
+        iscrizione: DICHIARAZIONE_STUDENTE_TESTO,
+        consenso_account: { testo: consenso.testo, ts: consenso.ts, origine: consenso.origine },
         privacy: true,
         eta_14: true,
         regolamento: true,
         // Il passo non la chiede piu: la newsletter si sceglie altrove.
         newsletter: null,
-        // Quale versione dei documenti era in vigore quando si è iscritto.
-        versioni: {
-          informativa_studenti: INFORMATIVA_STUDENTI.aggiornato,
-          regolamento: REGOLAMENTO.aggiornato,
-        },
+        // Le versioni che ha accettato, che sono quelle in vigore adesso.
+        versioni: consenso.versioni,
         ts: adesso,
       },
     });

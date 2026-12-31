@@ -4,9 +4,12 @@
 // real pages, against the mock of Supabase in tests/support.
 import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { open } from "./support/pages.mjs";
 import { SCHOOL, createMock } from "./support/supabase-mock.mjs";
 
+const { CONSENT_TEXT } = await import("../lib/auth/consent.ts");
+const { versioniInVigore } = await import("../app/eventi/vivere-piu-a-lungo/licei/versioni.ts");
 const { default: MySpace } = await import("../app/member-portal/page.tsx");
 const { default: JoinStep } = await import("../app/auth/join/page.tsx");
 const { default: TeacherLink } = await import("../app/join/page.tsx");
@@ -16,7 +19,7 @@ let mock, user;
 const FULL = 'id="join-title"';
 const ROW = "Have a school code?";
 const times = (html, text) => html.split(text).length - 1;
-const newAccount = (data = {}) => (user = mock.createUser({ email: "giulia.verdi@gmail.com", data: { full_name: "Giulia Verdi", ...data }, confirmed: true }));
+const newAccount = (data = {}) => (user = mock.createUser({ email: "giulia.verdi@gmail.com", data: { full_name: "Giulia Verdi", consenso: { testo: CONSENT_TEXT, versioni: versioniInVigore() }, ...data }, confirmed: true }));
 
 /** My space with the full step, or only the row; always one form, never both. */
 async function mySpace(shows) {
@@ -107,14 +110,10 @@ test("nothing to join: already in a school, a teacher, or registration closed", 
   await mySpace("nothing");
 });
 
-test("the box to tick says exactly what is saved, with its two links", async () => {
-  const { DICHIARAZIONE_STUDENTE, DICHIARAZIONE_STUDENTE_TESTO } = await import("../app/eventi/vivere-piu-a-lungo/licei/content.ts");
-  assert.equal(DICHIARAZIONE_STUDENTE_TESTO, "Ho almeno 14 anni, ho letto l'informativa privacy, accetto il regolamento e chiedo di essere iscritto/a al percorso.");
-  assert.deepEqual(
-    DICHIARAZIONE_STUDENTE.filter((x) => x.href).map((x) => [x.testo, x.href]),
-    [
-      ["informativa privacy", "/eventi/vivere-piu-a-lungo/licei/informativa-studenti"],
-      ["regolamento", "/eventi/vivere-piu-a-lungo/licei/regolamento"],
-    ],
-  );
+test("the account has already accepted the documents: the step asks only for the enrolment", async () => {
+  const source = readFileSync(new URL("../app/auth/join/join-school.tsx", import.meta.url), "utf8");
+  const { DICHIARAZIONE_STUDENTE_TESTO } = await import("../app/eventi/vivere-piu-a-lungo/licei/content.ts");
+  assert.equal(DICHIARAZIONE_STUDENTE_TESTO, "Chiedo di essere iscritto/a al percorso.");
+  assert.match(source, /<span>\{DICHIARAZIONE_STUDENTE_TESTO\}<\/span>/);
+  assert.equal(times(source, 'type="checkbox"'), 1);
 });

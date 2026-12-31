@@ -1,7 +1,8 @@
 /**
  * Renders the pages of the site in a test, as a visitor gets them: resolves the
  * imports of the site and compiles .tsx on the way. The session is the one in
- * `globalThis.__sessionClient()`. The menu and the footer are left out.
+ * `globalThis.__sessionClient()`, the cookies are `globalThis.__cookies`, and the
+ * Supabase client of the browser is `globalThis.__browserClient()`. The menu and the footer are left out.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -12,6 +13,8 @@ const ROOT = new URL("../../", import.meta.url);
 const stub = (source) => ({ url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true });
 const STUBS = {
   "@/lib/supabase/server": "export const createClient = async () => globalThis.__sessionClient();",
+  "@/lib/supabase/client": "export const createClient = () => globalThis.__browserClient();",
+  "next/headers": "export const cookies = async () => globalThis.__cookies ?? { get: () => undefined, delete() {} };",
   "@/components/navbar": "export const Navbar = () => null;",
   "@/components/site-footer": "export const SiteFooter = () => null;",
   "@/components/site/editorial-page": "export const EditorialPage = ({ children }) => children;",

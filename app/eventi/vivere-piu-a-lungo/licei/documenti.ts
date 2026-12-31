@@ -16,6 +16,13 @@
  * titolo e registrata insieme a ogni accettazione: così si sa sempre quale
  * testo ha letto chi ha aderito o si è iscritto. Chi cambia un testo cambia
  * anche la sua data, nello stesso commit.
+ *
+ * Informativa per gli studenti e regolamento hanno anche una `versione`: è
+ * quella che si salva con il consenso dell'account e con l'iscrizione alla
+ * scuola. I testi accettati nel 2026 sono in
+ * `documenti-2026.ts`. Prima di cambiare uno dei due testi in vigore si copia
+ * nell'archivio quello di adesso, e gli si dà una `versione` nuova: un test
+ * controlla che testo e versione cambino insieme.
  */
 
 import {
@@ -62,10 +69,15 @@ export type Documento = {
   sezioni: SezioneDoc[];
   /** Data dell'ultimo aggiornamento del testo, AAAA-MM-GG. */
   aggiornato: string;
+  /** La versione salvata con l'accettazione, se la data da sola non basta. */
+  versione?: string;
   modulo?: ModuloDoc;
   /** Un video tutorial sotto l'introduzione, con l'ancora `#video`. */
   video?: { src: string; poster: string; titolo: string; nota: string };
 };
+
+/** La versione che si salva quando qualcuno accetta un documento. */
+export const versioneDi = (doc: Documento): string => doc.versione ?? doc.aggiornato;
 
 const MESI = [
   "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
@@ -107,8 +119,9 @@ export const INFORMATIVA_STUDENTI: Documento = {
   occhiello: "Privacy",
   titolo: "Informativa privacy per studenti",
   intro:
-    "Percorso online «Biotecnologie e Intelligenza Artificiale». Questa informativa spiega in modo semplice come Fondazione bioERGOtech ETS usa i dati degli studenti che partecipano al corso.",
+    "Percorso online «Biotecnologie e Intelligenza Artificiale». Questa informativa spiega in modo semplice come Fondazione bioERGOtech ETS usa i dati degli studenti che partecipano al corso. Vale per la nuova edizione.",
   aggiornato: "2026-12-31",
+  versione: "2026-12-31-nuova-edizione",
   sezioni: [
     {
       h: "Chi usa i dati",
@@ -120,19 +133,20 @@ export const INFORMATIVA_STUDENTI: Documento = {
     {
       h: "Chi può iscriversi",
       p: [
-        "Il corso è destinato agli studenti del triennio delle scuole secondarie di secondo grado che hanno almeno 14 anni. Iscrivendoti dichiari di avere compiuto 14 anni.",
-        "Se hai meno di 14 anni non puoi completare l'iscrizione da solo: scrivi a info@bioergotech.org insieme a un genitore o tutore.",
+        "Il corso è destinato agli studenti del triennio delle scuole secondarie di secondo grado che hanno almeno 14 anni. Quando crei il tuo account dichiari di avere compiuto 14 anni.",
+        "Se hai meno di 14 anni non puoi creare l'account da solo: scrivi a info@bioergotech.org insieme a un genitore o tutore.",
       ],
     },
     {
       h: "Quali dati raccogliamo",
-      p: ["All'iscrizione:"],
+      p: ["Quando crei l'account e quando ti unisci alla tua scuola:"],
       ul: [
-        "il codice del tuo istituto, che ti dà il docente referente;",
-        "nome, cognome, email, classe e anno di corso.",
+        "nome, cognome ed email, per l'account;",
+        "la tua conferma di avere almeno 14 anni, di aver letto questa informativa e di accettare il regolamento, con il testo, la versione dei documenti e l'ora;",
+        "il codice del tuo istituto, che ti dà il docente referente, la classe e l'anno di corso, quando ti unisci alla scuola.",
       ],
       dopo: [
-        "Crei il tuo account su /auth/sign-up con Google oppure con la tua email e una password scelta da te. Poi entri nella scuola con il codice che ti dà il docente referente: nome, cognome ed email li prendiamo dal tuo account, e puoi correggere nome e cognome prima di iscriverti.",
+        "Crei il tuo account su /auth/sign-up con Google oppure con la tua email e una password scelta da te. Puoi seguire le lezioni anche da solo, e unirti alla tua scuola in un secondo momento con il codice che ti dà il docente referente: nome, cognome ed email li prendiamo dal tuo account, e puoi correggere nome e cognome prima di iscriverti. I docenti del tuo istituto vedono i tuoi dati solo dopo che ti sei unito alla scuola.",
         "Durante il corso registriamo le lezioni completate, le riflessioni, le domande e i commenti che invii nelle lezioni, la squadra di cui fai parte con il tuo ruolo, il progetto della squadra (titolo, ambito, testi ed eventuale link ai materiali), le tue iscrizioni ai talk con gli esperti e alcuni dati tecnici di accesso, come la data dell'ultimo accesso.",
         "Nei testi del progetto e nelle riflessioni non inserire informazioni sulla salute o altri dati personali tuoi o di persone reali: non servono al percorso.",
         "Alla fine del corso ti mandiamo per email un questionario facoltativo e anonimo sul percorso, con un solo promemoria. Registriamo soltanto se hai risposto, per non scriverti di nuovo: le risposte sono conservate senza il tuo nome, senza il tuo account e senza data, e i tuoi docenti non le vedono.",
@@ -142,7 +156,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
       h: "Perché li usiamo e su quale base",
       p: [
         "Per creare il tuo account, farti seguire le 21 lezioni del corso, gestire squadre e progetti, far valutare i progetti dalla Commissione e selezionare i finalisti, rilasciarti a fine percorso l'attestato di partecipazione, rispondere alle tue domande, darti assistenza e mantenere sicura la piattaforma.",
-        "La base giuridica è il consenso che esprimi con l'iscrizione, che a partire dai 14 anni puoi dare da solo per i servizi online (art. 2-quinquies del Codice privacy). Puoi ritirarlo in qualsiasi momento, con la conseguente chiusura dell'account. Per la sicurezza della piattaforma e la gestione degli accessi la base è il legittimo interesse della Fondazione.",
+        "La base giuridica è il consenso che esprimi quando crei l'account, oppure al primo accesso se non lo hai ancora dato, e che a partire dai 14 anni puoi dare da solo per i servizi online (art. 2-quinquies del Codice privacy). Quando ti unisci alla tua scuola chiedi l'iscrizione al percorso, e questo consenso resta valido: non te lo chiediamo di nuovo. Puoi ritirarlo in qualsiasi momento, con la conseguente chiusura dell'account. Per la sicurezza della piattaforma e la gestione degli accessi la base è il legittimo interesse della Fondazione.",
         "Il questionario di fine corso serve a valutare e migliorare il percorso: la base è il legittimo interesse della Fondazione, e rispondere è facoltativo.",
         "Puoi scegliere separatamente di ricevere la newsletter e informazioni su future iniziative: puoi farlo nella finestra della newsletter che può comparire mentre navighi sul sito, oppure in qualsiasi momento scrivendo a info@bioergotech.org. È facoltativo, non è preselezionato e non incide sulla partecipazione.",
         "Nessuna decisione che ti riguarda è presa in modo automatico: i progetti sono valutati da persone.",
@@ -159,7 +173,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
         "I fornitori tecnici della piattaforma, elencati qui sotto.",
       ],
       dopo: [
-        "Se la tua squadra è tra le finaliste, nome, cognome, email e classe vengono registrati tra i partecipanti all'evento del 10 dicembre 2026, che ha una sua informativa, anche per foto e video.",
+        "Se la tua squadra è tra le finaliste, nome, cognome, email e classe vengono registrati tra i partecipanti all'evento finale, che avrà una sua informativa, anche per foto e video. Data e luogo dell'evento finale saranno comunicati.",
       ],
     },
     {
@@ -178,7 +192,9 @@ export const INFORMATIVA_STUDENTI: Documento = {
     {
       h: "Per quanto tempo conserviamo i dati",
       p: [
-        "Account, iscrizione, squadra, progetto, valutazioni, riflessioni, dati di avanzamento e questionario di fine corso (invito e risposte) vengono cancellati o resi anonimi entro un mese dalla conclusione del corso.",
+        "Il tuo account resta finché lo usi, e puoi chiederne la chiusura in qualsiasi momento scrivendo a info@bioergotech.org.",
+        "I dati di ogni edizione, cioè iscrizione, squadra, progetto, valutazioni, riflessioni, dati di avanzamento e questionario di fine corso (invito e risposte), vengono cancellati o resi anonimi entro un mese dalla conclusione di quell'edizione. Se dopo la conclusione non usi più l'account, e non ti serve per altre attività della Fondazione, cancelliamo anche quello.",
+        "Per partecipare a una nuova edizione non devi creare un altro account: accetti i nuovi testi e ti unisci di nuovo alla tua scuola con il codice della nuova edizione. Se segui le lezioni da solo, senza una scuola, riflessioni e avanzamento restano con il tuo account.",
         "Se scegli la newsletter conserviamo solo email e prova della scelta per 24 mesi, salvo revoca anticipata. L'iscrizione all'evento dei finalisti segue i tempi dell'evento.",
       ],
     },
@@ -248,13 +264,15 @@ export const REGOLAMENTO: Documento = {
     "Le regole per partecipare al percorso online gratuito Biotecnologie e Intelligenza Artificiale della Fondazione bioERGOtech.",
   occhiello: "Regolamento",
   titolo: "Regolamento di partecipazione",
-  intro: "Percorso online «Biotecnologie e Intelligenza Artificiale».",
-  aggiornato: "2026-10-13",
+  intro: "Percorso online «Biotecnologie e Intelligenza Artificiale». Vale per la nuova edizione.",
+  aggiornato: "2026-12-31",
+  versione: "2026-12-31-nuova-edizione",
   sezioni: [
     {
       h: "1. Il percorso",
       p: [
         "Il percorso è gratuito, destinato agli studenti del triennio delle scuole secondarie di secondo grado che hanno almeno 14 anni, e comprende 21 lezioni online in 10 settimane su biologia e intelligenza artificiale, attività individuali o di gruppo e un progetto finale di squadra.",
+        "Lo studente può registrarsi e seguire le lezioni anche da solo, e unirsi alla propria scuola in un secondo momento con il codice che riceve dal docente referente.",
       ],
     },
     {
@@ -293,13 +311,14 @@ export const REGOLAMENTO: Documento = {
     {
       h: "6. Elaborati e progetti",
       p: [
-        "Elaborati e progetti servono a svolgere e valutare il percorso. I progetti consegnati sono letti dalla Commissione di valutazione, senza i nomi degli studenti, e i dieci migliori vengono presentati sul palco dell'evento del 10 dicembre 2026. La Fondazione non pubblica elaborati e progetti senza una specifica comunicazione e, se necessaria, una scelta separata dell'interessato.",
+        "Elaborati e progetti servono a svolgere e valutare il percorso. I progetti consegnati sono letti dalla Commissione di valutazione, senza i nomi degli studenti, e i dieci migliori vengono presentati sul palco dell'evento finale. Data e luogo dell'evento finale saranno comunicati. La Fondazione non pubblica elaborati e progetti senza una specifica comunicazione e, se necessaria, una scelta separata dell'interessato.",
       ],
     },
     {
       h: "7. Chiusura del corso",
       p: [
-        "Account e contenuti del corso sono cancellati o resi anonimi entro un mese dalla conclusione del percorso. Lo studente può chiedere in anticipo la chiusura dell'account scrivendo a info@bioergotech.org.",
+        "I contenuti di ogni edizione, cioè iscrizione, squadra, progetto, riflessioni e avanzamento, sono cancellati o resi anonimi entro un mese dalla conclusione di quell'edizione.",
+        "L'account resta finché lo studente lo usa, come indicato nell'informativa privacy. Per partecipare a una nuova edizione lo studente non ne crea un altro: accetta i nuovi testi e si unisce di nuovo alla propria scuola con il codice della nuova edizione. Può chiedere in qualsiasi momento la chiusura dell'account scrivendo a info@bioergotech.org.",
       ],
     },
   ],
@@ -453,14 +472,14 @@ export const GUIDA_DOCUMENTI: { gruppo: string; sommario: string; voci: VoceGuid
         href: INFORMATIVA_STUDENTI_PATH,
         come: "Si accetta online",
         aggiornato: INFORMATIVA_STUDENTI.aggiornato,
-        passi: ["Lo studente conferma di averla letta quando si iscrive."],
+        passi: ["Lo studente conferma di averla letta quando si unisce alla sua scuola."],
       },
       {
         titolo: "Regolamento di partecipazione",
         href: REGOLAMENTO_PATH,
         come: "Si accetta online",
         aggiornato: REGOLAMENTO.aggiornato,
-        passi: ["Lo studente lo accetta quando si iscrive."],
+        passi: ["Lo studente lo accetta quando si unisce alla sua scuola."],
       },
     ],
   },

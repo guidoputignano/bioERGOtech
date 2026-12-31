@@ -73,8 +73,11 @@
 .school span { font-size: 0.9rem; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px 14px; }
 .joiningAs { margin: 0; font-size: 0.95rem; line-height: 1.5; overflow-wrap: anywhere; color: var(--slate); }
-.form .consent { display: flex; align-items: flex-start; gap: 12px; font-size: 0.95rem; font-weight: 400; line-height: 1.5; color: var(--slate); cursor: pointer; }
+.consent, .form .consent { display: flex; align-items: flex-start; gap: 12px; font-size: 0.95rem; font-weight: 400; line-height: 1.5; color: var(--slate); cursor: pointer; }
 .consent input { flex-shrink: 0; width: 20px; height: 20px; margin: 1px 0 0; accent-color: #1A9E92; }
+/* The required consent of an account, above the two ways to register. */
+.consentBox { display: grid; gap: 8px; margin-bottom: 20px; padding: 16px; border: 1px solid var(--line-strong); border-radius: 10px; }
+.consentBox:has(input[aria-invalid="true"]) { border-color: #B4234B; }
 .skipStep { justify-self: center; min-height: 44px; padding: 8px 0; border: 0; background: none; font-size: 0.95rem; cursor: pointer; }
 .joined { display: grid; gap: 14px; padding: 20px; border-radius: 12px; background: var(--mint); color: var(--slate); }
 .joined:focus { outline: none; }

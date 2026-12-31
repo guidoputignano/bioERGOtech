@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
-import { DOCUMENTI_PATH, LICEI, LICEI_PATH } from "../content";
+import { ARCHIVIO_DOCUMENTI_PATH, DOCUMENTI_PATH, LICEI, LICEI_PATH } from "../content";
 import { dataDocumento, GUIDA_DOCUMENTI, type VoceGuida } from "../documenti";
 import { StampaDocumento } from "../StampaDocumento";
 
@@ -95,7 +95,12 @@ export default function Page() {
             </div>
 
             <p className="text-sm text-gray-500 mt-12">
-              Ogni documento riporta la data dell&apos;ultimo aggiornamento. Per domande sui dati
+              Ogni documento riporta la data dell&apos;ultimo aggiornamento. I testi accettati dagli
+              studenti del 2026 sono nell&apos;
+              <Link href={ARCHIVIO_DOCUMENTI_PATH} className="text-link" style={{ fontWeight: 600 }}>
+                archivio dell&apos;edizione 2026
+              </Link>
+              . Per domande sui dati
               personali scrivi a{" "}
               <a href="mailto:info@bioergotech.org" className="text-link" style={{ fontWeight: 600 }}>
                 info@bioergotech.org

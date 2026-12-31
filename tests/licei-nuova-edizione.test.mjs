@@ -330,9 +330,10 @@ function dueEdizioni() {
   ];
   t().licei_questionario_risposte = [{ id: "r1" }];
   t().lesson_submissions = [
-    { id: "l1", user_id: p.studente26.id },
-    { id: "l2", user_id: p.studenteTorna.id },
-    { id: "l3", user_id: p.studente27.id },
+    { id: "l1", user_id: p.studente26.id, updated_at: "2026-11-02T10:00:00Z" },
+    { id: "l2", user_id: p.studenteTorna.id, updated_at: "2026-11-02T10:00:00Z" },
+    { id: "l3", user_id: p.studente27.id, updated_at: "2027-02-02T10:00:00Z" },
+    { id: "l4", user_id: p.studenteTorna.id, updated_at: "2027-02-02T10:00:00Z" },
   ];
   t().licei_config.push(
     { chiave: "percorso_chiuso_at", valore: "2026-12-20T10:00:00Z" },
@@ -367,7 +368,9 @@ test("la chiusura cancella solo l'edizione 2026", async () => {
   assert.deepEqual(ids("licei_squadre"), ["s2"]);
   assert.deepEqual(ids("licei_progetti"), ["p2"]);
   assert.deepEqual(ids("talk_iscrizioni"), ["t3", "t4"]);
-  assert.deepEqual(ids("lesson_submissions"), ["l2", "l3"]);
+  // Di chi torna si cancella la riflessione del 2026 e resta quella di adesso.
+  assert.deepEqual(ids("lesson_submissions"), ["l3", "l4"]);
+  assert.equal(piano.conteggi.riflessioni, 2);
   // L'accettazione di chi torna resta, staccata dalla scuola del 2026.
   assert.deepEqual(t().licei_accettazioni.map((a) => [a.id, a.adesione_id]), [["a1", null], ["a3", "solo27"]]);
   // Del 2026 non resta niente.
@@ -381,6 +384,44 @@ test("la chiusura cancella solo l'edizione 2026", async () => {
   // Gli account: via chi era solo nel 2026, restano gli altri.
   for (const u of [p.solo26, p.studente26, p.giudice]) assert.equal(esiste(u), false, u.email);
   for (const u of [prof, p.invitato, p.studenteTorna, p.studente27, p.prof27, user]) assert.equal(esiste(u), true, u.email);
+});
+
+test("la chiusura non cancella un account ancora in uso, ma i suoi dati del 2026 si", async () => {
+  const p = dueEdizioni();
+  const utente = (u) => mock.db.users.find((x) => x.id === u.id);
+  // Entrato a novembre: fermo. Il docente e tornato dopo l'evento.
+  utente(p.studente26).last_sign_in_at = "2026-11-20T10:00:00Z";
+  utente(p.solo26).last_sign_in_at = "2026-12-15T10:00:00Z";
+  // Due studenti senza accessi recenti: uno ha accettato i nuovi testi, uno ha scritto una riflessione.
+  const [accetta, scrive] = ["accetta@x.it", "scrive@x.it"].map((e) => account(e));
+  t().profiles.find((x) => x.id === accetta.id).consensi = [{ ts: "2027-01-03T10:00:00Z" }];
+  for (const [i, u] of [accetta, scrive].entries()) {
+    t().licei_iscrizioni.push({ id: `u${i}`, adesione_id: V2026, user_id: u.id, email: u.email, stato: "confermata" });
+    t().lesson_submissions.push({ id: `v${i}`, user_id: u.id, updated_at: "2026-10-20T10:00:00Z" });
+  }
+  t().lesson_submissions.push({ id: "n1", user_id: scrive.id, updated_at: "2026-12-28T10:00:00Z" });
+
+  const { piano } = await json(anteprima());
+  assert.equal(piano.account.mantenuti_per_motivo["Account ancora in uso"], 3);
+  assert.equal(piano.account.da_cancellare, 2);
+  assert.equal((await json(post(chiusura, { azione: "cancella", conferma: "CHIUDI" }))).status, 200);
+  for (const u of [p.solo26, accetta, scrive]) assert.equal(esiste(u), true, u.email);
+  for (const u of [p.studente26, p.giudice]) assert.equal(esiste(u), false, u.email);
+  assert.deepEqual(ids("licei_iscrizioni"), ["i3", "i4"]);
+  assert.deepEqual(ids("lesson_submissions"), ["l3", "l4", "n1"]);
+});
+
+test("se non si sa chi usa ancora l'account non si cancella niente", async () => {
+  dueEdizioni();
+  const prima = structuredClone([t(), mock.db.users]);
+  mock.db.noLastUse = true;
+  try {
+    assert.match((await json(anteprima())).errore_piano, /20270103000000/);
+    assert.equal((await json(post(chiusura, { azione: "cancella", conferma: "CHIUDI" }))).status, 500);
+  } finally {
+    delete mock.db.noLastUse;
+  }
+  assert.deepEqual([t(), mock.db.users], prima);
 });
 
 test("la chiusura tiene il giudice e le risposte anonime che servono alla nuova edizione", async () => {

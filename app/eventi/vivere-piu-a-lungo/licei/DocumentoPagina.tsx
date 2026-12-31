@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
 import { dataDocumento, type Documento } from "./documenti";
-import { DOCUMENTI_PATH } from "./content";
+import type { ReactNode } from "react";
+import { ARCHIVIO_DOCUMENTI_PATH, DOCUMENTI_PATH } from "./content";
 import { StampaDocumento } from "./StampaDocumento";
 
 /**
@@ -14,7 +15,16 @@ import { StampaDocumento } from "./StampaDocumento";
  * documenti da firmare mostrano le righe da compilare, che sullo schermo
  * dicono che cosa serve e sul foglio diventano gli spazi per la firma.
  */
-export function DocumentoPagina({ doc, indice = true }: { doc: Documento; indice?: boolean }) {
+export function DocumentoPagina({
+  doc,
+  indice = true,
+  avviso,
+}: {
+  doc: Documento;
+  indice?: boolean;
+  /** Sotto il titolo, anche in stampa: dice che un testo non è più in vigore. */
+  avviso?: ReactNode;
+}) {
   return (
     <>
       <div className="no-print">
@@ -32,6 +42,12 @@ export function DocumentoPagina({ doc, indice = true }: { doc: Documento; indice
               <span className="text-sm text-gray-500">Ultimo aggiornamento: {dataDocumento(doc.aggiornato)}</span>
               <StampaDocumento />
             </div>
+
+            {avviso && (
+              <div className="mb-10 p-4 rounded-xl text-gray-700" style={{ background: "var(--primary-light)" }}>
+                {avviso}
+              </div>
+            )}
 
             {doc.video && (
               <figure id="video" className="no-print mb-10" style={{ scrollMarginTop: 96, margin: "0 0 40px" }}>
@@ -82,6 +98,16 @@ export function DocumentoPagina({ doc, indice = true }: { doc: Documento; indice
                   Documenti del percorso
                 </Link>
                 .
+                {doc.versione && (
+                  <>
+                    {" "}
+                    I testi accettati nel 2026 sono nell&apos;
+                    <Link href={ARCHIVIO_DOCUMENTI_PATH} className="text-link" style={{ fontWeight: 600 }}>
+                      archivio dell&apos;edizione 2026
+                    </Link>
+                    .
+                  </>
+                )}
               </p>
             )}
           </div>
