@@ -8,7 +8,8 @@ import type { AreaDisciplinare, RuoloMentor } from "@/app/eventi/vivere-piu-a-lu
  * areas and profile (CONSENSO_PUBBLICAZIONE_MENTOR_TESTO). The website, the
  * LinkedIn page and the photograph are readable in the table but are not in
  * that text, so they are not even asked for. The same goes for email, phone
- * and skills. To show one of them, change the consent first.
+ * and skills. To show one of them, change the consent first. The photographs
+ * on the page are a separate, hand-kept list: see lib/mentor-photos.ts.
  */
 
 export type PublishedMentor = {

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Compass, Mail, Quote, Scale } from "lucide-react";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
@@ -10,6 +11,7 @@ import { PHOTOS } from "@/components/site/parts";
 import { Rise } from "@/components/site/rise";
 import s from "@/components/site/editorial.module.css";
 import i from "@/components/site/inner.module.css";
+import { mentorPhoto } from "@/lib/mentor-photos";
 import { loadPublishedMentors } from "@/lib/mentors";
 import { MENTOR_CANDIDATURA_PATH, MENTOR_PATH } from "@/app/eventi/vivere-piu-a-lungo/universita/content";
 import { LINEE_GUIDA_MENTOR_PATH } from "@/app/eventi/vivere-piu-a-lungo/linee-guida-mentor/content";
@@ -75,6 +77,23 @@ const PRINCIPLES = [
   { icon: Mail, title: "Professional contact", text: "Some students are minors. Every mentor accepts our guidelines." },
   { icon: Quote, title: "Fair credit", text: "Contributions to published work are recognised properly." },
 ];
+
+/** The mentor's photograph, or their initials on a tile of the same size. */
+function Portrait({ id, name, initials }: { id: string; name: string; initials: string }) {
+  const photo = mentorPhoto(id);
+  if (!photo) {
+    return (
+      <span className={`${m.portrait} ${m.initials}`} aria-hidden="true">
+        {initials}
+      </span>
+    );
+  }
+  return (
+    <span className={`${m.portrait} ${m.photo}`}>
+      <Image src={photo} alt={name} width={76} height={76} />
+    </span>
+  );
+}
 
 /** A month as four weeks, with the ones that hold an hour filled in. A single conversation is one dot. */
 function Month({ weeks }: { weeks: number[] | null }) {
@@ -166,9 +185,7 @@ export default async function MentorsPage() {
               <ul className={m.grid} style={rest}>
                 {mentors.map((x) => (
                   <li key={x.id} className={m.card}>
-                    <span className={m.initials} aria-hidden="true">
-                      {x.initials}
-                    </span>
+                    <Portrait id={x.id} name={x.name} initials={x.initials} />
                     <div className={m.who}>
                       <h3>{x.name}</h3>
                       {x.role && <p className={m.role}>{x.role}</p>}
