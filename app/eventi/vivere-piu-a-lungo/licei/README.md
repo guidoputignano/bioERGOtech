@@ -59,7 +59,7 @@ trascrizione, resta possibile: basta che lo staff tenga gli account.
 | Pagina pubblica | `app/eventi/vivere-piu-a-lungo/licei/page.tsx` |
 | Indice appiccicato | `app/eventi/vivere-piu-a-lungo/licei/LiceiIndice.tsx` |
 | Modulo di adesione | `app/eventi/vivere-piu-a-lungo/licei/AdesioneForm.tsx` |
-| Iscrizione studenti | `app/auth/join/` ("Join your school", dopo la registrazione di tutti in `/auth/sign-up`; lo stesso passo è in `/member-portal`). Il link da condividere è `/join?code=LIC-XXXXXXXX`; `licei/iscrizione/?codice=` resta e porta lì |
+| Iscrizione studenti | `app/auth/join/` ("Join your school", dopo la registrazione di tutti in `/auth/sign-up`). Il passo si apre da solo solo a chi arriva con un codice, che resta sull'account (`school_code`) finché non lo usa o lo salta; gli altri in `/member-portal` hanno la riga "Have a school code?", che apre lo stesso modulo. Il link da condividere è `/join?code=LIC-XXXXXXXX`; `licei/iscrizione/?codice=` resta e porta lì |
 | Area dei docenti (referente e docenti del progetto) | `app/eventi/vivere-piu-a-lungo/licei/referente/`: `ReferenteConsole.tsx`, `AccettazioneIstruzioni.tsx`, `DocentiProgetto.tsx`, `QuadroSquadre.tsx`, `RiflessioniReferente.tsx`, `FiltroClasse.tsx`, `filtroPerClasse.ts`, `CorreggiEmail.tsx` |
 | Modulo autorizzazione | `licei/referente/generaAutorizzazione.ts` |
 | Area dello studente | `app/eventi/vivere-piu-a-lungo/licei/studente/` (`StudenteConsole.tsx`, `RiflessioniPassate.tsx` per la scelta sulle riflessioni di prima, `riflessioni/page.tsx` per il link diretto alla scelta) |

@@ -13,8 +13,7 @@ import { createClient } from "@/lib/supabase/client";
  * "Join your school": the school code, checked while it is typed, the class and
  * one consent. The name comes from the account, and its fields only show when a
  * part is missing, when first and last name are a guess to check, or when the
- * student wants to correct them. The same form is on /auth/join, right after
- * registering, and in My space. It writes the registration that the teacher
+ * student wants to correct them. The same form is on /auth/join and in My space. It writes the registration that the teacher
  * confirms (POST /api/eventi/licei/iscrizioni).
  *
  * The step is in English like the rest of the site. The declaration stays in
@@ -41,28 +40,28 @@ type School = { istituto: string; comune: string };
 type Lookup = { code: string; school?: School; message?: string };
 type FieldName = "nome" | "cognome" | "classe" | "anno" | "consent";
 
+const MY_SPACE = "/member-portal";
+
 /**
- * Remembers in the account that this step is done or was skipped, so My space
- * does not put it in front again. If it cannot be saved the step only shows
- * once more.
+ * Takes the code away from the account when this step is done or skipped, so My
+ * space does not put it in front again. If it cannot be saved the step only
+ * shows once more.
  */
 async function closeStep() {
   try {
-    await createClient().auth.updateUser({ data: { school_step: "done", school_code: null } });
+    await createClient().auth.updateUser({ data: { school_code: null } });
   } catch {}
 }
 
 export function JoinSchool({
   code: initialCode = "",
   name,
-  next,
   skippable = true,
 }: {
   code?: string;
   /** From accountName(): what the account already says. */
   name: AccountName;
-  /** Where to go when this step is over. */
-  next: string;
+  /** Not where the step was opened on purpose and closes on its own. */
   skippable?: boolean;
 }) {
   const id = useId();
@@ -158,7 +157,7 @@ export function JoinSchool({
   const skip = async () => {
     setBusy("skip");
     await closeStep();
-    window.location.assign(next);
+    window.location.assign(MY_SPACE);
   };
 
   if (joined !== null) {
@@ -169,7 +168,7 @@ export function JoinSchool({
         </p>
         <p>Your teacher now confirms your place, and we email you when it is done. You can start the lessons today.</p>
         {/* A full load: the page behind this step was read before joining. */}
-        <button type="button" className={`${s.btn} ${a.submit}`} onClick={() => window.location.assign(next)}>
+        <button type="button" className={`${s.btn} ${a.submit}`} onClick={() => window.location.assign(MY_SPACE)}>
           Continue
         </button>
       </div>

@@ -7,7 +7,6 @@ import { AuthShell } from "@/components/site/auth-shell";
 import a from "@/components/site/auth.module.css";
 import s from "@/components/site/editorial.module.css";
 import { accountName, cleanSchoolCode, joinPath } from "@/lib/auth/join";
-import { safeReturnTo } from "@/lib/auth/return-to";
 import { liceiAdminClient, verificaIscrizioniAperte } from "@/lib/eventi/licei-server";
 import { legameScuola } from "@/lib/eventi/licei-scuola";
 import { createClient } from "@/lib/supabase/server";
@@ -18,25 +17,17 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Join your school" };
 
-type Query = Record<"school" | "next" | "welcome", string | string[] | undefined>;
+const MY_SPACE = "/member-portal";
 
 /**
- * The step after registering: the code of the school. Teachers share
- * /join?code=LIC-XXXXXXXX. Visitors register or sign in first, and the code
- * comes back with them.
+ * The code of the school. Teachers share /join?code=LIC-XXXXXXXX. Visitors
+ * register or sign in first, and the code comes back with them. Whoever opens
+ * the page without a code can write one.
  */
-export default async function JoinPage({ searchParams }: { searchParams: Promise<Partial<Query>> }) {
-  const raw = await searchParams;
-  const q = (name: keyof Query) => {
-    const v = raw[name];
-    return (Array.isArray(v) ? v[0] : v) ?? null;
-  };
-  const welcome = q("welcome") === "1";
-  const wanted = q("next");
-  const next = safeReturnTo(wanted, "https://www.bioergotech.org");
-
-  const code = cleanSchoolCode(q("school"));
-  const here = joinPath(code, { next: wanted && next });
+export default async function JoinPage({ searchParams }: { searchParams: Promise<{ school?: string | string[] }> }) {
+  const { school } = await searchParams;
+  const code = cleanSchoolCode(Array.isArray(school) ? school[0] : school);
+  const here = joinPath(code);
 
   const supabase = await createClient();
   const {
@@ -67,9 +58,6 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   const name = accountName(user.user_metadata, profile?.full_name);
   const account = <SignedInAs email={user.email ?? ""} returnTo={here} />;
 
-  // Someone who registered again with an account that has already been through this.
-  if (welcome && link.tipo !== "libero") redirect(next);
-
   if (link.tipo === "docente") {
     return (
       <AuthShell title="This page is for students" lead="You are signed in as a teacher. Your students open this link, register and find your school code already filled in.">
@@ -87,7 +75,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
     return (
       <AuthShell title="This page is for students" lead="Your account has another role in our programmes, so it cannot join a school as a student.">
         <div className={a.stack}>
-          <Link href="/member-portal" className={s.btn}>
+          <Link href={MY_SPACE} className={s.btn}>
             Go to My space
           </Link>
         </div>
@@ -111,14 +99,14 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         }
       >
         <div className={a.stack}>
-          <Link href={confirmed ? STUDENTE_PATH : next} className={s.btn}>
+          <Link href={confirmed ? STUDENTE_PATH : MY_SPACE} className={s.btn}>
             {confirmed ? "Open student area" : "Continue"}
           </Link>
         </div>
         {!confirmed && open && (
           <details className={a.another}>
             <summary>Wrong school? Enter another code</summary>
-            <JoinSchool name={name} next="/member-portal" skippable={false} />
+            <JoinSchool name={name} skippable={false} />
           </details>
         )}
         {account}
@@ -127,27 +115,34 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   }
 
   if (!open) {
-    if (welcome) redirect(next);
     return (
       <Closed account={account}>
-        <Link href={next} className={s.btn}>
+        <Link href={MY_SPACE} className={s.btn}>
           Continue
         </Link>
       </Closed>
     );
   }
 
+  // Someone who signed in with Google, or had an account already, has the code
+  // only in this address. With the account it is there for My space too, if they
+  // leave before joining. If it cannot be saved, the step here works all the same.
+  if (code && user.user_metadata?.school_code !== code) {
+    const { error } = await supabase.auth.updateUser({ data: { school_code: code } });
+    if (error) console.error("Join your school, code not kept:", error.message);
+  }
+
   return (
     <AuthShell
       title="Join your school"
-      lead={welcome ? "Your account is ready. If your teacher gave you a school code, add it here." : code ? "Add your class, so your teacher can find you." : "Add your school code, so your teacher can find you."}
+      lead={code ? "Add your class, so your teacher can find you." : "Add your school code, so your teacher can find you."}
     >
       {staff && (
         <p className={a.notice}>
           <b>Staff preview.</b> What you send from here is saved for real, also while registration is closed.
         </p>
       )}
-      <JoinSchool code={code} name={name} next={next} />
+      <JoinSchool code={code} name={name} />
       {account}
     </AuthShell>
   );

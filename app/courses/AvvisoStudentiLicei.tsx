@@ -7,10 +7,11 @@ import { ISCRIZIONE_PATH } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
  * Un account basta per seguire le lezioni, ma senza il codice della scuola il
  * professore non li vede nell'elenco, e loro non possono entrare in una
  * squadra ne iscriversi ai talk. E successo. L'avviso, in italiano perche
- * parla a loro, dice che la registrazione e una sola e che il codice viene
- * subito dopo. `registering`: siamo gia nella pagina di registrazione.
+ * parla a loro, dice che la registrazione e una sola e dove va il codice.
+ * `registering`: siamo gia nella pagina di registrazione, e dopo si arriva al
+ * passo del codice ("step") oppure a My space o al corso ("space").
  */
-export function AvvisoStudentiLicei({ registering = false }: { registering?: boolean }) {
+export function AvvisoStudentiLicei({ registering }: { registering?: "step" | "space" }) {
   return (
     <div
       lang="it"
@@ -27,8 +28,10 @@ export function AvvisoStudentiLicei({ registering = false }: { registering?: boo
       <strong>Studente di un liceo del percorso «Biotecnologie e Intelligenza Artificiale»?</strong>{" "}
       {registering ? (
         <>
-          Registrati qui: subito dopo inserisci il codice della tua scuola, così il tuo professore ti trova
-          nel suo elenco.
+          {registering === "step"
+            ? "Registrati qui: subito dopo inserisci il codice della tua scuola"
+            : "Registrati qui, poi inserisci il codice della tua scuola in My space, alla voce «Have a school code?»"}
+          , così il tuo professore ti trova nel suo elenco.
         </>
       ) : (
         <>

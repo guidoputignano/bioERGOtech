@@ -110,12 +110,12 @@ export default async function MemberPortal({ searchParams }: { searchParams: Pro
     );
   }
 
-  // The school step stays in front until the account has joined a school or
-  // skipped it, for whoever could join one. The code is the one the account
-  // registered with, when the confirmation email was opened somewhere else.
+  // For whoever could join a school. The code is the one the account arrived
+  // with, on this device or another: with it the school step is in front, until
+  // it is done or skipped. Without it there is only a small row.
   const canJoin = !!area && !area.portale && !area.docente && !area.studente && !area.commissione;
   const joinSchool =
-    canJoin && user.user_metadata?.school_step !== "done" && (await verificaIscrizioniAperte(false)).ok
+    canJoin && (await verificaIscrizioniAperte(false)).ok
       ? { code: cleanSchoolCode(user.user_metadata?.school_code), name: accountName(user.user_metadata, fullName) }
       : null;
 

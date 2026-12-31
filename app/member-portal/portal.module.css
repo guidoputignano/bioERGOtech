@@ -114,6 +114,17 @@
 .list .when { margin: 0 0 4px; font-size: 0.93rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .columns .empty { margin: 16px 0 0; padding: 20px 22px; border-radius: 14px; background: var(--porcelain); line-height: 1.55; }
 
+/* "Have a school code?": a row of the list above that opens the school step in place. */
+.schoolCode summary { display: grid; justify-items: start; cursor: pointer; list-style: none; line-height: 1.6; }
+.schoolCode summary::-webkit-details-marker { display: none; }
+.schoolCode summary h3 + span { margin-top: 4px; }
+.schoolCode summary > span:last-child { margin-top: 10px; }
+.schoolCode[open] .whenClosed,
+.schoolCode:not([open]) .whenOpen { display: none; }
+.schoolCode[open] summary { margin-bottom: 20px; }
+.schoolCode form p,
+.schoolCode [role="status"] p { margin: 0; }
+
 .links { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-strong); }
 .links li { border-bottom: 1px solid var(--line); }
 .links a { display: block; padding: 14px 0; color: var(--body); text-decoration: none; }

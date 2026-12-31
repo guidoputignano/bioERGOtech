@@ -271,7 +271,7 @@ const STUDENTE: Passo[] = [
   {
     titolo: "Conferma l'email e unisciti alla scuola",
     testo:
-      "Se ti registri con Google passi subito al codice della scuola. Se usi l'email, ti mandiamo un messaggio per confermarla: apri il link, accedi e nella tua pagina trovi «Join your school», con il codice.",
+      "Se ti registri con Google passi subito al codice della scuola. Se usi l'email, ti mandiamo un messaggio per confermarla: apri il link, accedi e nella tua pagina trovi «Join your school», con il codice. Se non sei partito dal link del professore, il codice si aggiunge lì, alla voce «Have a school code?».",
     avvisi: [
       {
         grave: true,

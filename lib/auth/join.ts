@@ -7,6 +7,11 @@
  * as ?school=, never as ?code=: that is the name of the one-time code of
  * Supabase, and its browser client would try to exchange a school code for a
  * session, losing the verifier of an email still to be confirmed.
+ *
+ * The step shows on its own only to whoever arrived with a code. The account
+ * keeps that code (`school_code` in its metadata) until the step is done or
+ * skipped, so it is also there on another device. Everyone else has a small
+ * row in My space, which opens the same form.
  */
 
 import { normalizzaCodice } from "@/lib/eventi/licei-iscrizioni";
@@ -25,14 +30,9 @@ export function cleanSchoolCode(value: unknown): string {
   return typeof value === "string" ? normalizzaCodice(value).slice(0, 24) : "";
 }
 
-/** `welcome`: right after registering, so whoever has nothing to do here goes straight to `next`. */
-export function joinPath(school?: unknown, { next, welcome }: { next?: string | null; welcome?: boolean } = {}): string {
-  const query = new URLSearchParams();
+export function joinPath(school?: unknown): string {
   const code = cleanSchoolCode(school);
-  if (code) query.set("school", code);
-  if (welcome) query.set("welcome", "1");
-  if (next) query.set("next", next);
-  return query.size > 0 ? `${STEP_PATH}?${query}` : STEP_PATH;
+  return code ? `${STEP_PATH}?${new URLSearchParams({ school: code })}` : STEP_PATH;
 }
 
 /** Does this address lead to the step? */
@@ -46,16 +46,13 @@ export function schoolCodeIn(returnTo: string | null | undefined): string {
 }
 
 /**
- * Where a new account goes. Whoever came for the course, or for nothing in
- * particular, is asked for the school code first and then goes on. Other pages
- * that asked for an account (a talk open to everyone) get the person back.
+ * Where a new account goes: with a school code to the step, otherwise to the
+ * page that asked for the account, or to My space. Nobody is asked for a code
+ * they did not mention.
  */
 export function afterSignUp(returnTo: string | null): string {
-  const to = safeReturnTo(returnTo, ORIGIN);
-  const { pathname } = new URL(to, ORIGIN);
-  if (pathname === "/member-portal") return joinPath("", { welcome: true });
-  if (pathname === "/courses/agentic-ai" || pathname.startsWith("/courses/agentic-ai/")) return joinPath("", { welcome: true, next: to });
-  return to;
+  const code = schoolCodeIn(returnTo);
+  return code ? joinPath(code) : safeReturnTo(returnTo, ORIGIN);
 }
 
 export type PersonName = { nome: string; cognome: string };

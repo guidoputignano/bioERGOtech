@@ -4,31 +4,11 @@
 // real, against the mock of Supabase in tests/support.
 import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import "./support/pages.mjs";
 import { PENDING_SCHOOL, SCHOOL, createMock } from "./support/supabase-mock.mjs";
 
 const ROOT = new URL("../", import.meta.url);
-
-// The site's imports: "@/..." from the root, and files without extension. The
-// server client reads the session from cookies(): here it is the one of the test.
-registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === "@/lib/supabase/server") {
-      return { url: `data:text/javascript,${encodeURIComponent("export const createClient = async () => globalThis.__sessionClient();")}`, shortCircuit: true };
-    }
-    if (specifier === "next/server") return next("next/server.js", context);
-    const base = specifier.startsWith("@/") ? new URL(specifier.slice(2), ROOT) : specifier.startsWith(".") && context.parentURL?.startsWith("file:") ? new URL(specifier, context.parentURL) : null;
-    if (base && !base.pathname.includes("/node_modules/")) {
-      for (const suffix of ["", ".ts", ".tsx", "/index.ts"]) {
-        const url = new URL(base.href + suffix);
-        if (/\.\w+$/.test(url.pathname) && existsSync(fileURLToPath(url))) return { url: url.href, shortCircuit: true };
-      }
-    }
-    return next(specifier, context);
-  },
-});
 
 const { accountName, afterSignUp, joinPath, schoolCodeIn } = await import("../lib/auth/join.ts");
 const { annoDaClasse } = await import("../lib/eventi/licei-iscrizioni.ts");
@@ -43,18 +23,22 @@ test("the teacher's link becomes ?school=, never ?code=", () => {
   assert.equal(joinPath("x".repeat(500)).length, "/auth/join?school=".length + 24);
 });
 
-test("after registering: the school step, then the page that was asked for", () => {
-  assert.equal(afterSignUp(null), "/auth/join?welcome=1");
-  assert.equal(afterSignUp("/member-portal"), "/auth/join?welcome=1");
-  assert.equal(afterSignUp("/courses/agentic-ai/lesson/1-1"), "/auth/join?welcome=1&next=%2Fcourses%2Fagentic-ai%2Flesson%2F1-1");
+test("after registering: the school step only with a code, or for whoever opened it", () => {
+  // With a code: a teacher's link, in every form it comes in.
   assert.equal(afterSignUp("/auth/join?school=LIC-ABCD2345"), "/auth/join?school=LIC-ABCD2345");
-  // A talk is open to everyone: nobody is asked for a school there.
+  assert.equal(afterSignUp("/join?code=lic-abcd2345"), "/auth/join?school=LIC-ABCD2345");
+  // Without: straight to where they were going.
+  assert.equal(afterSignUp(null), "/member-portal");
+  assert.equal(afterSignUp("/member-portal"), "/member-portal");
+  assert.equal(afterSignUp("/courses/agentic-ai/lesson/1-1"), "/courses/agentic-ai/lesson/1-1");
   assert.equal(afterSignUp("/eventi/vivere-piu-a-lungo/talk/x"), "/eventi/vivere-piu-a-lungo/talk/x");
+  // "Register and add your school code": the step, to write the code there.
+  assert.equal(afterSignUp("/auth/join"), "/auth/join");
 });
 
 test("an address of another site never survives", () => {
   for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "/api/x", "javascript:alert(1)"]) {
-    assert.equal(afterSignUp(bad), "/auth/join?welcome=1", bad);
+    assert.equal(afterSignUp(bad), "/member-portal", bad);
     assert.equal(schoolCodeIn(bad), "");
   }
 });

@@ -45,9 +45,12 @@ function SignUpFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnTo = searchParams.get("returnTo");
-  // Everyone registers here; the school code, if there is one, comes right after.
+  // Everyone registers here. Only whoever arrived with a school code, or opened
+  // the school step on purpose, finds that step right after.
   const next = afterSignUp(returnTo);
   const schoolCode = schoolCodeIn(returnTo);
+  const toStep = leadsToJoin(next);
+  const toCourse = next.startsWith("/member-portal") || next.startsWith("/courses/agentic-ai");
   // A slip in the domain ("gmail.cpm") goes unnoticed, and then the
   // confirmation email never arrives.
   const typo = refusoEmail(email);
@@ -124,10 +127,10 @@ function SignUpFormInner() {
   return (
     <>
       {/* For students of the schools in the programme who arrive without the
-          link of their teacher: the code is asked for right after this. */}
-      {!schoolCode && leadsToJoin(next) && (
+          link of their teacher: where the code goes. */}
+      {!schoolCode && (toStep || toCourse) && (
         <div style={{ marginBottom: 20 }}>
-          <AvvisoStudentiLicei registering />
+          <AvvisoStudentiLicei registering={toStep ? "step" : "space"} />
         </div>
       )}
       <GoogleSignIn returnTo={next} />
