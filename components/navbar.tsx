@@ -35,9 +35,7 @@ export function Navbar() {
   const drawer = useRef<HTMLDivElement | null>(null);
   const pathname = usePathname() ?? "";
   const [signedIn, setSignedIn] = useState(false);
-  const eventi = pathname === "/eventi" || pathname.startsWith("/eventi/");
   const account = signedIn ? space : access;
-  const azione = account;
 
   // Follows the session, also when it changes in this tab or another one.
   // Supabase is loaded only for a session cookie or on the sign-in pages:
@@ -114,16 +112,11 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link href={involved.href} className={`${c.link} ${c.quiet} ${eventi ? c.wide : ""}`} aria-current={current(involved.href)}>
+          <Link href={involved.href} className={`${c.link} ${c.quiet}`} aria-current={current(involved.href)}>
             {involved.label}
           </Link>
-          {azione !== account && (
-            <Link href={account.href} className={`${c.link} ${c.quiet}`} aria-current={current(account.href)}>
-              {account.label}
-            </Link>
-          )}
-          <Link href={azione.href} className={c.cta} aria-current={current(azione.href)}>
-            {azione.label}
+          <Link href={account.href} className={c.cta} aria-current={current(account.href)}>
+            {account.label}
           </Link>
         </div>
 
@@ -161,13 +154,8 @@ export function Navbar() {
             <Link href={involved.href} aria-current={current(involved.href)}>
               {involved.label}
             </Link>
-            {azione !== account && (
-              <Link href={account.href} aria-current={current(account.href)}>
-                {account.label}
-              </Link>
-            )}
-            <Link href={azione.href} className={c.cta}>
-              {azione.label}
+            <Link href={account.href} className={c.cta}>
+              {account.label}
             </Link>
           </div>
         )}
