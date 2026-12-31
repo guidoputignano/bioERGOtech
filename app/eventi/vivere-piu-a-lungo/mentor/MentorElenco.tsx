@@ -185,9 +185,10 @@ export function MentorElenco({ percorso }: { percorso: Percorso }) {
         <p style={{ margin: "8px 0 0" }}>
           <Link
             href={LINEE_GUIDA_MENTOR_PATH}
+            className={docenti ? "text-link" : undefined}
             style={
               docenti
-                ? { color: "var(--primary-dark)", fontWeight: 600 }
+                ? { fontWeight: 600 }
                 : { color: "#75570F", fontWeight: 600, textDecoration: "underline" }
             }
           >
@@ -278,7 +279,7 @@ export function MentorElenco({ percorso }: { percorso: Percorso }) {
                         {...(contatto.esterno
                           ? { target: "_blank", rel: "noopener noreferrer" }
                           : {})}
-                        style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                        className="text-link" style={{ fontWeight: 600 }}
                       >
                         <i
                           className={`fas ${contatto.esterno ? "fa-link" : "fa-envelope"}`}
@@ -297,7 +298,7 @@ export function MentorElenco({ percorso }: { percorso: Percorso }) {
                         href={m.sito}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                        className="text-link" style={{ fontWeight: 600 }}
                       >
                         Sito
                       </a>
@@ -307,7 +308,7 @@ export function MentorElenco({ percorso }: { percorso: Percorso }) {
                         href={m.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                        className="text-link" style={{ fontWeight: 600 }}
                       >
                         LinkedIn
                       </a>
@@ -322,7 +323,7 @@ export function MentorElenco({ percorso }: { percorso: Percorso }) {
 
       <p style={{ fontSize: 12, color: "var(--text-light)", lineHeight: 1.7, margin: "14px 0 0" }}>
         L&apos;elenco pubblico, senza contatti, è nella{" "}
-        <Link href={MENTOR_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+        <Link href={MENTOR_PATH} className="text-link" style={{ fontWeight: 600 }}>
           pagina dei mentor
         </Link>
         .

@@ -34,7 +34,7 @@ export function AvvisoStudentiLicei({ registering = false }: { registering?: boo
         <>
           Dopo la registrazione inserisci il codice della tua scuola, così il tuo professore ti trova nel suo
           elenco.{" "}
-          <Link href={ISCRIZIONE_PATH} style={{ color: "#1A2332", fontWeight: 600, textDecoration: "underline" }}>
+          <Link href={ISCRIZIONE_PATH} className="text-link" style={{ fontWeight: 600 }}>
             Registrati e aggiungi il codice
           </Link>
           .

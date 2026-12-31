@@ -77,7 +77,7 @@ export function AccettazioneIstruzioni({
     }
   };
 
-  const link = { color: "var(--primary-dark)", fontWeight: 600 } as const;
+  const link = { fontWeight: 600 } as const;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 760 }}>
@@ -89,7 +89,7 @@ export function AccettazioneIstruzioni({
       <div className="card" style={{ padding: 24 }}>
         <span
           className="badge"
-          style={{ background: "var(--primary-light)", color: "var(--primary-dark)", marginBottom: 12 }}
+          style={{ background: "var(--primary-light)", color: "var(--text-dark)", marginBottom: 12 }}
         >
           Prima di iniziare
         </span>
@@ -164,12 +164,12 @@ export function AccettazioneIstruzioni({
 
             <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: "14px 0 18px" }}>
               Lo stesso testo, da stampare, è nella pagina delle{" "}
-              <Link href={istruzioni.documenti.istruzioni} target="_blank" style={link}>
+              <Link href={istruzioni.documenti.istruzioni} target="_blank" className="text-link" style={link}>
                 istruzioni per i docenti
               </Link>
               . Il trattamento dei suoi dati e di quelli degli studenti è descritto
               nell&apos;
-              <Link href={istruzioni.documenti.informativa_scuole} target="_blank" style={link}>
+              <Link href={istruzioni.documenti.informativa_scuole} target="_blank" className="text-link" style={link}>
                 informativa privacy per scuole e docenti referenti
               </Link>
               .

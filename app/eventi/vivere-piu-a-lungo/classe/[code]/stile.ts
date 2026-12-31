@@ -82,7 +82,7 @@ export const STILE_CLASSE = `
 .vcl-gestisci-icona { width: 40px; height: 40px; border-radius: 12px; font-size: 1rem; flex: none; }
 .vcl-gestisci-testo { margin: 0 0 18px; color: var(--text-mid); font-size: 0.9375rem; line-height: 1.6; }
 .vcl-contatti { margin: 20px 0 0; text-align: center; color: var(--text-mid); font-size: 0.875rem; }
-.vcl-contatti a { color: var(--primary-dark); font-weight: 600; }
+.vcl-contatti a { color: var(--text-dark); font-weight: 600; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; }
 
 /* Non trovata, annullata, errore */
 .vcl-avviso { background: #fff; border: 1px solid var(--border-color); border-radius: 18px; box-shadow: var(--shadow); padding: 32px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; }

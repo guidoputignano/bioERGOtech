@@ -577,7 +577,7 @@ export default async function GuidaPage() {
             <p className="lc-nota" style={{ maxWidth: 760, marginTop: 28 }}>
               L&apos;adesione della scuola, che firma il dirigente, e le istruzioni per i docenti,
               che si accettano al primo accesso, sono con le informative nella pagina{" "}
-              <Link href={DOCUMENTI_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
+              <Link href={DOCUMENTI_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 Documenti del percorso
               </Link>
               , insieme a che cosa fare con ognuno.
@@ -627,12 +627,12 @@ export default async function GuidaPage() {
             </dl>
             <p className="lc-nota" style={{ maxWidth: 800, marginTop: 26 }}>
               Per qualunque dubbio scriva a{" "}
-              <a href={`mailto:${CONTATTI_LICEI.fondazione.email}`} style={{ color: "var(--dark)", fontWeight: 600 }}>
+              <a href={`mailto:${CONTATTI_LICEI.fondazione.email}`} className="text-link" style={{ fontWeight: 600 }}>
                 {CONTATTI_LICEI.fondazione.email}
               </a>
               . I dati che raccogliamo e per quanto li conserviamo sono descritti
               nell&apos;
-              <Link href="/legal/informativa-privacy" style={{ color: "var(--dark)", fontWeight: 600 }}>
+              <Link href="/legal/informativa-privacy" className="text-link" style={{ fontWeight: 600 }}>
                 informativa sulla privacy
               </Link>
               .

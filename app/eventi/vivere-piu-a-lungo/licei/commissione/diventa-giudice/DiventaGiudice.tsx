@@ -142,10 +142,10 @@ export function DiventaGiudice() {
         </p>
         <ComeSiEntra loginEmail={entrato?.loginEmail} giaEntrato={entrato ? entrato.giaEntrato : undefined} />
         <div className="flex flex-wrap gap-4">
-          <Link href={`${COMMISSIONE_PATH}/${VIDEO_GIUDICI_ANCORA}`} style={{ fontSize: 14, fontWeight: 600, color: "#1A2332" }}>
+          <Link href={`${COMMISSIONE_PATH}/${VIDEO_GIUDICI_ANCORA}`} className="text-link" style={{ fontSize: 14, fontWeight: 600 }}>
             <i className="fas fa-circle-play" aria-hidden="true" /> Il video di due minuti
           </Link>
-          <Link href={`${COMMISSIONE_PATH}/${GUIDA_COMMISSIONE_SLUG}`} style={{ fontSize: 14, fontWeight: 600, color: "#1A2332" }}>
+          <Link href={`${COMMISSIONE_PATH}/${GUIDA_COMMISSIONE_SLUG}`} className="text-link" style={{ fontSize: 14, fontWeight: 600 }}>
             La guida per i giudici
           </Link>
         </div>

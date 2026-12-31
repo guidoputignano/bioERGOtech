@@ -208,11 +208,11 @@ export function SondaggioPanel() {
         </ul>
         <p className="text-sm" style={{ margin: "14px 0 0" }}>
           Le domande come le vede chi risponde:{" "}
-          <a href={`${SONDAGGIO_PATH}?anteprima=progetto`} target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <a href={`${SONDAGGIO_PATH}?anteprima=progetto`} target="_blank" rel="noopener noreferrer" className="text-link" style={{ fontWeight: 600 }}>
             con progetto consegnato
           </a>{" "}
           e{" "}
-          <a href={`${SONDAGGIO_PATH}?anteprima=1`} target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <a href={`${SONDAGGIO_PATH}?anteprima=1`} target="_blank" rel="noopener noreferrer" className="text-link" style={{ fontWeight: 600 }}>
             senza
           </a>{" "}
           (anteprima: niente viene salvato).

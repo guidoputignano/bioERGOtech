@@ -323,7 +323,7 @@ export function AvvisoRiflessioni({
           <p style={ANTEPRIMA_P}>{AVVISO_RIFLESSIONI_TESTO.apertura}</p>
           <p style={{ ...ANTEPRIMA_P, overflowWrap: "anywhere" }}>
             {AVVISO_RIFLESSIONI_TESTO.informativa}{" "}
-            <a href={informativaUrl} target="_blank" rel="noreferrer" style={{ color: "var(--primary-dark)" }}>
+            <a href={informativaUrl} target="_blank" rel="noreferrer" className="text-link">
               {informativaUrl}
             </a>
             .
@@ -762,7 +762,7 @@ export function AvvisoRingraziamento({
         <>
           Il grazie per le due giornate, le foto in arrivo con un&apos;email a parte, la call sul
           progetto e i risultati del questionario, con un pulsante per scaricare il{" "}
-          <a href={RINGRAZIAMENTO_PDF_PATH} target="_blank" rel="noreferrer" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <a href={RINGRAZIAMENTO_PDF_PATH} target="_blank" rel="noreferrer" className="text-link" style={{ fontWeight: 600 }}>
             riepilogo in PDF
           </a>{" "}
           (l&apos;invio a tutti non accetta allegati). Va agli studenti con l&apos;iscrizione
@@ -931,8 +931,8 @@ export function AvvisoFoto({
                       href={r.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm"
-                      style={{ color: "var(--primary-dark)", fontWeight: 600, whiteSpace: "nowrap" }}
+                      className="text-link text-sm"
+                      style={{ fontWeight: 600, whiteSpace: "nowrap" }}
                     >
                       Apri
                     </a>
@@ -1018,7 +1018,7 @@ export function AvvisoAttestatoDocenti({
       descrizione={
         <>
           Il grazie e il link personale per scaricare l&apos;
-          <a href="/api/eventi/licei/admin/attestati?anteprima=referente" target="_blank" rel="noreferrer" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <a href="/api/eventi/licei/admin/attestati?anteprima=referente" target="_blank" rel="noreferrer" className="text-link" style={{ fontWeight: 600 }}>
             attestato di partecipazione
           </a>
           , senza ore. Va al docente referente di ogni scuola con almeno uno studente confermato e ai docenti del progetto

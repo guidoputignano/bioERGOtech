@@ -164,11 +164,11 @@ export function QuestionariPanel() {
         </ul>
         <p className="text-sm" style={{ margin: "14px 0 0" }}>
           Le domande come le vede chi risponde:{" "}
-          <a href={`${QUESTIONARIO_PATH}?anteprima=studente`} target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <a href={`${QUESTIONARIO_PATH}?anteprima=studente`} target="_blank" rel="noopener noreferrer" className="text-link" style={{ fontWeight: 600 }}>
             studenti
           </a>{" "}
           e{" "}
-          <a href={`${QUESTIONARIO_PATH}?anteprima=docente`} target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <a href={`${QUESTIONARIO_PATH}?anteprima=docente`} target="_blank" rel="noopener noreferrer" className="text-link" style={{ fontWeight: 600 }}>
             docenti
           </a>{" "}
           (anteprima: niente viene salvato).

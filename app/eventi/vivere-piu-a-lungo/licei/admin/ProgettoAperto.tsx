@@ -91,7 +91,7 @@ export function ProgettoAperto({ id, versione }: { id: string; versione: number 
               href={p.link_materiali}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ fontSize: 13.5, color: "#1A2332", fontWeight: 600, wordBreak: "break-all" }}
+              className="text-link" style={{ fontSize: 13.5, fontWeight: 600, wordBreak: "break-all" }}
             >
               {p.link_materiali}
               <span className="sr-only"> (si apre in una nuova scheda)</span>

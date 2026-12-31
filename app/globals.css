@@ -156,6 +156,19 @@
   line-height: 1.7;
 }
 
+/* Links inside running text: slate for contrast, underlined so they read as links. */
+.text-link {
+  color: var(--text-dark);
+  text-decoration: underline;
+  text-decoration-color: #2EC4B6;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
 /* ─── Buttons ─── */
 .btn-primary {
   display: inline-flex;
@@ -332,7 +345,7 @@
 
 .badge-primary {
   background: var(--primary-light);
-  color: var(--primary-dark);
+  color: var(--text-dark);
 }
 
 .badge-outline {

@@ -518,7 +518,7 @@ const STILE = `
 .vpb-gestisci-icona { width: 40px; height: 40px; border-radius: 12px; font-size: 1rem; }
 .vpb-gestisci-testo { margin: 0 0 18px; color: var(--text-mid); font-size: 0.9375rem; line-height: 1.6; }
 .vpb-contatti { margin: 20px 0 0; text-align: center; color: var(--text-mid); font-size: 0.875rem; }
-.vpb-contatti a { color: var(--primary-dark); font-weight: 600; }
+.vpb-contatti a { color: var(--text-dark); font-weight: 600; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; }
 
 /* Non trovato, annullato, errore */
 .vpb-avviso {

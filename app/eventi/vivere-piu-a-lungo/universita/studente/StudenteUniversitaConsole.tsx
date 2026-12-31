@@ -709,7 +709,7 @@ export function StudenteUniversitaConsole({
             <div style={NOTA_ATTESA}>
               La formazione delle squadre non è ancora aperta, quindi per ora non si può né crearne
               una né entrarci. Nel frattempo il{" "}
-              <Link href={CORSO_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={CORSO_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 corso
               </Link>{" "}
               è già disponibile, ed è il posto da cui il percorso comincia davvero. Te lo diciamo
@@ -780,7 +780,7 @@ export function StudenteUniversitaConsole({
           <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: 0 }}>
             Il progetto si consegna in squadra, quindi finché non ne hai una non c&apos;è dove
             scriverlo. La formi dalla{" "}
-            <Link href={STUDENTE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+            <Link href={STUDENTE_PATH} className="text-link" style={{ fontWeight: 600 }}>
               tua area
             </Link>
             , con un codice se i compagni li hai già o con una richiesta dalla bacheca se stai
@@ -893,7 +893,7 @@ export function StudenteUniversitaConsole({
                 </p>
                 <a
                   href={`mailto:${m.email}`}
-                  style={{ fontSize: 12.5, color: "var(--primary-dark)", fontWeight: 600 }}
+                  className="text-link" style={{ fontSize: 12.5, fontWeight: 600 }}
                 >
                   {m.email}
                 </a>
@@ -1121,7 +1121,7 @@ export function StudenteUniversitaConsole({
               }}
             >
               Il progetto si scrive e si consegna nell&apos;ultima lezione del corso, oppure dalla{" "}
-              <Link href={STUDENTE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={STUDENTE_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 tua area
               </Link>
               . Qui c&apos;è la squadra.
@@ -1140,7 +1140,7 @@ export function StudenteUniversitaConsole({
             La bacheca non è aperta in questo momento, quindi non c&apos;è nessun elenco da
             mostrare e non si possono mandare richieste. Apre insieme alle squadre, o poco prima.
             Intanto il{" "}
-            <Link href={CORSO_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+            <Link href={CORSO_PATH} className="text-link" style={{ fontWeight: 600 }}>
               corso
             </Link>{" "}
             è già disponibile, e se i compagni li conosci già potete formare la squadra con il
@@ -1740,7 +1740,7 @@ export function StudenteUniversitaConsole({
                 </p>
                 <a
                   href={`mailto:${m.email}`}
-                  style={{ fontSize: 12.5, color: "var(--primary-dark)", fontWeight: 600 }}
+                  className="text-link" style={{ fontSize: 12.5, fontWeight: 600 }}
                 >
                   {m.email}
                 </a>

@@ -332,7 +332,7 @@ export default async function StaffPage() {
               aspettavate, scrivete a{" "}
               <a
                 href={`mailto:${CONTATTI_LICEI.fondazione.email}`}
-                style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                className="text-link" style={{ fontWeight: 600 }}
               >
                 {CONTATTI_LICEI.fondazione.email}
               </a>

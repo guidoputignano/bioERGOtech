@@ -99,6 +99,7 @@ const STILE = `
 .gu-link {
   display: inline-flex; align-items: center; gap: 9px; margin-top: 13px;
   font-size: 13.5px; font-weight: 600; color: var(--dark);
+  text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px;
   background: #F4FCFA; border: 1px solid #B4E3D8; border-radius: 9px; padding: 8px 14px;
   transition: background .2s ease;
 }
@@ -456,12 +457,12 @@ export default function GuidaUniversitaPage() {
               Per qualsiasi altra cosa:{" "}
               <a
                 href={`mailto:${CONTATTI_UNIVERSITA.fondazione.email}`}
-                style={{ color: "var(--dark)", fontWeight: 600 }}
+                className="text-link" style={{ fontWeight: 600 }}
               >
                 {CONTATTI_UNIVERSITA.fondazione.email}
               </a>
               . Il bando completo, con gli articoli per esteso, resta{" "}
-              <Link href={UNIVERSITA_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
+              <Link href={UNIVERSITA_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 a questa pagina
               </Link>
               .

@@ -666,7 +666,7 @@ export function BandoForm({ anteprimaStaff = false }: { anteprimaStaff?: boolean
         </div>
         <p className="text-sm text-gray-600">
           Per qualsiasi domanda scrivi a{" "}
-          <a href={`mailto:${CONTATTI.fondazione.email}`} style={{ color: "var(--dark)", fontWeight: 600 }}>
+          <a href={`mailto:${CONTATTI.fondazione.email}`} className="text-link" style={{ fontWeight: 600 }}>
             {CONTATTI.fondazione.email}
           </a>
           .
@@ -1353,7 +1353,7 @@ export function BandoForm({ anteprimaStaff = false }: { anteprimaStaff?: boolean
             </Consenso>
             <Consenso checked={consensoPrivacy} onChange={setConsensoPrivacy}>
               {CONSENSO_PRIVACY_BANDO_TESTO} *{" "}
-              <Link href="/legal/informativa-privacy" style={{ color: "var(--dark)", fontWeight: 600 }}>
+              <Link href="/legal/informativa-privacy" className="text-link" style={{ fontWeight: 600 }}>
                 Leggi l&apos;informativa
               </Link>
             </Consenso>

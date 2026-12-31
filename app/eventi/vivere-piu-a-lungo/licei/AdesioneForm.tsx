@@ -326,7 +326,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
             marginBottom: 20,
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--primary-dark)", marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-dark)", marginBottom: 6 }}>
             Codice del vostro istituto
           </div>
           <div
@@ -347,7 +347,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
         </div>
         <p className="text-sm text-gray-600">
           Per qualsiasi domanda scriva a{" "}
-          <a href={`mailto:${CONTATTI_LICEI.fondazione.email}`} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <a href={`mailto:${CONTATTI_LICEI.fondazione.email}`} className="text-link" style={{ fontWeight: 600 }}>
             {CONTATTI_LICEI.fondazione.email}
           </a>
           .
@@ -435,7 +435,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
                 style={{
                   fontSize: 11,
                   fontWeight: attivo ? 700 : 500,
-                  color: attivo ? "var(--primary-dark)" : "var(--text-light)",
+                  color: attivo ? "var(--text-dark)" : "var(--text-light)",
                 }}
               >
                 {p.titolo}
@@ -596,7 +596,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
           </div>
 
           {totale > 0 && (
-            <p style={{ fontSize: 13, color: "var(--primary-dark)", fontWeight: 600, margin: 0 }}>
+            <p style={{ fontSize: 13, color: "var(--text-dark)", fontWeight: 600, margin: 0 }}>
               {totale} studenti previsti in totale.
             </p>
           )}
@@ -695,7 +695,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
             </ul>
             <p style={{ margin: "10px 0 0" }}>
               Dopo l&apos;invio, il dirigente scolastico firma lo stesso testo nel{" "}
-              <Link href={ADESIONE_SCUOLA_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={ADESIONE_SCUOLA_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 modulo di adesione
               </Link>
               , da inviare a info@bioergotech.org.
@@ -711,7 +711,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
             </Consenso>
             <Consenso checked={privacy} onChange={setPrivacy}>
               {CONSENSO_PRIVACY_LICEI_TESTO} *{" "}
-              <Link href={INFORMATIVA_SCUOLE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={INFORMATIVA_SCUOLE_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 Leggi l&apos;informativa
               </Link>
             </Consenso>

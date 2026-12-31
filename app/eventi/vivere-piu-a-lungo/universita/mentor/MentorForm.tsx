@@ -284,7 +284,7 @@ export function MentorForm() {
 
         <p style={{ fontSize: 13, color: "var(--text-light)", lineHeight: 1.7, margin: "16px 0 0" }}>
           Nel frattempo, l&apos;elenco dei mentor del percorso è{" "}
-          <Link href={MENTOR_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
+          <Link href={MENTOR_PATH} className="text-link" style={{ fontWeight: 600 }}>
             a questa pagina
           </Link>
           .
@@ -533,7 +533,7 @@ export function MentorForm() {
             href={LINEE_GUIDA_MENTOR_PATH}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: "var(--dark)", fontWeight: 600 }}
+            className="text-link" style={{ fontWeight: 600 }}
           >
             Leggi le linee guida
           </Link>
@@ -555,7 +555,7 @@ export function MentorForm() {
           {CONSENSO_PRIVACY_MENTOR_TESTO} *{" "}
           <Link
             href="/legal/informativa-privacy"
-            style={{ color: "var(--dark)", fontWeight: 600 }}
+            className="text-link" style={{ fontWeight: 600 }}
           >
             Leggi l&apos;informativa
           </Link>

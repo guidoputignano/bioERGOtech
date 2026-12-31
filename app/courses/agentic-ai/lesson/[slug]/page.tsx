@@ -140,7 +140,7 @@ function RimandoMentor({ area }: { area: string }) {
       }}
     >
       Ti serve un parere sul progetto?{" "}
-      <Link href={`${area}#mentor`} style={{ color: "#1A2332", fontWeight: 700 }}>
+      <Link href={`${area}#mentor`} className="text-link" style={{ fontWeight: 700 }}>
         Chiedi a un mentor
       </Link>
       : l&apos;elenco con i contatti è nella tua area.

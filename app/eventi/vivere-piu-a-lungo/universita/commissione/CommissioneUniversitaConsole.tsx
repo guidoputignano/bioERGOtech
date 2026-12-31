@@ -615,11 +615,8 @@ export function CommissioneUniversitaConsole() {
                             href={p.link_materiali}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{
-                              color: "var(--primary-dark)",
-                              fontWeight: 600,
-                              wordBreak: "break-all",
-                            }}
+                            className="text-link" style={{ fontWeight: 600,
+                              wordBreak: "break-all" }}
                           >
                             {p.link_materiali}
                           </a>

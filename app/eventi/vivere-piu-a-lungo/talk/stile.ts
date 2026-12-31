@@ -27,8 +27,7 @@ export const STILE_TALK = `
   padding: 112px 0 56px;
 }
 .tk-briciole { font-size: 13px; margin-bottom: 18px; }
-.tk-briciole a { color: var(--tk-accento); font-weight: 600; text-decoration: none; }
-.tk-briciole a:hover { text-decoration: underline; }
+.tk-briciole a { color: var(--tk-accento); font-weight: 600; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; }
 .tk-kicker {
   font-size: 11.5px; font-weight: 700; letter-spacing: .12em;
   text-transform: uppercase; color: var(--text-dark);
@@ -88,7 +87,7 @@ export const STILE_TALK = `
 .tk-spunti li i { color: var(--primary); margin-top: 4px; flex-shrink: 0; }
 
 .tk-nota { font-size: 13.5px; color: var(--text-light); line-height: 1.7; }
-.tk-nota a { color: var(--tk-accento); font-weight: 600; }
+.tk-nota a { color: var(--tk-accento); font-weight: 600; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; }
 
 .tk-elenco { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .tk-elenco { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

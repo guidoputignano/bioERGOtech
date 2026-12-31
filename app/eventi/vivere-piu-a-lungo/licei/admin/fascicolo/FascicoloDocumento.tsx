@@ -78,14 +78,14 @@ export function FascicoloDocumento({
               </p>
               <div className="flex flex-wrap items-center gap-3" style={{ marginTop: 12 }}>
                 <StampaDocumento etichetta="Stampa o salva in PDF" />
-                <Link href={ADMIN_PATH} className="text-sm" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+                <Link href={ADMIN_PATH} className="text-link text-sm" style={{ fontWeight: 600 }}>
                   Torna al pannello
                 </Link>
               </div>
             </div>
 
             {/* ── Presentazione ── */}
-            <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--primary-dark)" }}>
+            <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--text-dark)" }}>
               Documento riservato
             </span>
             <h1 className="text-4xl font-bold mb-3 text-gray-800">Seconda lettura dei progetti</h1>
@@ -157,7 +157,7 @@ export function FascicoloDocumento({
               return (
                 <article key={p.id} style={{ breakBefore: "page", marginTop: 56 }}>
                   <hr className="no-print" style={{ border: "none", borderTop: "1px solid var(--border-color)", marginBottom: 32 }} />
-                  <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--primary-dark)" }}>
+                  <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--text-dark)" }}>
                     Progetto {codice}
                   </span>
                   <h2 className="text-2xl font-bold text-gray-800 mb-2">{oscuraContatti(p.titolo) || "Senza titolo"}</h2>

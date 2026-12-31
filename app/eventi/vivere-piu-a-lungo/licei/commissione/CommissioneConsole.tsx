@@ -268,7 +268,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
           href={`${COMMISSIONE_PATH}/${GUIDA_COMMISSIONE_SLUG}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 600, color: "#1A2332", marginTop: 6 }}
+          className="text-link" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 600, marginTop: 6 }}
         >
           <i className="fas fa-book-open" aria-hidden="true" /> Guida per la Commissione: criteri, fasce e scadenze
         </a>
@@ -276,7 +276,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
           href={`${COMMISSIONE_PATH}/${VIDEO_GIUDICI_ANCORA}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 600, color: "#1A2332", marginTop: 6, marginLeft: 18 }}
+          className="text-link" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 600, marginTop: 6, marginLeft: 18 }}
         >
           <i className="fas fa-circle-play" aria-hidden="true" /> Il video di due minuti
         </a>
@@ -347,7 +347,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                       href={`${COMMISSIONE_PATH}/${GUIDA_COMMISSIONE_SLUG}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ color: "#1A2332", fontWeight: 600 }}
+                      className="text-link" style={{ fontWeight: 600 }}
                     >
                       guida per la Commissione
                     </a>
@@ -356,7 +356,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                       href={`${COMMISSIONE_PATH}/${VIDEO_GIUDICI_ANCORA}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ color: "#1A2332", fontWeight: 600 }}
+                      className="text-link" style={{ fontWeight: 600 }}
                     >
                       video di due minuti
                     </a>
@@ -615,7 +615,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                             href={p.link_materiali}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ fontSize: 13.5, color: "#1A2332", fontWeight: 600, wordBreak: "break-all" }}
+                            className="text-link" style={{ fontSize: 13.5, fontWeight: 600, wordBreak: "break-all" }}
                           >
                             {p.link_materiali}
                           </a>

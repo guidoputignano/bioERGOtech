@@ -9,7 +9,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
       <h1 className="text-4xl font-bold mb-2 text-gray-800">{t.titolo}</h1>
       <p className="text-sm text-gray-500 mb-3">{t.aggiornamento}</p>
       <p className="mb-10">
-        <Link href={t.altraLingua.href} style={{ color: "#1A2332", fontWeight: 600, fontSize: 14 }}>
+        <Link href={t.altraLingua.href} className="text-link" style={{ fontWeight: 600, fontSize: 14 }}>
           {t.altraLingua.etichetta}
         </Link>
       </p>
@@ -85,7 +85,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
           <ul className="list-disc pl-5 space-y-1 text-sm">
             {GUIDE_BROWSER.map((b) => (
               <li key={b.nome}>
-                <a href={b.href} target="_blank" rel="noopener noreferrer" style={{ color: "#1A2332" }}>
+                <a href={b.href} target="_blank" rel="noopener noreferrer" className="text-link">
                   {b.nome}
                 </a>
               </li>
@@ -101,7 +101,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
         ))}
 
         <div className="pt-4 border-t border-gray-100">
-          <Link href={t.privacy.href} style={{ color: "#1A2332", fontWeight: 600, fontSize: 14 }}>
+          <Link href={t.privacy.href} className="text-link" style={{ fontWeight: 600, fontSize: 14 }}>
             {t.privacy.etichetta}
           </Link>
         </div>

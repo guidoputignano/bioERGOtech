@@ -124,12 +124,12 @@ export default function CandidaturaMentorPage() {
               percorso, studenti dei licei e studenti universitari, e accettano le{" "}
               <Link
                 href={LINEE_GUIDA_MENTOR_PATH}
-                style={{ color: "var(--dark)", fontWeight: 600 }}
+                className="text-link" style={{ fontWeight: 600 }}
               >
                 linee guida per i mentor
               </Link>
               . Compilare richiede qualche minuto.{" "}
-              <Link href={MENTOR_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
+              <Link href={MENTOR_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 Chi c&apos;è già è in elenco qui
               </Link>
               .
@@ -166,7 +166,7 @@ export default function CandidaturaMentorPage() {
               }}
             >
               È uno studente e cerca il percorso?{" "}
-              <Link href={UNIVERSITA_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
+              <Link href={UNIVERSITA_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 Il bando è qui
               </Link>
               . Per qualsiasi dubbio: {CONTATTI_UNIVERSITA.fondazione.email}

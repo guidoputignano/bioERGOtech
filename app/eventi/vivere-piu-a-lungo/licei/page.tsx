@@ -255,7 +255,7 @@ const STILE = `
 .lc-contatto { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px; }
 .lc-contatto-et { font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--text-light); }
 .lc-contatto h3 { font-size: 16px; margin: 7px 0 4px; color: var(--text-dark); }
-.lc-contatto a { color: var(--dark); font-weight: 600; font-size: 14px; }
+.lc-contatto a { color: var(--dark); font-weight: 600; font-size: 14px; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; }
 .lc-contatto p { font-size: 13px; line-height: 1.65; color: var(--text-mid); margin: 8px 0 0; }
 
 /* ── Adesione ──────────────────────────────────────────────────────────── */
@@ -439,7 +439,7 @@ export default async function LiceiPage() {
                     <strong style={{ color: "var(--text-dark)" }}>Talk con gli esperti.</strong>{" "}
                     {talk.dataLabel}, {talk.orarioLabel}, {luogoTalk(talk).toLowerCase()}: &laquo;
                     {talk.titolo}&raquo;, con {talk.relatore.nome}.{" "}
-                    <Link href={talkPath(talk.slug)} style={{ color: "var(--dark)", fontWeight: 700 }}>
+                    <Link href={talkPath(talk.slug)} className="text-link" style={{ fontWeight: 700 }}>
                       Scopri il talk e iscriviti
                     </Link>
                   </span>
@@ -520,7 +520,7 @@ export default async function LiceiPage() {
           <div className="container mx-auto px-6">
             <Testata n={3} kicker="Svolgimento" articolo="Art. 3" titolo="Come funziona il percorso">
               Un corso online, fuori dall&apos;orario scolastico, con il supporto di{" "}
-              <Link href={MENTOR_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
+              <Link href={MENTOR_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 mentor
               </Link>{" "}
               provenienti dal mondo della ricerca e dell&apos;impresa, gli stessi del percorso
@@ -704,7 +704,7 @@ export default async function LiceiPage() {
                       sviluppano il progetto, seguiti dai{" "}
                       <Link
                         href={MENTOR_PATH}
-                        style={{ color: "var(--dark)", fontWeight: 600 }}
+                        className="text-link" style={{ fontWeight: 600 }}
                       >
                         mentor
                       </Link>
@@ -712,7 +712,7 @@ export default async function LiceiPage() {
                       usare di propria iniziativa, secondo le{" "}
                       <Link
                         href={LINEE_GUIDA_MENTOR_PATH}
-                        style={{ color: "var(--dark)", fontWeight: 600 }}
+                        className="text-link" style={{ fontWeight: 600 }}
                       >
                         linee guida per i mentor
                       </Link>
@@ -763,7 +763,7 @@ export default async function LiceiPage() {
                     i moduli su foto e video: entrambi sono nella sua area. */}
                 <p className="lc-nota" style={{ marginTop: 18 }}>
                   Ha già aderito?{" "}
-                  <Link href={REFERENTE_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
+                  <Link href={REFERENTE_PATH} className="text-link" style={{ fontWeight: 600 }}>
                     La sua area riservata è qui
                   </Link>
                   : ci trova il codice dell&apos;istituto, i moduli su foto e video da far firmare
@@ -879,7 +879,7 @@ export default async function LiceiPage() {
                 href={SOCIAL.instagram}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: "var(--dark)", fontWeight: 600 }}
+                className="text-link" style={{ fontWeight: 600 }}
               >
                 {SOCIAL.instagramNome}
               </a>
@@ -893,7 +893,7 @@ export default async function LiceiPage() {
             </p>
             <p className="lc-nota" style={{ marginTop: 12 }}>
               Informative privacy, regolamento e moduli da firmare sono raccolti nella pagina{" "}
-              <Link href={DOCUMENTI_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
+              <Link href={DOCUMENTI_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 Documenti del percorso
               </Link>
               .

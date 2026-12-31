@@ -103,7 +103,7 @@ export function AttestatoCard({ attestato: a }: { attestato: AttestatoStudente }
           {a.indirizzo === false && (
             <>{a.lezioni_mancanti.length > 0 ? "Serve anche" : "Serve"} una delle lezioni di indirizzo (4.1, 4.2 o 4.3). </>
           )}
-          <Link href="/courses/agentic-ai" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <Link href="/courses/agentic-ai" className="text-link" style={{ fontWeight: 600 }}>
             Vai alle lezioni
           </Link>
         </p>

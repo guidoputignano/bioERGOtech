@@ -441,8 +441,7 @@ const STILE = `
 }
 .bd-contatto-ruolo { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-light); }
 .bd-contatto h3 { font-size: 16px; margin: 6px 0 8px; color: var(--text-dark); }
-.bd-contatto a { color: var(--dark); font-weight: 600; font-size: 14px; }
-.bd-contatto a:hover { text-decoration: underline; }
+.bd-contatto a { color: var(--dark); font-weight: 600; font-size: 14px; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; }
 .bd-contatto p { font-size: 13.5px; color: var(--text-mid); line-height: 1.65; margin: 12px 0 0; }
 .bd-chiusura {
   display: flex; flex-direction: column; align-items: flex-start; gap: 20px;

@@ -144,7 +144,7 @@ const STILE = `
 }
 .mn-bio { font-size: 14px; line-height: 1.7; color: var(--text-mid); margin: 14px 0 0; text-align: left; }
 .mn-link { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 16px; }
-.mn-link a { font-size: 13.5px; font-weight: 600; color: var(--dark); }
+.mn-link a { font-size: 13.5px; font-weight: 600; color: var(--dark); text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; }
 .mn-link i { margin-right: 6px; }
 
 /* ── Cosa chiediamo ────────────────────────────────────────────────────── */
@@ -263,7 +263,7 @@ export default async function MentorPage() {
                   percorso, nella propria area dopo l&apos;accesso, insieme alle{" "}
                   <Link
                     href={LINEE_GUIDA_MENTOR_PATH}
-                    style={{ color: "var(--dark)", fontWeight: 600 }}
+                    className="text-link" style={{ fontWeight: 600 }}
                   >
                     linee guida per i mentor
                   </Link>
@@ -408,7 +408,7 @@ export default async function MentorPage() {
               Ogni mentor accetta le{" "}
               <Link
                 href={LINEE_GUIDA_MENTOR_PATH}
-                style={{ color: "var(--dark)", fontWeight: 600 }}
+                className="text-link" style={{ fontWeight: 600 }}
               >
                 linee guida per i mentor
               </Link>

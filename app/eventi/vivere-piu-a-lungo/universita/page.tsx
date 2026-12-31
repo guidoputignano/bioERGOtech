@@ -267,7 +267,7 @@ const STILE = `
 .un-contatto { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px; }
 .un-contatto-ruolo { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-light); margin-bottom: 9px; }
 .un-contatto b { display: block; font-size: 15.5px; color: var(--text-dark); margin-bottom: 5px; }
-.un-contatto a { font-size: 14px; color: var(--primary-dark); font-weight: 600; word-break: break-word; }
+.un-contatto a { font-size: 14px; color: var(--dark); font-weight: 600; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; word-break: break-word; }
 .un-contatto span { font-size: 13px; color: var(--text-mid); line-height: 1.6; display: block; margin-top: 7px; }
 `;
 
@@ -714,7 +714,7 @@ export default function UniversitaPage() {
                   distinte.{" "}
                   <Link
                     href={`/eventi/${EVENT_SLUG}#iscrizione`}
-                    style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                    className="text-link" style={{ fontWeight: 600 }}
                   >
                     Iscriviti anche all&apos;evento
                   </Link>
