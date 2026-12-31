@@ -649,7 +649,7 @@ export function BandoForm({ anteprimaStaff = false }: { anteprimaStaff?: boolean
             marginBottom: 20,
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--primary-dark)", marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: "var(--dark)", marginBottom: 6 }}>
             Codice della candidatura
           </div>
           <div
@@ -666,7 +666,7 @@ export function BandoForm({ anteprimaStaff = false }: { anteprimaStaff?: boolean
         </div>
         <p className="text-sm text-gray-600">
           Per qualsiasi domanda scrivi a{" "}
-          <a href={`mailto:${CONTATTI.fondazione.email}`} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <a href={`mailto:${CONTATTI.fondazione.email}`} style={{ color: "var(--dark)", fontWeight: 600 }}>
             {CONTATTI.fondazione.email}
           </a>
           .
@@ -758,7 +758,7 @@ export function BandoForm({ anteprimaStaff = false }: { anteprimaStaff?: boolean
                 style={{
                   fontSize: 10.5,
                   fontWeight: attivo ? 700 : 500,
-                  color: attivo ? "var(--primary-dark)" : "var(--text-light)",
+                  color: attivo ? "var(--dark)" : "var(--text-light)",
                   textAlign: "center",
                 }}
               >
@@ -793,7 +793,7 @@ export function BandoForm({ anteprimaStaff = false }: { anteprimaStaff?: boolean
                 <>
                   {c.chiPuoCandidarsi}
                   <br />
-                  <span style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+                  <span style={{ color: "var(--dark)", fontWeight: 600 }}>
                     Pitch di {c.durataPitch} più {c.domande} di domande . {c.progettiAmmessi} progetti ammessi
                   </span>
                 </>
@@ -1217,7 +1217,7 @@ export function BandoForm({ anteprimaStaff = false }: { anteprimaStaff?: boolean
                       background: "var(--primary-light)",
                     }}
                   >
-                    <i className="fas fa-file-pdf" style={{ color: "var(--primary-dark)" }} aria-hidden="true" />
+                    <i className="fas fa-file-pdf" style={{ color: "var(--dark)" }} aria-hidden="true" />
                     <span style={{ flex: 1, fontSize: 13, color: "var(--text-dark)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {f.nome}
                     </span>
@@ -1247,7 +1247,7 @@ export function BandoForm({ anteprimaStaff = false }: { anteprimaStaff?: boolean
                       cursor: caricando ? "wait" : "pointer",
                       fontSize: 13,
                       fontWeight: 600,
-                      color: "var(--primary-dark)",
+                      color: "var(--dark)",
                       background: "var(--bg-light)",
                     }}
                   >
@@ -1353,7 +1353,7 @@ export function BandoForm({ anteprimaStaff = false }: { anteprimaStaff?: boolean
             </Consenso>
             <Consenso checked={consensoPrivacy} onChange={setConsensoPrivacy}>
               {CONSENSO_PRIVACY_BANDO_TESTO} *{" "}
-              <Link href="/legal/informativa-privacy" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href="/legal/informativa-privacy" style={{ color: "var(--dark)", fontWeight: 600 }}>
                 Leggi l&apos;informativa
               </Link>
             </Consenso>

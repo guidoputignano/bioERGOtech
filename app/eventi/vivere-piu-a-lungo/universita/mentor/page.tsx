@@ -111,7 +111,7 @@ const STILE = `
 
 .mn-kicker {
   font-size: 11.5px; font-weight: 700; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--primary-dark);
+  text-transform: uppercase; color: var(--dark);
 }
 .mn-testo { font-size: 15.5px; line-height: 1.8; color: var(--text-mid); max-width: 820px; }
 .mn-testo p { margin: 0 0 16px; }
@@ -133,7 +133,7 @@ const STILE = `
 .mn-iniziali {
   display: flex; align-items: center; justify-content: center;
   width: 128px; height: 128px; margin: 0 auto 16px; border-radius: 50%;
-  background: var(--primary-light); color: var(--primary-dark);
+  background: var(--primary-light); color: var(--dark);
   font-size: 38px; font-weight: 700; letter-spacing: .02em;
 }
 .mn-org { font-size: 14px; color: var(--text-mid); margin: 2px 0 0; line-height: 1.6; }
@@ -144,14 +144,14 @@ const STILE = `
 }
 .mn-bio { font-size: 14px; line-height: 1.7; color: var(--text-mid); margin: 14px 0 0; text-align: left; }
 .mn-link { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 16px; }
-.mn-link a { font-size: 13.5px; font-weight: 600; color: var(--primary-dark); }
+.mn-link a { font-size: 13.5px; font-weight: 600; color: var(--dark); }
 .mn-link i { margin-right: 6px; }
 
 /* ── Cosa chiediamo ────────────────────────────────────────────────────── */
 .mn-scheda-icona {
   display: inline-flex; align-items: center; justify-content: center;
   width: 46px; height: 46px; border-radius: 13px;
-  background: var(--primary-light); color: var(--primary-dark); font-size: 18px;
+  background: var(--primary-light); color: var(--dark); font-size: 18px;
 }
 .mn-scheda h3 { font-size: 16px; margin: 16px 0 6px; color: var(--text-dark); line-height: 1.35; }
 .mn-scheda p { font-size: 14px; line-height: 1.65; color: var(--text-mid); margin: 0; }
@@ -263,7 +263,7 @@ export default async function MentorPage() {
                   percorso, nella propria area dopo l&apos;accesso, insieme alle{" "}
                   <Link
                     href={LINEE_GUIDA_MENTOR_PATH}
-                    style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                    style={{ color: "var(--dark)", fontWeight: 600 }}
                   >
                     linee guida per i mentor
                   </Link>
@@ -408,7 +408,7 @@ export default async function MentorPage() {
               Ogni mentor accetta le{" "}
               <Link
                 href={LINEE_GUIDA_MENTOR_PATH}
-                style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                style={{ color: "var(--dark)", fontWeight: 600 }}
               >
                 linee guida per i mentor
               </Link>

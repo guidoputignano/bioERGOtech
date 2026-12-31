@@ -18,7 +18,7 @@ export default function Taranto() {
         <div className="container mx-auto px-6 pt-20 pb-12 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
-              <p className="text-sm font-semibold mb-4" style={{ color: "var(--primary)" }}>
+              <p className="text-sm font-semibold mb-4" style={{ color: "var(--dark)" }}>
                 <i className="fas fa-map-marker-alt mr-2" /> Taranto, Italy
               </p>
               <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
@@ -50,11 +50,11 @@ export default function Taranto() {
               </p>
               <p className="text-lg mb-6 text-gray-700">
                 The bioERGOtech Taranto Hub is at the heart of this transformation. By establishing a world-class biotechnology centre in Southern Italy, we are creating jobs, training talent, attracting investment, and positioning Taranto as a European hub for life sciences innovation. Founders can{" "}
-                <Link href="/build-with-us" className="font-semibold" style={{ color: "var(--primary)" }}>build a biotech startup</Link>{" "}
+                <Link href="/build-with-us" className="font-semibold" style={{ color: "var(--dark)" }}>build a biotech startup</Link>{" "}
                 with us, and organisations can{" "}
-                <Link href="/partner-with-us" className="font-semibold" style={{ color: "var(--primary)" }}>partner with the Foundation</Link>{" "}
+                <Link href="/partner-with-us" className="font-semibold" style={{ color: "var(--dark)" }}>partner with the Foundation</Link>{" "}
                 or{" "}
-                <Link href="/join-us" className="font-semibold" style={{ color: "var(--primary)" }}>join the ecosystem</Link>.
+                <Link href="/join-us" className="font-semibold" style={{ color: "var(--dark)" }}>join the ecosystem</Link>.
               </p>
               <p className="text-lg text-gray-700">
                 Our hub is home to the annual <strong>Taranto Biotech Days</strong> and the <strong>BioShot</strong> competition, bringing together over 1,200 participants including world-class researchers from Stanford, ETH Zürich, EPFL, and dozens of other institutions.
@@ -76,7 +76,7 @@ export default function Taranto() {
               { num: "3", label: "Countries Represented" },
             ].map((s) => (
               <div key={s.label}>
-                <span className="text-5xl font-bold block mb-2" style={{ color: "var(--primary)" }}>{s.num}</span>
+                <span className="text-5xl font-bold block mb-2" style={{ color: "var(--dark)" }}>{s.num}</span>
                 <p className="text-lg text-gray-700 font-medium">{s.label}</p>
               </div>
             ))}
@@ -98,7 +98,7 @@ export default function Taranto() {
               { icon: "fa-network-wired", title: "Ecosystem Building", desc: "Networking events, workshops, and partnership opportunities across the life sciences." },
             ].map((item) => (
               <div key={item.title} className="card text-center">
-                <div className="mb-4"><i className={`fas ${item.icon} text-3xl`} style={{ color: "var(--primary)" }} /></div>
+                <div className="mb-4"><i className={`fas ${item.icon} text-3xl`} style={{ color: "var(--dark)" }} /></div>
                 <h3 className="text-xl font-semibold mb-2">{item.title}</h3>
                 <p className="text-gray-600">{item.desc}</p>
               </div>

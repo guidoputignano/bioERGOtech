@@ -174,7 +174,7 @@
     content: '\f10d';
     font-family: 'Font Awesome 6 Free';
     font-weight: 900;
-    color: #2EC4B6;
+    color: #1A2332;
     font-size: 2rem;
     position: absolute;
     top: .5rem;
@@ -240,7 +240,7 @@
     display: block;
     font-size: 2.5rem;
     font-weight: 700;
-    color: #2EC4B6;
+    color: #1A2332;
 }
 
 .metric-label {
@@ -268,7 +268,7 @@
     display: block;
     font-size: 3rem;
     font-weight: 700;
-    color: #2EC4B6;
+    color: #1A2332;
 }
 
 .impact-description {
@@ -298,7 +298,7 @@
 .quote-author {
     font-size: .875rem;
     font-weight: 600;
-    color: #2EC4B6;
+    color: #1A2332;
 }
 
 /* --- Glass Card --- */
@@ -321,7 +321,7 @@
 /* --- Q&A Question (interview articles) --- */
 .question {
     font-weight: 600;
-    color: #2EC4B6;
+    color: #1A2332;
     font-style: italic;
 }
 
@@ -368,7 +368,7 @@
     font-size: .875rem;
     font-weight: 600;
     background-color: rgba(46, 196, 182, .1);
-    color: #2EC4B6;
+    color: #1A2332;
     margin-bottom: 1rem;
 }
 
@@ -423,7 +423,7 @@
 
 .speaker-title {
     font-size: 1rem;
-    color: #2EC4B6;
+    color: #1A2332;
     font-weight: 500;
     margin-top: .25rem;
 }
@@ -431,7 +431,7 @@
 .speaker-role {
     display: block;
     font-size: .875rem;
-    color: #2EC4B6;
+    color: #1A2332;
     font-weight: 500;
     margin-bottom: .75rem;
 }
@@ -486,7 +486,7 @@
     display: block;
     font-size: 3rem;
     font-weight: 700;
-    color: #2EC4B6;
+    color: #1A2332;
 }
 
 .stats-label {
@@ -511,7 +511,7 @@
 }
 
 /* --- Colour utilities (non-Tailwind) --- */
-.text-primary  { color: #2EC4B6; }
+.text-primary  { color: #1A2332; }
 .bg-primary    { background-color: #2EC4B6; }
 
 /* --- Article content lists --- */

@@ -122,7 +122,7 @@ const STILE = `
   background: #fff; border: 1px solid var(--border-color); border-radius: 999px;
   padding: 7px 15px; font-size: 12.5px; font-weight: 600; color: var(--text-dark);
 }
-.lc-fatto i { color: var(--primary-dark); font-size: 12px; }
+.lc-fatto i { color: var(--dark); font-size: 12px; }
 
 .lc-stato {
   display: flex; align-items: flex-start; gap: 11px;
@@ -172,7 +172,7 @@ const STILE = `
   margin-top: 46px; padding-top: 36px; border-top: 1px solid var(--border-color);
 }
 @media (min-width: 780px) { .lc-numeri { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.lc-numero { font-size: 2.4rem; font-weight: 800; color: var(--primary-dark); line-height: 1; }
+.lc-numero { font-size: 2.4rem; font-weight: 800; color: var(--dark); line-height: 1; }
 .lc-numero-et { font-size: 13px; color: var(--text-mid); margin-top: 9px; line-height: 1.45; }
 
 /* ── Griglie di schede ─────────────────────────────────────────────────── */
@@ -189,7 +189,7 @@ const STILE = `
 .lc-scheda-icona {
   display: inline-flex; align-items: center; justify-content: center;
   width: 46px; height: 46px; border-radius: 13px;
-  background: var(--primary-light); color: var(--primary-dark); font-size: 18px;
+  background: var(--primary-light); color: var(--dark); font-size: 18px;
 }
 .lc-scheda h3 { font-size: 16px; margin: 16px 0 6px; color: var(--text-dark); line-height: 1.35; }
 .lc-scheda p { font-size: 14px; line-height: 1.65; color: var(--text-mid); margin: 0; }
@@ -205,7 +205,7 @@ const STILE = `
 .lc-anno span { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
 .lc-badge-prio {
   display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--primary-dark); background: var(--primary-light);
+  text-transform: uppercase; color: var(--dark); background: var(--primary-light);
   border-radius: 999px; padding: 3px 9px; margin-bottom: 9px;
 }
 
@@ -214,11 +214,11 @@ const STILE = `
 .lc-premio-pos {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 46px; height: 46px; border-radius: 14px;
-  background: var(--primary-light); color: var(--primary-dark); font-size: 18px; font-weight: 800;
+  background: var(--primary-light); color: var(--dark); font-size: 18px; font-weight: 800;
 }
 .lc-premio-rap {
   display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 600;
-  color: var(--primary-dark); background: var(--primary-light);
+  color: var(--dark); background: var(--primary-light);
   border-radius: 999px; padding: 4px 11px;
 }
 
@@ -228,7 +228,7 @@ const STILE = `
 .lc-criterio:last-child { border-bottom: none; }
 .lc-criterio-riga { display: flex; align-items: baseline; gap: 14px; margin-bottom: 7px; }
 .lc-criterio-riga b { font-size: 15px; color: var(--text-dark); flex: 1; }
-.lc-criterio-punti { font-size: 15px; font-weight: 800; color: var(--primary-dark); flex-shrink: 0; }
+.lc-criterio-punti { font-size: 15px; font-weight: 800; color: var(--dark); flex-shrink: 0; }
 .lc-barra { height: 6px; border-radius: 99px; background: var(--border-color); overflow: hidden; margin-bottom: 8px; max-width: 420px; }
 .lc-barra span { display: block; height: 100%; border-radius: 99px; background: var(--primary); }
 .lc-criterio p { font-size: 13.5px; line-height: 1.6; color: var(--text-mid); margin: 0; }
@@ -240,7 +240,7 @@ const STILE = `
   display: flex; gap: 12px; align-items: flex-start;
   background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 18px;
 }
-.lc-impegno i { color: var(--primary-dark); margin-top: 3px; flex-shrink: 0; }
+.lc-impegno i { color: var(--dark); margin-top: 3px; flex-shrink: 0; }
 .lc-impegno b { display: block; font-size: 14.5px; color: var(--text-dark); margin-bottom: 4px; }
 .lc-impegno span { font-size: 13.5px; line-height: 1.65; color: var(--text-mid); }
 
@@ -255,7 +255,7 @@ const STILE = `
 .lc-contatto { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px; }
 .lc-contatto-et { font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--text-light); }
 .lc-contatto h3 { font-size: 16px; margin: 7px 0 4px; color: var(--text-dark); }
-.lc-contatto a { color: var(--primary-dark); font-weight: 600; font-size: 14px; }
+.lc-contatto a { color: var(--dark); font-weight: 600; font-size: 14px; }
 .lc-contatto p { font-size: 13px; line-height: 1.65; color: var(--text-mid); margin: 8px 0 0; }
 
 /* ── Adesione ──────────────────────────────────────────────────────────── */
@@ -439,7 +439,7 @@ export default async function LiceiPage() {
                     <strong style={{ color: "var(--text-dark)" }}>Talk con gli esperti.</strong>{" "}
                     {talk.dataLabel}, {talk.orarioLabel}, {luogoTalk(talk).toLowerCase()}: &laquo;
                     {talk.titolo}&raquo;, con {talk.relatore.nome}.{" "}
-                    <Link href={talkPath(talk.slug)} style={{ color: "var(--primary-dark)", fontWeight: 700 }}>
+                    <Link href={talkPath(talk.slug)} style={{ color: "var(--dark)", fontWeight: 700 }}>
                       Scopri il talk e iscriviti
                     </Link>
                   </span>
@@ -520,7 +520,7 @@ export default async function LiceiPage() {
           <div className="container mx-auto px-6">
             <Testata n={3} kicker="Svolgimento" articolo="Art. 3" titolo="Come funziona il percorso">
               Un corso online, fuori dall&apos;orario scolastico, con il supporto di{" "}
-              <Link href={MENTOR_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={MENTOR_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
                 mentor
               </Link>{" "}
               provenienti dal mondo della ricerca e dell&apos;impresa, gli stessi del percorso
@@ -704,7 +704,7 @@ export default async function LiceiPage() {
                       sviluppano il progetto, seguiti dai{" "}
                       <Link
                         href={MENTOR_PATH}
-                        style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                        style={{ color: "var(--dark)", fontWeight: 600 }}
                       >
                         mentor
                       </Link>
@@ -712,7 +712,7 @@ export default async function LiceiPage() {
                       usare di propria iniziativa, secondo le{" "}
                       <Link
                         href={LINEE_GUIDA_MENTOR_PATH}
-                        style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                        style={{ color: "var(--dark)", fontWeight: 600 }}
                       >
                         linee guida per i mentor
                       </Link>
@@ -763,7 +763,7 @@ export default async function LiceiPage() {
                     i moduli su foto e video: entrambi sono nella sua area. */}
                 <p className="lc-nota" style={{ marginTop: 18 }}>
                   Ha già aderito?{" "}
-                  <Link href={REFERENTE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+                  <Link href={REFERENTE_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
                     La sua area riservata è qui
                   </Link>
                   : ci trova il codice dell&apos;istituto, i moduli su foto e video da far firmare
@@ -879,7 +879,7 @@ export default async function LiceiPage() {
                 href={SOCIAL.instagram}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                style={{ color: "var(--dark)", fontWeight: 600 }}
               >
                 {SOCIAL.instagramNome}
               </a>
@@ -893,7 +893,7 @@ export default async function LiceiPage() {
             </p>
             <p className="lc-nota" style={{ marginTop: 12 }}>
               Informative privacy, regolamento e moduli da firmare sono raccolti nella pagina{" "}
-              <Link href={DOCUMENTI_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={DOCUMENTI_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
                 Documenti del percorso
               </Link>
               .

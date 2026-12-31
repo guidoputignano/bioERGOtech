@@ -21,7 +21,7 @@ export default function BuildWithUs() {
             <div className="order-2 md:order-1">
               <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
                 Go from idea to company,{" "}
-                <span style={{ color: "var(--primary-dark)" }}>without going it alone</span>
+                <span style={{ color: "var(--dark)" }}>without going it alone</span>
               </h1>
               <p className="text-xl mb-4 text-gray-700">
                 Shared infrastructure, a clinical network to validate your work, hands-on funding support and mentorship, so you can focus on the science while we help carry the rest.

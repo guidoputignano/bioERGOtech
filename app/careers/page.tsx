@@ -17,7 +17,7 @@ export default function Careers() {
         <div className="container mx-auto px-6 pt-20 pb-12 relative z-10 text-center">
           <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
             Build a career that{" "}
-            <span style={{ color: "var(--primary-dark)" }}>reaches patients</span>
+            <span style={{ color: "var(--dark)" }}>reaches patients</span>
           </h1>
           <p className="text-xl max-w-3xl mx-auto text-gray-700">
             We don&apos;t just look at where you studied. We care about what you&apos;ve built, what you want to build next, and the patients your work could reach.

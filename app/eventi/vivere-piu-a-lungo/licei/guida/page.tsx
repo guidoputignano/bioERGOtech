@@ -57,7 +57,7 @@ const STILE = `
 .gd-page .card::before { display: none; }
 .gd-page .card:hover { transform: none; box-shadow: none; }
 
-.lc-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary-dark); }
+.lc-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--dark); }
 .lc-nota { font-size: 13.5px; color: var(--text-light); line-height: 1.7; }
 
 .gd-hero {
@@ -69,7 +69,7 @@ const STILE = `
   font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
   background: #fff; border: 1px solid var(--border-color); color: var(--text-mid);
 }
-.gd-anello[data-noi="1"] { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+.gd-anello[data-noi="1"] { background: var(--primary-light); border-color: var(--primary); color: var(--dark); }
 
 /* ── Passi ── */
 .gd-passi { list-style: none; margin: 28px 0 0; padding: 0; }
@@ -78,7 +78,7 @@ const STILE = `
 .gd-num {
   width: 30px; height: 30px; flex: none; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--primary-light); color: var(--primary-dark);
+  background: var(--primary-light); color: var(--dark);
   font-size: 13px; font-weight: 800;
 }
 .gd-filo { width: 2px; flex: 1; background: var(--border-color); margin: 6px 0; min-height: 10px; }
@@ -93,7 +93,7 @@ const STILE = `
   display: inline-flex; align-items: center; gap: 9px; align-self: flex-start;
   font-size: 13px; font-family: monospace; word-break: break-all;
   padding: 9px 13px; border-radius: 9px; text-decoration: none;
-  background: #F8FAFB; border: 1px solid var(--border-color); color: var(--primary-dark);
+  background: #F8FAFB; border: 1px solid var(--border-color); color: var(--dark);
   font-weight: 600;
 }
 .gd-link:hover { border-color: #7FD8CC; }
@@ -102,7 +102,7 @@ const STILE = `
   font-size: 14px; line-height: 1.7; color: var(--text-mid);
   padding-left: 13px; border-left: 2px solid #2EC4B6;
 }
-.gd-poi b { display: block; font-size: 12.5px; letter-spacing: .04em; color: var(--primary-dark); }
+.gd-poi b { display: block; font-size: 12.5px; letter-spacing: .04em; color: var(--dark); }
 .gd-avviso { font-size: 14px; line-height: 1.7; padding: 13px 15px; border-radius: 9px; background: #FBF1DC; color: #8A6100; }
 .gd-avviso[data-grave="1"] { background: #FBE7EA; color: #A8394E; }
 
@@ -134,10 +134,10 @@ const STILE = `
 .am-nome { display: flex; align-items: center; gap: 6px; }
 .am-nome span { width: 38%; height: 8px; border-radius: 4px; background: #CBD3DB; }
 .am-nome em { width: 18%; height: 12px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-light); }
-.am-contatto { font-size: 10.5px; font-weight: 600; color: var(--primary-dark); }
+.am-contatto { font-size: 10.5px; font-weight: 600; color: var(--dark); }
 .am-contatto i { margin-right: 4px; }
 .am-richiamo { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; margin: 2px 6px -8px 0; color: #1A2332; }
-.am-etichetta { order: 2; font-size: 12px; font-weight: 700; background: #2EC4B6; color: #fff; padding: 5px 11px; border-radius: 999px; margin-bottom: 26px; }
+.am-etichetta { order: 2; font-size: 12px; font-weight: 700; background: #2EC4B6; color: #1A2332; padding: 5px 11px; border-radius: 999px; margin-bottom: 26px; }
 .am-freccia { order: 1; width: 58px; height: 40px; flex: none; color: #2EC4B6; }
 .gd-page figcaption { font-size: 12.5px; line-height: 1.6; color: var(--text-light); margin-top: 8px; }
 
@@ -577,7 +577,7 @@ export default async function GuidaPage() {
             <p className="lc-nota" style={{ maxWidth: 760, marginTop: 28 }}>
               L&apos;adesione della scuola, che firma il dirigente, e le istruzioni per i docenti,
               che si accettano al primo accesso, sono con le informative nella pagina{" "}
-              <Link href={DOCUMENTI_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={DOCUMENTI_PATH} style={{ color: "var(--dark)", fontWeight: 600 }}>
                 Documenti del percorso
               </Link>
               , insieme a che cosa fare con ognuno.
@@ -627,12 +627,12 @@ export default async function GuidaPage() {
             </dl>
             <p className="lc-nota" style={{ maxWidth: 800, marginTop: 26 }}>
               Per qualunque dubbio scriva a{" "}
-              <a href={`mailto:${CONTATTI_LICEI.fondazione.email}`} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <a href={`mailto:${CONTATTI_LICEI.fondazione.email}`} style={{ color: "var(--dark)", fontWeight: 600 }}>
                 {CONTATTI_LICEI.fondazione.email}
               </a>
               . I dati che raccogliamo e per quanto li conserviamo sono descritti
               nell&apos;
-              <Link href="/legal/informativa-privacy" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href="/legal/informativa-privacy" style={{ color: "var(--dark)", fontWeight: 600 }}>
                 informativa sulla privacy
               </Link>
               .

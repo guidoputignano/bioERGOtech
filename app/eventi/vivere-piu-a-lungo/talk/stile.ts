@@ -7,11 +7,10 @@
  *
  * Colori del sistema: teal #2EC4B6 per bottoni, icone e bordi, #1A9E92 nei
  * gradienti, #E1F5EE per i fondi chiari. Il testo piccolo in teal (occhielli,
- * link) usa #1A9E92 come le pagine di licei e universita: #1A9E92 su bianco
- * non regge il contrasto minimo a 12 px.
+ * link) usa lo slate #1A2332 per mantenere il contrasto leggibile.
  */
 export const STILE_TALK = `
-.tk-page { --tk-accento: #1A9E92; }
+.tk-page { --tk-accento: #1A2332; }
 .tk-page .section { padding: 64px 0; overflow: visible; }
 .tk-page section[id] { scroll-margin-top: 96px; }
 
