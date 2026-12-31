@@ -494,7 +494,7 @@ export default function JoinUs() {
     <EditorialPage>
       <header className={`${i.storiesHead} ${i.joinHead}`}>
         <div className={s.wrap}>
-          <p className={`${s.eyebrow} ${s.eyebrowRule}`}>Get involved</p>
+          <p className={s.eyebrow}>Get involved</p>
           <Display text="Find where *you come in*." className={i.heroTitle} />
           <p className={s.lead}>Pick your role and take the next step.</p>
         </div>

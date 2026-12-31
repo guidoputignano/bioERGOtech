@@ -94,9 +94,7 @@
 
 /* The line above a headline: what the section is about, in plain words. */
 .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: block;
   margin: 0 0 26px;
   font-size: 0.95rem;
   font-weight: 600;
@@ -107,15 +105,6 @@
 .eyebrow span { font-weight: 400; font-variant-numeric: tabular-nums; color: var(--muted); }
 .bandDark .eyebrow { color: #fff; }
 .bandDark .eyebrow span { color: rgba(255, 255, 255, 0.62); }
-
-/* At the top of a page the line opens with a short rule. */
-.eyebrowRule::before {
-  content: "";
-  flex-shrink: 0;
-  width: 24px;
-  height: 2px;
-  background: var(--teal);
-}
 
 .h2,
 .h2Small {

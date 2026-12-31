@@ -15,7 +15,7 @@ export default function Articles() {
   return (
     <EditorialPage>
       <StoryGrid>
-        <p className={`${s.eyebrow} ${s.eyebrowRule}`}>Stories</p>
+        <p className={s.eyebrow}>Stories</p>
         <Display text="News and stories from our *community*." className={i.heroTitle} />
         <p className={s.lead}>People, programmes and ideas, from 2024 to today.</p>
       </StoryGrid>
