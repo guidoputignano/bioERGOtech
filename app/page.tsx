@@ -89,7 +89,7 @@ export default function Home() {
       <header className={h.hero} id="home">
         <div className={`${s.wrap} ${h.heroGrid}`}>
           <div>
-            <p className={`${s.eyebrow} ${s.eyebrowRule}`}>{HERO.eyebrow}</p>
+            <p className={`${s.eyebrow} ${h.heroEyebrow}`}>{HERO.eyebrow}</p>
             <Display className={h.heroTitle} text={HERO.title} />
             <p className={h.heroLead}>{HERO.lead}</p>
             <div className={`${s.actions} ${h.heroActions}`}>
