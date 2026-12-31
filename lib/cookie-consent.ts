@@ -14,6 +14,9 @@ export type CookiePreferences = {
 
 export const COOKIE_KEY = "bioergotech_cookie_consent";
 
+/** Sent on window once a choice has been applied: the tags it allows are being loaded. */
+export const EVENTO_CONSENSO_APPLICATO = "bioergotech:consenso-applicato";
+
 export function getStoredPreferences(): CookiePreferences | null {
   if (typeof window === "undefined") return null;
   try {

@@ -1,10 +1,9 @@
 import { OAUTH_CONSENT_COOKIE, consentPath } from "@/lib/auth/consent";
 import { isCurrent, mustConsent, recordConsent } from "@/lib/auth/consent-server";
-import { GOOGLE_ERROR_PARAM, NEW_SIGN_UP_COOKIE, OAUTH_NEXT_COOKIE, googleErrorFrom, type GoogleError, type NewSignUp } from "@/lib/auth/google";
+import { GOOGLE_ERROR_PARAM, OAUTH_NEXT_COOKIE, googleErrorFrom, withNewSignUp, type GoogleError } from "@/lib/auth/google";
 import { safeReturnTo } from "@/lib/auth/return-to";
 import { areaAccount } from "@/lib/eventi/area-account";
 import { liceiAdminClient } from "@/lib/eventi/licei-server";
-import { eventPath } from "@/lib/track-event";
 import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -56,12 +55,10 @@ export async function GET(request: NextRequest) {
       const saved = !!client && isCurrent(consent) && (await recordConsent(client, user, "google"));
       const isNew = Date.now() - Date.parse(user.created_at) < NEW_ACCOUNT_MS;
       // Not for an account made minutes ago in another way: with the email it was counted by the form.
-      if (isNew && user.app_metadata?.provider === "google") {
-        const flag: NewSignUp = { at: Date.parse(user.created_at), to: eventPath(next) };
-        cookieStore.set(NEW_SIGN_UP_COOKIE, JSON.stringify(flag), { path: "/", maxAge: 600, sameSite: "lax", secure: origin.startsWith("https:") });
-      }
-      if (!saved && isNew && (await mustConsent(client, user.id, await areaAccount(user.id)))) redirect(consentPath(next));
-      redirect(next);
+      const counted = isNew && user.app_metadata?.provider === "google";
+      const landing = counted ? withNewSignUp(next, Date.parse(user.created_at)) : next;
+      if (!saved && isNew && (await mustConsent(client, user.id, await areaAccount(user.id)))) redirect(consentPath(landing));
+      redirect(landing);
     }
     console.error("Google sign-in: code exchange failed:", error.message);
     failure = "failed";

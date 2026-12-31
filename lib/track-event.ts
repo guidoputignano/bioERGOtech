@@ -10,7 +10,7 @@
  */
 
 import { safeReturnTo } from "@/lib/auth/return-to";
-import { analyticsConsentiti, getStoredPreferences } from "@/lib/cookie-consent";
+import { PERCORSI_SENZA_ANALYTICS, analyticsConsentiti, getStoredPreferences } from "@/lib/cookie-consent";
 import { GA_MEASUREMENT_ID } from "@/lib/tracking";
 import "@/lib/gtag";
 
@@ -32,7 +32,6 @@ const ORIGIN = "https://www.bioergotech.org";
 /** Where a new account can be going, the most precise first. */
 const DESTINATIONS = [
   "/auth/join",
-  "/auth/consent",
   "/courses/agentic-ai",
   "/courses",
   "/eventi/vivere-piu-a-lungo/licei/studente",
@@ -81,21 +80,30 @@ export function whenAnalyticsReady(send: () => void) {
   } catch {}
 }
 
-/** An address without its query, which may hold a school code or a returnTo. */
-const withoutQuery = (address: string) => address.split(/[?#]/)[0];
+/** Pages with a personal code as the last part of their address. */
+const CODE_PAGES = [...PERCORSI_SENZA_ANALYTICS, "/verify"];
 
+/** An address as it can go in a report: no query, which may hold a school code or a returnTo, and no personal code. */
+function safeAddress(address: string): string {
+  if (!address) return "";
+  const { origin, pathname } = new URL(address);
+  return origin + (CODE_PAGES.find((p) => pathname.startsWith(`${p}/`)) ?? pathname);
+}
+
+/** Never throws: a form must not fail because of it. */
 export function trackEvent<Name extends keyof Events>(name: Name, ...[params]: Events[Name] extends undefined ? [] : [Events[Name]]) {
-  if (typeof window === "undefined") return;
-  // The page of the action, even if the event has to wait for gtag.js.
-  const page_location = withoutQuery(window.location.href);
-  const page_referrer = withoutQuery(document.referrer);
-  whenAnalyticsReady(() =>
-    window.gtag?.("event", name, {
-      ...params,
-      page_location,
-      page_referrer,
-      // Only Analytics: without it the event would also reach Google Ads.
-      send_to: GA_MEASUREMENT_ID,
-    }),
-  );
+  try {
+    // The page of the action, even if the event has to wait for gtag.js.
+    const page_location = safeAddress(window.location.href);
+    const page_referrer = safeAddress(document.referrer);
+    whenAnalyticsReady(() =>
+      window.gtag?.("event", name, {
+        ...params,
+        page_location,
+        page_referrer,
+        // Only Analytics: without it the event would also reach Google Ads.
+        send_to: GA_MEASUREMENT_ID,
+      }),
+    );
+  } catch {}
 }

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { EVENTO_APRI_COOKIE } from "@/app/cookie-policy/content";
 import {
   COOKIE_KEY,
+  EVENTO_CONSENSO_APPLICATO,
   PERCORSI_SENZA_ANALYTICS,
   analyticsConsentiti,
   getStoredPreferences,
@@ -140,6 +141,7 @@ function applyConsent(prefs: CookiePreferences) {
   if (!prefs.analytics) removeGACookies(["_ga", "_gid", "_gat"]);
   // Revocato il marketing, via anche i cookie di conversione di Google Ads.
   if (!prefs.marketing) removeGACookies(["_gcl"]);
+  window.dispatchEvent(new Event(EVENTO_CONSENSO_APPLICATO));
 }
 
 /**

@@ -8,7 +8,7 @@ import { Window } from "happy-dom";
 
 const window = new Window({ url: "https://www.bioergotech.org/" });
 globalThis.self = window;
-for (const k of ["window", "document", "localStorage", "HTMLElement", "Node", "MutationObserver"]) globalThis[k] = k === "window" ? window : window[k];
+for (const k of ["window", "document", "localStorage", "HTMLElement", "Node", "Event", "MutationObserver"]) globalThis[k] = k === "window" ? window : window[k];
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 await import("./support/pages.mjs");
 const { act, createElement: h } = await import("react");
