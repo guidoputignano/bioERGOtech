@@ -15,8 +15,10 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { EDIZIONE_CONCLUSA, edizioneDi, edizionePiuRecente } from "@/lib/eventi/licei-edizione";
 import {
   erroreSchemaMancante,
+  iscrizioniAperteDalleEdizioni,
   leggiChiusuraPercorso,
   liceiAdminClient,
   requireDocente,
@@ -72,7 +74,8 @@ function controlla(errore: ErroreDb, cosa: string): boolean {
   throw new Error(`${cosa}: ${errore.message ?? "lettura non riuscita"}`);
 }
 
-type Embed = { stato?: string | null } | { stato?: string | null }[] | null | undefined;
+type AdesioneEmbed = { stato?: string | null; edizione?: string | null };
+type Embed = AdesioneEmbed | AdesioneEmbed[] | null | undefined;
 const statoEmbed = (e: Embed): string | null => {
   const r = Array.isArray(e) ? e[0] : e;
   return r?.stato ?? null;
@@ -81,9 +84,9 @@ const statoEmbed = (e: Embed): string | null => {
 /** Una lettura gia fatta: le righe, o l'errore che il database ha dato. */
 type Lettura<T> = { data: T[] | null; error: ErroreDb };
 
-type RigaLicei = { stato: string; adesione_id: string | null };
+type RigaLicei = { stato: string; adesione_id: string | null; licei_adesioni?: Embed };
 type RigaUniversita = { stato?: string | null };
-type RigaReferente = { id: string; stato: string };
+type RigaReferente = { id: string; stato: string; edizione?: string | null };
 type RigaDocente = { adesione_id: string; stato: string; licei_adesioni: Embed };
 
 /** Le quattro letture da cui dipende l'idoneita di una persona. */
@@ -101,18 +104,24 @@ type Letture = {
  * Ogni stato si ricontrolla qui, quindi le righe possono anche arrivare non
  * filtrate.
  *
+ * `chiusa`: lo staff ha chiuso l'edizione conclusa, e le sue righe non danno
+ * piu accesso. Fra due edizioni vale la piu recente.
+ *
  * `aperto`: il talk e aperto a tutti (`apertoATutti`). Chi non passa da
  * nessuna delle quattro strade entra come `ospite`, invece di restare fuori.
  */
 function decidiIdoneita(
   l: Letture,
-  liceiAperti: boolean,
+  chiusa: boolean,
   staff: boolean,
   aperto: boolean,
 ): Idoneita {
   // 1. Studente dei licei.
-  if (controlla(l.licei.error, "licei_iscrizioni") && liceiAperti) {
-    const righe = l.licei.data ?? [];
+  if (controlla(l.licei.error, "licei_iscrizioni")) {
+    const righe = iscrizioniAperteDalleEdizioni(
+      (l.licei.data ?? []).map((r) => ({ ...r, licei_adesioni: r.licei_adesioni ?? null })),
+      chiusa,
+    );
     const valide = righe.filter((r) => r.stato === "in_attesa" || r.stato === "confermata");
     if (valide.length > 0) {
       const riga = valide.find((r) => r.stato === "confermata") ?? valide[0];
@@ -129,20 +138,25 @@ function decidiIdoneita(
   }
 
   // 3. Docente dei licei.
-  if (liceiAperti) {
-    if (controlla(l.referente.error, "licei_adesioni")) {
-      const righe = l.referente.data ?? [];
-      const attiva = righe.find((r) => r.stato !== "ritirata");
-      if (attiva) return { idoneo: true, ruolo: "docente", adesioneId: attiva.id };
-    }
-    if (controlla(l.docente.error, "licei_docenti")) {
-      const righe = l.docente.data ?? [];
-      const attivo = righe.find(
-        (r) => r.stato === "attivo" && statoEmbed(r.licei_adesioni) !== "ritirata",
-      );
-      if (attivo) return { idoneo: true, ruolo: "docente", adesioneId: attivo.adesione_id };
+  // La nuova edizione viene prima della conclusa, che sia da referente o da
+  // docente del progetto.
+  const comeDocente: { id: string; edizione: string }[] = [];
+  if (controlla(l.referente.error, "licei_adesioni")) {
+    for (const r of l.referente.data ?? []) {
+      if (r.stato !== "ritirata") comeDocente.push({ id: r.id, edizione: edizioneDi(r) });
     }
   }
+  if (controlla(l.docente.error, "licei_docenti")) {
+    for (const r of l.docente.data ?? []) {
+      if (r.stato === "attivo" && statoEmbed(r.licei_adesioni) !== "ritirata") {
+        comeDocente.push({ id: r.adesione_id, edizione: edizioneDi(r.licei_adesioni) });
+      }
+    }
+  }
+  const [docente] = comeDocente
+    .filter((d) => !(chiusa && d.edizione === EDIZIONE_CONCLUSA))
+    .sort((a, b) => edizionePiuRecente(a.edizione, b.edizione));
+  if (docente) return { idoneo: true, ruolo: "docente", adesioneId: docente.id };
 
   // 4. Staff.
   if (staff) return { idoneo: true, ruolo: "staff", adesioneId: null };
@@ -193,7 +207,7 @@ export async function idoneitaTalk(
   const [licei, universita, referente, docente, chiusura] = await Promise.all([
     db
       .from("licei_iscrizioni")
-      .select("stato, adesione_id")
+      .select("stato, adesione_id, licei_adesioni(edizione)")
       .eq("user_id", userId)
       .in("stato", ["in_attesa", "confermata"])
       .order("created_at", { ascending: true })
@@ -201,17 +215,17 @@ export async function idoneitaTalk(
     db.from("universita_candidature").select("stato").eq("user_id", userId).limit(5),
     db
       .from("licei_adesioni")
-      .select("id, stato")
+      .select("id, stato, edizione")
       .eq("user_id", userId)
       .neq("stato", "ritirata")
       .order("created_at", { ascending: true })
-      .limit(2),
+      .limit(10),
     db
       .from("licei_docenti")
-      .select("adesione_id, stato, licei_adesioni(stato)")
+      .select("adesione_id, stato, licei_adesioni(stato, edizione)")
       .eq("user_id", userId)
       .eq("stato", "attivo")
-      .limit(2),
+      .limit(10),
     leggiChiusuraPercorso(db),
   ]);
 
@@ -222,7 +236,7 @@ export async function idoneitaTalk(
       referente: referente as Lettura<RigaReferente>,
       docente: docente as Lettura<RigaDocente>,
     },
-    chiusura.chiusoAt === null,
+    chiusura.chiusoAt !== null,
     staff,
     aperto,
   );
@@ -281,7 +295,7 @@ export async function idoneitaTalkPerUtenti(
     leggiABlocchi<RigaLicei & ConUtente>(ids, "licei_iscrizioni", (b) =>
       db
         .from("licei_iscrizioni")
-        .select("user_id, stato, adesione_id")
+        .select("user_id, stato, adesione_id, licei_adesioni(edizione)")
         .in("user_id", b)
         .in("stato", ["in_attesa", "confermata"])
         .order("created_at", { ascending: true })
@@ -293,7 +307,7 @@ export async function idoneitaTalkPerUtenti(
     leggiABlocchi<RigaReferente & ConUtente>(ids, "licei_adesioni", (b) =>
       db
         .from("licei_adesioni")
-        .select("id, user_id, stato")
+        .select("id, user_id, stato, edizione")
         .in("user_id", b)
         .neq("stato", "ritirata")
         .order("created_at", { ascending: true })
@@ -302,7 +316,7 @@ export async function idoneitaTalkPerUtenti(
     leggiABlocchi<RigaDocente & ConUtente>(ids, "licei_docenti", (b) =>
       db
         .from("licei_docenti")
-        .select("user_id, adesione_id, stato, licei_adesioni(stato)")
+        .select("user_id, adesione_id, stato, licei_adesioni(stato, edizione)")
         .in("user_id", b)
         .eq("stato", "attivo")
         .limit(1000),
@@ -313,7 +327,7 @@ export async function idoneitaTalkPerUtenti(
     leggiChiusuraPercorso(db),
   ]);
 
-  const liceiAperti = chiusura.chiusoAt === null;
+  const chiusa = chiusura.chiusoAt !== null;
   const di = <T extends ConUtente>(l: Lettura<T>, id: string): Lettura<T> =>
     l.error ? l : { data: (l.data ?? []).filter((r) => r.user_id === id), error: null };
   // I profili sono indicizzati per `id`: senza la tabella, nessuno e staff.
@@ -331,7 +345,7 @@ export async function idoneitaTalkPerUtenti(
           referente: di(referente, id),
           docente: di(docente, id),
         },
-        liceiAperti,
+        chiusa,
         staff.has(id),
         aperto,
       ),

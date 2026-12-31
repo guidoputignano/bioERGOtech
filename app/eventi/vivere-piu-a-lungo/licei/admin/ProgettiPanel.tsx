@@ -30,6 +30,7 @@ import {
   SQUADRA_MAX,
   SQUADRA_MIN,
 } from "../content";
+import { edizioneLabel } from "@/lib/eventi/licei-edizione";
 import { SCHEDE_MINIME } from "../smistamento";
 import { FASCICOLO_MAX } from "@/lib/eventi/licei-fascicolo";
 import { ProgettoAperto, conSegno, numero } from "./ProgettoAperto";
@@ -956,7 +957,7 @@ export function ProgettiPanel() {
                         {s.nome}
                       </div>
                       <div className="text-gray-600" style={{ fontSize: 12.5, marginTop: 2 }}>
-                        {istituto} . codice {s.codice}
+                        {istituto} . {edizioneLabel(s.licei_adesioni?.edizione)} . codice {s.codice}
                       </div>
                     </div>
                     <span

@@ -5,6 +5,7 @@ import {
   haFattoAccesso,
   statoAdesioneLabel,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { edizioneLabel, edizioneValida } from "@/lib/eventi/licei-edizione";
 import { TOTALE_LEZIONI, progressoPerUtenti } from "@/lib/eventi/licei-progresso";
 
 /** Cella CSV con escaping RFC 4180. */
@@ -24,14 +25,22 @@ function csvCell(value: unknown): string {
  * email degli studenti non entrano in questo file: chi lo apre sta
  * dimensionando un percorso, e per l'elenco nominativo c'e l'export del
  * referente, che risponde dei propri studenti e non di quelli altrui.
+ *
+ * `?edizione=`: solo quella edizione. Senza, tutte: la seconda colonna dice
+ * di quale e ogni riga, perche lo stesso istituto puo comparire due volte.
  */
-export async function GET() {
+export async function GET(request: Request) {
   const guard = await requireAdmin();
   if (guard.error !== null) return NextResponse.json({ error: guard.error }, { status: guard.status });
   const { client } = guard;
 
+  const richiesta = new URL(request.url).searchParams.get("edizione");
+  const edizione = edizioneValida(richiesta) ? richiesta : null;
+  let adesioni = client.from("licei_adesioni").select("*").order("created_at", { ascending: true });
+  if (edizione) adesioni = adesioni.eq("edizione", edizione);
+
   const [{ data, error }, { data: iscrizioniStats }] = await Promise.all([
-    client.from("licei_adesioni").select("*").order("created_at", { ascending: true }),
+    adesioni,
     client.rpc("licei_iscrizioni_stats"),
   ]);
 
@@ -98,7 +107,7 @@ export async function GET() {
   }
 
   const headers = [
-    "Codice", "Stato", "Istituto", "Codice meccanografico", "Comune", "Provincia",
+    "Codice", "Edizione", "Stato", "Istituto", "Codice meccanografico", "Comune", "Provincia",
     "Email istituto", "Sito", "Dirigente",
     "Referente", "Email referente", "Telefono", "Materia",
     "Studenti terza", "Studenti quarta", "Studenti quinta", "Totale studenti previsti",
@@ -116,6 +125,7 @@ export async function GET() {
     lines.push(
       [
         r.codice,
+        edizioneLabel(r.edizione),
         statoAdesioneLabel(r.stato),
         r.istituto_denominazione,
         r.codice_meccanografico,
@@ -160,7 +170,7 @@ export async function GET() {
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="adesioni-licei-${date}.csv"`,
+      "Content-Disposition": `attachment; filename="adesioni-licei-${edizione ? `${edizione}-` : ""}${date}.csv"`,
     },
   });
 }

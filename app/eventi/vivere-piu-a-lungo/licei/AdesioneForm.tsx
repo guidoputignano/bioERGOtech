@@ -32,12 +32,12 @@ import {
   DICHIARAZIONE_ACCETTAZIONE_LICEI_TESTO,
   DICHIARAZIONE_POTERI_TESTO,
   IMPEGNI_ISTITUTO,
-  LICEI,
   NOTA_DATI_STUDENTI,
   PRESA_ATTO_ADESIONE,
   ADESIONE_SCUOLA_PATH,
   INFORMATIVA_SCUOLE_PATH,
 } from "./content";
+import { EVENTO_FINALE_DA_COMUNICARE } from "@/lib/eventi/licei-edizione";
 import { validateAdesione, type AdesioneInput } from "@/lib/eventi/licei";
 
 const boxStyle: React.CSSProperties = {
@@ -453,8 +453,9 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
               L&apos;istituto
             </h3>
             <p style={{ fontSize: 13, color: "var(--text-mid)", marginTop: 4, lineHeight: 1.6 }}>
-              L&apos;adesione è dell&apos;istituto. Un istituto, un&apos;adesione: se un collega ha
-              già aderito per la sua scuola, il sistema glielo dirà.
+              L&apos;adesione è dell&apos;istituto e vale per la nuova edizione. Un istituto,
+              un&apos;adesione: se un collega ha già aderito per la sua scuola, il sistema glielo
+              dirà. Chi ha partecipato all&apos;edizione 2026 aderisce di nuovo da qui.
             </p>
           </div>
 
@@ -568,8 +569,8 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
               Quanti studenti prevedete
             </h3>
             <p style={{ fontSize: 13, color: "var(--text-mid)", marginTop: 4, lineHeight: 1.6 }}>
-              Una stima basta. Serve a dimensionare il percorso e i posti all&apos;evento del 10
-              dicembre. Le classi quarte e quinte hanno la priorità, le terze concorrono ai posti
+              Una stima basta. Serve a dimensionare il percorso e i posti all&apos;evento
+              finale. Le classi quarte e quinte hanno la priorità, le terze concorrono ai posti
               residui.
             </p>
           </div>
@@ -610,7 +611,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <FieldLabel htmlFor="evento_studenti" hint="Stima di quanti porterete al PalaMazzola.">
+              <FieldLabel htmlFor="evento_studenti" hint="Una stima: data e luogo saranno comunicati.">
                 Studenti attesi all&apos;evento
               </FieldLabel>
               <Input
@@ -747,7 +748,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
 
       <p style={{ fontSize: 12, color: "var(--text-light)", margin: 0, textAlign: "center", lineHeight: 1.6 }}>
         Aderendo creiamo un account per il docente referente, da cui potrà seguire le iscrizioni dei
-        suoi studenti. Il percorso si chiude il {LICEI.dataLabel.toLowerCase()} al {LICEI.luogo}.
+        suoi studenti. {EVENTO_FINALE_DA_COMUNICARE}
       </p>
     </form>
   );

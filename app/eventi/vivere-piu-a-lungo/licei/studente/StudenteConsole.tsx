@@ -647,7 +647,9 @@ export function StudenteConsole({
                     ? tardiva
                       ? `Il termine per la consegna era ${scadenzaLabel}: il modulo è chiuso.`
                       : `Il termine per la consegna era ${scadenzaLabel}: il modulo è chiuso e i progetti passano alla valutazione.`
-                    : `Le consegne non sono ancora aperte, quindi il modulo è in sola lettura. Il termine per consegnare sarà ${scadenzaLabel}.`}
+                    : `Le consegne non sono ancora aperte, quindi il modulo è in sola lettura. ${
+                        scadenzaLabel ? `Il termine per consegnare sarà ${scadenzaLabel}.` : "Il termine per consegnare sarà comunicato."
+                      }`}
                 </div>
               )}
 

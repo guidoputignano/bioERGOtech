@@ -27,6 +27,7 @@ type Rifiuto =
   | "dati"
   | "codice_sconosciuto"
   | "scuola_in_verifica"
+  | "edizione_conclusa"
   | "gia_iscritto"
   | "altro_ruolo"
   | "troppi_tentativi"
@@ -65,6 +66,13 @@ function rifiutaScuola(esito: Exclude<ScuolaDaCodice["esito"], "trovata">) {
       409,
       "scuola_in_verifica",
       "L'adesione del tuo istituto è ancora in verifica, quindi le iscrizioni non sono aperte. Il tuo docente referente sarà avvisato appena lo sarà.",
+    );
+  }
+  if (esito === "edizione_conclusa") {
+    return rifiuta(
+      410,
+      "edizione_conclusa",
+      "Questo codice è dell'edizione 2026, che si è conclusa. Per la nuova edizione chiedi al tuo docente il nuovo codice della scuola.",
     );
   }
   return rifiuta(500, "errore", "Non è stato possibile leggere il codice. Riprova.");

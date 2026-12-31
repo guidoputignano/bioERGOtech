@@ -104,3 +104,22 @@ tables:
   per-question counts until `licei_config.sondaggio_nomi_visibili` is `true`.
   That rule is enforced in `lib/eventi/licei-sondaggio.ts`, not by RLS: the
   routes use the service role.
+
+## Licei editions: apply before merging
+
+`20270101000000_licei_edizione.sql` adds `licei_adesioni.edizione` and moves
+the unique key from the school code alone to school code plus edition, so a
+2026 school can join the new edition without touching its 2026 row.
+
+**Order: migration first, then the site.** Vercel deploys on every merge to
+`main`, so apply the file before merging the pull request that uses it.
+
+- The old site keeps working on the new schema: it writes no edition, the
+  default is `'2026'`, and the new unique key still stops a duplicate.
+- The new site does not work without the column. Applications, the teachers'
+  area and student enrolment all read it.
+- After the first application to the new edition, do not go back to the old
+  site: its closure command deletes every edition.
+
+The default stays `'2026'` on purpose. The new site always writes the edition,
+so a row inserted without one never lands in the open edition by accident.

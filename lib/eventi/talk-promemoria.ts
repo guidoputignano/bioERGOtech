@@ -23,6 +23,7 @@ import { STATI_ISCRIZIONE_ATTIVI } from "@/app/eventi/vivere-piu-a-lungo/licei/c
 import type { Talk } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
 import type { Destinatario } from "@/lib/eventi/licei-avvisi";
 import { iscrittiTalkConContatti } from "@/lib/eventi/talk-iscritti";
+import { EDIZIONE_IN_CORSO } from "@/lib/eventi/licei-edizione";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = SupabaseClient<any, "public", any>;
@@ -88,7 +89,9 @@ export async function destinatariPromemoriaTalk(
     (await aPagine("licei_iscrizioni", (da, a) =>
       db
         .from("licei_iscrizioni")
-        .select("id, user_id, nome, email")
+        .select("id, user_id, nome, email, licei_adesioni!inner(edizione)")
+        // I talk ancora in programma sono dell'edizione in corso.
+        .eq("licei_adesioni.edizione", EDIZIONE_IN_CORSO)
         .in("stato", [...STATI_ISCRIZIONE_ATTIVI])
         .order("id", { ascending: true })
         .range(da, a),

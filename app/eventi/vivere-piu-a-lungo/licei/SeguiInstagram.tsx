@@ -11,10 +11,8 @@
  */
 
 import { SOCIAL } from "@/lib/social";
-import { LICEI } from "./content";
 
 export function SeguiInstagram({ registro }: { registro: "lei" | "tu" }) {
-  const evento = LICEI.dataLabel.replace(/^\S+\s/, "");
   return (
     <div
       className="card"
@@ -32,8 +30,8 @@ export function SeguiInstagram({ registro }: { registro: "lei" | "tu" }) {
         </h2>
         <p className="text-sm text-gray-600" style={{ lineHeight: 1.65, margin: 0 }}>
           {registro === "tu"
-            ? `Sul profilo pubblichiamo gli aggiornamenti: i talk con gli esperti, le novità e l'evento finale del ${evento}. Seguici per non perderli.`
-            : `Sul profilo pubblichiamo gli aggiornamenti: i talk con gli esperti, le novità e l'evento finale del ${evento}. Se le fa piacere, condivida il profilo con i suoi studenti.`}
+            ? "Sul profilo pubblichiamo gli aggiornamenti: i talk con gli esperti, le novità e l'evento finale. Seguici per non perderli."
+            : "Sul profilo pubblichiamo gli aggiornamenti: i talk con gli esperti, le novità e l'evento finale. Se le fa piacere, condivida il profilo con i suoi studenti."}
         </p>
       </div>
       <a

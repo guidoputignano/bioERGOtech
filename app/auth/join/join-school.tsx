@@ -30,6 +30,7 @@ const MESSAGES: Record<string, string> = {
   dati: "Please check your details and try again.",
   codice_sconosciuto: "We do not recognise this code. Check it, or ask your teacher.",
   scuola_in_verifica: "We are still confirming your school. Your teacher will tell you when you can join.",
+  edizione_conclusa: "This code is from the 2026 edition, which has ended. Ask your teacher for the new code of your school.",
   gia_iscritto: "You are already registered with this school. If something looks wrong, ask your teacher.",
   altro_ruolo: "This account cannot join as a student. If you think this is a mistake, write to info@bioergotech.org.",
   troppi_tentativi: "Too many attempts. Wait a few minutes and try again.",

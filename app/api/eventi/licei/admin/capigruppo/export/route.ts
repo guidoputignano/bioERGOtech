@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/admin";
+import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 
 /** Cella CSV con escaping RFC 4180. */
 function csvCell(value: unknown): string {
@@ -49,8 +50,10 @@ export async function GET() {
   const { data, error } = await client
     .from("licei_squadre")
     .select(
-      "nome, codice, stato, licei_adesioni(istituto_denominazione), licei_progetti(titolo), licei_iscrizioni(nome, cognome, classe, squadra_ruolo)",
+      "nome, codice, stato, licei_adesioni!inner(istituto_denominazione, edizione), licei_progetti(titolo), licei_iscrizioni(nome, cognome, classe, squadra_ruolo)",
     )
+    // La zona riservata dell'evento: solo l'edizione conclusa.
+    .eq("licei_adesioni.edizione", EDIZIONE_CONCLUSA)
     .eq("stato", "aperta");
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

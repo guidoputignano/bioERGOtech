@@ -31,6 +31,7 @@ import {
   STUDENTE_PATH,
   ruoloCommissioneLabel,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { EVENTO_FINALE_DA_COMUNICARE } from "@/lib/eventi/licei-edizione";
 import { SOCIAL, type PostInstagram } from "@/lib/social";
 import { luogoTalk, talkPath, type Talk } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
 import { GUIDA_COMMISSIONE_SLUG, PROGETTI_MAX_PER_GIUDICE, VIDEO_GIUDICI_ANCORA } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
@@ -84,8 +85,8 @@ export function liceiEmailHtml(input: LiceiEmailInput): string {
         ${aggiornata ? `Adesione aggiornata` : `Grazie, l'adesione è arrivata.`}
       </h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
-        Gentile ${referente}, abbiamo registrato l'adesione di <strong>${istituto}</strong> al percorso
-        formativo, con ${studentiPrevisti} studenti previsti. ${
+        Gentile ${referente}, abbiamo registrato l'adesione di <strong>${istituto}</strong> alla nuova
+        edizione del percorso formativo, con ${studentiPrevisti} studenti previsti. ${
           confermataSubito
             ? "L'adesione è già confermata: in un'email separata trova il codice e il link da girare agli studenti."
             : "La verifichiamo e le confermiamo l'attivazione nei prossimi giorni."
@@ -123,17 +124,18 @@ export function liceiEmailHtml(input: LiceiEmailInput): string {
           elenchi: le iscrizioni arrivano nella sua area riservata e lei le conferma una per una.
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0;">
-          <strong style="color:#1A2332;">4.</strong> Il percorso si chiude il ${LICEI.dataLabel.toLowerCase()}
-          al ${LICEI.luogo}, dove i ${LICEI.progettiSulPalco} progetti migliori salgono sul palco.
+          <strong style="color:#1A2332;">4.</strong> Il percorso si chiude con l'evento finale,
+          dove i ${LICEI.progettiSulPalco} progetti migliori salgono sul palco. ${EVENTO_FINALE_DA_COMUNICARE}
         </p>
       </div>
 
       <div style="background:#FFF8E6;border-left:3px solid #E4B33C;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
         <p style="color:#75570F;font-size:13.5px;line-height:1.65;margin:0;">
-          <strong>Da preparare intanto.</strong> Per il corso non servono moduli: gli studenti di
+          <strong>I moduli.</strong> Per il corso non servono moduli: gli studenti di
           almeno 14 anni si iscrivono e acconsentono da sé. Per gli studenti che parteciperanno
           all'evento finale servono invece i moduli su foto e video, che restano in custodia
-          all'istituto. Li scarica, già intestati al vostro istituto, dalla sua area riservata:
+          all'istituto. Li troverà, già intestati al vostro istituto, nella sua area riservata quando
+          data e luogo saranno definiti:
           <a href="${SITE_URL}${REFERENTE_PATH}" style="color:#8A6100;font-weight:700;">${SITE_URL}${REFERENTE_PATH}</a>
         </p>
       </div>
@@ -225,9 +227,8 @@ export function studenteEmailHtml(input: StudenteEmailInput): string {
 
       <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:0 0 24px;">
         Il percorso è online e fuori dall'orario scolastico, quindi non ti toglie ore di lezione.
-        Si chiude il ${LICEI.dataLabel.toLowerCase()} al ${LICEI.luogo}, dove i
-        ${LICEI.progettiSulPalco} progetti migliori vengono presentati dal palco. Da chi li ha
-        fatti, cioè da voi.
+        Si chiude con l'evento finale, dove i ${LICEI.progettiSulPalco} progetti migliori vengono
+        presentati dal palco. Da chi li ha fatti, cioè da voi. ${EVENTO_FINALE_DA_COMUNICARE}
       </p>
 
       <hr style="border:none;border-top:1px solid #E2E8F0;margin:32px 0;" />
@@ -515,8 +516,8 @@ export function confermaEmailHtml(input: ConfermaEmailInput): string {
     ? `Lo scrivete insieme e lo consegnate dalla stessa area entro ${SCADENZA_CONSEGNA_TARDIVA_LABEL}:
           insieme alle lezioni del percorso, vale per l'attestato di partecipazione.`
     : `Lo scrivete insieme e lo consegnate
-          dalla stessa area. I ${LICEI.progettiSulPalco} migliori vanno sul palco il
-          ${LICEI.dataLabel.toLowerCase()} al ${LICEI.luogo}.`;
+          dalla stessa area. I ${LICEI.progettiSulPalco} migliori vanno sul palco
+          dell'evento finale. ${EVENTO_FINALE_DA_COMUNICARE}`;
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">

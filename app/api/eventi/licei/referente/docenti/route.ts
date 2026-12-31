@@ -81,7 +81,9 @@ const oraRoma = (iso: string) =>
  * un'iscrizione, non riceve un accesso da docente. E un'email o un account
  * gia legati a un altro istituto non si collegano a questo: la guardia gli
  * risponderebbe 409, e un invito basterebbe a togliere l'accesso al docente
- * di un'altra scuola. Lo sistema lo staff, su richiesta.
+ * di un'altra scuola. Lo sistema lo staff, su richiesta. I legami con le
+ * altre adesioni si guardano dentro la stessa edizione: chi era docente nel
+ * 2026 si puo indicare di nuovo, perche la guardia tiene separate le edizioni.
  *
  * `account` sono gli account da controllare oltre all'email: quello trovato
  * per email, e nel reinvio quello gia legato alla riga. Torna null se una
@@ -89,18 +91,25 @@ const oraRoma = (iso: string) =>
  */
 async function legatoAltrove(
   client: SupabaseClient,
-  adesioneId: string,
+  { id: adesioneId, edizione }: { id: string; edizione: string },
   email: string,
   account: (string | null | undefined)[],
 ): Promise<boolean | null> {
   const like = escapeLike(email);
   const perEmail = await Promise.all([
     client.from("licei_iscrizioni").select("id").ilike("email", like).limit(1),
-    client.from("licei_adesioni").select("id").ilike("referente_email", like).neq("id", adesioneId).limit(1),
+    client
+      .from("licei_adesioni")
+      .select("id")
+      .ilike("referente_email", like)
+      .eq("edizione", edizione)
+      .neq("id", adesioneId)
+      .limit(1),
     client
       .from("licei_docenti")
-      .select("id")
+      .select("id, licei_adesioni!inner(edizione)")
       .ilike("email", like)
+      .eq("licei_adesioni.edizione", edizione)
       .neq("adesione_id", adesioneId)
       .in("stato", ["invitato", "attivo"])
       .limit(1),
@@ -115,11 +124,18 @@ async function legatoAltrove(
   for (const id of [...new Set(account.filter((a): a is string => !!a))]) {
     const perAccount = await Promise.all([
       client.from("licei_iscrizioni").select("id").eq("user_id", id).limit(1),
-      client.from("licei_adesioni").select("id").eq("user_id", id).neq("id", adesioneId).limit(1),
       client
-        .from("licei_docenti")
+        .from("licei_adesioni")
         .select("id")
         .eq("user_id", id)
+        .eq("edizione", edizione)
+        .neq("id", adesioneId)
+        .limit(1),
+      client
+        .from("licei_docenti")
+        .select("id, licei_adesioni!inner(edizione)")
+        .eq("user_id", id)
+        .eq("licei_adesioni.edizione", edizione)
         .neq("adesione_id", adesioneId)
         .in("stato", ["invitato", "attivo"])
         .limit(1),
@@ -296,7 +312,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const bloccata = await legatoAltrove(client, ctx.adesione.id, email, [profiloId, stessa?.user_id]);
+  const bloccata = await legatoAltrove(client, ctx.adesione, email, [profiloId, stessa?.user_id]);
   if (bloccata === null) {
     return NextResponse.json({ error: "Invito non riuscito. Riprova fra poco." }, { status: 500 });
   }
@@ -594,7 +610,7 @@ export async function PATCH(request: Request) {
     .maybeSingle();
   const bloccata = erroreProfiloRiga
     ? null
-    : await legatoAltrove(client, ctx.adesione.id, riga.email.trim().toLowerCase(), [
+    : await legatoAltrove(client, ctx.adesione, riga.email.trim().toLowerCase(), [
         riga.user_id,
         (profiloRiga?.id as string | undefined) ?? null,
       ]);
