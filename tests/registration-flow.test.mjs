@@ -67,19 +67,24 @@ test("the school code inside a returnTo", () => {
 });
 
 test("first and last name come from the account", () => {
-  const is = (metadata, profile, nome, cognome) => assert.deepEqual(accountName(metadata, profile), { nome, cognome }, JSON.stringify([metadata, profile]));
+  const is = (metadata, profile, nome, cognome, guessed = false) => assert.deepEqual(accountName(metadata, profile), { nome, cognome, guessed }, JSON.stringify([metadata, profile]));
   // Google: the two parts, when there are, before the whole name.
   is({ given_name: "Maria Teresa", family_name: "De Luca", full_name: "Maria Teresa De Luca" }, "Maria Teresa De Luca", "Maria Teresa", "De Luca");
   is({ given_name: "Maria Teresa", full_name: "Maria Teresa De Luca" }, "", "Maria Teresa", "De Luca");
   is({ family_name: "Rossi", name: "Maria Teresa Rossi" }, "", "Maria Teresa", "Rossi");
   is({ name: "Luca Bianchi" }, "", "Luca", "Bianchi");
   // The sign-up form, and an account that only has a profile.
-  is({ full_name: "  Giulia  De Luca " }, "Giulia De Luca", "Giulia", "De Luca");
+  is({ full_name: "  Giulia  De Luca " }, "Giulia De Luca", "Giulia", "De Luca", true);
   is({}, "Luca Bianchi", "Luca", "Bianchi");
   is(undefined, " Luca Bianchi ", "Luca", "Bianchi");
   // Corrected in My space: the correction wins, half a name does not.
   is({ given_name: "Lu", family_name: "B", full_name: "Lu B" }, "Luca Bianchi", "Luca", "Bianchi");
   is({ full_name: "Luca Bianchi" }, "Luca", "Luca", "Bianchi");
+  // Three words or more in one name: the split is a guess, and the form shows it to check.
+  is({ full_name: "Maria Teresa De Luca" }, "Maria Teresa De Luca", "Maria", "Teresa De Luca", true);
+  is({ name: "Maria Teresa Rossi" }, "", "Maria", "Teresa Rossi", true);
+  is({}, "Maria Teresa De Luca", "Maria", "Teresa De Luca", true);
+  is({ given_name: "Maria", family_name: "De Luca" }, "Maria Teresa De Luca", "Maria", "Teresa De Luca", true);
   // What is not known stays empty, and the form asks for it.
   is({ full_name: "Luca" }, "Luca", "Luca", "");
   is({ given_name: "Luca", full_name: "lucab07" }, "", "Luca", "");

@@ -5,14 +5,15 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ANNI_CORSO, DICHIARAZIONE_STUDENTE } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import a from "@/components/site/auth.module.css";
 import s from "@/components/site/editorial.module.css";
-import { cleanSchoolCode, type PersonName } from "@/lib/auth/join";
+import { cleanSchoolCode, type AccountName } from "@/lib/auth/join";
 import { CODICE_RE, annoDaClasse } from "@/lib/eventi/licei-iscrizioni";
 import { createClient } from "@/lib/supabase/client";
 
 /*
  * "Join your school": the school code, checked while it is typed, the class and
  * one consent. The name comes from the account, and its fields only show when a
- * part is missing or the student wants to correct it. The same form is on /auth/join, right after
+ * part is missing, when first and last name are a guess to check, or when the
+ * student wants to correct them. The same form is on /auth/join, right after
  * registering, and in My space. It writes the registration that the teacher
  * confirms (POST /api/eventi/licei/iscrizioni).
  *
@@ -59,7 +60,7 @@ export function JoinSchool({
 }: {
   code?: string;
   /** From accountName(): what the account already says. */
-  name: PersonName;
+  name: AccountName;
   /** Where to go when this step is over. */
   next: string;
   skippable?: boolean;
@@ -186,12 +187,13 @@ export function JoinSchool({
   const invalid = (field: FieldName) =>
     error?.field === field ? ({ "aria-invalid": true, "aria-describedby": `${id}-${field}-error` } as const) : {};
 
+  const showName = editingName || name.guessed;
   const nameFields = (
     [
       { key: "nome", label: "First name", autoComplete: "given-name" },
       { key: "cognome", label: "Last name", autoComplete: "family-name" },
     ] as const
-  ).filter((f) => editingName || !name[f.key]);
+  ).filter((f) => showName || !name[f.key]);
   const knownName = [name.nome, name.cognome].filter(Boolean).join(" ");
 
   return (
@@ -233,7 +235,8 @@ export function JoinSchool({
 
       {school && (
         <>
-          {knownName && !editingName && (
+          {name.guessed && <p className={a.note}>Check your first and last name.</p>}
+          {knownName && !showName && (
             <p className={a.joiningAs}>
               Joining as <b>{knownName}</b>.{" "}
               <button type="button" className={`${s.link} ${a.textButton}`} onClick={() => setEditingName(true)}>

@@ -11,7 +11,7 @@ import s from "@/components/site/editorial.module.css";
 import type { StudentState } from "@/lib/course/data";
 import { nextLesson, nextStep } from "@/lib/course/next-step";
 import { JoinSchool } from "@/app/auth/join/join-school";
-import type { PersonName } from "@/lib/auth/join";
+import type { AccountName } from "@/lib/auth/join";
 import type { PublicDocument, UpcomingItem } from "./data";
 import { MyDetails, type Details } from "./my-details";
 import p from "./portal.module.css";
@@ -52,7 +52,7 @@ type Props = {
   /** A judge with no other role: no course step, project or certificate to chase. */
   judgeOnly: boolean;
   /** The school step, for an account that has not joined a school or skipped it. */
-  joinSchool: { code: string; name: PersonName } | null;
+  joinSchool: { code: string; name: AccountName } | null;
   course: StudentState | null;
   upcoming: { items: UpcomingItem[]; failed: boolean };
   documents: PublicDocument[];

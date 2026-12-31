@@ -59,13 +59,15 @@ export function afterSignUp(returnTo: string | null): string {
 }
 
 export type PersonName = { nome: string; cognome: string };
+/** `guessed`: where the surname starts is a guess, so the person has to check it. */
+export type AccountName = PersonName & { guessed: boolean };
 
 const tidy = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
 
-/** The first word is the name, the rest the surname. */
-function splitName(fullName: string): PersonName {
+/** The first word is the name, the rest the surname: only a guess from three words on ("Maria Teresa De Luca"). */
+function splitName(fullName: string): AccountName {
   const [nome = "", ...rest] = fullName.split(" ");
-  return { nome, cognome: rest.join(" ") };
+  return { nome, cognome: rest.join(" "), guessed: rest.length > 1 };
 }
 
 /**
@@ -77,7 +79,7 @@ function splitName(fullName: string): PersonName {
  * as a copy of full_name: when it says something else, the person has corrected
  * it in My space, and the correction wins.
  */
-export function accountName(metadata: Record<string, unknown> | null | undefined, profileName?: string | null): PersonName {
+export function accountName(metadata: Record<string, unknown> | null | undefined, profileName?: string | null): AccountName {
   const given = tidy(metadata?.given_name);
   const family = tidy(metadata?.family_name);
   const fromAccount = [tidy(metadata?.full_name), tidy(metadata?.name)];
@@ -87,7 +89,7 @@ export function accountName(metadata: Record<string, unknown> | null | undefined
   const complete = (name: string) => name.includes(" ");
   const corrected = complete(profile) && ![...fromAccount, tidy(`${given} ${family}`)].includes(profile);
 
-  let found: PersonName;
+  let found: PersonName & { guessed?: boolean };
   if (corrected) found = splitName(profile);
   else if (given && family) found = { nome: given, cognome: family };
   else {
@@ -98,5 +100,5 @@ export function accountName(metadata: Record<string, unknown> | null | undefined
     else found = splitName(full);
   }
   // As long as the fields of the form allow.
-  return { nome: found.nome.slice(0, 80), cognome: found.cognome.slice(0, 80) };
+  return { nome: found.nome.slice(0, 80), cognome: found.cognome.slice(0, 80), guessed: found.guessed ?? false };
 }
