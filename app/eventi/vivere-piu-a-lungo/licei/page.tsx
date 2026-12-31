@@ -67,9 +67,11 @@ const STILE = `
 }
 .licei-page .section { padding: 76px 0; overflow: visible; }
 .licei-page section[id] { scroll-margin-top: 138px; }
-.licei-regolamento > summary { background: #F7FAFC; border-block: 1px solid var(--border-color); }
+.licei-regolamento > summary { list-style: none; background: #F7FAFC; border-block: 1px solid var(--border-color); }
 .licei-regolamento[open] > summary { border-bottom-color: #CFE9E4; }
-.licei-regolamento > summary::marker { color: #1A9E92; }
+.licei-regolamento > summary::-webkit-details-marker { display: none; }
+.licei-regolamento > summary i { color: #1A9E92; font-size: 13px; flex-shrink: 0; transition: transform .25s ease; }
+.licei-regolamento[open] > summary i { transform: rotate(180deg); }
 
 .licei-page .section-title {
   display: block; font-size: 2rem; line-height: 1.25;
@@ -359,8 +361,9 @@ export default async function LiceiPage({
                 {LICEI.occhiello} . Bando per gli istituti superiori
               </div>
               <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-5 text-gray-800">
-                Bando per gli istituti superiori
+                {LICEI.titolo}
               </h1>
+              <p className="text-xl text-gray-700 mb-6">{LICEI.sottotitolo}</p>
               <div className="lc-fatti">
                 <span className="lc-fatto">
                   <i className="fas fa-users" aria-hidden="true" /> Triennio, {PROVINCIA} e provincia
@@ -406,9 +409,9 @@ export default async function LiceiPage({
                 <Link href={iscrizioneHref} className="btn-primary text-center">
                   Iscriviti al percorso
                 </Link>
-                <Link href="#adesione" className="text-link" style={{ alignSelf: "center", fontWeight: 700, padding: "10px 4px" }}>
+                <a href="#adesione" className="text-link" style={{ alignSelf: "center", fontWeight: 700, padding: "10px 4px" }}>
                   Sei docente? Adesione dell&apos;istituto
-                </Link>
+                </a>
               </div>
 
             </div>
@@ -416,8 +419,11 @@ export default async function LiceiPage({
         </section>
 
         <RegolamentoDetails id="regolamento-completo" className="licei-regolamento">
-          <summary className="container mx-auto px-6 py-6 cursor-pointer font-semibold text-gray-800">
-            Regolamento completo, adesione dell&apos;istituto e domande frequenti
+          <summary className="py-6 cursor-pointer font-semibold text-gray-800">
+            <span className="container mx-auto flex items-center gap-3">
+              <i className="fas fa-chevron-down" aria-hidden="true" />
+              Regolamento completo, adesione dell&apos;istituto e domande frequenti
+            </span>
           </summary>
           <p className="container mx-auto px-6 pb-2 text-sm text-gray-600">
             Il regolamento, le informative e i moduli sono disponibili anche nella pagina{" "}

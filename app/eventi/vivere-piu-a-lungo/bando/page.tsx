@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
@@ -79,9 +78,11 @@ const STILE = `
   --text-light: #64748B;
 }
 .bando-page .section { padding: 76px 0; overflow: visible; }
-.bando-regolamento > summary { background: #F7FAFC; border-block: 1px solid var(--border-color); }
+.bando-regolamento > summary { list-style: none; background: #F7FAFC; border-block: 1px solid var(--border-color); }
 .bando-regolamento[open] > summary { border-bottom-color: #CFE9E4; }
-.bando-regolamento > summary::marker { color: #1A9E92; }
+.bando-regolamento > summary::-webkit-details-marker { display: none; }
+.bando-regolamento > summary i { color: #1A9E92; font-size: 13px; flex-shrink: 0; transition: transform .25s ease; }
+.bando-regolamento[open] > summary i { transform: rotate(180deg); }
 /* 71px di menu più 58 di indice: le ancore devono atterrare sotto entrambi. */
 .bando-page section[id] { scroll-margin-top: 138px; }
 
@@ -622,9 +623,9 @@ export default async function BandoPage() {
 
                 <div className="bd-azioni">
                   {stato === "aperto" ? (
-                    <Link href="#candidatura" className="btn-primary text-center">
+                    <a href="#candidatura" className="btn-primary text-center">
                       Candida il tuo progetto
-                    </Link>
+                    </a>
                   ) : (
                     <span className="bd-btn-spento" aria-disabled="true">
                       <i className="fas fa-lock" aria-hidden="true" />
@@ -642,8 +643,11 @@ export default async function BandoPage() {
         </section>
 
         <RegolamentoDetails id="regolamento-completo" className="bando-regolamento">
-          <summary className="container mx-auto px-6 py-6 cursor-pointer font-semibold text-gray-800">
-            Regolamento completo, requisiti, documenti e domande frequenti
+          <summary className="py-6 cursor-pointer font-semibold text-gray-800">
+            <span className="container mx-auto flex items-center gap-3">
+              <i className="fas fa-chevron-down" aria-hidden="true" />
+              Regolamento completo, requisiti, documenti e domande frequenti
+            </span>
           </summary>
           <p className="container mx-auto px-6 pb-2 text-sm text-gray-600">
             Qui trovi il testo completo del bando, inclusi criteri, commissione, calendario e tutela della proprietà intellettuale.
@@ -1213,9 +1217,9 @@ export default async function BandoPage() {
                     La candidatura è gratuita e resta modificabile fino al {CANDIDATURE_SCADENZA_LABEL}.
                   </p>
                 </div>
-                <Link href="#candidatura" className="btn-primary text-center whitespace-nowrap">
+                <a href="#candidatura" className="btn-primary text-center whitespace-nowrap">
                   Vai al modulo
-                </Link>
+                </a>
               </div>
             )}
 
