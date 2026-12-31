@@ -9,8 +9,11 @@ import { usePathname } from "next/navigation";
  * would cover the registration bar. There the popup never opens, and the
  * "already shown" flag is not spent, so it can still appear elsewhere later.
  * Same on the registration pages (/auth): it would cover the form on the phone.
+ * Same in My space (/member-portal): students land there after confirming their
+ * email, and it would cover the "Join your school" step.
  */
-const senzaPopup = (path: string) => path === "/eventi" || path.startsWith("/eventi/") || path.startsWith("/auth/");
+const SENZA_POPUP = ["/eventi", "/auth", "/member-portal"];
+const senzaPopup = (path: string) => SENZA_POPUP.some((p) => path === p || path.startsWith(`${p}/`));
 
 export default function NewsletterPopup() {
   const pathname = usePathname() ?? "";
