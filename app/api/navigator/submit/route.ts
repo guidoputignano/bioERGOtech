@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { computeEligibility, NavigatorAnswers, EligibleScheme } from "@/lib/navigator/rules-engine";
+import { computeEligibility, type NavigatorAnswers, type EligibleScheme } from "@/lib/navigator/rules-engine";
 import { NAVIGATOR_QUESTIONS } from "@/lib/navigator/questions";
 
 const getDB = () =>
@@ -101,19 +101,23 @@ export async function POST(req: NextRequest) {
 
     // 3. Email the results — direct fetch to Resend, matching the rest of the
     //    outreach codebase (see app/api/cron/mou-followup/route.ts).
-    await sendResultsEmail(answers.email.trim().toLowerCase(), eligible);
+    const emailSent = await sendResultsEmail(answers.email.trim().toLowerCase(), eligible);
 
-    return NextResponse.json({ eligible, sessionId: session.id });
+    return NextResponse.json({ eligible, sessionId: session.id, emailSent });
   } catch (err) {
     console.error("Navigator submit error:", err);
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }
 
-async function sendResultsEmail(toEmail: string, eligible: EligibleScheme[]) {
+/** True only if Resend accepted the email. Never throws: the submission is already saved. */
+async function sendResultsEmail(toEmail: string, eligible: EligibleScheme[]): Promise<boolean> {
   const resendKey = process.env.RESEND_API_KEY;
   const fromEmail = process.env.RESEND_FROM_EMAIL || "outreach@bioergotech.org";
-  if (!resendKey) return;
+  if (!resendKey) {
+    console.error("Navigator: RESEND_API_KEY is not set, results email not sent.");
+    return false;
+  }
 
   const schemesHtml = eligible.length
     ? `<ul>${eligible
@@ -131,18 +135,21 @@ async function sendResultsEmail(toEmail: string, eligible: EligibleScheme[]) {
     </div>
   `;
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${resendKey}` },
-    body: JSON.stringify({
-      from: `Guido Putignano · bioERGOtech Foundation <${fromEmail}>`,
-      to: [toEmail],
-      subject: "Your funding & grant eligibility results",
-      html,
-    }),
-  });
-
-  if (!res.ok) {
-    console.error("Resend send failed:", await res.text());
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${resendKey}` },
+      body: JSON.stringify({
+        from: `Guido Putignano · bioERGOtech Foundation <${fromEmail}>`,
+        to: [toEmail],
+        subject: "Your funding & grant eligibility results",
+        html,
+      }),
+    });
+    if (!res.ok) console.error("Resend send failed:", await res.text());
+    return res.ok;
+  } catch (err) {
+    console.error("Resend send failed:", err);
+    return false;
   }
 }

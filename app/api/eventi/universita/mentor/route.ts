@@ -24,6 +24,7 @@
 
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { inviaConUnNuovoTentativo } from "@/lib/eventi/evento-server";
 import { universitaAdminClient } from "@/lib/eventi/universita-server";
 import {
   colonneLineeGuidaMancanti,
@@ -73,7 +74,7 @@ export async function POST(request: Request) {
     // email. La risposta e identica a quella di un invio buono, altrimenti
     // basterebbe confrontare le due per capire che il campo va lasciato vuoto.
     if (typeof body.website === "string" && body.website.trim() !== "") {
-      return NextResponse.json({ success: true });
+      return NextResponse.json({ success: true, conferma: Boolean(process.env.RESEND_API_KEY) });
     }
 
     const input: MentorInput = {
@@ -202,24 +203,27 @@ export async function POST(request: Request) {
       );
     }
 
+    // La candidatura e salvata: un problema di posta non deve farla fallire e
+    // spingere chi ha compilato a rimandare tutto da capo, dove troverebbe il
+    // 409 del proprio invio riuscito. La risposta dice se la conferma e partita.
+    let conferma = false;
     if (process.env.RESEND_API_KEY) {
-      try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        await resend.emails.send({
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      const c = await inviaConUnNuovoTentativo(async () =>
+        resend.emails.send({
           from: "Fondazione bioERGOtech <noreply@bioergotech.org>",
           to: input.email,
           subject: universitaMentorEmailSubject(),
           html: universitaMentorEmailHtml({ nome: input.nome }),
-        });
-      } catch (mailErr) {
-        // La candidatura e salvata: un problema di posta non deve farla
-        // fallire e spingere chi ha compilato a rimandare tutto da capo,
-        // dove troverebbe il 409 del proprio invio riuscito.
-        console.error("Universita mentor confirmation email failed:", mailErr);
-      }
+        }),
+      );
+      conferma = c.ok;
+      if (!c.ok) console.error("Universita mentor confirmation email failed:", c.errore);
+    } else {
+      console.error("Universita mentor: RESEND_API_KEY mancante, conferma non inviata.");
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, conferma });
   } catch (err) {
     console.error("Universita mentor submission error:", err);
     return NextResponse.json(

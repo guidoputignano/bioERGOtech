@@ -61,7 +61,7 @@ const EMPTY_FORM: FormData = {
   mobile_phone: "",
   strategic_email: "",
   tax_id: "",
-  newsletter_consent: true,
+  newsletter_consent: false,
   referred_by: "",
 };
 

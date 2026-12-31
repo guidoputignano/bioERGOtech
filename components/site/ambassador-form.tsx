@@ -41,6 +41,7 @@ export function AmbassadorForm() {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [confirmed, setConfirmed] = useState(false);
   const form = useRef<HTMLFormElement | null>(null);
   const done = useRef<HTMLDivElement | null>(null);
 
@@ -90,6 +91,8 @@ export function AmbassadorForm() {
           message: `Region: ${fields.region}\nProfile: ${fields.profile}\n\n${fields.message.trim()}`,
         }),
       });
+      const data = await res.json().catch(() => null);
+      setConfirmed(data?.confirmationSent === true);
       setState(res.ok ? "sent" : "failed");
     } catch {
       setState("failed");
@@ -100,7 +103,9 @@ export function AmbassadorForm() {
     return (
       <div className={s.formStatus} ref={done} tabIndex={-1} role="status">
         <p className={s.text}>
-          Application sent. A confirmation is on its way to {fields.email.trim()}.
+          {confirmed
+            ? `Application sent. A confirmation is on its way to ${fields.email.trim()}.`
+            : "Application sent. The confirmation email could not be sent: if your address was wrong, write to info@bioergotech.org."}
         </p>
       </div>
     );

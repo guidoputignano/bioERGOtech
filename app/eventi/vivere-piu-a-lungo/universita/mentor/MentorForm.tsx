@@ -183,6 +183,8 @@ export function MentorForm() {
   // significherebbe raccontare l'invio precedente se qualcuno tocca la
   // casella dopo.
   const [pubblicato, setPubblicato] = useState(false);
+  // Vero solo se il server dice che la conferma per email e partita.
+  const [conferma, setConferma] = useState(false);
 
   function toggleArea(valore: string) {
     setAree((precedenti) =>
@@ -245,6 +247,7 @@ export function MentorForm() {
         return;
       }
       setPubblicato(pubblicazione);
+      setConferma(corpo?.conferma === true);
       setStato("fatto");
     } catch {
       setErrore(
@@ -265,7 +268,10 @@ export function MentorForm() {
         </div>
         <h2 className="text-2xl font-bold mb-2 text-gray-800">Candidatura ricevuta</h2>
         <p className="text-gray-600 mb-5">
-          Le abbiamo mandato una email di conferma. La candidatura la legge la direzione
+          {conferma
+            ? "Le abbiamo mandato una email di conferma."
+            : `Abbiamo ricevuto la sua candidatura. La conferma per email non è partita: se l'indirizzo era sbagliato, ci scriva a ${CONTATTI_UNIVERSITA.fondazione.email}.`}{" "}
+          La candidatura la legge la direzione
           scientifica della Fondazione, e se viene accolta le scriviamo per concordare
           l&apos;abbinamento con un team.
         </p>

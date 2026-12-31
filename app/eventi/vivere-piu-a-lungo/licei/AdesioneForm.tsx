@@ -175,7 +175,14 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<{ codice: string; aggiornata: boolean; confermata: boolean } | null>(null);
+  const [success, setSuccess] = useState<{
+    codice: string;
+    aggiornata: boolean;
+    confermata: boolean;
+    /** Le due email, vere solo se sono partite: il riepilogo e quella con il link per gli studenti. */
+    conferma: boolean;
+    confermaAttivazione: boolean;
+  } | null>(null);
 
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -293,7 +300,13 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Invio non riuscito.");
-      setSuccess({ codice: data.codice, aggiornata: !!data.aggiornata, confermata: !!data.confermata });
+      setSuccess({
+        codice: data.codice,
+        aggiornata: !!data.aggiornata,
+        confermata: !!data.confermata,
+        conferma: data.conferma === true,
+        confermaAttivazione: data.confermaAttivazione === true,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invio non riuscito.");
     } finally {
@@ -311,10 +324,13 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
           {success.aggiornata ? "Adesione aggiornata" : success.confermata ? "Adesione confermata" : "Adesione ricevuta"}
         </h3>
         <p className="text-gray-600 mb-6">
-          Le abbiamo inviato un&apos;email di conferma con il codice dell&apos;istituto e i prossimi
-          passi.{" "}
+          {success.conferma
+            ? "Le abbiamo inviato un'email di conferma con il codice dell'istituto e i prossimi passi."
+            : `Abbiamo registrato l'adesione. La conferma per email non è partita: conservi il codice qui sotto e ci scriva a ${CONTATTI_LICEI.fondazione.email} per ricevere i prossimi passi.`}{" "}
           {success.confermata
-            ? "L'istituto è già attivo: nella seconda email trova il link di iscrizione da girare agli studenti."
+            ? success.confermaAttivazione
+              ? `L'istituto è già attivo: ${success.conferma ? "nella seconda email" : "nell'email che le abbiamo inviato"} trova il link di iscrizione da girare agli studenti.`
+              : `L'istituto è già attivo.${success.conferma ? ` L'email con il link di iscrizione per gli studenti non è partita: ce lo chieda a ${CONTATTI_LICEI.fondazione.email}.` : ""}`
             : "Verifichiamo l'adesione e le confermiamo l'attivazione nei prossimi giorni."}
         </p>
         <div
