@@ -317,7 +317,7 @@ function Project({ isSchoolStudent, askSchoolCode }: { isSchoolStudent: boolean;
   return (
     <section id="project" aria-labelledby="project-title">
       <h2 id="project-title">My team and project</h2>
-      <p>Teams of 2 to 3 work well. Working alone needs mentor approval.</p>
+      <p>You can work solo or in a team. Teams of 2 to 3 work well.</p>
       <ul className={p.list}>
         {isSchoolStudent && (
           <Row title="School edition: your team" text="See your team and mentors." href={STUDENTE_PATH} label="Go to student area" />

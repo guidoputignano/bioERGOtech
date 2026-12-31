@@ -1,6 +1,8 @@
 "use client";
 import { createClient } from "@/lib/supabase/client";
 import { safeReturnTo } from "@/lib/auth/return-to";
+import { GOOGLE_ERROR_PARAM, messageForGoogleError } from "@/lib/auth/google";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
@@ -38,6 +40,7 @@ function LoginFormInner() {
   const searchParams = useSearchParams();
   const returnTo = searchParams.get("returnTo");
   const code = searchParams.get("code");
+  const googleError = messageForGoogleError(searchParams.get(GOOGLE_ERROR_PARAM));
 
   // The link in the confirmation email comes back here with a code, which
   // Supabase exchanges for a session when it opens in the same browser: then
@@ -77,55 +80,62 @@ function LoginFormInner() {
   };
 
   return (
-    <form onSubmit={handleLogin} className={a.form}>
-      <div className={a.field}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          name="username"
-          autoComplete="username"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          inputMode="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-      </div>
-      <div className={a.field}>
-        <div className={a.labelRow}>
-          <label htmlFor="password">Password</label>
-          <Link href="/auth/forgot-password" className={`${s.link} ${a.small}`}>
-            First time, or forgot your password?
-          </Link>
+    <>
+      <GoogleSignIn
+        returnTo={returnTo}
+        callbackError={googleError}
+        note="High school programme students: choose the Google account that uses the email you registered with."
+      />
+      <form onSubmit={handleLogin} className={a.form}>
+        <div className={a.field}>
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            name="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            inputMode="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
-        <input
-          id="password"
-          type="password"
-          name="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </div>
-      {error && (
-        <p role="alert" className={a.error}>
-          {error}
+        <div className={a.field}>
+          <div className={a.labelRow}>
+            <label htmlFor="password">Password</label>
+            <Link href="/auth/forgot-password" className={`${s.link} ${a.small}`}>
+              First time, or forgot your password?
+            </Link>
+          </div>
+          <input
+            id="password"
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+        {error && (
+          <p role="alert" className={a.error}>
+            {error}
+          </p>
+        )}
+        <button type="submit" className={`${s.btn} ${a.submit}`} disabled={isLoading}>
+          {isLoading ? "Signing in..." : "Sign in"}
+        </button>
+        <p className={a.after}>
+          New here?{" "}
+          <Link href={returnTo ? `/auth/sign-up?returnTo=${encodeURIComponent(returnTo)}` : "/auth/sign-up"} className={s.link}>
+            Register for free
+          </Link>
         </p>
-      )}
-      <button type="submit" className={`${s.btn} ${a.submit}`} disabled={isLoading}>
-        {isLoading ? "Signing in..." : "Sign in"}
-      </button>
-      <p className={a.after}>
-        New here?{" "}
-        <Link href={returnTo ? `/auth/sign-up?returnTo=${encodeURIComponent(returnTo)}` : "/auth/sign-up"} className={s.link}>
-          Register for free
-        </Link>
-      </p>
-    </form>
+      </form>
+    </>
   );
 }
 

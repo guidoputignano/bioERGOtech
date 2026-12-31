@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { safeReturnTo } from "@/lib/auth/return-to";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, useRef, Suspense } from "react";
@@ -127,6 +128,7 @@ function SignUpFormInner() {
           <AvvisoStudentiLicei />
         </div>
       )}
+      <GoogleSignIn returnTo={returnTo} />
       <form onSubmit={handleSignUp} className={a.form}>
         <div className={a.field}>
           <label htmlFor="full-name">Full name</label>
