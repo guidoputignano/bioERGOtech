@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { EVENTO_APRI_COOKIE } from "@/app/cookie-policy/content";
+import { consentSignals, gtag } from "@/lib/gtag";
 import {
   CF_WEB_ANALYTICS_TOKEN,
   GA_MEASUREMENT_ID,
@@ -109,11 +110,18 @@ function analyticsConsentiti(): boolean {
  * la configurazione di ciascun tag dipende dalla sua categoria. La config
  * parte a script caricato, altrimenti al primo caricamento con consenso già
  * dato non arriverebbe mai.
+ *
+ * Consent Mode v2: prima dello script si dichiara tutto negato, poi si concede
+ * solo ciò che è stato accettato. Se il tag è già in pagina e il consenso
+ * cambia o viene revocato, l'aggiornamento parte comunque.
  */
 function loadGoogleTags(prefs: { analytics: boolean; marketing: boolean }) {
   if (typeof window === "undefined") return;
   const conAds = Boolean(ADS_ID) && prefs.marketing && adsConsentiti();
   const conAnalytics = Boolean(GA_ID) && prefs.analytics && analyticsConsentiti();
+  const giaCaricato = Boolean(window.gtag && document.getElementById("gtag-script"));
+  const consenso = consentSignals({ analytics: prefs.analytics, ads: conAds });
+  if (giaCaricato) window.gtag?.("consent", "update", consenso);
   if (!conAnalytics && !conAds) return;
 
   const configura = () => {
@@ -121,17 +129,16 @@ function loadGoogleTags(prefs: { analytics: boolean; marketing: boolean }) {
     if (conAds) window.gtag?.("config", ADS_ID);
   };
 
-  if (window.gtag && document.getElementById("gtag-script")) {
+  if (giaCaricato) {
     configura();
     return;
   }
 
   window.dataLayer = window.dataLayer || [];
-  function gtag(...args: unknown[]) {
-    window.dataLayer.push(args);
-  }
-  window.gtag = gtag as (...args: unknown[]) => void;
-  window.gtag("js", new Date());
+  window.gtag = gtag;
+  gtag("consent", "default", consentSignals({ analytics: false, ads: false }));
+  gtag("consent", "update", consenso);
+  gtag("js", new Date());
 
   if (!document.getElementById("gtag-script")) {
     const script = document.createElement("script");
@@ -222,13 +229,6 @@ const TESTI = {
 } as const;
 
 const PERCORSI_ITALIANI = ["/eventi", "/legal/informativa-privacy", "/cookie-policy/it"];
-
-declare global {
-  interface Window {
-    dataLayer: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
-}
 
 export default function CookieBanner() {
   const pathname = usePathname() ?? "";
