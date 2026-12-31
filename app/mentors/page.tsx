@@ -57,7 +57,7 @@ const GAINS = [
 const STEPS = [
   { title: "Apply", text: "Tell us your field and the time you can give." },
   { title: "We review", text: "Our scientific team reads every application and looks at what current teams need." },
-  { title: "Meet", text: "Students reach you through the professional contact you choose. For university teams, we can suggest a match." },
+  { title: "Meet", text: "Students find the professional contact you choose in their programme area. For university teams, we can suggest a match." },
   { title: "Guide", text: "You ask, challenge and point the way. The team does the work." },
 ];
 
