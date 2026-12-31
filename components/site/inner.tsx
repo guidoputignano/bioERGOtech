@@ -37,7 +37,7 @@ export function SplitHero({
   return (
     <header className={`${i.hero} ${dark ? `${s.bandDark} ${i.heroDark}` : ""}`}>
       <div className={i.heroText}>
-        <p className={`${s.eyebrow} ${s.eyebrowRule}`}>{eyebrow}</p>
+        <p className={s.eyebrow}>{eyebrow}</p>
         <Display text={title} className={i.heroTitle} />
         <p className={s.lead}>{lead}</p>
         {children && <div className={s.actions}>{children}</div>}

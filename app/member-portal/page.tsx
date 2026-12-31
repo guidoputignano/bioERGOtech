@@ -36,7 +36,7 @@ function Gate() {
       <section className={p.gate}>
         <div className={`${s.wrap} ${p.gateGrid}`}>
           <div>
-            <p className={`${s.eyebrow} ${s.eyebrowRule}`}>Agentic AI High School Innovation Program</p>
+            <p className={s.eyebrow}>Agentic AI High School Innovation Program</p>
             <Display text="Your space to *learn and build*." className={p.gateTitle} />
             <p className={s.lead}>Sign in to continue your lessons and project, or register for free.</p>
             <div className={s.actions}>

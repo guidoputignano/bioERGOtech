@@ -70,7 +70,7 @@ export default function CandidaturaMentorPage() {
       <section className={`${s.bandSoft} ${m.pagina}`} lang="it">
         <div className={`${s.wrap} ${m.colonne}`}>
           <div className={m.intro}>
-            <p className={`${s.eyebrow} ${s.eyebrowRule}`}>{MENTOR.occhiello}</p>
+            <p className={s.eyebrow}>{MENTOR.occhiello}</p>
             <h1 className={m.titolo}>Candidarsi come mentor</h1>
             <p className={s.lead}>{MENTOR.sottotitolo}</p>
 

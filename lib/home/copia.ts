@@ -34,7 +34,7 @@ export const SITE = {
 };
 
 export const HERO = {
-  eyebrow: "Fondazione bioERGOtech ETS · Non\u2011profit\u00a0foundation",
+  eyebrow: "Fondazione bioERGOtech ETS",
   title: "Advancing the *life sciences* across Italy and Europe.",
   lead: "The bioERGOtech Foundation brings research, industry, universities and schools together around biotechnology and the life sciences. Established in Italy as a non-profit, it runs programmes and public events, and is building a national network that will extend into Europe.",
 } as const;

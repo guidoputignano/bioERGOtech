@@ -108,15 +108,6 @@
 .bandDark .eyebrow { color: #fff; }
 .bandDark .eyebrow span { color: rgba(255, 255, 255, 0.62); }
 
-/* At the top of a page the line opens with a short rule. */
-.eyebrowRule::before {
-  content: "";
-  flex-shrink: 0;
-  width: 24px;
-  height: 2px;
-  background: var(--teal);
-}
-
 .h2,
 .h2Small {
   font-family: var(--display);

@@ -22,6 +22,8 @@
   align-items: center;
 }
 
+.heroEyebrow { white-space: nowrap; }
+
 /* Fills the hero, behind it. It draws only between the text and the photograph. */
 .helix {
   position: absolute;
