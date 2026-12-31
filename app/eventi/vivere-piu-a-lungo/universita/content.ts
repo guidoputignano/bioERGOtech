@@ -492,8 +492,10 @@ export const CORSO_PATH = "/courses/agentic-ai";
 export const STUDENTE_PATH = `${UNIVERSITA_PATH}/studente`;
 export const COMMISSIONE_PATH = `${UNIVERSITA_PATH}/commissione`;
 export const ADMIN_PATH = `${UNIVERSITA_PATH}/admin`;
-export const MENTOR_PATH = `${UNIVERSITA_PATH}/mentor`;
-export const MENTOR_CANDIDATURA_PATH = `${MENTOR_PATH}/candidatura`;
+/** L'elenco pubblico. Il vecchio indirizzo, `${UNIVERSITA_PATH}/mentor`, rimanda qui. */
+export const MENTOR_PATH = "/mentors";
+/** Il modulo e rimasto dov'era: non deriva da MENTOR_PATH, che si e spostato. */
+export const MENTOR_CANDIDATURA_PATH = `${UNIVERSITA_PATH}/mentor/candidatura`;
 export const GUIDA_PATH = `${UNIVERSITA_PATH}/guida`;
 
 /* ── Stato della candidatura ──────────────────────────────────────────── */
@@ -914,8 +916,8 @@ export const MENTOR = {
 /**
  * I mentor sono di tutto il percorso, non del solo ramo universitario: lo
  * stesso elenco lo vedono, dopo l'accesso, gli studenti dei licei e gli
- * studenti universitari. La pagina resta sotto `universita/` perche e li che
- * e nata ed e indicizzata a quell'indirizzo; il testo dice la cosa giusta.
+ * studenti universitari. Per questo l'elenco pubblico sta in `/mentors`, fuori
+ * dall'evento e dal bando.
  */
 export const MENTOR_INTRO = [
   "L'art. 3 del bando prevede che le attività si svolgano con il supporto di ricercatori, docenti universitari, esperti, professionisti e mentor provenienti dal mondo della ricerca, dell'innovazione e dell'impresa. Questa pagina è l'elenco di chi ha accettato.",
@@ -1006,9 +1008,6 @@ export const CONSENSO_PRIVACY_MENTOR_TESTO =
 
 export const MENTOR_NOTA_APPROVAZIONE =
   "La candidatura viene letta dalla direzione scientifica della Fondazione. L'approvazione non è automatica e non è un giudizio sul suo curriculum: dipende anche dalle aree che i team stanno effettivamente affrontando.";
-
-export const MENTOR_NOTA_VUOTO =
-  "L'elenco dei mentor si sta componendo. Se lavora nella ricerca, in clinica o nell'innovazione e vuole affiancare un team, la sua candidatura è benvenuta.";
 
 /**
  * L'aiuto sotto il campo "Contatto per gli studenti". Dice le tre cose che

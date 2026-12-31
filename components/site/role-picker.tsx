@@ -7,7 +7,7 @@ import type { Photo } from "@/components/site/parts";
 import s from "./editorial.module.css";
 import i from "./inner.module.css";
 
-export type Role = { id: string; title: string; text: string; cta: { href: string; label: string }; photo: Photo; focus?: string };
+export type Role = { id: string; title: string; text: string; cta: { href: string; label: string }; /** A second, smaller way in. */ also?: { href: string; label: string }; photo: Photo; focus?: string };
 
 /**
  * Who are you? Five photographs side by side: the chosen one opens and shows
@@ -20,7 +20,7 @@ export function RolePicker({ roles }: { roles: readonly Role[] }) {
       {roles.map((r, k) => {
         const on = k === active;
         return (
-          <li key={r.id} className={i.role} data-on={on || undefined}>
+          <li key={r.id} className={i.role} data-on={on || undefined} data-also={r.also ? "" : undefined}>
             <div className={i.rolePhoto}>
               <Image src={r.photo.src} alt="" fill sizes="(max-width: 960px) 100vw, 660px" style={{ objectPosition: r.focus }} />
             </div>
@@ -31,9 +31,16 @@ export function RolePicker({ roles }: { roles: readonly Role[] }) {
             </h3>
             <div className={i.roleMore} id={`role-${r.id}`} inert={!on}>
               <p>{r.text}</p>
-              <Link href={r.cta.href} className={s.btn}>
-                {r.cta.label}
-              </Link>
+              <div className={i.roleLinks}>
+                <Link href={r.cta.href} className={s.btn}>
+                  {r.cta.label}
+                </Link>
+                {r.also && (
+                  <Link href={r.also.href} className={i.roleAlso}>
+                    {r.also.label}
+                  </Link>
+                )}
+              </div>
             </div>
           </li>
         );

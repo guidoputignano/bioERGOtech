@@ -1,0 +1,83 @@
+/* /mentors: the month of a mentor and the cards of the list. Tokens from editorial.module.css. */
+
+.time { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.time li { display: flex; flex-direction: column; min-height: 290px; padding: 30px 28px 28px; border-radius: 14px; background: #fff; }
+.time h3 { margin-top: auto; padding-top: 48px; }
+.time p { margin: 12px 0 0; line-height: 1.55; text-wrap: pretty; }
+.month { display: block; width: 172px; height: 34px; }
+.on { fill: var(--teal); }
+.off { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+/* An open profile makes its own card longer, not the ones beside it. */
+.grid:has(details[open]) { align-items: start; }
+.card { display: flex; flex-direction: column; min-height: 330px; padding: 24px; border-radius: 14px; background: #fff; }
+
+.initials {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: var(--mint);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--slate);
+}
+
+.who { min-width: 0; }
+.who h3 { margin: 0 0 8px; font-size: 1.32rem; font-weight: 600; line-height: 1.14; letter-spacing: -0.03em; color: var(--slate); text-wrap: balance; overflow-wrap: break-word; }
+.who p { margin: 0; font-size: 0.95rem; line-height: 1.5; }
+.who .role { font-weight: 600; color: var(--slate); }
+/* Written by the mentors themselves: only the first letter is evened out. */
+.organisation::first-letter { text-transform: uppercase; }
+.who .areas { margin-top: 12px; font-size: 0.875rem; color: var(--muted); }
+
+.profile { margin-top: auto; padding-top: 20px; }
+
+.profile summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--slate);
+  text-decoration: underline;
+  text-decoration-color: var(--teal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.profile summary::-webkit-details-marker { display: none; }
+.profile summary:hover { text-decoration-color: var(--slate); }
+.profile p { margin: 12px 0 0; font-size: 0.95rem; line-height: 1.6; overflow-wrap: break-word; }
+
+.invite { grid-column: span var(--four); display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 24px; min-height: 330px; padding: 28px; border-radius: 14px; background: var(--mint); }
+.invite h3 { font-size: clamp(1.8rem, 3vw, 2.7rem); }
+
+.note { margin: 26px 0 0; font-size: 0.9rem; line-height: 1.6; }
+.empty { display: flex; flex-direction: column; align-items: flex-start; gap: 26px; padding: clamp(28px, 4vw, 52px); border-radius: 14px; background: #fff; }
+
+@media (max-width: 1080px) {
+  .time, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .time li { min-height: 240px; }
+  .invite { grid-column: span var(--two); }
+}
+
+/* One card a row: the initials move to the side, and the card is as short as its text. */
+@media (max-width: 620px) {
+  .time, .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .time li { min-height: 0; padding: 24px; }
+  .time h3 { padding-top: 28px; }
+  .card { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 16px; min-height: 0; padding: 20px; }
+  .initials { width: 56px; height: 56px; margin: 0; border-radius: 12px; font-size: 1.2rem; }
+  .who h3 { font-size: 1.2rem; margin-bottom: 4px; }
+  .who .areas { margin-top: 6px; }
+  .profile { grid-column: 2; padding-top: 10px; }
+  .invite { grid-column: auto; min-height: 190px; padding: 24px; }
+}

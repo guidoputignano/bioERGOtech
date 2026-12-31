@@ -37,7 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // crawler di andare a sbattere contro un login.
     { path: "/eventi/vivere-piu-a-lungo/universita", priority: 0.8, changeFrequency: "weekly" },
     { path: "/eventi/vivere-piu-a-lungo/universita/guida", priority: 0.7, changeFrequency: "monthly" },
-    { path: "/eventi/vivere-piu-a-lungo/universita/mentor", priority: 0.7, changeFrequency: "weekly" },
+    { path: "/mentors", priority: 0.8, changeFrequency: "weekly" },
     {
       path: "/eventi/vivere-piu-a-lungo/universita/mentor/candidatura",
       priority: 0.6,
@@ -59,6 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/people", priority: 0.8, changeFrequency: "monthly" },
     { path: "/taranto", priority: 0.8, changeFrequency: "monthly" },
     { path: "/partner-with-us", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/partner-projects", priority: 0.8, changeFrequency: "monthly" },
     { path: "/build-with-us", priority: 0.8, changeFrequency: "monthly" },
     { path: "/join-us", priority: 0.8, changeFrequency: "monthly" },
     { path: "/articles", priority: 0.8, changeFrequency: "weekly" },

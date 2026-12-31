@@ -23,6 +23,7 @@ const SUBJECTS = [
   'Student Enrolment',
   'School / Institution Partnership',
   'Becoming a Member Company',
+  'Proposing a Project',
   'Ambassador Network',
   'Mentoring and Research',
   'Agentic AI Course Enquiry',
@@ -34,6 +35,7 @@ const SUBJECTS = [
 /** Links around the site open this page with the subject already chosen: /contact?subject=<key>. */
 const SUBJECT_KEYS: Record<string, string> = {
   'member-company': 'Becoming a Member Company',
+  'partner-project': 'Proposing a Project',
   ambassador: 'Ambassador Network',
   school: 'School / Institution Partnership',
   researcher: 'Mentoring and Research',

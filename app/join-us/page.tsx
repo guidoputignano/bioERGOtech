@@ -105,8 +105,9 @@ const ROLES: Role[] = [
   {
     id: "researcher",
     title: "Researcher and Mentor",
-    text: "Mentor teams, give a talk or join the Commission.",
-    cta: { href: "/contact?subject=researcher", label: "Offer your expertise" },
+    text: "Mentor student teams with the time you have.",
+    cta: { href: "/mentors", label: "Become a mentor" },
+    also: { href: "/contact?subject=researcher", label: "Talks and Commission" },
     photo: PHOTOS.mentoring,
     focus: "30% 50%",
   },

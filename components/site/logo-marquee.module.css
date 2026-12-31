@@ -8,6 +8,8 @@
 
 .window { position: relative; overflow: hidden; margin-top: 18px; }
 
+.note { margin: 14px 0 0; font-size: 0.9rem; line-height: 1.6; }
+
 /* The white shadow: the marks come out of the page and go back into it. */
 .window::before,
 .window::after {

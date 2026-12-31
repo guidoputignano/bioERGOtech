@@ -1,0 +1,46 @@
+/*
+ * Il modulo di candidatura a mentor nella veste delle pagine nuove. Solo
+ * l'aspetto: campi, testi e invio stanno in MentorForm.tsx.
+ *
+ * I colori e i caratteri vengono da .page (components/site/editorial.module.css).
+ * Il modulo usa ancora i nomi delle variabili del vecchio sito: qui, e solo
+ * qui, puntano ai colori nuovi. Le classi raddoppiate vincono su globals.css
+ * e main.css qualunque sia l'ordine di caricamento.
+ */
+
+.pagina.pagina {
+  --primary: #2EC4B6;
+  --primary-light: #E1F5EE;
+  --primary-dark: #1A2332;
+  --text-dark: #1A2332;
+  --text-mid: #4A5568;
+  --text-light: #64748B;
+  --border-color: rgba(26, 35, 50, 0.26);
+  padding-top: calc(70px + clamp(44px, 5vw, 76px));
+}
+
+.colonne { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 44px clamp(40px, 5vw, 80px); align-items: start; }
+/* Resta in vista accanto al modulo, che e lungo, se lo schermo e abbastanza alto. */
+@media (min-width: 961px) and (min-height: 820px) {
+  .intro { position: sticky; top: 108px; }
+}
+
+.titolo { margin: 0 0 22px; font-size: clamp(2.5rem, 4.3vw, 4rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; color: var(--slate); text-wrap: balance; }
+.patti { margin: 34px 0 0; padding: 0; list-style: none; }
+.patti li { padding: 14px 0; border-top: 1px solid var(--line-strong); font-size: 1.12rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; color: var(--slate); }
+.testo { margin: 22px 0 0; font-size: 0.95rem; line-height: 1.65; text-wrap: pretty; }
+.nota { margin: 22px 0 0; padding: 18px 22px; border-radius: 12px; background: var(--mint); font-size: 0.95rem; line-height: 1.6; color: var(--slate); }
+
+.pagina a[style], .testo a { text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+.foglio { padding: clamp(22px, 3.4vw, 44px); border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.foglio label { font-size: 0.95rem; line-height: 1.4; }
+.foglio input:not([type="checkbox"]) { height: 52px; padding: 12px 16px; border: 1px solid var(--muted); border-radius: 8px; background: #fff; box-shadow: none; font-size: 1rem; color: var(--slate); }
+.foglio input:hover, .foglio select:hover, .foglio textarea:hover { border-color: var(--slate) !important; }
+
+.invia.invia { height: auto; min-height: 54px; border-radius: 8px; background: var(--slate); box-shadow: none; font-size: 1rem; font-weight: 600; color: #fff; }
+.invia.invia:hover { background: var(--teal); color: var(--slate-deep); }
+
+@media (max-width: 960px) {
+  .colonne { grid-template-columns: minmax(0, 1fr); }
+}
