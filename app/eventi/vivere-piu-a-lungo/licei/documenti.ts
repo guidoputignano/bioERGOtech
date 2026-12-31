@@ -90,6 +90,11 @@ const FORNITORI = [
 const FORNITORI_NOTA =
   "Questi fornitori trattano i dati per conto della Fondazione, come responsabili del trattamento ai sensi dell'art. 28 GDPR, sulla base degli accordi sul trattamento dei dati che fanno parte dei rispettivi contratti. Alcuni trattamenti possono avvenire anche fuori dallo Spazio Economico Europeo, con le garanzie previste da quegli accordi (Data Privacy Framework UE-USA o clausole contrattuali standard).";
 
+// Google is not one of the processors above: it takes part only if the student
+// picks "Continue with Google", and it handles that sign-in as its own controller.
+const ACCESSO_GOOGLE =
+  "Se scegli di entrare con Google, l'accesso passa dal tuo account Google: Google sa che accedi al nostro sito e ci comunica i dati di base del tuo profilo, cioè nome, email e immagine. Google tratta i dati dell'accesso come titolare autonomo, secondo la propria informativa privacy. Se preferisci non usarlo, puoi registrarti con email e password.";
+
 const DIRITTI = [
   "Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità quando applicabile, opposizione nei casi previsti e revoca del consenso. Per esercitare i diritti scrivi a info@bioergotech.org.",
   "Puoi anche presentare reclamo al Garante per la protezione dei dati personali: www.garanteprivacy.it.",
@@ -139,7 +144,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
         "Per creare il tuo account, farti seguire le 21 lezioni del corso, gestire squadre e progetti, far valutare i progetti dalla Commissione e selezionare i finalisti, rilasciarti a fine percorso l'attestato di partecipazione, rispondere alle tue domande, darti assistenza e mantenere sicura la piattaforma.",
         "La base giuridica è il consenso che esprimi con l'iscrizione, che a partire dai 14 anni puoi dare da solo per i servizi online (art. 2-quinquies del Codice privacy). Puoi ritirarlo in qualsiasi momento, con la conseguente chiusura dell'account. Per la sicurezza della piattaforma e la gestione degli accessi la base è il legittimo interesse della Fondazione.",
         "Il questionario di fine corso serve a valutare e migliorare il percorso: la base è il legittimo interesse della Fondazione, e rispondere è facoltativo.",
-        "Puoi scegliere separatamente di ricevere la newsletter e informazioni su future iniziative nel modulo newsletter del sito, anche dalla finestra che può comparire durante la navigazione. È facoltativo, non è preselezionato e non incide sulla partecipazione.",
+        "Puoi scegliere separatamente di ricevere la newsletter e informazioni su future iniziative: puoi farlo nella finestra della newsletter che può comparire mentre navighi sul sito, oppure in qualsiasi momento scrivendo a info@bioergotech.org. È facoltativo, non è preselezionato e non incide sulla partecipazione.",
         "Nessuna decisione che ti riguarda è presa in modo automatico: i progetti sono valutati da persone.",
       ],
     },
@@ -160,7 +165,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
     {
       h: "Fornitori tecnici",
       ul: FORNITORI,
-      dopo: [FORNITORI_NOTA],
+      dopo: [FORNITORI_NOTA, ACCESSO_GOOGLE],
     },
     {
       h: "Messaggi e mentor",
