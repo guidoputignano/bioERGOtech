@@ -24,8 +24,8 @@ export type IscrizioneInput = {
 
   /**
    * La casella unica: almeno 14 anni (soglia del consenso diretto ai servizi
-   * online), informativa privacy e regolamento. Il testo e in
-   * DICHIARAZIONE_STUDENTE_TESTO.
+   * online), informativa privacy, regolamento e richiesta di iscrizione. Il
+   * testo e in DICHIARAZIONE_STUDENTE_TESTO.
    */
   accetta_dichiarazione: boolean;
 };

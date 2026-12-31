@@ -542,10 +542,11 @@ export const DOCUMENTI_PATH = `${LICEI_PATH}/documenti`;
  * l'iscrizione: i pezzi servono al form per mettere i due link al loro posto.
  */
 export const DICHIARAZIONE_STUDENTE: readonly { testo: string; href?: string }[] = [
-  { testo: "Ho almeno 14 anni e accetto l'" },
+  { testo: "Ho almeno 14 anni, ho letto l'" },
   { testo: "informativa privacy", href: INFORMATIVA_STUDENTI_PATH },
-  { testo: " e il " },
+  { testo: ", accetto il " },
   { testo: "regolamento", href: REGOLAMENTO_PATH },
+  { testo: " e chiedo di essere iscritto/a al percorso." },
 ];
 
 export const DICHIARAZIONE_STUDENTE_TESTO = DICHIARAZIONE_STUDENTE.map((x) => x.testo).join("");

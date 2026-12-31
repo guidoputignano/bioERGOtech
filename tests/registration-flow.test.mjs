@@ -162,7 +162,7 @@ test("the one declaration is saved in full, with what it covers and the versions
   await call("POST", body);
   const { ts, versioni, ...rest } = rows()[0].dichiarazioni_testo;
   assert.deepEqual(rest, {
-    combinata: "Ho almeno 14 anni e accetto l'informativa privacy e il regolamento",
+    combinata: "Ho almeno 14 anni, ho letto l'informativa privacy, accetto il regolamento e chiedo di essere iscritto/a al percorso.",
     privacy: true,
     eta_14: true,
     regolamento: true,
