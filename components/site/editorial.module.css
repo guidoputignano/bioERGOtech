@@ -94,7 +94,9 @@
 
 /* The line above a headline: what the section is about, in plain words. */
 .eyebrow {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0 0 26px;
   font-size: 0.95rem;
   font-weight: 600;
