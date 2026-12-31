@@ -7,6 +7,7 @@ import { RegolamentoDetails } from "../RegolamentoDetails";
 import { SOCIAL } from "@/lib/social";
 import { AdesioneForm } from "./AdesioneForm";
 import { EVENT } from "../content";
+import { EDIZIONE_CONCLUSA_LABEL } from "../archivio";
 import { leggiConfigLicei } from "@/lib/eventi/licei-server";
 import { MENTOR_PATH } from "../universita/content";
 import { LINEE_GUIDA_MENTOR_PATH } from "../linee-guida-mentor/content";
@@ -39,7 +40,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: `${LICEI.titolo} . Percorso per gli istituti superiori . Fondazione bioERGOtech`,
   description:
-    "Percorso formativo gratuito su biotecnologie e intelligenza artificiale per gli studenti del triennio degli istituti superiori di Taranto e provincia. Online, fuori orario scolastico, con mentor dalla ricerca e dall'impresa. I dieci progetti migliori sul palco del PalaMazzola il 10 dicembre 2026.",
+    "Percorso formativo gratuito su biotecnologie e intelligenza artificiale per gli studenti del triennio degli istituti superiori di Taranto e provincia. Online, fuori orario scolastico, con mentor dalla ricerca e dall'impresa. Edizione 2026 conclusa, prossima edizione in arrivo.",
   alternates: { canonical: LICEI_PATH },
   openGraph: {
     title: `${LICEI.titolo} . Fondazione bioERGOtech`,
@@ -372,9 +373,13 @@ export default async function LiceiPage({
                   <i className="fas fa-laptop" aria-hidden="true" /> Online, gratuito, fuori orario
                 </span>
                 <span className="lc-fatto">
-                  <i className="fas fa-location-dot" aria-hidden="true" /> {LICEI.progettiSulPalco} progetti il {LICEI.dataLabel.toLowerCase()}
+                  <i className="fas fa-flag-checkered" aria-hidden="true" /> {EDIZIONE_CONCLUSA_LABEL}
                 </span>
               </div>
+              <p className="lc-nota" style={{ marginBottom: 24 }}>
+                Il 10 dicembre 2026 i {LICEI.progettiSulPalco} progetti finalisti sono saliti sul palco del{" "}
+                {LICEI.luogo}.
+              </p>
 
               {config.avviso ? (
                 <div className="lc-stato lc-stato-attesa">
@@ -427,7 +432,8 @@ export default async function LiceiPage({
           </summary>
           <p className="container mx-auto px-6 pb-2 text-sm text-gray-600">
             Il regolamento, le informative e i moduli sono disponibili anche nella pagina{" "}
-            <Link href={DOCUMENTI_PATH} className="text-link">Documenti del percorso</Link>.
+            <Link href={DOCUMENTI_PATH} className="text-link">Documenti del percorso</Link>. Le date
+            dell&apos;evento finale sono quelle dell&apos;edizione 2026.
           </p>
         {/* ── Premessa ── */}
         <section className="section" id="premessa">
@@ -700,8 +706,8 @@ export default async function LiceiPage({
                   <li>
                     <i className="fas fa-circle" aria-hidden="true" />
                     <span>
-                      <strong>Il 10 dicembre.</strong> I {LICEI.progettiSulPalco} progetti migliori
-                      salgono sul palco del {LICEI.luogo}.
+                      <strong>Alla fine.</strong> I {LICEI.progettiSulPalco} progetti migliori
+                      salgono sul palco dell&apos;evento finale.
                     </span>
                   </li>
                 </ul>

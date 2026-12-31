@@ -76,18 +76,15 @@ export const CANDIDATURE_APERTURA_LABEL = "1 settembre 2026";
 export const CANDIDATURE_SCADENZA_LABEL = "31 ottobre 2026, ore 23:59";
 
 /**
- * Apre il form prima della data ufficiale del calendario. Gli organizzatori
- * hanno deciso di anticipare la raccolta delle candidature, facoltà che
- * l'art. 13 riserva loro, quindi il modulo è attivo da subito e la scadenza
- * resta quella pubblicata.
- *
- * Rimettila a false per tornare al calendario del bando: pagina, form, API
- * ed etichette si riallineano da sole, non c'è altro da toccare.
+ * A true apre il form senza guardare il calendario, scadenza compresa: nel
+ * 2026 è servita ad anticipare la raccolta delle candidature, facoltà che
+ * l'art. 13 riserva agli organizzatori. A edizione conclusa resta a false, e
+ * pagina, form, API ed etichette seguono il calendario del bando.
  *
  * Lo staff con ruolo admin vede e usa il form anche a finestra chiusa, senza
  * bisogno di questa flag: serve per provare il flusso end to end.
  */
-export const FORZA_APERTURA = true;
+export const FORZA_APERTURA: boolean = false;
 
 /**
  * Che cosa scrivere dove il bando annuncia l'apertura. Con la raccolta

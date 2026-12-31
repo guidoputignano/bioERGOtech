@@ -32,18 +32,18 @@ API ed email:
 - `CANDIDATURE_APERTURA_ISO` / `CANDIDATURE_SCADENZA_ISO`: la finestra di
   candidatura dell'art. 5, con fuso orario esplicito. Fuori dalla finestra il
   form non compare e le API rifiutano invii e caricamenti.
-- `FORZA_APERTURA`: apre il form prima della data del calendario. **Oggi e a
-  `true`**: gli organizzatori hanno scelto di anticipare la raccolta delle
-  candidature, facolta che l'art. 13 riserva loro. La scadenza resta quella
-  pubblicata, e la finestra continua a chiudersi da sola il 31 ottobre.
-  Rimettila a `false` per tornare al calendario del bando: pagina, form, API,
-  etichette del calendario e blocco nella pagina dell'evento si riallineano da
-  soli, non c'e altro da toccare.
+- `FORZA_APERTURA`: a `true` apre il form senza guardare il calendario,
+  **scadenza compresa**. Nel 2026 e servita ad anticipare la raccolta delle
+  candidature, facolta che l'art. 13 riserva agli organizzatori. A edizione
+  conclusa e a `false`: pagina, form, API ed etichette del calendario seguono
+  la finestra del bando, che e chiusa.
+- `EDIZIONE_CONCLUSA_LABEL`, in `../archivio.ts`: quello che la pagina scrive al
+  posto della data quando le candidature sono chiuse. Lo usa anche la pagina
+  dei licei. Per la prossima edizione si cambiano le due date della finestra, e
+  la dicitura sparisce da sola da questa pagina.
 - `APERTURA_LABEL_EFFETTIVA`: quello che il sito scrive dove il bando annuncia
-  l'apertura. Con la raccolta anticipata diventa "candidature gia aperte",
-  perche ripetere "dal 1 settembre" accanto a un modulo gia compilabile
-  sarebbe una contraddizione. La legge la riga del calendario, e quindi anche
-  l'email di conferma.
+  l'apertura. La legge la riga del calendario, e quindi anche l'email di
+  conferma. Con `FORZA_APERTURA` diventa "candidature gia aperte".
 - `CATEGORIE_BANDO`, `AMBITI`, `ALLEGATI`, `CALENDARIO`, `PREMI`, `CRITERI`,
   `COMMISSIONE`, `CONTATTI`, `FAQ_BANDO`: i contenuti degli articoli del bando.
   La pagina pubblica li rende, non li duplica.

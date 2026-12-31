@@ -13,3 +13,10 @@
 
 /** Quando true, nasconde i moduli di iscrizione e gli inviti a iscriversi. */
 export const ARCHIVE_MODE = false;
+
+/**
+ * Quello che le pagine pubbliche dei bandi scrivono al posto delle date
+ * dell'edizione passata. Sta qui e non in EVENT o LICEI, che le date le danno
+ * anche ad attestati, email e documenti: li devono restare quelle vere.
+ */
+export const EDIZIONE_CONCLUSA_LABEL = "Edizione 2026 conclusa · prossima edizione in arrivo";

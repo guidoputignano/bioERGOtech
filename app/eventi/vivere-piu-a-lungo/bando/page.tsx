@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { RegolamentoDetails } from "../RegolamentoDetails";
 import { BandoForm } from "./BandoForm";
 import { EVENT } from "../content";
+import { EDIZIONE_CONCLUSA_LABEL } from "../archivio";
 import {
   ALLEGATI,
   AMBITI,
@@ -38,7 +39,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: `${BANDO.titolo} . Bando . Fondazione bioERGOtech`,
   description:
-    "Bando di partecipazione allo Showcase di Innovazione dell'11 dicembre 2026 al Teatro Fusco di Taranto. Tre categorie, tre premi, candidatura gratuita per startup, spin-off, team di ricerca e imprese innovative.",
+    "Lo Showcase di Innovazione per startup, spin-off, team di ricerca e imprese innovative. Edizione 2026 conclusa, prossima edizione in arrivo: qui resta il testo del bando, con categorie, criteri e premi.",
   alternates: { canonical: BANDO_PATH },
   openGraph: {
     title: `${BANDO.titolo} . Fondazione bioERGOtech`,
@@ -575,7 +576,8 @@ export default async function BandoPage() {
                     <i className="fas fa-euro-sign" aria-hidden="true" /> Candidatura gratuita
                   </span>
                   <span className="bd-fatto">
-                    <i className="fas fa-calendar" aria-hidden="true" /> 11 dicembre 2026, Teatro Fusco
+                    <i className="fas fa-calendar" aria-hidden="true" />{" "}
+                    {stato === "chiuso" ? EDIZIONE_CONCLUSA_LABEL : "11 dicembre 2026, Teatro Fusco"}
                   </span>
                 </div>
 
@@ -614,7 +616,7 @@ export default async function BandoPage() {
                     )}
                     {stato === "chiuso" && (
                       <>
-                        <strong>Candidature chiuse.</strong> Per le prossime iniziative scrivi a{" "}
+                        <strong>Candidature chiuse.</strong> Per informazioni sulla prossima edizione scrivi a{" "}
                         {CONTATTI.fondazione.email}.
                       </>
                     )}
@@ -651,6 +653,7 @@ export default async function BandoPage() {
           </summary>
           <p className="container mx-auto px-6 pb-2 text-sm text-gray-600">
             Qui trovi il testo completo del bando, inclusi criteri, commissione, calendario e tutela della proprietà intellettuale.
+            {stato === "chiuso" && " Date e scadenze sono quelle dell'edizione 2026."}
           </p>
 
         {/* ── Premessa ── */}
