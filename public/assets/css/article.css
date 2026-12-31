@@ -143,6 +143,16 @@
 .teal-bg       { background-color: #2EC4B6; }
 .teal-border   { border-color: #2EC4B6; }
 
+/* --- Slate panel and hashtag pills ---
+   lib/article-html.json is not scanned by Tailwind, so a colour utility used
+   only there is never generated. These two carry their own colours. */
+.slate-panel { background-color: #1A2332; }
+.slate-panel,
+.article-content .slate-panel h2,
+.article-content .slate-panel p { color: #fff; }
+
+.article-tag { background-color: #E1F5EE; color: #1A2332; }
+
 /* --- Highlight Box --- */
 .highlight-box {
     background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
