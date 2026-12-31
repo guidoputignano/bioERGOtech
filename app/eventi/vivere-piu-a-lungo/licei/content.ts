@@ -522,23 +522,6 @@ export const statoIscrizioneLabel = (v: string): string =>
 export const statoIscrizioneColore = (v: string): string =>
   STATI_ISCRIZIONE.find((s) => s.value === v)?.colore ?? "#4A5568";
 
-/* ── Dichiarazioni dello studente ─────────────────────────────────────── */
-
-/*
- * Il modello è quello dei documenti privacy del percorso: lo studente di
- * almeno 14 anni si iscrive e acconsente da sé (art. 2-quinquies del Codice
- * privacy), la scuola non raccoglie consensi per conto della Fondazione. Il
- * modulo firmato dai genitori resta solo per foto e video dell'evento.
- * I testi delle caselle sono quelli della «schermata di iscrizione».
- */
-export const DICHIARAZIONE_ETA_TESTO = "Dichiaro di avere compiuto 14 anni.";
-
-export const CONSENSO_PRIVACY_STUDENTE_TESTO =
-  "Ho letto l'informativa privacy del corso e chiedo di essere iscritto/a al percorso.";
-
-export const ACCETTAZIONE_REGOLAMENTO_TESTO =
-  "Ho letto e accetto il regolamento di partecipazione.";
-
 /* Documenti pubblici del percorso: informative, regolamento, i due documenti
    che scuola e docente firmano e la pagina che li raccoglie tutti. */
 export const INFORMATIVA_STUDENTI_PATH = `${LICEI_PATH}/informativa-studenti`;
@@ -547,6 +530,25 @@ export const REGOLAMENTO_PATH = `${LICEI_PATH}/regolamento`;
 export const ISTRUZIONI_DOCENTE_PATH = `${LICEI_PATH}/istruzioni-docente`;
 export const ADESIONE_SCUOLA_PATH = `${LICEI_PATH}/adesione-scuola`;
 export const DOCUMENTI_PATH = `${LICEI_PATH}/documenti`;
+
+/* ── Dichiarazioni dello studente ─────────────────────────────────────── */
+
+/*
+ * Il modello è quello dei documenti privacy del percorso: lo studente di
+ * almeno 14 anni si iscrive e acconsente da sé (art. 2-quinquies del Codice
+ * privacy), la scuola non raccoglie consensi per conto della Fondazione. Il
+ * modulo firmato dai genitori resta solo per foto e video dell'evento.
+ * La casella è una sola, e il testo che lo studente accetta si salva intero con
+ * l'iscrizione: i pezzi servono al form per mettere i due link al loro posto.
+ */
+export const DICHIARAZIONE_STUDENTE: readonly { testo: string; href?: string }[] = [
+  { testo: "Ho almeno 14 anni e accetto l'" },
+  { testo: "informativa privacy", href: INFORMATIVA_STUDENTI_PATH },
+  { testo: " e il " },
+  { testo: "regolamento", href: REGOLAMENTO_PATH },
+];
+
+export const DICHIARAZIONE_STUDENTE_TESTO = DICHIARAZIONE_STUDENTE.map((x) => x.testo).join("");
 
 /* ── Modulo di autorizzazione per le famiglie ─────────────────────────── */
 

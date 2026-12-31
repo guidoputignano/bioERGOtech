@@ -132,7 +132,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
         "nome, cognome, email, classe e anno di corso.",
       ],
       dopo: [
-        "Crei il tuo account su /auth/sign-up con Google oppure con la tua email e una password scelta da te. Poi entri nella scuola con il codice che ti dà il docente referente.",
+        "Crei il tuo account su /auth/sign-up con Google oppure con la tua email e una password scelta da te. Poi entri nella scuola con il codice che ti dà il docente referente: nome, cognome ed email li prendiamo dal tuo account, e puoi correggere nome e cognome prima di iscriverti.",
         "Durante il corso registriamo le lezioni completate, le riflessioni, le domande e i commenti che invii nelle lezioni, la squadra di cui fai parte con il tuo ruolo, il progetto della squadra (titolo, ambito, testi ed eventuale link ai materiali), le tue iscrizioni ai talk con gli esperti e alcuni dati tecnici di accesso, come la data dell'ultimo accesso.",
         "Nei testi del progetto e nelle riflessioni non inserire informazioni sulla salute o altri dati personali tuoi o di persone reali: non servono al percorso.",
         "Alla fine del corso ti mandiamo per email un questionario facoltativo e anonimo sul percorso, con un solo promemoria. Registriamo soltanto se hai risposto, per non scriverti di nuovo: le risposte sono conservate senza il tuo nome, senza il tuo account e senza data, e i tuoi docenti non le vedono.",

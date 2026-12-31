@@ -6,7 +6,7 @@ import { REFERENTE_PATH, STUDENTE_PATH } from "@/app/eventi/vivere-piu-a-lungo/l
 import { AuthShell } from "@/components/site/auth-shell";
 import a from "@/components/site/auth.module.css";
 import s from "@/components/site/editorial.module.css";
-import { cleanSchoolCode, joinPath } from "@/lib/auth/join";
+import { accountName, cleanSchoolCode, joinPath } from "@/lib/auth/join";
 import { safeReturnTo } from "@/lib/auth/return-to";
 import { liceiAdminClient, verificaIscrizioniAperte } from "@/lib/eventi/licei-server";
 import { legameScuola } from "@/lib/eventi/licei-scuola";
@@ -64,6 +64,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
     supabase.from("profiles").select("full_name, partnership_level").eq("id", user.id).maybeSingle(),
   ]);
   const staff = profile?.partnership_level === "admin";
+  const name = accountName(user.user_metadata, profile?.full_name);
   const account = <SignedInAs email={user.email ?? ""} returnTo={here} />;
 
   // Someone who registered again with an account that has already been through this.
@@ -117,7 +118,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         {!confirmed && open && (
           <details className={a.another}>
             <summary>Wrong school? Enter another code</summary>
-            <JoinSchool name={profile?.full_name ?? ""} next="/member-portal" skippable={false} />
+            <JoinSchool name={name} next="/member-portal" skippable={false} />
           </details>
         )}
         {account}
@@ -139,14 +140,14 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   return (
     <AuthShell
       title="Join your school"
-      lead={welcome ? "Your account is ready. If your teacher gave you a school code, add it here." : "Add your school code, so your teacher can find you."}
+      lead={welcome ? "Your account is ready. If your teacher gave you a school code, add it here." : code ? "Add your class, so your teacher can find you." : "Add your school code, so your teacher can find you."}
     >
       {staff && (
         <p className={a.notice}>
           <b>Staff preview.</b> What you send from here is saved for real, also while registration is closed.
         </p>
       )}
-      <JoinSchool code={code} name={profile?.full_name ?? ""} next={next} />
+      <JoinSchool code={code} name={name} next={next} />
       {account}
     </AuthShell>
   );

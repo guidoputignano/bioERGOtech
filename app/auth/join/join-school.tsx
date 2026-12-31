@@ -1,30 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import {
-  ACCETTAZIONE_REGOLAMENTO_TESTO,
-  ANNI_CORSO,
-  CONSENSO_PRIVACY_STUDENTE_TESTO,
-  DICHIARAZIONE_ETA_TESTO,
-  INFORMATIVA_STUDENTI_PATH,
-  REGOLAMENTO_PATH,
-} from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { ANNI_CORSO, DICHIARAZIONE_STUDENTE } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import a from "@/components/site/auth.module.css";
 import s from "@/components/site/editorial.module.css";
-import { cleanSchoolCode, splitName } from "@/lib/auth/join";
+import { cleanSchoolCode, type PersonName } from "@/lib/auth/join";
 import { CODICE_RE, annoDaClasse } from "@/lib/eventi/licei-iscrizioni";
 import { createClient } from "@/lib/supabase/client";
 
 /*
- * "Join your school": the school code, checked while it is typed, and then the
- * little that the teacher needs. The same form is on /auth/join, right after
+ * "Join your school": the school code, checked while it is typed, the class and
+ * one consent. The name comes from the account, and its fields only show when a
+ * part is missing or the student wants to correct it. The same form is on /auth/join, right after
  * registering, and in My space. It writes the registration that the teacher
  * confirms (POST /api/eventi/licei/iscrizioni).
  *
- * The step is in English like the rest of the site. The three declarations
- * stay in Italian: they are the exact words saved with the registration, and
- * the documents they refer to are in Italian.
+ * The step is in English like the rest of the site. The declaration stays in
+ * Italian: it is the exact text saved with the registration, and the documents
+ * it links to are in Italian.
  */
 
 const API = "/api/eventi/licei/iscrizioni";
@@ -44,7 +38,7 @@ const FAILED = "Something went wrong. Please try again.";
 
 type School = { istituto: string; comune: string };
 type Lookup = { code: string; school?: School; message?: string };
-type FieldName = "nome" | "cognome" | "classe" | "anno" | "eta" | "privacy" | "regolamento";
+type FieldName = "nome" | "cognome" | "classe" | "anno" | "consent";
 
 /**
  * Remembers in the account that this step is done or was skipped, so My space
@@ -59,13 +53,13 @@ async function closeStep() {
 
 export function JoinSchool({
   code: initialCode = "",
-  name = "",
+  name,
   next,
   skippable = true,
 }: {
   code?: string;
-  /** Full name of the account: a starting point for the two fields. */
-  name?: string;
+  /** From accountName(): what the account already says. */
+  name: PersonName;
   /** Where to go when this step is over. */
   next: string;
   skippable?: boolean;
@@ -76,10 +70,11 @@ export function JoinSchool({
   const [code, setCode] = useState(initialCode);
   const [codeLeft, setCodeLeft] = useState(initialCode !== "");
   const [lookup, setLookup] = useState<Lookup | null>(null);
-  const [person, setPerson] = useState(() => splitName(name));
+  const [person, setPerson] = useState(name);
+  const [editingName, setEditingName] = useState(false);
   const [classe, setClasse] = useState("");
   const [anno, setAnno] = useState("");
-  const [consents, setConsents] = useState({ eta: false, privacy: false, regolamento: false });
+  const [consent, setConsent] = useState(false);
   const [error, setError] = useState<{ field?: FieldName; message: string } | null>(null);
   const [busy, setBusy] = useState<"join" | "skip" | null>(null);
   const [joined, setJoined] = useState<string | null>(null);
@@ -112,6 +107,10 @@ export function JoinSchool({
     if (joined !== null) done.current?.focus();
   }, [joined]);
 
+  useEffect(() => {
+    if (editingName) form.current?.querySelector<HTMLElement>('[name="nome"]')?.focus();
+  }, [editingName]);
+
   const refuse = (field: FieldName, message: string) => {
     setError({ field, message });
     form.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
@@ -125,9 +124,7 @@ export function JoinSchool({
     if (!person.cognome.trim()) return refuse("cognome", "Enter your last name.");
     if (!classe.trim()) return refuse("classe", "Enter your class, for example 4A.");
     if (!readYear && !anno) return refuse("anno", "Choose your year. The programme is for years 3, 4 and 5.");
-    if (!consents.eta) return refuse("eta", "You need to be at least 14 to join.");
-    if (!consents.privacy) return refuse("privacy", "Please read the privacy notice and tick this box.");
-    if (!consents.regolamento) return refuse("regolamento", "Please read the rules and tick this box.");
+    if (!consent) return refuse("consent", "Tick this box to join. If you are under 14, write to info@bioergotech.org with a parent.");
 
     setBusy("join");
     try {
@@ -140,9 +137,7 @@ export function JoinSchool({
           cognome: person.cognome,
           classe,
           anno_corso: readYear ?? Number(anno),
-          dichiara_14_anni: consents.eta,
-          consenso_privacy: consents.privacy,
-          accetta_regolamento: consents.regolamento,
+          accetta_dichiarazione: consent,
         }),
       });
       const data = await res.json();
@@ -191,6 +186,14 @@ export function JoinSchool({
   const invalid = (field: FieldName) =>
     error?.field === field ? ({ "aria-invalid": true, "aria-describedby": `${id}-${field}-error` } as const) : {};
 
+  const nameFields = (
+    [
+      { key: "nome", label: "First name", autoComplete: "given-name" },
+      { key: "cognome", label: "Last name", autoComplete: "family-name" },
+    ] as const
+  ).filter((f) => editingName || !name[f.key]);
+  const knownName = [name.nome, name.cognome].filter(Boolean).join(" ");
+
   return (
     <form ref={form} onSubmit={submit} className={a.form} noValidate>
       <div className={a.field}>
@@ -230,18 +233,25 @@ export function JoinSchool({
 
       {school && (
         <>
-          <div className={a.pair}>
-            <div className={a.field}>
-              <label htmlFor={`${id}-nome`}>First name</label>
-              <input id={`${id}-nome`} name="nome" type="text" autoComplete="given-name" maxLength={80} value={person.nome} onChange={(e) => setPerson({ ...person, nome: e.target.value })} {...invalid("nome")} />
-              {problem("nome")}
+          {knownName && !editingName && (
+            <p className={a.joiningAs}>
+              Joining as <b>{knownName}</b>.{" "}
+              <button type="button" className={`${s.link} ${a.textButton}`} onClick={() => setEditingName(true)}>
+                Edit name
+              </button>
+            </p>
+          )}
+          {nameFields.length > 0 && (
+            <div className={a.pair}>
+              {nameFields.map((f) => (
+                <div key={f.key} className={a.field}>
+                  <label htmlFor={`${id}-${f.key}`}>{f.label}</label>
+                  <input id={`${id}-${f.key}`} name={f.key} type="text" autoComplete={f.autoComplete} maxLength={80} value={person[f.key]} onChange={(e) => setPerson({ ...person, [f.key]: e.target.value })} {...invalid(f.key)} />
+                  {problem(f.key)}
+                </div>
+              ))}
             </div>
-            <div className={a.field}>
-              <label htmlFor={`${id}-cognome`}>Last name</label>
-              <input id={`${id}-cognome`} name="cognome" type="text" autoComplete="family-name" maxLength={80} value={person.cognome} onChange={(e) => setPerson({ ...person, cognome: e.target.value })} {...invalid("cognome")} />
-              {problem("cognome")}
-            </div>
-          </div>
+          )}
           <div className={a.field}>
             <label htmlFor={`${id}-classe`}>Class</label>
             <input id={`${id}-classe`} name="classe" type="text" autoComplete="off" maxLength={40} placeholder="4A" value={classe} onChange={(e) => setClasse(e.target.value)} {...invalid("classe")} />
@@ -263,21 +273,24 @@ export function JoinSchool({
             </div>
           )}
 
-          <fieldset className={a.consents}>
-            <legend className={a.srOnly}>Declarations, in Italian</legend>
-            <Consent name="eta" checked={consents.eta} onChange={(eta) => setConsents({ ...consents, eta })} {...invalid("eta")}>
-              {DICHIARAZIONE_ETA_TESTO}
-            </Consent>
-            {problem("eta")}
-            <Consent name="privacy" checked={consents.privacy} onChange={(privacy) => setConsents({ ...consents, privacy })} {...invalid("privacy")}>
-              {CONSENSO_PRIVACY_STUDENTE_TESTO} <Document href={INFORMATIVA_STUDENTI_PATH}>Leggi l&apos;informativa</Document>
-            </Consent>
-            {problem("privacy")}
-            <Consent name="regolamento" checked={consents.regolamento} onChange={(regolamento) => setConsents({ ...consents, regolamento })} {...invalid("regolamento")}>
-              {ACCETTAZIONE_REGOLAMENTO_TESTO} <Document href={REGOLAMENTO_PATH}>Leggi il regolamento</Document>
-            </Consent>
-            {problem("regolamento")}
-          </fieldset>
+          <div className={a.field}>
+            <label className={a.consent} lang="it">
+              <input type="checkbox" name="consent" checked={consent} onChange={(e) => setConsent(e.target.checked)} {...invalid("consent")} />
+              {/* A link inside a label opens without ticking the box. In a new tab, so the form stays as it is. */}
+              <span>
+                {DICHIARAZIONE_STUDENTE.map((x) =>
+                  x.href ? (
+                    <Link key={x.testo} href={x.href} target="_blank" className={s.link}>
+                      {x.testo}
+                    </Link>
+                  ) : (
+                    x.testo
+                  ),
+                )}
+              </span>
+            </label>
+            {problem("consent")}
+          </div>
         </>
       )}
 
@@ -292,40 +305,9 @@ export function JoinSchool({
       </button>
       {skippable && (
         <button type="button" className={`${s.link} ${a.skipStep}`} onClick={skip} disabled={busy !== null}>
-          I do not have a code, skip this step
+          {school ? "Skip this step" : "I do not have a code, skip this step"}
         </button>
       )}
     </form>
-  );
-}
-
-function Consent({
-  name,
-  checked,
-  onChange,
-  children,
-  ...aria
-}: {
-  name: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  children: ReactNode;
-  "aria-invalid"?: true;
-  "aria-describedby"?: string;
-}) {
-  return (
-    <label className={a.consent} lang="it">
-      <input type="checkbox" name={name} checked={checked} onChange={(e) => onChange(e.target.checked)} {...aria} />
-      <span>{children}</span>
-    </label>
-  );
-}
-
-/** Opens in a new tab, so what is already in the form stays there. */
-function Document({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link href={href} target="_blank" className={s.link}>
-      {children}
-    </Link>
   );
 }

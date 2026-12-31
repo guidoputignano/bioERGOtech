@@ -116,7 +116,7 @@ export function createMock({ googleUser = { email: "giulia.verdi@gmail.com", ful
       return send(303, undefined, { location: withCode(url.searchParams.get("redirect_to"), user) });
     }
     if (path === "/auth/v1/authorize") {
-      const user = db.users.find((u) => u.email === db.googleUser.email) ?? createUser({ email: db.googleUser.email, data: { full_name: db.googleUser.full_name }, confirmed: true, provider: "google" });
+      const user = db.users.find((u) => u.email === db.googleUser.email) ?? createUser({ email: db.googleUser.email, data: { ...db.googleUser, email: undefined }, confirmed: true, provider: "google" });
       return send(302, undefined, { location: withCode(url.searchParams.get("redirect_to"), user) });
     }
     if (path === "/auth/v1/token") {

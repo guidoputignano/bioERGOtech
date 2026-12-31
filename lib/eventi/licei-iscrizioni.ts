@@ -5,9 +5,10 @@
  * per il feedback immediato, e nell'API, dove la validazione conta davvero.
  *
  * I campi raccolti sono cinque, e sono il minimo: nome, cognome, email,
- * classe, anno di corso. L'email e quella dell'account, e l'anno di solito si
- * legge dalla classe: allo studente ne restano tre da scrivere. Chi aggiunge un campo qui aggiunge un dato di un
- * minore, quindi deve poter spiegare a che cosa serve.
+ * classe, anno di corso. Nome, cognome ed email vengono dall'account, e l'anno
+ * di solito si legge dalla classe: allo studente resta da scrivere solo quella.
+ * Chi aggiunge un campo qui aggiunge un dato di un minore, quindi deve poter
+ * spiegare a che cosa serve.
  */
 
 export type IscrizioneInput = {
@@ -21,11 +22,12 @@ export type IscrizioneInput = {
   classe: string;
   anno_corso: number;
 
-  /** Ho letto l'informativa del corso e chiedo di essere iscritto/a. */
-  consenso_privacy: boolean;
-  /** Ho compiuto 14 anni: soglia del consenso diretto ai servizi online. */
-  dichiara_14_anni: boolean;
-  accetta_regolamento: boolean;
+  /**
+   * La casella unica: almeno 14 anni (soglia del consenso diretto ai servizi
+   * online), informativa privacy e regolamento. Il testo e in
+   * DICHIARAZIONE_STUDENTE_TESTO.
+   */
+  accetta_dichiarazione: boolean;
 };
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -100,12 +102,9 @@ export function validateIscrizione(input: Partial<IscrizioneInput>): string | nu
   if (![3, 4, 5].includes(anno))
     return "Il percorso è riservato agli studenti del triennio: terza, quarta o quinta.";
 
-  if (!input.dichiara_14_anni)
-    return "Il percorso è riservato a chi ha almeno 14 anni. Se ne hai meno, scrivi a info@bioergotech.org insieme a un genitore.";
-  if (!input.consenso_privacy)
-    return "Per iscriverti devi dichiarare di aver letto l'informativa privacy del corso.";
-  if (!input.accetta_regolamento)
-    return "Per iscriverti devi accettare il regolamento di partecipazione.";
+  // Solo un vero `true`: e il consenso di un minore, non si deduce da altro.
+  if (input.accetta_dichiarazione !== true)
+    return "Per iscriverti devi avere almeno 14 anni e accettare l'informativa privacy e il regolamento. Se hai meno di 14 anni, scrivi a info@bioergotech.org insieme a un genitore.";
 
   return null;
 }

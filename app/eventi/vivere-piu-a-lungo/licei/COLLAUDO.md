@@ -138,7 +138,8 @@ Poi, dal pannello, metta **Iscrizione degli studenti** su `aperte`.
 **Studente 1**, incognito nuovo: apra `/join?code=LIC-…`, si registri con
 `lei+studente1@` e una password, apra il link di conferma che riceve. In "My
 space" trova **Join your school** con il codice gia inserito e il nome della
-scuola: classe `4A`, le tre caselle, **Join your school**.
+scuola, e il suo nome senza doverlo riscrivere: classe `4A`, la casella,
+**Join your school**.
 
 **Studente 2**, altra finestra: stesso link, ma **Continue with Google** con un
 altro account. Torna direttamente al passo, con il codice.

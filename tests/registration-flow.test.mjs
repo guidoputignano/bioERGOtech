@@ -30,8 +30,9 @@ registerHooks({
   },
 });
 
-const { afterSignUp, joinPath, schoolCodeIn, splitName } = await import("../lib/auth/join.ts");
+const { accountName, afterSignUp, joinPath, schoolCodeIn } = await import("../lib/auth/join.ts");
 const { annoDaClasse } = await import("../lib/eventi/licei-iscrizioni.ts");
+const { INFORMATIVA_STUDENTI, REGOLAMENTO } = await import("../app/eventi/vivere-piu-a-lungo/licei/documenti.ts");
 
 /* ── Where people go ── */
 
@@ -65,9 +66,29 @@ test("the school code inside a returnTo", () => {
   assert.equal(schoolCodeIn(null), "");
 });
 
-test("name, surname and year are read from what is already there", () => {
-  assert.deepEqual(splitName("  Giulia  De Luca "), { nome: "Giulia", cognome: "De Luca" });
-  assert.deepEqual(splitName(""), { nome: "", cognome: "" });
+test("first and last name come from the account", () => {
+  const is = (metadata, profile, nome, cognome) => assert.deepEqual(accountName(metadata, profile), { nome, cognome }, JSON.stringify([metadata, profile]));
+  // Google: the two parts, when there are, before the whole name.
+  is({ given_name: "Maria Teresa", family_name: "De Luca", full_name: "Maria Teresa De Luca" }, "Maria Teresa De Luca", "Maria Teresa", "De Luca");
+  is({ given_name: "Maria Teresa", full_name: "Maria Teresa De Luca" }, "", "Maria Teresa", "De Luca");
+  is({ family_name: "Rossi", name: "Maria Teresa Rossi" }, "", "Maria Teresa", "Rossi");
+  is({ name: "Luca Bianchi" }, "", "Luca", "Bianchi");
+  // The sign-up form, and an account that only has a profile.
+  is({ full_name: "  Giulia  De Luca " }, "Giulia De Luca", "Giulia", "De Luca");
+  is({}, "Luca Bianchi", "Luca", "Bianchi");
+  is(undefined, " Luca Bianchi ", "Luca", "Bianchi");
+  // Corrected in My space: the correction wins, half a name does not.
+  is({ given_name: "Lu", family_name: "B", full_name: "Lu B" }, "Luca Bianchi", "Luca", "Bianchi");
+  is({ full_name: "Luca Bianchi" }, "Luca", "Luca", "Bianchi");
+  // What is not known stays empty, and the form asks for it.
+  is({ full_name: "Luca" }, "Luca", "Luca", "");
+  is({ given_name: "Luca", full_name: "lucab07" }, "", "Luca", "");
+  is({}, null, "", "");
+  is({ full_name: 42, given_name: null }, undefined, "", "");
+  assert.equal(accountName({ full_name: `Luca ${"x".repeat(200)}` }).cognome.length, 80);
+});
+
+test("the year is read from the class", () => {
   assert.deepEqual(["4A", "4^ a", "IV B", "5", "3 C liceo"].map(annoDaClasse), [4, 4, 4, 5, 3]);
   assert.deepEqual(["2A", "A", "", "41", "scientifico"].map(annoDaClasse), [null, null, null, null, null]);
 });
@@ -81,7 +102,7 @@ test("no page of the site links to the old form any more", () => {
 /* ── The route ── */
 
 let mock, route, user;
-const body = { codice: "lic-abcd2345", nome: " Giulia ", cognome: "Verdi", classe: "4A", anno_corso: 4, consenso_privacy: true, dichiara_14_anni: true, accetta_regolamento: true };
+const body = { codice: "lic-abcd2345", nome: " Giulia ", cognome: "Verdi", classe: "4A", anno_corso: 4, accetta_dichiarazione: true };
 const call = async (method, payload) => {
   const url = `http://site.test/api/eventi/licei/iscrizioni${method === "GET" ? `?codice=${payload}` : ""}`;
   const res = await route[method](new Request(url, method === "POST" ? { method, body: JSON.stringify(payload) } : {}));
@@ -130,8 +151,20 @@ test("joining writes the same row a teacher has always confirmed", async () => {
   assert.equal(row.stato, "in_attesa");
   assert.equal(row.consenso_privacy, true);
   assert.ok(row.consenso_privacy_ts);
-  assert.equal(row.dichiarazioni_testo.eta_14, "Dichiaro di avere compiuto 14 anni.");
-  assert.ok(row.dichiarazioni_testo.versioni.regolamento);
+});
+
+test("the one declaration is saved in full, with what it covers and the versions of the documents", async () => {
+  await call("POST", body);
+  const { ts, versioni, ...rest } = rows()[0].dichiarazioni_testo;
+  assert.deepEqual(rest, {
+    combinata: "Ho almeno 14 anni e accetto l'informativa privacy e il regolamento",
+    privacy: true,
+    eta_14: true,
+    regolamento: true,
+    newsletter: null,
+  });
+  assert.equal(ts, rows()[0].consenso_privacy_ts);
+  assert.deepEqual(versioni, { informativa_studenti: INFORMATIVA_STUDENTI.aggiornato, regolamento: REGOLAMENTO.aggiornato });
 });
 
 test("the email is the one of the account, whatever is sent", async () => {
@@ -140,10 +173,13 @@ test("the email is the one of the account, whatever is sent", async () => {
 });
 
 test("nobody joins without an account, a consent or a class of years 3 to 5", async () => {
-  for (const missing of ["consenso_privacy", "dichiara_14_anni", "accetta_regolamento", "classe", "nome", "cognome", "anno_corso"]) {
+  for (const missing of ["accetta_dichiarazione", "classe", "nome", "cognome", "anno_corso"]) {
     assert.equal((await call("POST", { ...body, [missing]: undefined })).status, 400, missing);
   }
   assert.equal((await call("POST", { ...body, anno_corso: 2 })).status, 400);
+  // The consent is a real true, and the fields of the old three boxes do not stand in for it.
+  for (const no of [false, "true", 1, null]) assert.equal((await call("POST", { ...body, accetta_dichiarazione: no })).status, 400, String(no));
+  assert.equal((await call("POST", { ...body, accetta_dichiarazione: undefined, consenso_privacy: true, dichiara_14_anni: true, accetta_regolamento: true })).status, 400);
   user = null;
   assert.deepEqual([(await call("POST", body)).status, (await call("GET", SCHOOL.codice)).status], [401, 401]);
   assert.equal(rows().length, 0);

@@ -58,8 +58,45 @@ export function afterSignUp(returnTo: string | null): string {
   return to;
 }
 
-/** The first word is the name, the rest the surname: a starting point that the student can correct. */
-export function splitName(fullName: string): { nome: string; cognome: string } {
-  const [nome = "", ...rest] = fullName.trim().split(/\s+/);
+export type PersonName = { nome: string; cognome: string };
+
+const tidy = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
+
+/** The first word is the name, the rest the surname. */
+function splitName(fullName: string): PersonName {
+  const [nome = "", ...rest] = fullName.split(" ");
   return { nome, cognome: rest.join(" ") };
+}
+
+/**
+ * First and last name of an account, "" for what is not known. Used wherever
+ * the step is shown, so nobody writes again what the account already says.
+ *
+ * Google may give the two parts (given_name, family_name) or only the whole
+ * name (full_name, name); the sign-up form gives full_name. The profile starts
+ * as a copy of full_name: when it says something else, the person has corrected
+ * it in My space, and the correction wins.
+ */
+export function accountName(metadata: Record<string, unknown> | null | undefined, profileName?: string | null): PersonName {
+  const given = tidy(metadata?.given_name);
+  const family = tidy(metadata?.family_name);
+  const fromAccount = [tidy(metadata?.full_name), tidy(metadata?.name)];
+  const profile = tidy(profileName);
+
+  const whole = [...fromAccount, profile].filter(Boolean);
+  const complete = (name: string) => name.includes(" ");
+  const corrected = complete(profile) && ![...fromAccount, tidy(`${given} ${family}`)].includes(profile);
+
+  let found: PersonName;
+  if (corrected) found = splitName(profile);
+  else if (given && family) found = { nome: given, cognome: family };
+  else {
+    const full = whole.find(complete) ?? whole[0] ?? "";
+    // One part is known: the other is what is left of the whole name.
+    if (given) found = { nome: given, cognome: full.startsWith(`${given} `) ? full.slice(given.length + 1) : "" };
+    else if (family) found = { nome: full.endsWith(` ${family}`) ? full.slice(0, -family.length - 1) : "", cognome: family };
+    else found = splitName(full);
+  }
+  // As long as the fields of the form allow.
+  return { nome: found.nome.slice(0, 80), cognome: found.cognome.slice(0, 80) };
 }

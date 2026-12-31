@@ -8,7 +8,7 @@ import { EditorialPage } from "@/components/site/editorial-page";
 import { SchoolNote } from "@/components/site/school-note";
 import s from "@/components/site/editorial.module.css";
 import { requireMember } from "@/lib/auth/admin";
-import { cleanSchoolCode } from "@/lib/auth/join";
+import { accountName, cleanSchoolCode } from "@/lib/auth/join";
 import { areaAccount } from "@/lib/eventi/area-account";
 import { verificaIscrizioniAperte } from "@/lib/eventi/licei-server";
 import { createClient } from "@/lib/supabase/server";
@@ -116,7 +116,7 @@ export default async function MemberPortal({ searchParams }: { searchParams: Pro
   const canJoin = !!area && !area.portale && !area.docente && !area.studente && !area.commissione;
   const joinSchool =
     canJoin && user.user_metadata?.school_step !== "done" && (await verificaIscrizioniAperte(false)).ok
-      ? { code: cleanSchoolCode(user.user_metadata?.school_code), name: fullName }
+      ? { code: cleanSchoolCode(user.user_metadata?.school_code), name: accountName(user.user_metadata, fullName) }
       : null;
 
   const guard = await requireMember();

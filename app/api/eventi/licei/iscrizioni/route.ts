@@ -7,11 +7,7 @@ import { altroRuoloDellAccount } from "@/lib/eventi/licei-correggi-email";
 import { validateIscrizione, type IscrizioneInput } from "@/lib/eventi/licei-iscrizioni";
 import { scuolaDaCodice, type ScuolaDaCodice } from "@/lib/eventi/licei-scuola";
 import { studenteEmailHtml, studenteEmailSubject } from "@/lib/eventi/licei-email";
-import {
-  ACCETTAZIONE_REGOLAMENTO_TESTO,
-  CONSENSO_PRIVACY_STUDENTE_TESTO,
-  DICHIARAZIONE_ETA_TESTO,
-} from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { DICHIARAZIONE_STUDENTE_TESTO } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { INFORMATIVA_STUDENTI, REGOLAMENTO } from "@/app/eventi/vivere-piu-a-lungo/licei/documenti";
 
 /**
@@ -203,9 +199,13 @@ export async function POST(request: Request) {
       // una migrazione per registrarle.
       dichiara_autorizzazione: false,
       dichiarazioni_testo: {
-        privacy: CONSENSO_PRIVACY_STUDENTE_TESTO,
-        eta_14: DICHIARAZIONE_ETA_TESTO,
-        regolamento: ACCETTAZIONE_REGOLAMENTO_TESTO,
+        // La casella e una sola: il testo accettato e questo, e le tre chiavi
+        // dicono che cosa copre. Nelle iscrizioni di prima le stesse chiavi
+        // contengono il testo della loro casella.
+        combinata: DICHIARAZIONE_STUDENTE_TESTO,
+        privacy: true,
+        eta_14: true,
+        regolamento: true,
         // Il passo non la chiede piu: la newsletter si sceglie altrove.
         newsletter: null,
         // Quale versione dei documenti era in vigore quando si è iscritto.
