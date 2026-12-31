@@ -55,7 +55,7 @@ export const metadata: Metadata = {
 };
 
 const STILE = `
-.gu-page { --primary-dark: #0A7A66; --text-light: #64748B; }
+.gu-page { --primary-dark: #1A9E92; --text-light: #64748B; }
 .gu-page .section { padding: 60px 0; overflow: visible; }
 .gu-page .card { margin: 0; background: #fff; border: 1px solid var(--border-color); }
 .gu-page .card::before { display: none; }

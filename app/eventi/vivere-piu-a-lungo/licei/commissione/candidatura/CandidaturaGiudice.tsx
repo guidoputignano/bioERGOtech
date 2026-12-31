@@ -65,11 +65,11 @@ export function CandidaturaGiudice() {
   const linkGuida = (
     <p className="text-gray-600" style={{ fontSize: 14, lineHeight: 1.7, margin: "16px 0 0" }}>
       Intanto, se vuole:{" "}
-      <Link href={`${COMMISSIONE_PATH}/${VIDEO_GIUDICI_ANCORA}`} style={{ color: "#0A7A66", fontWeight: 600 }}>
+      <Link href={`${COMMISSIONE_PATH}/${VIDEO_GIUDICI_ANCORA}`} style={{ color: "#1A2332", fontWeight: 600 }}>
         il video di due minuti
       </Link>{" "}
       e{" "}
-      <Link href={`${COMMISSIONE_PATH}/${GUIDA_COMMISSIONE_SLUG}`} style={{ color: "#0A7A66", fontWeight: 600 }}>
+      <Link href={`${COMMISSIONE_PATH}/${GUIDA_COMMISSIONE_SLUG}`} style={{ color: "#1A2332", fontWeight: 600 }}>
         la guida per i giudici
       </Link>
       .

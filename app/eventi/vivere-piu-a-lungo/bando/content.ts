@@ -506,7 +506,7 @@ export const CONSENSO_MARKETING_BANDO_TESTO =
 export const STATI_CANDIDATURA = [
   { value: "ricevuta", label: "Ricevuta", colore: "#4A5568" },
   { value: "in_valutazione", label: "In valutazione", colore: "#2B6CB0" },
-  { value: "ammessa", label: "Ammessa allo Showcase", colore: "#008F6B" },
+  { value: "ammessa", label: "Ammessa allo Showcase", colore: "#1A9E92" },
   { value: "non_ammessa", label: "Non ammessa", colore: "#B7791F" },
   { value: "area_espositiva", label: "Area espositiva", colore: "#6B46C1" },
   { value: "ritirata", label: "Ritirata", colore: "#8896A6" },

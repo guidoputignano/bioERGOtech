@@ -76,7 +76,7 @@ const STILE = `
   /* Il teal del sito su fondo bianco non arriva al contrasto richiesto per il
      testo: qui usiamo una versione profonda per tutto ciò che si legge, e
      lasciamo il teal pieno a icone, barre e bordi. */
-  --primary-dark: #0A7A66;
+  --primary-dark: #1A9E92;
   --primary-light: #E1F5EE;
   --text-light: #64748B;
 }

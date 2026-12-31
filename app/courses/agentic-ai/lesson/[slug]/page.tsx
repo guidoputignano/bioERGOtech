@@ -140,7 +140,7 @@ function RimandoMentor({ area }: { area: string }) {
       }}
     >
       Ti serve un parere sul progetto?{" "}
-      <Link href={`${area}#mentor`} style={{ color: "#0A7A66", fontWeight: 700 }}>
+      <Link href={`${area}#mentor`} style={{ color: "#1A2332", fontWeight: 700 }}>
         Chiedi a un mentor
       </Link>
       : l&apos;elenco con i contatti è nella tua area.
@@ -170,7 +170,7 @@ function RiquadroLicei({
       style={{
         background: "#fff",
         border: "1px solid #E2E8F0",
-        borderTop: "3px solid #00C4B4",
+        borderTop: "3px solid #2EC4B6",
         borderRadius: 14,
         padding: 24,
         marginTop: 24,
@@ -183,7 +183,7 @@ function RiquadroLicei({
           fontWeight: 700,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
-          color: "#0A7A66",
+          color: "#1A2332",
           marginBottom: 8,
         }}
       >
@@ -231,7 +231,7 @@ function RiquadroUniversita({
       style={{
         background: "#fff",
         border: "1px solid #E2E8F0",
-        borderTop: "3px solid #00C4B4",
+        borderTop: "3px solid #2EC4B6",
         borderRadius: 14,
         padding: 24,
         marginTop: 24,
@@ -244,7 +244,7 @@ function RiquadroUniversita({
           fontWeight: 700,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
-          color: "#0A7A66",
+          color: "#1A2332",
           marginBottom: 8,
         }}
       >

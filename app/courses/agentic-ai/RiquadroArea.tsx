@@ -35,7 +35,7 @@ export function RiquadroArea({ percorso }: { percorso: PercorsoArea }) {
       style={{
         background: "#fff",
         border: "1px solid #E2E8F0",
-        borderTop: "3px solid #00C4B4",
+        borderTop: "3px solid #2EC4B6",
         borderRadius: 14,
         padding: 24,
         marginBottom: 24,
@@ -48,7 +48,7 @@ export function RiquadroArea({ percorso }: { percorso: PercorsoArea }) {
           fontWeight: 700,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
-          color: "#0A7A66",
+          color: "#1A2332",
           marginBottom: 8,
         }}
       >
@@ -77,7 +77,7 @@ export function RiquadroArea({ percorso }: { percorso: PercorsoArea }) {
             display: "inline-flex",
             alignItems: "center",
             gap: 8,
-            background: "#00C4B4",
+            background: "#2EC4B6",
             color: "#fff",
             fontSize: 14,
             fontWeight: 700,
@@ -95,7 +95,7 @@ export function RiquadroArea({ percorso }: { percorso: PercorsoArea }) {
             display: "inline-flex",
             alignItems: "center",
             background: "#fff",
-            color: "#0A7A66",
+            color: "#1A2332",
             border: "1px solid #B4E3D8",
             fontSize: 14,
             fontWeight: 600,

@@ -268,7 +268,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
           href={`${COMMISSIONE_PATH}/${GUIDA_COMMISSIONE_SLUG}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 600, color: "#0A7A66", marginTop: 6 }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 600, color: "#1A2332", marginTop: 6 }}
         >
           <i className="fas fa-book-open" aria-hidden="true" /> Guida per la Commissione: criteri, fasce e scadenze
         </a>
@@ -276,7 +276,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
           href={`${COMMISSIONE_PATH}/${VIDEO_GIUDICI_ANCORA}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 600, color: "#0A7A66", marginTop: 6, marginLeft: 18 }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13.5, fontWeight: 600, color: "#1A2332", marginTop: 6, marginLeft: 18 }}
         >
           <i className="fas fa-circle-play" aria-hidden="true" /> Il video di due minuti
         </a>
@@ -347,7 +347,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                       href={`${COMMISSIONE_PATH}/${GUIDA_COMMISSIONE_SLUG}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ color: "#0A7A66", fontWeight: 600 }}
+                      style={{ color: "#1A2332", fontWeight: 600 }}
                     >
                       guida per la Commissione
                     </a>
@@ -356,7 +356,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                       href={`${COMMISSIONE_PATH}/${VIDEO_GIUDICI_ANCORA}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ color: "#0A7A66", fontWeight: 600 }}
+                      style={{ color: "#1A2332", fontWeight: 600 }}
                     >
                       video di due minuti
                     </a>
@@ -427,7 +427,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                     cursor: "pointer",
                     border: `1.5px solid ${scelto ? "var(--primary)" : "var(--border-color)"}`,
                     background: scelto ? "#E6F8F5" : "#fff",
-                    color: scelto ? "#0A7A66" : "var(--text-dark)",
+                    color: scelto ? "#1A9E92" : "var(--text-dark)",
                   }}
                 >
                   {scelto && <i className="fas fa-check" aria-hidden="true" style={{ marginRight: 6, fontSize: 11 }} />}
@@ -564,7 +564,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                             className="badge"
                             style={{
                               background: temi.includes(t) ? "#E6F8F5" : "#F1F5F9",
-                              color: temi.includes(t) ? "#0A7A66" : "var(--text-mid)",
+                              color: temi.includes(t) ? "#1A9E92" : "var(--text-mid)",
                               fontSize: 11.5,
                             }}
                           >
@@ -578,8 +578,8 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                   <span
                     className="badge"
                     style={{
-                      background: chiusa ? "#0A7A661A" : "#8A61001A",
-                      color: chiusa ? "#0A7A66" : "#8A6100",
+                      background: chiusa ? "#1A9E921A" : "#8A61001A",
+                      color: chiusa ? "#1A9E92" : "#8A6100",
                       flexShrink: 0,
                     }}
                   >
@@ -615,7 +615,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                             href={p.link_materiali}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ fontSize: 13.5, color: "#0A7A66", fontWeight: 600, wordBreak: "break-all" }}
+                            style={{ fontSize: 13.5, color: "#1A2332", fontWeight: 600, wordBreak: "break-all" }}
                           >
                             {p.link_materiali}
                           </a>
@@ -637,7 +637,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                         <h3 className="font-semibold text-gray-800" style={{ fontSize: 14.5, margin: 0 }}>
                           La sua scheda
                         </h3>
-                        <span style={{ fontSize: 15, fontWeight: 800, color: "#0A7A66" }}>
+                        <span style={{ fontSize: 15, fontWeight: 800, color: "#1A2332" }}>
                           {totale} / {LICEI.punteggioMassimo}
                         </span>
                       </div>
@@ -746,7 +746,7 @@ export function CommissioneConsole({ altriScelti = null }: { altriScelti?: numbe
                       <div className="flex flex-wrap gap-3" style={{ marginTop: 14 }}>
                         {chiusa ? (
                           <>
-                            <span style={{ fontSize: 13, color: "#0A7A66", fontWeight: 600, alignSelf: "center" }}>
+                            <span style={{ fontSize: 13, color: "#1A2332", fontWeight: 600, alignSelf: "center" }}>
                               Scheda chiusa.
                             </span>
                             <Button
@@ -922,7 +922,7 @@ function AltriProgetti({
                     opacity: raggiunto || stato.disponibili === 0 ? 0.5 : 1,
                     border: `1.5px solid ${scelto ? "var(--primary)" : "var(--border-color)"}`,
                     background: scelto ? "#E6F8F5" : "#fff",
-                    color: scelto ? "#0A7A66" : "var(--text-dark)",
+                    color: scelto ? "#1A9E92" : "var(--text-dark)",
                     textAlign: "center",
                     minWidth: 112,
                   }}

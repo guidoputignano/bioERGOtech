@@ -14,10 +14,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
  * - Drop-off: how many students reached each lesson.
  */
 
-const TEAL = "#00C4B4";
-const TEAL_DARK = "#009688"; // bars: passes 3:1 against white, TEAL does not
-const TEAL_LIGHT = "#E6F9F7";
-const NAVY = "#0D1B32";
+const TEAL = "#2EC4B6";
+const TEAL_DARK = "#1A9E92"; // bars: passes 3:1 against white, TEAL does not
+const TEAL_LIGHT = "#E1F5EE";
+const NAVY = "#1A2332";
 const TEXT = "#1A2332";
 const TEXT_MID = "#4A5568";
 const TEXT_LIGHT = "#718096";

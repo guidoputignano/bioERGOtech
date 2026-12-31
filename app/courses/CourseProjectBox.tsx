@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-const TEAL = "#00C4B4";
-const TEAL_DARK = "#009688";
-const TEAL_LIGHT = "#E6F9F7";
+const TEAL = "#2EC4B6";
+const TEAL_DARK = "#1A9E92";
+const TEAL_LIGHT = "#E1F5EE";
 const TEXT = "#1A2332";
 const TEXT_MID = "#4A5568";
 const TEXT_LIGHT = "#718096";

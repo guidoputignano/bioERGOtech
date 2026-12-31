@@ -55,15 +55,15 @@ export async function GET(req: NextRequest) {
     <head><title>Gmail Auth Success: bioERGOtech</title></head>
     <body style="font-family:'Segoe UI',sans-serif;padding:40px;max-width:700px;margin:0 auto;background:#f0f4f8">
       <div style="background:#fff;border-radius:16px;padding:32px;box-shadow:0 2px 12px rgba(0,0,0,0.08)">
-        <div style="color:#008F6B;font-size:28px;margin-bottom:8px">✓</div>
-        <h2 style="margin:0 0 8px;color:#0A1628">Gmail authorised successfully</h2>
+        <div style="color:#1A2332;font-size:28px;margin-bottom:8px">✓</div>
+        <h2 style="margin:0 0 8px;color:#1A2332">Gmail authorised successfully</h2>
         <p style="color:#6b7a8d;margin:0 0 24px">Copy the refresh token below and add it to your Vercel environment variables.</p>
 
         <div style="margin-bottom:20px">
           <div style="font-size:11px;font-weight:700;color:#6b7a8d;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">
             GMAIL_REFRESH_TOKEN: add this to Vercel env vars
           </div>
-          <div style="background:#f8fafb;border:1px solid #dde3ec;border-radius:8px;padding:14px;font-family:'Courier New',monospace;font-size:13px;word-break:break-all;color:#0A1628">
+          <div style="background:#f8fafb;border:1px solid #dde3ec;border-radius:8px;padding:14px;font-family:'Courier New',monospace;font-size:13px;word-break:break-all;color:#1A2332">
             ${tokens.refresh_token || "⚠️ No refresh token returned. Make sure you selected the outreach@bioergotech.org account and granted all permissions"}
           </div>
         </div>

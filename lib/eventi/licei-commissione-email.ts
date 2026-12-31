@@ -60,11 +60,11 @@ const p = (testo: string, margine = "0 0 18px") =>
   `<p style="color:#4A5568;font-size:15px;line-height:1.7;margin:${margine};">${testo}</p>`;
 
 const titolo = (testo: string) =>
-  `<h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${testo}</h2>`;
+  `<h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">${testo}</h2>`;
 
 const bottone = (url: string, testo: string) => `
       <div style="margin:4px 0 26px;">
-        <a href="${url}" style="display:inline-block;background:#00C896;color:#0A1628;font-weight:700;font-size:15px;text-decoration:none;padding:13px 26px;border-radius:8px;">${testo}</a>
+        <a href="${url}" style="display:inline-block;background:#2EC4B6;color:#1A2332;font-weight:700;font-size:15px;text-decoration:none;padding:13px 26px;border-radius:8px;">${testo}</a>
       </div>`;
 
 const riquadro = (etichetta: string, contenuto: string) => `
@@ -151,14 +151,14 @@ export function talkDaAnnunciare(adesso: Date = new Date()): TalkAnnuncio | null
 }
 
 const riquadroTalk = (t: TalkAnnuncio, invito: string, bottoneTesto: string) => `
-      <div style="background:#fff;border:1px solid #B4E3D8;border-left:4px solid #00C896;border-radius:8px;padding:20px 22px;margin:0 0 22px;">
-        <p style="color:#008F6B;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px;">Il prossimo talk con gli esperti</p>
-        <p style="color:#0A1628;font-size:17px;font-weight:700;line-height:1.4;margin:0 0 6px;">${esc(t.titolo)}</p>
+      <div style="background:#fff;border:1px solid #B4E3D8;border-left:4px solid #2EC4B6;border-radius:8px;padding:20px 22px;margin:0 0 22px;">
+        <p style="color:#1A2332;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px;">Il prossimo talk con gli esperti</p>
+        <p style="color:#1A2332;font-size:17px;font-weight:700;line-height:1.4;margin:0 0 6px;">${esc(t.titolo)}</p>
         <p style="color:#4A5568;font-size:14px;line-height:1.6;margin:0 0 10px;">con <strong>${esc(t.relatore)}</strong>, ${esc(t.ruolo)}</p>
         <p style="color:#4A5568;font-size:14px;line-height:1.6;margin:0 0 10px;">${esc(t.sottotitolo)}</p>
-        <p style="color:#0A1628;font-size:14px;font-weight:600;line-height:1.6;margin:0 0 12px;">${esc(t.quando)}</p>
+        <p style="color:#1A2332;font-size:14px;font-weight:600;line-height:1.6;margin:0 0 12px;">${esc(t.quando)}</p>
         <p style="color:#4A5568;font-size:14px;line-height:1.6;margin:0 0 14px;">${invito}</p>
-        <a href="${t.url}" style="display:inline-block;border:2px solid #00C896;color:#0A7A66;font-weight:700;font-size:14px;text-decoration:none;padding:9px 20px;border-radius:8px;">${bottoneTesto}</a>
+        <a href="${t.url}" style="display:inline-block;border:2px solid #2EC4B6;color:#1A2332;font-weight:700;font-size:14px;text-decoration:none;padding:9px 20px;border-radius:8px;">${bottoneTesto}</a>
       </div>`;
 
 export const aggiornamentoStudentiSubject = (talk: TalkAnnuncio | null = null) =>
@@ -245,7 +245,7 @@ export function invitoMentorHtml({ nome, url, promemoria }: { nome: string; url:
       )}
       ${p(`I ${LICEI.progettiSulPalco} progetti migliori saliranno sul palco ${LICEI.dataLabel.toLowerCase()} al ${LICEI.luogo}.`)}
       ${bottone(url, "Sì, partecipo come giudice")}
-      ${p(`Il pulsante la inserisce subito in Commissione e le mandiamo un'email per accedere all'area, dove sceglie i temi. Se vuole dare un'occhiata prima, qui ci sono un <a href="${VIDEO}" style="color:#008F6B;font-weight:700;">video di due minuti</a> e la <a href="${GUIDA}" style="color:#008F6B;font-weight:700;">guida per i giudici</a>. Se non riesce, non deve fare nulla: il suo aiuto come mentor resta prezioso.`)}
+      ${p(`Il pulsante la inserisce subito in Commissione e le mandiamo un'email per accedere all'area, dove sceglie i temi. Se vuole dare un'occhiata prima, qui ci sono un <a href="${VIDEO}" style="color:#1A2332;font-weight:700;">video di due minuti</a> e la <a href="${GUIDA}" style="color:#1A2332;font-weight:700;">guida per i giudici</a>. Se non riesce, non deve fare nulla: il suo aiuto come mentor resta prezioso.`)}
       ${firma}`);
 }
 
@@ -338,7 +338,7 @@ export function giudiceSmistamentoHtml(i: GiudiceSmistamento): string {
         ]),
       )}
       ${bottone(AREA_GIUDICE, "Apri i miei progetti")}
-      ${p(`Come si compila una scheda lo mostra un <a href="${VIDEO}" style="color:#008F6B;font-weight:700;">video di due minuti</a>; i criteri, le fasce di punteggio e le scadenze sono nella <a href="${GUIDA}" style="color:#008F6B;font-weight:700;">guida per la Commissione</a>. Lunedì 30 novembre le mandiamo un promemoria con il punto della situazione. Per qualsiasi dubbio può rispondere a questa email.`)}
+      ${p(`Come si compila una scheda lo mostra un <a href="${VIDEO}" style="color:#1A2332;font-weight:700;">video di due minuti</a>; i criteri, le fasce di punteggio e le scadenze sono nella <a href="${GUIDA}" style="color:#1A2332;font-weight:700;">guida per la Commissione</a>. Lunedì 30 novembre le mandiamo un promemoria con il punto della situazione. Per qualsiasi dubbio può rispondere a questa email.`)}
       ${firma}`);
 }
 
@@ -410,7 +410,7 @@ export function giudiceTemiHtml(i: GiudiceTemi): string {
   const password = i.entrato
     ? ""
     : p(
-        `Non ha ancora scelto una password? <a href="${SITE_URL}/auth/forgot-password" style="color:#008F6B;font-weight:700;">La imposti da qui</a>: scriva il suo indirizzo email e le arriva un link.`,
+        `Non ha ancora scelto una password? <a href="${SITE_URL}/auth/forgot-password" style="color:#1A2332;font-weight:700;">La imposti da qui</a>: scriva il suo indirizzo email e le arriva un link.`,
         "0 0 22px",
       );
   return cornice(`
@@ -489,7 +489,7 @@ const scelte = (voci: { url: string; testo: string; nota: string }[]) => `
       <div style="margin:4px 0 22px;">${voci
         .map(
           (v) =>
-            `<a href="${v.url}" style="display:inline-block;min-width:120px;margin:0 8px 10px 0;background:#00C896;color:#0A1628;text-decoration:none;padding:11px 14px;border-radius:8px;text-align:center;"><span style="display:block;font-weight:700;font-size:15px;">${v.testo}</span><span style="display:block;font-size:12px;">${v.nota}</span></a>`,
+            `<a href="${v.url}" style="display:inline-block;min-width:120px;margin:0 8px 10px 0;background:#2EC4B6;color:#1A2332;text-decoration:none;padding:11px 14px;border-radius:8px;text-align:center;"><span style="display:block;font-weight:700;font-size:15px;">${v.testo}</span><span style="display:block;font-size:12px;">${v.nota}</span></a>`,
         )
         .join("")}</div>`;
 

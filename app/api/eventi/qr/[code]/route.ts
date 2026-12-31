@@ -33,7 +33,7 @@ export async function GET(
       errorCorrectionLevel: "M",
       margin: 2,
       width: 480,
-      color: { dark: "#0A1628", light: "#FFFFFF" },
+      color: { dark: "#1A2332", light: "#FFFFFF" },
     });
 
     return new NextResponse(new Uint8Array(png), {

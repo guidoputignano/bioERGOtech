@@ -1,6 +1,5 @@
-import { Navbar } from "@/components/navbar";
 import { AREAS } from "@/lib/areas";
-import { SiteFooter } from "@/components/site-footer";
+import { EditorialPage } from "@/components/site/editorial-page";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -13,17 +12,16 @@ export const metadata: Metadata = {
 
 export default function BuildWithUs() {
   return (
-    <>
-      <Navbar />
+    <EditorialPage>
 
       {/* Hero */}
-      <section className="hero bg-light-gray" style={{ paddingTop: "70px" }}>
+      <section className="hero bg-[#E1F5EE]" style={{ paddingTop: "70px" }}>
         <div className="container mx-auto px-6 pt-20 pb-12 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div className="order-2 md:order-1">
               <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
                 Go from idea to company,{" "}
-                <span style={{ color: "var(--primary)" }}>without going it alone</span>
+                <span style={{ color: "var(--primary-dark)" }}>without going it alone</span>
               </h1>
               <p className="text-xl mb-4 text-gray-700">
                 Shared infrastructure, a clinical network to validate your work, hands-on funding support and mentorship, so you can focus on the science while we help carry the rest.
@@ -255,7 +253,6 @@ export default function BuildWithUs() {
         </div>
       </section>
 
-      <SiteFooter />
-    </>
+    </EditorialPage>
   );
 }

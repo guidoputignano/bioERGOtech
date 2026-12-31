@@ -64,7 +64,7 @@ const PUNTI_MAX = Math.max(...CRITERI_LICEI.map((c) => c.punti));
  */
 const STILE = `
 .licei-page {
-  --primary-dark: #0A7A66;
+  --primary-dark: #1A9E92;
   --primary-light: #E1F5EE;
   --text-light: #64748B;
 }
@@ -73,10 +73,10 @@ const STILE = `
 
 .licei-page .section-title {
   display: block; font-size: 2rem; line-height: 1.25;
-  color: var(--text-dark); padding-bottom: 20px; margin: 0 0 20px;
+  color: var(--text-dark); padding-bottom: 0; margin: 0 0 20px;
 }
-.licei-page .section-title::after { width: 56px; height: 3px; }
-.licei-page .section-title:hover::after { width: 56px; }
+.licei-page .section-title::after,
+.licei-page .section-title:hover::after { width: 0; height: 0; }
 
 .licei-page .card {
   margin: 0; background: #fff; border: 1px solid var(--border-color);
@@ -84,8 +84,8 @@ const STILE = `
 }
 .licei-page .card::before { display: none; }
 .licei-page .card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 34px rgba(26, 35, 50, .10);
+  transform: none;
+  box-shadow: none;
   border-color: #CFE9E4;
 }
 
@@ -95,10 +95,10 @@ const STILE = `
 .lc-num {
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; border-radius: 9px;
-  background: var(--primary-light); color: var(--primary-dark);
+  background: var(--primary-light); color: var(--text-dark);
   font-size: 12px; font-weight: 800;
 }
-.lc-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary-dark); }
+.lc-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dark); }
 .lc-art {
   font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   color: var(--text-light); background: #fff;
@@ -113,7 +113,7 @@ const STILE = `
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 .licei-page .hero {
   min-height: auto; display: block;
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #EEF3FF 100%);
+  background: #E1F5EE;
 }
 .licei-page .hero .container { padding-top: 26px; padding-bottom: 64px; }
 .lc-fatti { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
@@ -154,17 +154,17 @@ const STILE = `
   padding: 7px 12px; border-radius: 8px; transition: background .2s ease, color .2s ease;
 }
 .lc-voce:hover { background: var(--bg-light); color: var(--text-dark); }
-.lc-voce-attiva, .lc-voce-attiva:hover { background: var(--primary-light); color: var(--primary-dark); }
+.lc-voce-attiva, .lc-voce-attiva:hover { background: var(--primary-light); color: var(--text-dark); }
 .lc-indice-cta { display: none; }
 @media (min-width: 1040px) {
   .lc-indice-cta {
     display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-    background: var(--primary); color: #fff; font-size: 13px; font-weight: 700;
+    background: var(--text-dark); color: #fff; font-size: 13px; font-weight: 700;
     padding: 10px 20px; border-radius: 8px;
     box-shadow: 0 4px 14px rgba(19, 214, 176, .3);
     transition: background .2s ease, transform .2s ease;
   }
-  .lc-indice-cta:hover { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
+  .lc-indice-cta:hover { background: var(--primary); color: var(--text-dark); transform: none; }
 }
 
 /* ── Numeri ────────────────────────────────────────────────────────────── */

@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 const STILE = `
-.st-page { --primary-dark: #0A7A66; --text-light: #64748B; }
+.st-page { --primary-dark: #1A9E92; --text-light: #64748B; }
 .st-page .section { padding: 56px 0; overflow: visible; }
 .st-page .card { margin: 0; background: #fff; border: 1px solid var(--border-color); }
 .st-page .card::before { display: none; }

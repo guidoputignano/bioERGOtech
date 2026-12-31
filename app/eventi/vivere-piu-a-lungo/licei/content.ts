@@ -303,7 +303,7 @@ export const adesioniAperte = (stato: StatoAdesioni): boolean =>
  */
 export const STATI_ADESIONE = [
   { value: "ricevuta", label: "Ricevuta", colore: "#4A5568" },
-  { value: "confermata", label: "Confermata", colore: "#0A7A66" },
+  { value: "confermata", label: "Confermata", colore: "#1A9E92" },
   { value: "attiva", label: "Attiva sul corso", colore: "#2B6CB0" },
   { value: "ritirata", label: "Ritirata", colore: "#8896A6" },
 ] as const;
@@ -470,7 +470,7 @@ export const iscrizioniAperte = (stato: StatoIscrizioni): boolean =>
  */
 export const STATI_ISCRIZIONE = [
   { value: "in_attesa", label: "In attesa di conferma", colore: "#8A6100" },
-  { value: "confermata", label: "Confermata", colore: "#0A7A66" },
+  { value: "confermata", label: "Confermata", colore: "#1A9E92" },
   { value: "rifiutata", label: "Non riconosciuta", colore: "#B44A5E" },
   { value: "ritirata", label: "Ritirata", colore: "#8896A6" },
 ] as const;
@@ -595,7 +595,7 @@ export const DOCENTI_PROGETTO_MAX = 5;
  */
 export const STATI_DOCENTE_PROGETTO = [
   { value: "invitato", label: "Invitato", colore: "#8A6100" },
-  { value: "attivo", label: "Attivo", colore: "#0A7A66" },
+  { value: "attivo", label: "Attivo", colore: "#1A9E92" },
   { value: "revocato", label: "Revocato", colore: "#8896A6" },
 ] as const;
 
@@ -1027,7 +1027,7 @@ export const valutazioneAperta = (stato: StatoValutazione): boolean =>
 
 export const STATI_PROGETTO = [
   { value: "bozza", label: "Bozza", colore: "#8A6100" },
-  { value: "consegnato", label: "Consegnato", colore: "#0A7A66" },
+  { value: "consegnato", label: "Consegnato", colore: "#1A9E92" },
   { value: "ritirato", label: "Ritirato", colore: "#8896A6" },
 ] as const;
 

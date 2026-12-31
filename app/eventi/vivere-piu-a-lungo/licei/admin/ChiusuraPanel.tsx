@@ -233,7 +233,7 @@ export function ChiusuraPanel() {
             <h2 className="font-semibold text-gray-800 m-0" style={{ fontSize: 15 }}>
               Dati cancellati il {dataOra(chiusura.cancellatiAt)}
             </h2>
-            <span className="badge" style={{ background: "#0A7A661A", color: "#0A7A66" }}>
+            <span className="badge" style={{ background: "#1A9E921A", color: "#1A2332" }}>
               Percorso chiuso
             </span>
           </div>
@@ -329,8 +329,8 @@ export function ChiusuraPanel() {
             <span
               className="badge"
               style={{
-                background: chiuso ? "#8A61001A" : "#0A7A661A",
-                color: chiuso ? "#8A6100" : "#0A7A66",
+                background: chiuso ? "#8A61001A" : "#1A9E921A",
+                color: chiuso ? "#8A6100" : "#1A9E92",
               }}
             >
               {chiuso ? "Percorso chiuso" : "Percorso in corso"}

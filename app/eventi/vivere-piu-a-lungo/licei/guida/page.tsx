@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 
 const STILE = `
 .gd-page {
-  --primary-dark: #0A7A66;
+  --primary-dark: #1A9E92;
   --primary-light: #E1F5EE;
   --text-light: #64748B;
 }
@@ -136,7 +136,7 @@ const STILE = `
 .am-nome em { width: 18%; height: 12px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-light); }
 .am-contatto { font-size: 10.5px; font-weight: 600; color: var(--primary-dark); }
 .am-contatto i { margin-right: 4px; }
-.am-richiamo { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; margin: 2px 6px -8px 0; color: #0A7A66; }
+.am-richiamo { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; margin: 2px 6px -8px 0; color: #1A2332; }
 .am-etichetta { order: 2; font-size: 12px; font-weight: 700; background: #2EC4B6; color: #fff; padding: 5px 11px; border-radius: 999px; margin-bottom: 26px; }
 .am-freccia { order: 1; width: 58px; height: 40px; flex: none; color: #2EC4B6; }
 .gd-page figcaption { font-size: 12.5px; line-height: 1.6; color: var(--text-light); margin-top: 8px; }

@@ -41,7 +41,7 @@ export function DocumentoPagina({ doc, indice = true }: { doc: Documento; indice
                   playsInline
                   preload="none"
                   poster={doc.video.poster}
-                  style={{ width: "100%", borderRadius: 12, border: "1px solid var(--border-color)", background: "#0A1628" }}
+                  style={{ width: "100%", borderRadius: 12, border: "1px solid var(--border-color)", background: "#1A2332" }}
                 >
                   <source src={doc.video.src} type="video/mp4" />
                 </video>

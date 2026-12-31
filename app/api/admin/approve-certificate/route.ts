@@ -234,8 +234,8 @@ function buildEmailHtml(rawName: string, certId: string, issueDate: string, rawT
 
         <!-- Header -->
         <tr>
-          <td style="background:#0A1628;padding:28px 40px;text-align:center;">
-            <p style="margin:0;font-size:22px;font-weight:700;color:#00C896;letter-spacing:-0.5px;">
+          <td style="background:#1A2332;padding:28px 40px;text-align:center;">
+            <p style="margin:0;font-size:22px;font-weight:700;color:#2EC4B6;letter-spacing:-0.5px;">
               bio<span style="color:#FFFFFF;">ERGO</span>tech
             </p>
             <p style="margin:6px 0 0;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#7AA890;">
@@ -245,7 +245,7 @@ function buildEmailHtml(rawName: string, certId: string, issueDate: string, rawT
         </tr>
 
         <!-- Teal accent line -->
-        <tr><td style="height:4px;background:#00C896;"></td></tr>
+        <tr><td style="height:4px;background:#2EC4B6;"></td></tr>
 
         <!-- Body -->
         <tr>
@@ -253,12 +253,12 @@ function buildEmailHtml(rawName: string, certId: string, issueDate: string, rawT
             <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#00A87D;">
               Certificate of Completion
             </p>
-            <h1 style="margin:0 0 20px;font-size:26px;font-weight:700;color:#0A1628;line-height:1.2;">
+            <h1 style="margin:0 0 20px;font-size:26px;font-weight:700;color:#1A2332;line-height:1.2;">
               Congratulations, ${name}!
             </h1>
             <p style="margin:0 0 16px;font-size:15px;color:#4A5568;line-height:1.7;">
               You have successfully completed the
-              <strong style="color:#0A1628;"> ${courseTitle}</strong>,
+              <strong style="color:#1A2332;"> ${courseTitle}</strong>,
               a rigorous, hands-on course in agentic AI, machine learning ethics, and real-world agent development.
             </p>
             <p style="margin:0 0 24px;font-size:15px;color:#4A5568;line-height:1.7;">
@@ -267,13 +267,13 @@ function buildEmailHtml(rawName: string, certId: string, issueDate: string, rawT
             </p>
 
             <!-- Certificate ID box -->
-            <table width="100%" cellpadding="0" cellspacing="0" style="background:#F5F8F6;border-radius:8px;border-left:4px solid #00C896;margin-bottom:28px;">
+            <table width="100%" cellpadding="0" cellspacing="0" style="background:#F5F8F6;border-radius:8px;border-left:4px solid #2EC4B6;margin-bottom:28px;">
               <tr>
                 <td style="padding:14px 18px;">
                   <p style="margin:0 0 4px;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#00A87D;">Certificate Details</p>
-                  <p style="margin:0 0 2px;font-size:13px;color:#0A1628;"><strong>Certificate ID:</strong> ${certId}</p>
-                  <p style="margin:0 0 2px;font-size:13px;color:#0A1628;"><strong>Issue Date:</strong> ${issueDate}</p>
-                  <p style="margin:0;font-size:13px;color:#0A1628;"><strong>Verify:</strong>
+                  <p style="margin:0 0 2px;font-size:13px;color:#1A2332;"><strong>Certificate ID:</strong> ${certId}</p>
+                  <p style="margin:0 0 2px;font-size:13px;color:#1A2332;"><strong>Issue Date:</strong> ${issueDate}</p>
+                  <p style="margin:0;font-size:13px;color:#1A2332;"><strong>Verify:</strong>
                     <a href="https://bioergotech.org/verify/${certId}" style="color:#00A87D;">bioergotech.org/verify/${certId}</a>
                   </p>
                 </td>
@@ -283,8 +283,8 @@ function buildEmailHtml(rawName: string, certId: string, issueDate: string, rawT
             <!-- CTA -->
             <table cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
               <tr>
-                <td style="background:#00C896;border-radius:8px;padding:12px 28px;">
-                  <a href="https://bioergotech.org" style="color:#0A1628;font-size:14px;font-weight:700;text-decoration:none;">
+                <td style="background:#2EC4B6;border-radius:8px;padding:12px 28px;">
+                  <a href="https://bioergotech.org" style="color:#1A2332;font-size:14px;font-weight:700;text-decoration:none;">
                     Visit bioERGOtech →
                   </a>
                 </td>
@@ -300,7 +300,7 @@ function buildEmailHtml(rawName: string, certId: string, issueDate: string, rawT
 
         <!-- Footer -->
         <tr>
-          <td style="background:#0A1628;padding:20px 40px;text-align:center;">
+          <td style="background:#1A2332;padding:20px 40px;text-align:center;">
             <p style="margin:0;font-size:11px;color:#7AA890;">
               bioERGOtech Foundation ETS · Via Ciro Giovinazzi 70, 74123 Taranto, Italy
             </p>
