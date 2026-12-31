@@ -93,6 +93,7 @@ import {
   type SquadraAnnuncio,
 } from "@/lib/eventi/licei-annunci";
 import { emailCapogruppo, emailFinalista, emailNonFinalista } from "@/lib/eventi/licei-annunci-email";
+import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 
 /* ── Le campagne ──────────────────────────────────────────────────────── */
 
@@ -646,11 +647,12 @@ async function leggiClassi(client: SupabaseClient): Promise<PrenotazioneClasse[]
   return elencoClassi(client);
 }
 
-/** I referenti delle scuole del percorso con l'adesione confermata o attiva. Solo lettura. */
+/** I referenti delle scuole dell'edizione conclusa, quella dell'evento, con l'adesione confermata o attiva. Solo lettura. */
 async function leggiAdesioni(client: SupabaseClient): Promise<AdesioneInvito[]> {
   const { data, error } = await client
     .from("licei_adesioni")
     .select("id, codice, istituto_denominazione, referente_nome, referente_email, stato")
+    .eq("edizione", EDIZIONE_CONCLUSA)
     .in("stato", ["confermata", "attiva"])
     .order("codice", { ascending: true })
     .limit(2000);
@@ -905,8 +907,9 @@ async function leggiSquadre(client: SupabaseClient): Promise<SquadraAnnuncio[]> 
   const { data: progetti, error } = await client
     .from("licei_progetti")
     .select(
-      "id, titolo, finalista, squadra_id, licei_squadre(nome, stato), licei_adesioni(istituto_denominazione, referente_email)",
+      "id, titolo, finalista, squadra_id, licei_squadre(nome, stato), licei_adesioni!inner(istituto_denominazione, referente_email, edizione)",
     )
+    .eq("licei_adesioni.edizione", EDIZIONE_CONCLUSA)
     .eq("stato", "consegnato")
     .limit(PAGINA);
   if (error) throw new Error(`licei_progetti: ${error.message}`);

@@ -10,7 +10,8 @@ import {
   type EsitoCancellazione,
 } from "@/lib/eventi/licei-server";
 import { TABELLA_TALK } from "@/lib/eventi/talk-server";
-import { PREFISSO_RIMANDA_TUTTI } from "@/lib/eventi/licei-rimanda-accesso";
+import { chiaveCicloRimandaTutti, chiaveRimandaTutti } from "@/lib/eventi/licei-rimanda-accesso";
+import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 import {
   CHIAVE_CONSEGNA_TARDIVA,
   CHIUSURA_SBLOCCATA_LABEL,
@@ -21,8 +22,8 @@ import {
 const RUOLI_TALK_LICEI = ["studente_licei", "docente"];
 
 /**
- * Chiusura del percorso licei: il comando che mantiene la promessa
- * dell'informativa. Account, elaborati, progetti e avanzamento si cancellano
+ * Chiusura dell'edizione conclusa (`EDIZIONE_CONCLUSA`, il 2026) del percorso
+ * licei: il comando che mantiene la promessa dell'informativa. Account, elaborati, progetti e avanzamento si cancellano
  * entro un mese dalla conclusione del corso, e l'accesso di docenti
  * (referenti e docenti del progetto) e commissari si spegne a fine corso.
  *
@@ -37,13 +38,21 @@ const RUOLI_TALK_LICEI = ["studente_licei", "docente"];
  * all'evento seguono la conservazione dell'evento, non del corso) e
  * `newsletter_subscribers` (un consenso a parte, dato a parte).
  *
- * Le iscrizioni ai talk con gli esperti (`talk_iscrizioni`) di studenti e
- * docenti dei licei si cancellano tutte, per ruolo. Quelle di un account
- * cancellato andrebbero via comunque, per la chiave esterna con
- * `on delete cascade` verso `auth.users` (provato nel banco di prova della
- * migrazione 20261216000000); la cancellazione per ruolo serve per gli
- * account che restano, perche usati altrove. Le iscrizioni di studenti
- * universitari e staff non sono del percorso licei e restano.
+ * E NON SI TOCCA LA NUOVA EDIZIONE. L'edizione e una colonna di
+ * `licei_adesioni`, e tutto il resto le appartiene per `adesione_id`: si
+ * cancellano le adesioni del 2026 e, in cascata, le loro iscrizioni,
+ * squadre, progetti, schede, docenti, inviti e accettazioni. Chi c'e anche
+ * nella nuova edizione (stesso account o stessa email) tiene l'account, le
+ * riflessioni sul corso, che non hanno edizione, e l'accettazione delle
+ * istruzioni, che si fa una volta per versione. Se la colonna `edizione`
+ * non c'e, la verifica fallisce e non si cancella niente.
+ *
+ * Tre cose non hanno un'edizione. I commissari sono del 2026, tranne chi ha
+ * progetti della nuova edizione da valutare. Le iscrizioni ai talk
+ * (`talk_iscrizioni`) di studenti e docenti si riconoscono dall'istituto;
+ * quelle senza istituto si cancellano se la persona non e nella nuova
+ * edizione. Le risposte al questionario sono anonime: si cancellano solo
+ * finche nessun invito e della nuova edizione, dopo non si distinguono piu.
  */
 
 // Cancellare qualche centinaio di account sono qualche centinaio di
@@ -154,13 +163,6 @@ async function tutteLeRigheSeEsiste<T>(client: Db, tabella: string, colonne: str
   return tutteLeRighe<T>(client, tabella, colonne);
 }
 
-/** Conteggio esatto di una tabella intera. */
-async function conta(client: Db, tabella: string): Promise<number> {
-  const { count, error } = await client.from(tabella).select("id", { count: "exact", head: true });
-  if (error) throw new Error(`${tabella}: ${error.message}`);
-  return count ?? 0;
-}
-
 /* ── Perche un account resta ─────────────────────────────────────────── */
 
 /**
@@ -180,6 +182,7 @@ const MOTIVI = {
   staff: { label: "Staff della Fondazione", corso: true },
   portale: { label: "Membro o candidato del portale", corso: true },
   universita: { label: "Percorso universitario", corso: true },
+  nuova_edizione: { label: "Nuova edizione del percorso", corso: true },
   bando: { label: "Bando startup", corso: false },
   evento: { label: "Iscritto all'evento", corso: false },
 } as const;
@@ -246,6 +249,15 @@ type Piano = {
   /** Interni, non escono dalla rotta. */
   daCancellare: string[];
   utentiRiflessioni: string[];
+  /** Le righe dell'edizione conclusa, per id. */
+  adesioniConcluse: string[];
+  commissariConclusi: string[];
+  talkConclusi: string[];
+  /** Le accettazioni che restano a chi e nella nuova edizione. */
+  accettazioniDaStaccare: string[];
+  /** Quelle senza istituto di chi nella nuova edizione non c'e. */
+  accettazioniOrfane: string[];
+  risposteDaCancellare: boolean;
 };
 
 /**
@@ -258,32 +270,69 @@ type Piano = {
  * una query e andata in errore e sembrava vuota.
  */
 async function calcolaPiano(client: Db): Promise<Piano> {
-  const [adesioni, iscrizioni, commissari, docentiOppureNull] = await Promise.all([
-    tutteLeRighe<{ user_id: string | null; referente_email: string | null }>(
-      client,
-      "licei_adesioni",
-      "id, user_id, referente_email",
-    ),
-    tutteLeRighe<{ user_id: string | null; email: string | null }>(
-      client,
-      "licei_iscrizioni",
-      "id, user_id, email",
-    ),
-    tutteLeRighe<{ user_id: string | null; email: string | null }>(
-      client,
-      "licei_commissari",
-      "id, user_id, email",
-    ),
-    // I docenti del progetto, revocati compresi: l'account di un docente
-    // revocato non entra piu da nessuna parte, ma esiste, e la promessa
-    // "credenziali cancellate entro un mese" vale anche per lui.
-    tutteLeRigheSeEsiste<{ user_id: string | null; email: string | null }>(
-      client,
-      "licei_docenti",
-      "id, user_id, email",
-    ),
-  ]);
-  const docenti = docentiOppureNull ?? [];
+  type Riga = { id: string; user_id: string | null; email: string | null; adesione_id: string };
+  const [tutteAdesioni, tutteIscrizioni, tuttiCommissari, docentiOppureNull, tutteSquadre, tuttiProgetti, tutteValutazioni, assegnazioniOppureNull] =
+    await Promise.all([
+      tutteLeRighe<{ id: string; edizione: string; user_id: string | null; referente_email: string | null }>(
+        client,
+        "licei_adesioni",
+        "id, edizione, user_id, referente_email",
+      ),
+      tutteLeRighe<Riga>(client, "licei_iscrizioni", "id, user_id, email, adesione_id"),
+      tutteLeRighe<{ id: string; user_id: string | null; email: string | null }>(
+        client,
+        "licei_commissari",
+        "id, user_id, email",
+      ),
+      // I docenti del progetto, revocati compresi: l'account di un docente
+      // revocato non entra piu da nessuna parte, ma esiste, e la promessa
+      // "credenziali cancellate entro un mese" vale anche per lui.
+      tutteLeRigheSeEsiste<Riga>(client, "licei_docenti", "id, user_id, email, adesione_id"),
+      tutteLeRighe<{ adesione_id: string }>(client, "licei_squadre", "id, adesione_id"),
+      tutteLeRighe<{ id: string; adesione_id: string }>(client, "licei_progetti", "id, adesione_id"),
+      tutteLeRighe<{ progetto_id: string; commissario_id: string }>(
+        client,
+        "licei_valutazioni",
+        "id, progetto_id, commissario_id",
+      ),
+      tutteLeRigheSeEsiste<{ progetto_id: string; commissario_id: string }>(
+        client,
+        "licei_assegnazioni",
+        "id, progetto_id, commissario_id",
+      ),
+    ]);
+  const tuttiDocenti = docentiOppureNull ?? [];
+
+  // Il confine fra le due edizioni. Una riga e del 2026 solo se la sua
+  // adesione e nell'elenco: una nata mentre si legge, che l'elenco non ha,
+  // conta come nuova e resta.
+  const conclusa = (a: { edizione: string }) => a.edizione === EDIZIONE_CONCLUSA;
+  const adesioni = tutteAdesioni.filter(conclusa);
+  const idAdesioni = new Set(adesioni.map((a) => a.id));
+  const nelConcluso = (r: { adesione_id: string | null }) => !!r.adesione_id && idAdesioni.has(r.adesione_id);
+  const iscrizioni = tutteIscrizioni.filter(nelConcluso);
+  const docenti = tuttiDocenti.filter(nelConcluso);
+  const progetti = tuttiProgetti.filter(nelConcluso);
+  const idProgetti = new Set(progetti.map((p) => p.id));
+  const valutazioni = tutteValutazioni.filter((v) => idProgetti.has(v.progetto_id));
+  const commissariNuovi = new Set(
+    [...tutteValutazioni, ...(assegnazioniOppureNull ?? [])]
+      .filter((x) => !idProgetti.has(x.progetto_id))
+      .map((x) => x.commissario_id),
+  );
+  const commissari = tuttiCommissari.filter((c) => !commissariNuovi.has(c.id));
+
+  // Chi e nella nuova edizione, per account e per email: un docente puo
+  // aver aderito di nuovo senza essere entrato nel sito.
+  const nuoviId = new Set<string>();
+  const nuoveEmail = new Set<string>();
+  const nuovo = (id: string | null, email: string | null) => {
+    if (id) nuoviId.add(id);
+    if (email) nuoveEmail.add(email.trim().toLowerCase());
+  };
+  for (const x of tutteAdesioni) if (!conclusa(x)) nuovo(x.user_id, x.referente_email);
+  for (const x of [...tutteIscrizioni, ...tuttiDocenti]) if (!nelConcluso(x)) nuovo(x.user_id, x.email);
+  for (const x of tuttiCommissari) if (commissariNuovi.has(x.id)) nuovo(x.user_id, x.email);
 
   const persone = new Map<string, Persona>();
   const aggiungi = (id: string | null, email: string | null, studente: boolean) => {
@@ -301,16 +350,6 @@ async function calcolaPiano(client: Db): Promise<Piano> {
   const ids = [...persone.keys()];
   const tabelleAssenti = new Set<string>();
   if (docentiOppureNull === null) tabelleAssenti.add("licei_docenti");
-
-  // Le accettazioni non portano account nuovi: quelle delle istruzioni sono
-  // di docenti gia contati, le scelte sulle riflessioni passate di studenti
-  // gia contati. Vanno cancellate anch'esse, tutte e due: basta sapere se la
-  // tabella c'e.
-  {
-    const { error } = await client.from("licei_accettazioni").select("id", { count: "exact", head: true });
-    if (tabellaAssente(error)) tabelleAssenti.add("licei_accettazioni");
-    else if (error) throw new Error(`licei_accettazioni: ${error.message}`);
-  }
 
   // Il profilo dice due cose: il livello (staff, membro, partner) e se la
   // persona ha mai chiesto di entrare nel portale. Si legge con `*` perche
@@ -336,6 +375,23 @@ async function calcolaPiano(client: Db): Promise<Piano> {
     for (const e of p.emails) perEmail.set(e, [...(perEmail.get(e) ?? []), p]);
   }
   const emails = [...perEmail.keys()];
+
+  for (const p of persone.values()) {
+    if (nuoviId.has(p.id) || [...p.emails].some((e) => nuoveEmail.has(e))) p.motivi.add("nuova_edizione");
+  }
+  const nellaNuova = (userId: string) => nuoviId.has(userId) || !!persone.get(userId)?.motivi.has("nuova_edizione");
+
+  // Le accettazioni non portano account nuovi: quelle delle istruzioni sono
+  // di docenti gia contati, le scelte sulle riflessioni passate di studenti
+  // gia contati. Se ne fa una per persona e per versione, quindi quella
+  // fatta nel 2026 vale anche nella nuova edizione: a chi c'e si lascia,
+  // staccata dall'adesione che se ne va.
+  const accettazioni = await tutteLeRigheSeEsiste<{ id: string; user_id: string; adesione_id: string | null }>(
+    client,
+    "licei_accettazioni",
+    "id, user_id, adesione_id",
+  );
+  if (accettazioni === null) tabelleAssenti.add("licei_accettazioni");
 
   for (const t of TRACCE) {
     const valori = t.tipo === "id" ? ids : emails;
@@ -386,56 +442,56 @@ async function calcolaPiano(client: Db): Promise<Piano> {
     riflessioni += count ?? 0;
   }
 
-  const [squadre, progetti, valutazioni] = await Promise.all([
-    conta(client, "licei_squadre"),
-    conta(client, "licei_progetti"),
-    conta(client, "licei_valutazioni"),
-  ]);
-
-  // Le iscrizioni ai talk del percorso licei: tutte quelle di studenti e
-  // docenti, che l'account resti o no. Prima della migrazione 20261216000000
-  // la tabella non c'e e conta come vuota.
-  let talk = 0;
-  {
-    const { count, error } = await client
-      .from(TABELLA_TALK)
-      .select("id", { count: "exact", head: true })
-      .in("ruolo", RUOLI_TALK_LICEI);
-    if (tabellaAssente(error)) tabelleAssenti.add(TABELLA_TALK);
-    else if (error) throw new Error(`${TABELLA_TALK}: ${error.message}`);
-    else talk = count ?? 0;
-  }
+  // Le iscrizioni ai talk di studenti e docenti dei licei, che l'account
+  // resti o no. Prima della migrazione 20261216000000 la tabella non c'e e
+  // conta come vuota.
+  const talkOppureNull = await tutteLeRigheSeEsiste<{
+    id: string;
+    user_id: string;
+    ruolo: string;
+    adesione_id: string | null;
+  }>(client, TABELLA_TALK, "id, user_id, ruolo, adesione_id");
+  if (talkOppureNull === null) tabelleAssenti.add(TABELLA_TALK);
+  const talk = (talkOppureNull ?? []).filter(
+    (t) =>
+      RUOLI_TALK_LICEI.includes(t.ruolo) &&
+      (t.adesione_id ? idAdesioni.has(t.adesione_id) : !nellaNuova(t.user_id)),
+  );
 
   // Il questionario di fine percorso: gli inviti (chi l'ha ricevuto) e le
   // risposte, anonime ma scritte dai partecipanti. Prima della migrazione
   // 20261231500000 le tabelle non ci sono e contano come vuote.
-  // Con una GET e non una HEAD: la HEAD su una tabella che non c'e torna
-  // senza corpo, e l'errore che dice "tabella assente" si perde.
-  const contaQuestionario = async (tabella: string): Promise<number> => {
-    const { count, error } = await client.from(tabella).select("id", { count: "exact" }).limit(1);
-    if (tabellaAssente(error)) {
-      tabelleAssenti.add(tabella);
-      return 0;
-    }
-    if (error) throw new Error(`${tabella}: ${error.message}`);
-    return count ?? 0;
-  };
-  const questionario_inviti = await contaQuestionario("licei_questionario_inviti");
-  const questionario_risposte = await contaQuestionario("licei_questionario_risposte");
+  const inviti = await tutteLeRigheSeEsiste<{
+    iscrizione_id: string | null;
+    adesione_id: string | null;
+    docente_id: string | null;
+  }>(client, "licei_questionario_inviti", "id, iscrizione_id, adesione_id, docente_id");
+  if (inviti === null) tabelleAssenti.add("licei_questionario_inviti");
+  const idIscrizioni = new Set(iscrizioni.map((i) => i.id));
+  const idDocenti = new Set(docenti.map((d) => d.id));
+  const invitiConclusi = (inviti ?? []).filter(
+    (i) =>
+      (i.iscrizione_id && idIscrizioni.has(i.iscrizione_id)) ||
+      (i.adesione_id && idAdesioni.has(i.adesione_id)) ||
+      (i.docente_id && idDocenti.has(i.docente_id)),
+  );
+  const risposte = await tutteLeRigheSeEsiste<{ id: string }>(client, "licei_questionario_risposte", "id");
+  if (risposte === null) tabelleAssenti.add("licei_questionario_risposte");
+  const risposteDaCancellare = (inviti ?? []).length === invitiConclusi.length;
 
   return {
     conteggi: {
       adesioni: adesioni.length,
       iscrizioni: iscrizioni.length,
-      squadre,
-      progetti,
-      valutazioni,
+      squadre: tutteSquadre.filter(nelConcluso).length,
+      progetti: progetti.length,
+      valutazioni: valutazioni.length,
       commissari: commissari.length,
       docenti: docenti.length,
       riflessioni,
-      talk,
-      questionario_inviti,
-      questionario_risposte,
+      talk: talk.length,
+      questionario_inviti: invitiConclusi.length,
+      questionario_risposte: risposteDaCancellare ? (risposte ?? []).length : 0,
     },
     account: {
       totali: persone.size,
@@ -446,6 +502,12 @@ async function calcolaPiano(client: Db): Promise<Piano> {
     tabelle_assenti: [...tabelleAssenti],
     daCancellare,
     utentiRiflessioni: [...utentiRiflessioni],
+    adesioniConcluse: [...idAdesioni],
+    commissariConclusi: commissari.map((c) => c.id),
+    talkConclusi: talk.map((t) => t.id),
+    accettazioniDaStaccare: (accettazioni ?? []).filter((a) => nelConcluso(a) && nellaNuova(a.user_id)).map((a) => a.id),
+    accettazioniOrfane: (accettazioni ?? []).filter((a) => !a.adesione_id && !nellaNuova(a.user_id)).map((a) => a.id),
+    risposteDaCancellare,
   };
 }
 
@@ -502,7 +564,8 @@ export async function GET() {
  * secondo passo.
  *
  * - `disattiva`: registra la data di chiusura. Da quel momento le guardie
- *   di referente, studente e commissario rispondono 403.
+ *   di referente, studente e commissario rispondono 403 per l'edizione
+ *   conclusa. Chi e nella nuova edizione entra in quella.
  * - `riattiva`: la toglie, ma solo finche i dati ci sono ancora. Serve per
  *   l'errore di un click, non per riaprire un percorso svuotato.
  * - `cancella`: esegue il piano. Solo a percorso gia chiuso.
@@ -546,7 +609,7 @@ export async function POST(request: Request) {
     if (body.azione === "riattiva") {
       if (chiusura.cancellatiAt) {
         return NextResponse.json(
-          { error: "I dati del percorso sono già stati cancellati: gli accessi non si riattivano." },
+          { error: "I dati dell'edizione 2026 sono già stati cancellati: gli accessi non si riattivano." },
           { status: 409 },
         );
       }
@@ -608,53 +671,49 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Le iscrizioni ai talk di studenti e docenti dei licei. Quelle degli
-    //    account appena cancellati sono gia andate in cascata; qui restano
-    //    quelle degli account mantenuti. Il criterio e il ruolo, non
-    //    l'istituto: cancellata l'adesione, `adesione_id` diventa nullo.
-    if (!piano.tabelle_assenti.includes(TABELLA_TALK)) {
-      const { error } = await client.from(TABELLA_TALK).delete().in("ruolo", RUOLI_TALK_LICEI);
-      if (error) throw new Error(`${TABELLA_TALK}: ${error.message}`);
-    }
+    const cancella = async (tabella: string, colonna: string, valori: string[]) => {
+      for (const blocco of blocchi(valori)) {
+        const { error } = await client.from(tabella).delete().in(colonna, blocco);
+        if (error) throw new Error(`${tabella}: ${error.message}`);
+      }
+    };
 
-    // 4. I dati del percorso. Le schede e i commissari prima, poi le
-    //    accettazioni delle istruzioni e i docenti del progetto, poi le
-    //    adesioni, che in cascata portano via iscrizioni, squadre, progetti e
-    //    le schede rimaste. Le ultime tre cancellazioni a tappeto raccolgono
-    //    righe orfane, se mai ce ne fossero: la cascata dovrebbe averle gia
-    //    tolte tutte. Le accettazioni (istruzioni dei docenti e scelte degli
-    //    studenti sulle riflessioni passate) vanno tolte a mano anche perche
-    //    quelle di un account che resta (lo staff, un membro del portale) non
-    //    seguirebbero l'account. Le tabelle assenti si saltano.
-    const tabelle = [
-      "licei_valutazioni",
-      "licei_commissari",
-      "licei_accettazioni",
-      // Prima delle iscrizioni, delle adesioni e dei docenti a cui gli
-      // inviti puntano (la cascata li toglierebbe comunque).
-      "licei_questionario_inviti",
-      "licei_questionario_risposte",
-      "licei_docenti",
-      "licei_adesioni",
-      "licei_progetti",
-      "licei_squadre",
-      "licei_iscrizioni",
-    ].filter((t) => !piano.tabelle_assenti.includes(t));
-    for (const tabella of tabelle) {
-      const { error } = await client.from(tabella).delete().not("id", "is", null);
-      if (error) throw new Error(`${tabella}: ${error.message}`);
+    // 3. Quello che la cascata delle adesioni non raggiunge, per id: i talk
+    //    (la loro `adesione_id` diventerebbe solo nulla), i commissari con
+    //    le loro schede, le accettazioni senza istituto e le risposte
+    //    anonime al questionario.
+    await cancella(TABELLA_TALK, "id", piano.talkConclusi);
+    await cancella("licei_commissari", "id", piano.commissariConclusi);
+    await cancella("licei_accettazioni", "id", piano.accettazioniOrfane);
+    for (const blocco of blocchi(piano.accettazioniDaStaccare)) {
+      const { error } = await client.from("licei_accettazioni").update({ adesione_id: null }).in("id", blocco);
+      if (error) throw new Error(`licei_accettazioni: ${error.message}`);
     }
-    // Le ore dell'ultimo rinvio del link a tutti, una per istituto: portano
-    // l'impronta di un'adesione che non c'e piu, e non servono a niente.
-    {
-      const { error } = await client.from("licei_config").delete().like("chiave", `${PREFISSO_RIMANDA_TUTTI}%`);
-      if (error) throw new Error(`licei_config: ${error.message}`);
+    if (piano.risposteDaCancellare && !piano.tabelle_assenti.includes("licei_questionario_risposte")) {
+      const { error } = await client.from("licei_questionario_risposte").delete().not("id", "is", null);
+      if (error) throw new Error(`licei_questionario_risposte: ${error.message}`);
     }
-    // L'elenco delle scuole con la consegna tardiva: id di adesioni che non
-    // ci sono piu.
-    {
-      const { error } = await client.from("licei_config").delete().eq("chiave", CHIAVE_CONSEGNA_TARDIVA);
-      if (error) throw new Error(`licei_config: ${error.message}`);
+    // Le ore dell'ultimo rinvio del link a tutti, una per istituto, e
+    // l'elenco delle scuole con la consegna tardiva, che e solo del 2026.
+    // Prima delle adesioni: le chiavi si calcolano dai loro id.
+    await cancella(
+      "licei_config",
+      "chiave",
+      piano.adesioniConcluse.flatMap((id) => [chiaveRimandaTutti(id), chiaveCicloRimandaTutti(id)]),
+    );
+    await cancella("licei_config", "chiave", [CHIAVE_CONSEGNA_TARDIVA]);
+
+    // 4. Le adesioni dell'edizione conclusa, per ultime: in cascata portano
+    //    via iscrizioni, squadre, progetti, schede, docenti, inviti al
+    //    questionario e accettazioni. Il filtro sull'edizione ripete quello
+    //    sugli id: una riga della nuova edizione non puo passare.
+    for (const blocco of blocchi(piano.adesioniConcluse)) {
+      const { error } = await client
+        .from("licei_adesioni")
+        .delete()
+        .eq("edizione", EDIZIONE_CONCLUSA)
+        .in("id", blocco);
+      if (error) throw new Error(`licei_adesioni: ${error.message}`);
     }
 
     // 5. Il registro: quando, e quanto. Solo numeri, perche `licei_config`

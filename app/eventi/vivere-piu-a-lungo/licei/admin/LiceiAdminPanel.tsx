@@ -21,6 +21,7 @@ import {
   statoDocenteColore,
   statoDocenteLabel,
 } from "../content";
+import { EDIZIONI, edizioneLabel } from "@/lib/eventi/licei-edizione";
 // Solo i tipi: i moduli sono del server.
 import type { DocenteProgettoVista } from "@/lib/eventi/licei-docenti";
 import type {
@@ -126,6 +127,8 @@ export function LiceiAdminPanel() {
   const [errore, setErrore] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [filtroStato, setFiltroStato] = useState("");
+  // Vuoto: tutte le edizioni. Vale per l'elenco, i numeri e il CSV.
+  const [filtroEdizione, setFiltroEdizione] = useState("");
   const [aperta, setAperta] = useState<string | null>(null);
   const [salvando, setSalvando] = useState<string | null>(null);
 
@@ -136,6 +139,7 @@ export function LiceiAdminPanel() {
       const params = new URLSearchParams();
       if (q) params.set("q", q);
       if (filtroStato) params.set("stato", filtroStato);
+      if (filtroEdizione) params.set("edizione", filtroEdizione);
       const res = await fetch(`/api/eventi/licei/admin?${params}`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Caricamento non riuscito.");
@@ -164,7 +168,7 @@ export function LiceiAdminPanel() {
     } finally {
       setLoading(false);
     }
-  }, [q, filtroStato]);
+  }, [q, filtroStato, filtroEdizione]);
 
   useEffect(() => {
     const t = setTimeout(carica, 250);
@@ -289,10 +293,14 @@ export function LiceiAdminPanel() {
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Adesioni degli istituti</h1>
           <p className="text-sm text-gray-600">
-            Biotecnologie e Intelligenza Artificiale . evento finale 10 dicembre 2026, PalaMazzola
+            Biotecnologie e Intelligenza Artificiale . {filtroEdizione ? edizioneLabel(filtroEdizione) : "Tutte le edizioni"}
           </p>
         </div>
-        <a href="/api/eventi/licei/admin/export" className="btn-primary" style={{ fontSize: 13 }}>
+        <a
+          href={`/api/eventi/licei/admin/export${filtroEdizione ? `?edizione=${filtroEdizione}` : ""}`}
+          className="btn-primary"
+          style={{ fontSize: 13 }}
+        >
           <i className="fas fa-file-csv" style={{ marginRight: 8 }} />
           Esporta CSV
         </a>
@@ -329,7 +337,7 @@ export function LiceiAdminPanel() {
             <Input
               key={`scad-${config.scadenza_adesioni_label ?? ""}`}
               defaultValue={config.scadenza_adesioni_label ?? ""}
-              placeholder="Es. 30 settembre 2026"
+              placeholder="Es. 30 settembre"
               onBlur={(e) => salvaConfig({ scadenza_adesioni_label: e.target.value })}
             />
           </label>
@@ -397,7 +405,7 @@ export function LiceiAdminPanel() {
             <Input
               key={`scad-isc-${config.scadenza_iscrizioni_label ?? ""}`}
               defaultValue={config.scadenza_iscrizioni_label ?? ""}
-              placeholder="Es. 15 ottobre 2026"
+              placeholder="Es. 15 ottobre"
               onBlur={(e) => salvaConfig({ scadenza_iscrizioni_label: e.target.value })}
             />
           </label>
@@ -439,7 +447,7 @@ export function LiceiAdminPanel() {
         </div>
         <div className="card-sm" style={{ padding: 16 }}>
           <div className="stat-number" style={{ fontSize: 26 }}>{totali.evento}</div>
-          <div className="stat-label">Attesi al PalaMazzola</div>
+          <div className="stat-label">Attesi all&apos;evento finale</div>
         </div>
       </div>
 
@@ -481,7 +489,20 @@ export function LiceiAdminPanel() {
           onChange={(e) => setQ(e.target.value)}
           style={{ flex: "1 1 280px" }}
         />
-        <select value={filtroStato} onChange={(e) => setFiltroStato(e.target.value)} style={selectStyle}>
+        <select
+          aria-label="Edizione"
+          value={filtroEdizione}
+          onChange={(e) => setFiltroEdizione(e.target.value)}
+          style={selectStyle}
+        >
+          <option value="">Tutte le edizioni</option>
+          {EDIZIONI.map((x) => (
+            <option key={x} value={x}>
+              {edizioneLabel(x)}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Stato" value={filtroStato} onChange={(e) => setFiltroStato(e.target.value)} style={selectStyle}>
           <option value="">Tutti gli stati</option>
           {STATI_ADESIONE.map((s) => (
             <option key={s.value} value={s.value}>
@@ -547,6 +568,9 @@ export function LiceiAdminPanel() {
                 <span style={{ display: "block", fontSize: 11.5, color: "var(--text-light)" }}>
                   su {r.studenti_totale} previsti
                 </span>
+              </span>
+              <span className="badge badge-primary" style={{ flexShrink: 0 }}>
+                {edizioneLabel(r.edizione)}
               </span>
               <span
                 className="badge"

@@ -7,6 +7,7 @@ import {
   liceiAdminClient,
   verificaAdesioniAperte,
 } from "@/lib/eventi/licei-server";
+import { EDIZIONE_IN_CORSO } from "@/lib/eventi/licei-edizione";
 import {
   generateCodiceAdesione,
   normalizzaMeccanografico,
@@ -70,22 +71,33 @@ export async function POST(request: Request) {
     const istituto = input.istituto_denominazione.trim();
     const fullName = `${input.referente_nome.trim()} ${input.referente_cognome.trim()}`.trim();
 
-    // ── L'istituto ha gia aderito? ──
-    // La chiave e la scuola, non il docente: due referenti della stessa scuola
+    // ── L'istituto ha gia aderito a questa edizione? ──
+    // Si aderisce sempre all'edizione in corso. L'adesione di un'edizione
+    // conclusa non conta e non si tocca: la stessa scuola, con lo stesso
+    // docente o con un altro, aderisce di nuovo e ne nasce una riga nuova.
+    // La chiave e la scuola nell'edizione, non il docente: due referenti della stessa scuola
     // devono collidere. Aggiornare puo farlo solo chi ha aderito, autenticato,
     // altrimenti basterebbe conoscere un codice meccanografico (che e pubblico)
     // per riscrivere l'adesione di un altro istituto.
-    const { data: esistente } = await client
+    const { data: esistente, error: erroreEsistente } = await client
       .from("licei_adesioni")
       .select("id, user_id, codice, referente_email")
       .eq("codice_meccanografico", meccanografico)
+      .eq("edizione", EDIZIONE_IN_CORSO)
       .maybeSingle();
+    if (erroreEsistente) {
+      console.error("Licei adesione: lettura fallita:", erroreEsistente.message);
+      return NextResponse.json(
+        { error: "Non è stato possibile registrare l'adesione. Riprova." },
+        { status: 500 },
+      );
+    }
 
     if (esistente && !utente.staff && (!utente.id || utente.id !== esistente.user_id)) {
       return NextResponse.json(
         {
           error:
-            "Questo istituto ha già aderito. Se sei il docente referente, accedi con la tua email per aggiornare l'adesione. Se il referente è cambiato, scrivi a info@bioergotech.org.",
+            "Questo istituto ha già aderito alla nuova edizione. Se sei il docente referente, accedi con la tua email per aggiornare l'adesione. Se il referente è cambiato, scrivi a info@bioergotech.org.",
         },
         { status: 409 },
       );
@@ -131,20 +143,22 @@ export async function POST(request: Request) {
       }
     }
 
-    // ── Un account, un istituto ──
+    // ── Un account, un istituto per edizione ──
     // Il modulo e pubblico e lega l'account trovato per email. Un'adesione
     // nuova per un account gia referente o docente del progetto di un altro
     // istituto gli farebbe rispondere 409 dalla guardia dei docenti: chiunque
     // conosca l'email di un docente potrebbe togliergli l'accesso alla sua
     // scuola. Lo staff passa, come sempre; il caso vero, un docente che segue
-    // due scuole, lo sistemiamo a mano.
+    // due scuole, lo sistemiamo a mano. Conta solo l'edizione in corso: chi era
+    // referente o docente nel 2026 deve poter aderire alla nuova.
     if (!esistente && !utente.staff && userId && !accountNuovo) {
       const [comeReferente, comeDocente] = await Promise.all([
-        client.from("licei_adesioni").select("id").eq("user_id", userId).limit(1),
+        client.from("licei_adesioni").select("id").eq("user_id", userId).eq("edizione", EDIZIONE_IN_CORSO).limit(1),
         client
           .from("licei_docenti")
-          .select("id")
+          .select("id, licei_adesioni!inner(edizione)")
           .eq("user_id", userId)
+          .eq("licei_adesioni.edizione", EDIZIONE_IN_CORSO)
           .in("stato", ["invitato", "attivo"])
           .limit(1),
       ]);
@@ -174,6 +188,7 @@ export async function POST(request: Request) {
 
     const riga = {
       user_id: userId,
+      edizione: EDIZIONE_IN_CORSO,
       istituto_denominazione: istituto,
       codice_meccanografico: meccanografico,
       istituto_comune: input.istituto_comune.trim(),
@@ -269,7 +284,7 @@ export async function POST(request: Request) {
           return NextResponse.json(
             {
               error:
-                "Questo istituto ha già aderito. Se sei il docente referente, accedi con la tua email per aggiornare l'adesione.",
+                "Questo istituto ha già aderito alla nuova edizione. Se sei il docente referente, accedi con la tua email per aggiornare l'adesione.",
             },
             { status: 409 },
           );

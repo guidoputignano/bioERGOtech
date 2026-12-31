@@ -433,7 +433,8 @@ export default async function LiceiPage({
           <p className="container mx-auto px-6 pb-2 text-sm text-gray-600">
             Il regolamento, le informative e i moduli sono disponibili anche nella pagina{" "}
             <Link href={DOCUMENTI_PATH} className="text-link">Documenti del percorso</Link>. Le date
-            dell&apos;evento finale sono quelle dell&apos;edizione 2026.
+            e i luoghi che indicano sono quelli dell&apos;edizione 2026: per la nuova edizione saranno
+            comunicati.
           </p>
         {/* ── Premessa ── */}
         <section className="section" id="premessa">

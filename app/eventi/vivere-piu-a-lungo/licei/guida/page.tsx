@@ -334,7 +334,7 @@ const STUDENTE: Passo[] = [
     ],
     poi: {
       titolo: "E poi",
-      testo: `I ${LICEI.progettiSulPalco} progetti migliori salgono sul palco del ${LICEI.luogo}. Se siete fra quelli, vi iscriviamo noi all'evento.`,
+      testo: `I ${LICEI.progettiSulPalco} progetti migliori salgono sul palco dell'evento finale. Se siete fra quelli, vi iscriviamo noi all'evento.`,
     },
   },
 ];

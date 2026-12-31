@@ -25,6 +25,7 @@ import { lessonProgress } from "@/lib/course/requirements";
 import { normalizzaClasse } from "@/lib/eventi/licei-iscrizioni";
 import { accountAltrui } from "@/lib/eventi/licei-correggi-email";
 import { erroreSchemaMancante } from "@/lib/eventi/licei-server";
+import { EDIZIONE_CONCLUSA, edizioneDi } from "@/lib/eventi/licei-edizione";
 import {
   SITE_URL,
   STATI_ADESIONE_CHE_ACCETTANO,
@@ -136,6 +137,13 @@ export type RigaAttestato = {
   stato: StatoAttestato;
 };
 
+type AdesioneLetta = {
+  istituto_denominazione: string | null;
+  istituto_comune: string | null;
+  stato: string | null;
+  edizione?: string | null;
+};
+
 type IscrizioneLetta = {
   id: string;
   user_id: string | null;
@@ -146,10 +154,7 @@ type IscrizioneLetta = {
   stato: string;
   adesione_id: string;
   squadra_id: string | null;
-  licei_adesioni:
-    | { istituto_denominazione: string | null; istituto_comune: string | null; stato: string | null }
-    | { istituto_denominazione: string | null; istituto_comune: string | null; stato: string | null }[]
-    | null;
+  licei_adesioni: AdesioneLetta | AdesioneLetta[] | null;
 };
 
 type ProgettoLetto = {
@@ -161,7 +166,7 @@ type ProgettoLetto = {
 };
 
 const COLONNE_ISCRIZIONE =
-  "id, user_id, nome, cognome, email, classe, stato, adesione_id, squadra_id, licei_adesioni(istituto_denominazione, istituto_comune, stato)";
+  "id, user_id, nome, cognome, email, classe, stato, adesione_id, squadra_id, licei_adesioni!inner(istituto_denominazione, istituto_comune, stato, edizione)";
 
 const uno = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
@@ -197,7 +202,8 @@ function riga(i: IscrizioneLetta, progetto: ProgettoLetto | null, lezioni: strin
     progetto_fuori_concorso: consegnato && consegnaFuoriConcorso(progetto?.consegnato_at),
     stato: statoAttestato({
       iscrizioneConfermata: i.stato === "confermata",
-      scuolaPartecipa: STATI_ADESIONE_CHE_ACCETTANO.has(a?.stato ?? ""),
+      // L'attestato, la sua regola e il suo codice sono dell'edizione conclusa.
+      scuolaPartecipa: STATI_ADESIONE_CHE_ACCETTANO.has(a?.stato ?? "") && edizioneDi(a) === EDIZIONE_CONCLUSA,
       lezioni,
       progettoConsegnato: consegnato,
       // Un progetto fuori concorso non e mai finalista, qualunque cosa dica il dato.
@@ -231,7 +237,7 @@ async function iscrizioniAltrui(db: Db, iscrizioni: IscrizioneLetta[]): Promise<
 }
 
 /**
- * Gli studenti confermati (di tutte le scuole, o di una sola) con lo stato
+ * Gli studenti confermati dell'edizione conclusa (di tutte le scuole, o di una sola) con lo stato
  * del loro attestato. `lezioni_lette: false` se le lezioni non si sono
  * potute leggere: lo stato di tutti ha allora `idoneo` null dove conta.
  */
@@ -240,7 +246,11 @@ export async function attestatiStudenti(
   filtro: { adesioneId?: string } = {},
 ): Promise<{ lezioni_lette: boolean; righe: RigaAttestato[] }> {
   const iscrizioni = await tutte<IscrizioneLetta>("licei_iscrizioni", (da, a) => {
-    let q = db.from("licei_iscrizioni").select(COLONNE_ISCRIZIONE).eq("stato", "confermata");
+    let q = db
+      .from("licei_iscrizioni")
+      .select(COLONNE_ISCRIZIONE)
+      .eq("licei_adesioni.edizione", EDIZIONE_CONCLUSA)
+      .eq("stato", "confermata");
     if (filtro.adesioneId) q = q.eq("adesione_id", filtro.adesioneId);
     return q.order("id", { ascending: true }).range(da, a);
   });

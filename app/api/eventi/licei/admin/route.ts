@@ -88,6 +88,8 @@ import {
   rifAttestatoDocente,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/docenti";
 
+import { EDIZIONE_CONCLUSA, EDIZIONE_IN_CORSO, edizioneValida } from "@/lib/eventi/licei-edizione";
+
 const STATI_VALIDI = new Set<string>(STATI_ADESIONE.map((s) => s.value));
 
 // Gli avvisi una tantum partono a qualche centinaio di persone, a blocchi e
@@ -104,6 +106,9 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const q = (searchParams.get("q") ?? "").trim();
   const stato = searchParams.get("stato") ?? "";
+  // Senza, o con un valore sconosciuto: tutte le edizioni.
+  const richiesta = searchParams.get("edizione");
+  const edizione = edizioneValida(richiesta) ? richiesta : null;
 
   let query = client
     .from("licei_adesioni")
@@ -111,6 +116,7 @@ export async function GET(request: Request) {
     .order("created_at", { ascending: false });
 
   if (stato && STATI_VALIDI.has(stato)) query = query.eq("stato", stato);
+  if (edizione) query = query.eq("edizione", edizione);
 
   // La ricerca la fa il database, non la memoria: con tutti i licei della
   // provincia, filtrare in JS dopo aver scaricato tutto non regge.
@@ -136,11 +142,21 @@ export async function GET(request: Request) {
   // affiancate: lo scarto fra quanti una scuola diceva di portarne e quanti
   // ne ha portati e la sola misura che dice se il percorso sta funzionando
   // in quell'istituto, e finora non era visibile da nessuna parte.
-  const [{ data: stats }, { data: iscrizioniStats }, { data: config }] = await Promise.all([
+  const [{ data: stats }, { data: iscrizioniStats }, { data: config }, edizioni] = await Promise.all([
     client.rpc("licei_stats"),
     client.rpc("licei_iscrizioni_stats"),
     client.from("licei_config").select("chiave, valore"),
+    client.from("licei_adesioni").select("id, edizione"),
   ]);
+  if (edizioni.error) return NextResponse.json({ error: edizioni.error.message }, { status: 500 });
+
+  // L'edizione di ogni adesione: i numeri degli studenti sono di tutte, e
+  // l'edizione scelta li restringe. La ricerca e lo stato invece no: un
+  // totale che cambia mentre si digita non e un totale.
+  const edizioneDellAdesione = new Map(
+    ((edizioni.data ?? []) as { id: string; edizione: string }[]).map((r) => [r.id, r.edizione]),
+  );
+  const nellaScelta = (adesioneId: string) => !edizione || edizioneDellAdesione.get(adesioneId) === edizione;
 
   // Accessi e progresso, aggregati per istituto.
   //
@@ -174,7 +190,7 @@ export async function GET(request: Request) {
   // E se la colonna delle riflessioni condivise c'e: l'avviso agli
   // studenti non parte prima della migrazione.
   // E a quanti docenti partirebbe l'avviso sulle squadre.
-  const [progresso, docenti, colonnaRiflessioni, docentiAvviso, ringraziamento, foto, attestatoDocenti] = await Promise.all([
+  const [progresso, docenti, colonnaRiflessioni, docentiAvviso, docentiTalk, ringraziamento, foto, attestatoDocenti] = await Promise.all([
     progressoPerUtenti(
       client,
       righeStudenti.map((r) => r.user_id).filter((id): id is string => !!id),
@@ -188,6 +204,12 @@ export async function GET(request: Request) {
       .then((righe) => destinatariUnici(righe, null).destinatari.length)
       .catch((err) => {
         console.error("Licei admin: destinatari dell'avviso ai docenti non letti:", err);
+        return null;
+      }),
+    righeDocentiAvviso(client, { edizione: EDIZIONE_IN_CORSO })
+      .then((righe) => destinatariUnici(righe, null).destinatari.length)
+      .catch((err) => {
+        console.error("Licei admin: docenti dell'avviso sul talk non letti:", err);
         return null;
       }),
     contaRingraziamento(client),
@@ -204,6 +226,7 @@ export async function GET(request: Request) {
     // Un ritirato o un non riconosciuto non e un problema da risolvere, e in
     // mezzo agli altri sarebbe rumore.
     if (!STATI_ISCRIZIONE_ATTIVI.has(r.stato)) continue;
+    if (!nellaScelta(r.adesione_id)) continue;
 
     const acc = (progressoPerIstituto[r.adesione_id] ??= {
       confermati: 0,
@@ -229,12 +252,20 @@ export async function GET(request: Request) {
     }
   }
 
+  // Gli avvisi non seguono il filtro del pannello: contano chi riceverebbe
+  // davvero l'email. Quelli sul talk vanno alla nuova edizione, gli altri a
+  // quella conclusa.
+  const attiviDi = (ed: string) =>
+    righeStudenti.filter(
+      (r) => STATI_ISCRIZIONE_ATTIVI.has(r.stato) && edizioneDellAdesione.get(r.adesione_id) === ed,
+    ).length;
+
   const righeConfig = (config ?? []) as { chiave: string; valore: string | null }[];
 
   return NextResponse.json({
     adesioni: data ?? [],
     stats: stats ?? [],
-    iscrizioni_stats: iscrizioniStats ?? [],
+    iscrizioni_stats: ((iscrizioniStats ?? []) as { adesione_id: string }[]).filter((r) => nellaScelta(r.adesione_id)),
     progresso: progressoPerIstituto,
     totale_lezioni: TOTALE_LEZIONI,
     config: config ?? [],
@@ -248,21 +279,17 @@ export async function GET(request: Request) {
     avviso_riflessioni: {
       ...statoAvviso(righeConfig, CHIAVE_AVVISO_RIFLESSIONI, CHIAVE_ESITO_AVVISO_RIFLESSIONI),
       colonna: colonnaRiflessioni,
-      iscritti: righeStudenti.filter((r) => STATI_ISCRIZIONE_ATTIVI.has(r.stato)).length,
+      iscritti: attiviDi(EDIZIONE_CONCLUSA),
     } satisfies StatoAvvisoRiflessioni,
     avviso_squadre: {
       ...statoAvviso(righeConfig, CHIAVE_AVVISO_SQUADRE, CHIAVE_ESITO_AVVISO_SQUADRE),
       docenti: docentiAvviso,
     } satisfies StatoAvvisoSquadre,
-    avviso_talk_docenti: statoAvvisoTalk(righeConfig, "docenti", docentiAvviso),
-    avviso_talk_studenti: statoAvvisoTalk(
-      righeConfig,
-      "studenti",
-      righeStudenti.filter((r) => STATI_ISCRIZIONE_ATTIVI.has(r.stato)).length,
-    ),
+    avviso_talk_docenti: statoAvvisoTalk(righeConfig, "docenti", docentiTalk),
+    avviso_talk_studenti: statoAvvisoTalk(righeConfig, "studenti", attiviDi(EDIZIONE_IN_CORSO)),
     avviso_notizie: {
       ...statoAvviso(righeConfig, chiaveAvvisoNotizie(EDIZIONE_NOTIZIE), chiaveEsitoAvvisoNotizie(EDIZIONE_NOTIZIE)),
-      iscritti: righeStudenti.filter((r) => STATI_ISCRIZIONE_ATTIVI.has(r.stato)).length,
+      iscritti: attiviDi(EDIZIONE_CONCLUSA),
       talk: (() => {
         const t = talkPerNotizie();
         return t ? { titolo: t.titolo, relatore: t.relatore, giorno: t.giorno, quando: t.quando, luogo: t.luogo } : null;
@@ -295,14 +322,17 @@ type Client = NonNullable<Awaited<ReturnType<typeof requireAdmin>>["client"]>;
  * `dopoLaChiusura`: per il ringraziamento dopo l'evento, le foto e
  * l'attestato ai docenti, che hanno senso anche a percorso chiuso (accessi
  * spenti); si fermano solo se i dati del percorso sono gia stati cancellati.
+ *
+ * `nuovaEdizione`: per i talk, che vanno agli iscritti dell'edizione in
+ * corso. La chiusura riguarda quella conclusa e non li ferma.
  */
 async function primaDiUnAvviso(
   client: Client,
   chiave: string,
-  opzioni: { dopoLaChiusura?: boolean } = {},
+  opzioni: { dopoLaChiusura?: boolean; nuovaEdizione?: boolean } = {},
 ): Promise<NextResponse | null> {
   const chiusura = await leggiChiusuraPercorso(client);
-  if (opzioni.dopoLaChiusura ? chiusura.cancellatiAt : chiusura.chiusoAt) {
+  if (!opzioni.nuovaEdizione && (opzioni.dopoLaChiusura ? chiusura.cancellatiAt : chiusura.chiusoAt)) {
     return NextResponse.json(
       {
         error: opzioni.dopoLaChiusura
@@ -376,7 +406,7 @@ async function inviaAvvisoRiflessioni(client: Client, autore: string) {
     );
   }
 
-  // I destinatari: confermati e in attesa, di tutti gli istituti.
+  // I destinatari: confermati e in attesa, di tutti gli istituti del 2026.
   let righe: Destinatario[];
   try {
     righe = await righeStudentiAvviso(client);
@@ -468,12 +498,14 @@ async function inviaAvvisoTalk(client: Client, autore: string, chi: DestinatariA
   const a = avvisoTalkPer(chi);
   if (!a) return NextResponse.json({ error: "Nessun talk in programma." }, { status: 409 });
   const chiave = chiaveAvvisoTalk(chi, a.slug);
-  const blocco = await primaDiUnAvviso(client, chiave);
+  const blocco = await primaDiUnAvviso(client, chiave, { nuovaEdizione: true });
   if (blocco) return blocco;
 
   let righe: Destinatario[];
   try {
-    righe = chi === "docenti" ? await righeDocentiAvviso(client) : await righeStudentiAvviso(client);
+    righe = chi === "docenti"
+      ? await righeDocentiAvviso(client, { edizione: EDIZIONE_IN_CORSO })
+      : await righeStudentiAvviso(client, EDIZIONE_IN_CORSO);
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }

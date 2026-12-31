@@ -26,7 +26,7 @@ export async function GET() {
       client
         .from("licei_squadre")
         .select(
-          "id, nome, codice, stato, created_at, licei_adesioni(istituto_denominazione), licei_iscrizioni(id, nome, cognome, classe, squadra_ruolo)",
+          "id, nome, codice, stato, created_at, licei_adesioni(istituto_denominazione, edizione), licei_iscrizioni(id, nome, cognome, classe, squadra_ruolo)",
         )
         .order("created_at", { ascending: false }),
       client

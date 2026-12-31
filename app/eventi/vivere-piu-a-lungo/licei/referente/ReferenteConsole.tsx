@@ -80,6 +80,12 @@ import {
 // Solo il tipo: il modulo e del server.
 import type { DocentiRisposta } from "@/lib/eventi/licei-docenti";
 import {
+  COOKIE_EDIZIONE,
+  EDIZIONE_IN_CORSO,
+  EVENTO_FINALE_DA_COMUNICARE,
+  edizioneLabel,
+} from "@/lib/eventi/licei-edizione";
+import {
   INFORMATIVA_IMMAGINI_PATH,
   ISTRUZIONI_SCUOLA,
 } from "../../informativa-immagini/content";
@@ -136,6 +142,9 @@ export function ReferenteConsole({
   talk?: ReactNode;
 } = {}) {
   const [adesione, setAdesione] = useState<Adesione | null>(null);
+  // Le edizioni in cui chi guarda ha un accesso: piu di una per la scuola che
+  // ha aderito di nuovo, e allora si sceglie quale vedere.
+  const [edizioni, setEdizioni] = useState<string[]>([]);
   const [righe, setRighe] = useState<Iscrizione[]>([]);
   const [squadre, setSquadre] = useState<SquadraQuadroInput[]>([]);
   // Il quadro delle squadre: se la rotta non le ha lette, i componenti di
@@ -223,6 +232,7 @@ export function ReferenteConsole({
       // Istruzioni da accettare: arrivano solo istituto e ruolo, quanto
       // basta per intestare la schermata. Nessuno studente.
       if (res.status === 403 && data.istruzioni_accettate === false) {
+        setEdizioni(data.edizioni ?? []);
         setAdesione(data.adesione ?? null);
         setRuolo(data.ruolo === "docente" ? "docente" : "referente");
         setRighe([]);
@@ -233,6 +243,7 @@ export function ReferenteConsole({
       }
       if (!res.ok) throw new Error(data.error || "Caricamento non riuscito.");
       setDaAccettare(false);
+      setEdizioni(data.edizioni ?? []);
       setAdesione(data.adesione);
       setRuolo(data.ruolo === "docente" ? "docente" : "referente");
       const ioNuovo: Io = data.io ?? { id: null, nome: "", cognome: "", classi: data.classi ?? [] };
@@ -506,14 +517,40 @@ export function ReferenteConsole({
 
   if (loading) return <p className="text-gray-600">Caricamento…</p>;
 
+  const nuovaEdizione = adesione?.edizione === EDIZIONE_IN_CORSO;
+  // Il cookie dice solo quale delle proprie edizioni mostrare. La pagina si
+  // ricarica intera: anche la scheda del talk la costruisce il server.
+  const sceltaEdizione = edizioni.length > 1 && (
+    <label className="flex items-center flex-wrap gap-2 text-sm text-gray-600" style={{ marginTop: 8 }}>
+      Edizione
+      <select
+        value={adesione?.edizione ?? edizioni[0]}
+        onChange={(e) => {
+          document.cookie = `${COOKIE_EDIZIONE}=${encodeURIComponent(e.target.value)}; path=/; max-age=31536000; samesite=lax`;
+          window.location.reload();
+        }}
+        style={{ border: "1px solid var(--border-color)", borderRadius: 10, padding: "6px 10px", background: "white" }}
+      >
+        {edizioni.map((x) => (
+          <option key={x} value={x}>
+            {edizioneLabel(x)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+
   // Il cancello: prima delle istruzioni, nient'altro.
   if (daAccettare) {
     return (
-      <AccettazioneIstruzioni
-        istituto={adesione?.istituto_denominazione ?? ""}
-        area={area}
-        onAccettate={carica}
-      />
+      <>
+        {sceltaEdizione && <div style={{ marginBottom: 16 }}>{sceltaEdizione}</div>}
+        <AccettazioneIstruzioni
+          istituto={adesione?.istituto_denominazione ?? ""}
+          area={area}
+          onAccettate={carica}
+        />
+      </>
     );
   }
 
@@ -551,6 +588,7 @@ export function ReferenteConsole({
               {statoAdesioneLabel(adesione.stato)}
             </span>
           )}
+          {adesione?.edizione && <span className="badge badge-primary">{edizioneLabel(adesione.edizione)}</span>}
         </div>
         <p className="text-sm text-gray-600">
           {principale ? `${area} . ${nomeReferente}` : area}
@@ -559,6 +597,7 @@ export function ReferenteConsole({
             Chi fa cosa, passo per passo
           </a>
         </p>
+        {sceltaEdizione}
       </div>
 
       {/* In cima, come nell'area dello studente: l'attestato di chi guarda. */}
@@ -643,59 +682,71 @@ export function ReferenteConsole({
           <h2 className="font-semibold text-gray-800 mb-1" style={{ fontSize: 15 }}>
             Moduli su foto e video dell&apos;evento
           </h2>
-          <p className="text-sm text-gray-600 mb-3">
-            Per gli studenti che partecipano all&apos;evento finale. Già intestati al vostro
-            istituto, con le scelte A e B. Li stampa, li fa firmare e li conserva agli atti: non
-            vanno inviati a noi. Per il corso non servono moduli: gli studenti di almeno 14 anni si
-            iscrivono e acconsentono da sé. Prima di firmare, famiglie e studenti leggono l&apos;
-            <Link href={INFORMATIVA_IMMAGINI_PATH} className="text-link" style={{ fontWeight: 600 }}>
-              informativa su foto e video
-            </Link>
-            .
-          </p>
-          <div className="flex flex-col gap-2">
-            {(
-              [
-                ["minorenne", "Modulo per studenti minorenni"],
-                ["maggiorenne", "Modulo per studenti maggiorenni"],
-              ] as const
-            ).map(([versione, etichetta]) => (
-              <Button
-                key={versione}
-                type="button"
-                variant={versione === "minorenne" ? "default" : "outline"}
-                className="w-full"
-                onClick={() =>
-                  adesione &&
-                  generaAutorizzazionePDF({
-                    istituto: adesione.istituto_denominazione,
-                    comune: adesione.istituto_comune,
-                    provincia: adesione.istituto_provincia,
-                    referente: `${adesione.referente_nome} ${adesione.referente_cognome}`,
-                    versione,
-                  })
-                }
-              >
-                <i className="fas fa-file-pdf" style={{ marginRight: 8 }} />
-                {etichetta}
-              </Button>
-            ))}
-          </div>
-          <details className="mt-3 text-sm text-gray-600">
-            <summary style={{ cursor: "pointer", fontWeight: 600, color: "var(--text-dark)" }}>
-              Che cosa fa la scuola con i moduli
-            </summary>
-            <ol className="list-decimal pl-5 mt-2 space-y-1">
-              {ISTRUZIONI_SCUOLA.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ol>
-            <p className="mt-2">
-              {principale
-                ? "L'elenco minimo si scarica qui sotto, con il pulsante \"Elenco per foto e video\": va completato con le scelte A e B e inviato prima dell'evento."
-                : "L'elenco minimo lo scarica il docente referente dalla sua area: va completato con le scelte A e B e inviato prima dell'evento."}
+          {/* I moduli portano le date delle riprese del 2026: nella nuova
+              edizione arrivano quando data e luogo sono decisi. */}
+          {nuovaEdizione ? (
+            <p className="text-sm text-gray-600" style={{ margin: 0 }}>
+              {EVENTO_FINALE_DA_COMUNICARE} I moduli per le famiglie compaiono qui subito dopo, già
+              intestati al vostro istituto. Per il corso non servono moduli: gli studenti di almeno 14
+              anni si iscrivono e acconsentono da sé.
             </p>
-          </details>
+          ) : (
+            <>
+              <p className="text-sm text-gray-600 mb-3">
+                Per gli studenti che partecipano all&apos;evento finale. Già intestati al vostro
+                istituto, con le scelte A e B. Li stampa, li fa firmare e li conserva agli atti: non
+                vanno inviati a noi. Per il corso non servono moduli: gli studenti di almeno 14 anni si
+                iscrivono e acconsentono da sé. Prima di firmare, famiglie e studenti leggono l&apos;
+                <Link href={INFORMATIVA_IMMAGINI_PATH} className="text-link" style={{ fontWeight: 600 }}>
+                  informativa su foto e video
+                </Link>
+                .
+              </p>
+              <div className="flex flex-col gap-2">
+                {(
+                  [
+                    ["minorenne", "Modulo per studenti minorenni"],
+                    ["maggiorenne", "Modulo per studenti maggiorenni"],
+                  ] as const
+                ).map(([versione, etichetta]) => (
+                  <Button
+                    key={versione}
+                    type="button"
+                    variant={versione === "minorenne" ? "default" : "outline"}
+                    className="w-full"
+                    onClick={() =>
+                      adesione &&
+                      generaAutorizzazionePDF({
+                        istituto: adesione.istituto_denominazione,
+                        comune: adesione.istituto_comune,
+                        provincia: adesione.istituto_provincia,
+                        referente: `${adesione.referente_nome} ${adesione.referente_cognome}`,
+                        versione,
+                      })
+                    }
+                  >
+                    <i className="fas fa-file-pdf" style={{ marginRight: 8 }} />
+                    {etichetta}
+                  </Button>
+                ))}
+              </div>
+              <details className="mt-3 text-sm text-gray-600">
+                <summary style={{ cursor: "pointer", fontWeight: 600, color: "var(--text-dark)" }}>
+                  Che cosa fa la scuola con i moduli
+                </summary>
+                <ol className="list-decimal pl-5 mt-2 space-y-1">
+                  {ISTRUZIONI_SCUOLA.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ol>
+                <p className="mt-2">
+                  {principale
+                    ? "L'elenco minimo si scarica qui sotto, con il pulsante \"Elenco per foto e video\": va completato con le scelte A e B e inviato prima dell'evento."
+                    : "L'elenco minimo lo scarica il docente referente dalla sua area: va completato con le scelte A e B e inviato prima dell'evento."}
+                </p>
+              </details>
+            </>
+          )}
         </div>
       </div>
 

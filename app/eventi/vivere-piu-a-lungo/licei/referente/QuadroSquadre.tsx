@@ -160,7 +160,7 @@ export function QuadroSquadre({
   if (fasi !== null && fasi.squadre !== "aperte" && squadre.length === 0 && !erroreLettura) {
     return (
       <p className="text-sm text-gray-600" style={{ margin: 0 }}>
-        {consegnaScaduta() ? "La formazione delle squadre è chiusa." : "La formazione delle squadre non è ancora aperta."}
+        {(fasi.consegna_scaduta ?? consegnaScaduta()) ? "La formazione delle squadre è chiusa." : "La formazione delle squadre non è ancora aperta."}
       </p>
     );
   }
@@ -199,7 +199,10 @@ export function QuadroSquadre({
         Per vedere le ultime novità usi «Aggiorna».
       </p>
       <p className="text-sm" style={{ lineHeight: 1.7, margin: "0 0 12px", color: "var(--text-dark)" }}>
-        {(fasi?.consegna_scaduta ?? consegnaScaduta())
+        {/* Vuota nella nuova edizione: il termine non e ancora fissato. */}
+        {fasi?.scadenza_consegna === ""
+          ? <>Il termine per la consegna dei progetti sarà comunicato. La consegna la fa il capitano, dall&apos;area dello studente.</>
+          : (fasi?.consegna_scaduta ?? consegnaScaduta())
           ? fasi?.consegna_tardiva
             ? <>Il termine per la consegna dei progetti era <strong>{fasi?.scadenza_consegna ?? SCADENZA_CONSEGNA_LABEL}</strong>.</>
             : <>Il termine per la consegna dei progetti era <strong>{fasi?.scadenza_consegna ?? SCADENZA_CONSEGNA_LABEL}</strong>: ora passano alla valutazione.</>

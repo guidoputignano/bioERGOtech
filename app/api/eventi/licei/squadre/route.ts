@@ -22,6 +22,7 @@ import {
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { attestatoDi } from "@/lib/eventi/licei-attestato";
 import { attestatoAperto } from "@/app/eventi/vivere-piu-a-lungo/licei/attestato/regole";
+import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 import { finalistiVisibili } from "@/app/eventi/vivere-piu-a-lungo/licei/smistamento";
 import { progettoPerPartecipanti } from "@/lib/eventi/licei-squadre";
 
@@ -106,9 +107,12 @@ export async function GET() {
   const { client, ctx } = guard;
 
   const tardiva = await consegnaTardivaDi(client, ctx.iscrizione.adesione_id);
+  // Attestato e termine di consegna sono dell'edizione conclusa: in quella
+  // nuova il termine non e ancora fissato, e la consegna non e aperta.
+  const conclusa = ctx.edizione === EDIZIONE_CONCLUSA;
   const [config, attestato] = await Promise.all([
     leggiConfigLicei(),
-    statoAttestatoStudente(client, ctx.iscrizione.id, tardiva),
+    conclusa ? statoAttestatoStudente(client, ctx.iscrizione.id, tardiva) : null,
   ]);
   const base = {
     attestato,
@@ -126,6 +130,7 @@ export async function GET() {
       scadenza_consegna: tardiva.elencata ? SCADENZA_CONSEGNA_TARDIVA_LABEL : SCADENZA_CONSEGNA_LABEL,
       consegna_scaduta: tardiva.elencata ? !tardiva.aperta : consegnaScaduta(),
       ...(tardiva.elencata ? { consegna_tardiva: true } : {}),
+      ...(conclusa ? {} : { consegne: "chiuse", scadenza_consegna: "", consegna_scaduta: false }),
     },
   };
 

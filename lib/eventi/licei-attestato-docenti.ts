@@ -17,6 +17,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { erroreSchemaMancante } from "@/lib/eventi/licei-server";
+import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 import { chiaveAttestato, istitutoLeggibile } from "@/lib/eventi/licei-attestato";
 import { SITE_URL, STATI_ADESIONE_CHE_ACCETTANO } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import {
@@ -71,7 +72,7 @@ async function contaPerAdesione(
 }
 
 /**
- * I docenti con l'attestato, di tutte le scuole o di una sola, con i numeri
+ * I docenti dell'edizione conclusa con l'attestato, di tutte le scuole o di una sola, con i numeri
  * del loro istituto. Prima della migrazione dei docenti del progetto
  * restano i referenti. Un errore di lettura solleva: chi chiama non deve
  * scambiarlo per "nessuno".
@@ -82,6 +83,7 @@ export async function attestatiDocenti(db: Db, filtro: { adesioneId?: string } =
     let q = db
       .from("licei_adesioni")
       .select("id, stato, referente_nome, referente_cognome, referente_email, istituto_denominazione, istituto_comune")
+      .eq("edizione", EDIZIONE_CONCLUSA)
       .in("stato", [...STATI_ADESIONE_CHE_ACCETTANO]);
     if (filtro.adesioneId) q = q.eq("id", filtro.adesioneId);
     const { data, error } = await q.order("id", { ascending: true }).range(da, da + PAGINA - 1);

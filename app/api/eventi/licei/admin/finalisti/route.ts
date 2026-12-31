@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { generateCodice } from "@/lib/eventi/registration";
 import { escapeLike } from "@/lib/eventi/licei-docenti";
 import { SESSIONE_FINALISTI } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 
 /**
  * Iscrizione d'ufficio dei finalisti all'evento del 10 dicembre (art. 6).
@@ -32,9 +33,10 @@ export async function POST() {
   const { data: progetti, error } = await client
     .from("licei_progetti")
     .select(
-      "id, titolo, posizione, squadra_id, iscritti_evento_at, licei_squadre(nome), licei_adesioni(istituto_denominazione)",
+      "id, titolo, posizione, squadra_id, iscritti_evento_at, licei_squadre(nome), licei_adesioni!inner(istituto_denominazione, edizione)",
     )
     .eq("finalista", true)
+    .eq("licei_adesioni.edizione", EDIZIONE_CONCLUSA)
     .order("posizione", { ascending: true });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

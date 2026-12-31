@@ -30,6 +30,7 @@ import {
 } from "@/lib/eventi/licei-rimanda-accesso";
 import { accountAltrui, correggiEmailIscrizione } from "@/lib/eventi/licei-correggi-email";
 import { talkPerStudentiIstituto } from "@/lib/eventi/talk-server";
+import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 import { TALKS, etichettaTalk } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
 import { attestatiStudenti } from "@/lib/eventi/licei-attestato";
 import { mioAttestatoDocente } from "@/lib/eventi/licei-attestato-docenti";
@@ -69,6 +70,9 @@ export async function GET() {
   if (guard.error !== null) return NextResponse.json({ error: guard.error }, { status: guard.status });
   const { client, ctx } = guard;
   const tardiva = await consegnaTardivaDi(client, ctx.adesione.id);
+  // Attestati, termine di consegna e moduli dell'evento sono dell'edizione
+  // conclusa: in quella nuova non compaiono, perche le sue date non ci sono.
+  const conclusa = ctx.adesione.edizione === EDIZIONE_CONCLUSA;
 
   // Cancello delle istruzioni: finche il docente non accetta la versione in
   // vigore, da questa rotta non esce nessun dato di studenti. Esce solo
@@ -80,6 +84,7 @@ export async function GET() {
         istruzioni_accettate: false,
         ruolo: ctx.ruolo,
         adesione: ctx.adesione,
+        edizioni: ctx.edizioni,
       },
       { status: 403 },
     );
@@ -180,10 +185,12 @@ export async function GET() {
     }),
     // Lo stato dell'attestato di ognuno, con la regola dell'area dello
     // studente. Se non si legge, la sezione semplicemente non compare.
-    attestatiStudenti(client, { adesioneId: ctx.adesione.id }).catch((err) => {
-      console.error("Licei referente: attestati non letti:", err instanceof Error ? err.message : String(err));
-      return null;
-    }),
+    conclusa
+      ? attestatiStudenti(client, { adesioneId: ctx.adesione.id }).catch((err) => {
+          console.error("Licei referente: attestati non letti:", err instanceof Error ? err.message : String(err));
+          return null;
+        })
+      : null,
     // L'attestato di chi guarda, dopo l'email dello staff. Se non si legge,
     // la scheda non compare: il link dell'email resta.
     mioAttestatoDocente(client, ctx).catch((err) => {
@@ -204,6 +211,8 @@ export async function GET() {
 
   return NextResponse.json({
     adesione: ctx.adesione,
+    // Le edizioni fra cui puo scegliere, se sono piu di una.
+    edizioni: ctx.edizioni,
     // Chi sta guardando: il referente principale o un docente del progetto,
     // con le classi che segue (un filtro preselezionato, non un confine).
     ruolo: ctx.ruolo,
@@ -217,7 +226,8 @@ export async function GET() {
     // La scuola con la consegna tardiva vede squadre e consegna aperte fino
     // al 10 dicembre, con il suo termine, come una fase normale; anche dopo,
     // il termine che legge e il suo. `consegna_tardiva` solo per lei.
-    fasi: {
+    // Nella nuova edizione il termine non c'e ancora, e la consegna e chiusa.
+    fasi: !conclusa ? { squadre: config.stato_squadre, consegne: "chiuse", scadenza_consegna: "", consegna_scaduta: false } : {
       squadre: tardiva.aperta ? "aperte" : config.stato_squadre,
       consegne: tardiva.aperta || consegneAperte(config.stato_consegne) ? "aperte" : "chiuse",
       scadenza_consegna: tardiva.elencata ? SCADENZA_CONSEGNA_TARDIVA_LABEL : SCADENZA_CONSEGNA_LABEL,

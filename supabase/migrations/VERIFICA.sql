@@ -531,6 +531,29 @@ select 'licei consegna tardiva: chiave e progetti riservati',
 
 union all
 
+-- L'edizione delle adesioni (migrazione 20270101000000): senza la colonna il
+-- sito nuovo non legge adesioni e iscrizioni; con la chiave vecchia una scuola
+-- del 2026 non puo aderire di nuovo.
+select 'licei adesioni: una per scuola e per edizione',
+       case
+         when to_regclass('public.licei_adesioni') is null
+           then 'DA ESEGUIRE: manca licei_adesioni (migrazione 20261204000000)'
+         when not exists (select 1 from information_schema.columns
+                          where table_schema = 'public' and table_name = 'licei_adesioni'
+                            and column_name = 'edizione')
+           then 'DA ESEGUIRE: 20270101000000_licei_edizione, prima di rilasciare il sito che la usa'
+         when not exists (select 1 from pg_constraint
+                          where conrelid = to_regclass('public.licei_adesioni')
+                            and conname = 'licei_adesioni_meccanografico_edizione_unique')
+           or exists (select 1 from pg_constraint
+                      where conrelid = to_regclass('public.licei_adesioni')
+                        and conname = 'licei_adesioni_meccanografico_unique')
+           then 'PARZIALE: chiave unica da sistemare, rieseguire 20270101000000_licei_edizione'
+         else 'OK'
+       end
+
+union all
+
 -- Il sondaggio "Che cosa vorresti da noi?" (migrazione 20261231900000):
 -- senza, il passo del sondaggio non parte e lo dice. Le risposte portano
 -- il nome dello studente: solo le rotte del sito (service_role) le leggono.

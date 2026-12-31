@@ -8,6 +8,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { bandoAdminClient } from "@/lib/eventi/bando-server";
 import {
@@ -39,6 +40,13 @@ import {
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { ISTRUZIONI_DOCENTE, type SezioneDoc } from "@/app/eventi/vivere-piu-a-lungo/licei/documenti";
 import type { EsitoAvviso, StatoAvviso } from "@/lib/eventi/licei-avvisi";
+import {
+  COOKIE_EDIZIONE,
+  EDIZIONE_CONCLUSA,
+  edizioneDi,
+  edizionePiuRecente,
+  edizioneValida,
+} from "@/lib/eventi/licei-edizione";
 
 export type LiceiConfig = {
   stato_adesioni: StatoAdesioni;
@@ -223,7 +231,12 @@ export async function leggiChiusuraPercorso(
   }
 }
 
-/** Scorciatoia per le guardie: il percorso e stato chiuso dallo staff? */
+/**
+ * Scorciatoia per le guardie: lo staff ha chiuso l'edizione conclusa?
+ *
+ * La chiusura riguarda solo EDIZIONE_CONCLUSA: spegne gli accessi di chi vi
+ * ha partecipato e poi ne cancella i dati. La nuova edizione non la guarda.
+ */
 async function percorsoChiuso(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   client?: SupabaseClient<any, "public", any> | null,
@@ -240,9 +253,8 @@ export async function verificaAdesioniAperte(
   staff: boolean,
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
   if (staff) return { ok: true };
-  // A percorso chiuso non si raccolgono dati nuovi: finirebbero in tabelle
-  // che lo staff ha appena svuotato, o sta per svuotare.
-  if (await percorsoChiuso()) return { ok: false, errore: MESSAGGIO_PERCORSO_CHIUSO };
+  // La chiusura dell'edizione conclusa non conta: le adesioni nuove vanno
+  // sempre all'edizione in corso, che la cancellazione dei dati non tocca.
   const config = await leggiConfigLicei();
   if (!adesioniAperte(config.stato_adesioni)) {
     return {
@@ -261,7 +273,7 @@ export async function verificaIscrizioniAperte(
   staff: boolean,
 ): Promise<{ ok: true } | { ok: false; errore: string }> {
   if (staff) return { ok: true };
-  if (await percorsoChiuso()) return { ok: false, errore: MESSAGGIO_PERCORSO_CHIUSO };
+  // Come per le adesioni: un codice iscrive solo all'edizione in corso.
   const config = await leggiConfigLicei();
   if (!iscrizioniAperte(config.stato_iscrizioni)) {
     return {
@@ -353,7 +365,7 @@ export function testoIstruzioniDocente(): TestoIstruzioniDocente {
 
 export const MESSAGGIO_NESSUNA_ADESIONE = "Nessuna adesione risulta associata a questo account.";
 export const MESSAGGIO_PIU_ISTITUTI =
-  "Questo account risulta collegato a più istituti. Scrivi a info@bioergotech.org e sistemiamo noi.";
+  "Questo account risulta collegato a più istituti nella stessa edizione. Scrivi a info@bioergotech.org e sistemiamo noi.";
 export const MESSAGGIO_ADESIONE_RITIRATA =
   "L'adesione del vostro istituto è stata ritirata: l'accesso è disattivato. Per chiarimenti scrivi a info@bioergotech.org.";
 export const MESSAGGIO_ISTRUZIONI_DA_ACCETTARE =
@@ -363,13 +375,24 @@ export const MESSAGGIO_ACCOUNT_STUDENTE =
   "Questo account risulta iscritto al percorso come studente, quindi non può avere anche l'accesso da docente. Scrivi a info@bioergotech.org e sistemiamo noi.";
 
 const COLONNE_ADESIONE_DOCENTE =
-  "id, codice, stato, istituto_denominazione, istituto_comune, istituto_provincia, referente_nome, referente_cognome";
+  "id, codice, stato, edizione, istituto_denominazione, istituto_comune, istituto_provincia, referente_nome, referente_cognome";
+
+/** L'edizione che il docente ha scelto nella console, o null. Fuori da una richiesta non c'e. */
+async function edizioneScelta(): Promise<string | null> {
+  try {
+    const v = (await cookies()).get(COOKIE_EDIZIONE)?.value;
+    return edizioneValida(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
 
 /** L'adesione vista da un docente: niente email, telefono o note dello staff. */
 export type AdesioneDocente = {
   id: string;
   codice: string;
   stato: string;
+  edizione: string;
   istituto_denominazione: string;
   istituto_comune: string;
   istituto_provincia: string;
@@ -380,6 +403,8 @@ export type AdesioneDocente = {
 export type DocenteContext = {
   /** L'adesione dell'istituto del chiamante, e nessun'altra. */
   adesione: AdesioneDocente;
+  /** Le edizioni in cui il chiamante ha un accesso, dalla piu recente. */
+  edizioni: string[];
   userId: string;
   /**
    * `referente`: il docente referente principale, `licei_adesioni.user_id`.
@@ -407,6 +432,12 @@ export type ReferenteContext = DocenteContext;
  *
  * Non e la guardia dello staff e non deve diventarlo: un admin che apre
  * queste rotte non passa da qui, passa dal pannello staff.
+ *
+ * Un docente puo essere in piu edizioni: la sua scuola ha aderito nel 2026 e
+ * ha aderito di nuovo. Le edizioni non si mescolano mai: la guardia ne sceglie
+ * una, quella che il docente ha scelto nella console (`COOKIE_EDIZIONE`) o la
+ * piu recente, e `ctx.adesione.id` e di quella. A edizione conclusa chiusa
+ * dallo staff, quella non si apre piu.
  *
  * Opzioni:
  * - `operativo` (default true): respinge chi non ha ancora accettato la
@@ -444,22 +475,18 @@ export async function requireDocente(
   } = await supabase.auth.getUser();
   if (!user) return { error: "Non autenticato.", status: 401 };
 
-  // Chiusura del percorso: l'informativa promette che l'accesso termina a
-  // fine corso, e questo e il punto in cui la promessa si mantiene.
-  if (await percorsoChiuso(client)) return { error: MESSAGGIO_PERCORSO_CHIUSO, status: 403 };
-
-  // Quattro letture in parallelo, nessuna dipende dalle altre. Il limite a
-  // due basta a sapere se i collegamenti sono piu di uno, che e tutto quello
-  // che serve: oltre l'uno non si sceglie, si ferma. L'ultima dice se
-  // l'account e anche quello di uno studente iscritto.
-  const [comeReferente, comeDocente, accettazioni, comeStudente] = await Promise.all([
-    client.from("licei_adesioni").select(COLONNE_ADESIONE_DOCENTE).eq("user_id", user.id).limit(2),
+  // Cinque letture in parallelo, nessuna dipende dalle altre. I collegamenti
+  // sono pochi per costruzione, uno per edizione. La quarta dice se l'account
+  // e anche quello di uno studente iscritto, la quinta se lo staff ha chiuso
+  // l'edizione conclusa.
+  const [comeReferente, comeDocente, accettazioni, comeStudente, chiuso] = await Promise.all([
+    client.from("licei_adesioni").select(COLONNE_ADESIONE_DOCENTE).eq("user_id", user.id).limit(20),
     client
       .from("licei_docenti")
       .select(`id, classi, stato, licei_adesioni!inner(${COLONNE_ADESIONE_DOCENTE})`)
       .eq("user_id", user.id)
       .in("stato", ["invitato", "attivo"])
-      .limit(2),
+      .limit(20),
     client
       .from("licei_accettazioni")
       .select("id")
@@ -468,6 +495,7 @@ export async function requireDocente(
       .eq("versione", VERSIONE_ISTRUZIONI_DOCENTE)
       .limit(1),
     client.from("licei_iscrizioni").select("id").eq("user_id", user.id).limit(1),
+    percorsoChiuso(client),
   ]);
 
   // Un errore vero non diventa "nessun accesso": risponderebbe a un docente
@@ -486,7 +514,7 @@ export async function requireDocente(
   // Un istituto, un ruolo. Se lo stesso account compare due volte per la
   // stessa scuola (referente e anche docente del progetto, dopo un cambio
   // di referente), vale il ruolo di referente.
-  type Collegamento = Omit<DocenteContext, "userId" | "istruzioniAccettate"> & {
+  type Collegamento = Omit<DocenteContext, "userId" | "istruzioniAccettate" | "edizioni"> & {
     statoDocente: string | null;
   };
   const collegamenti = new Map<string, Collegamento>();
@@ -511,15 +539,32 @@ export async function requireDocente(
     });
   }
 
-  if (collegamenti.size === 0) return { error: MESSAGGIO_NESSUNA_ADESIONE, status: 403 };
+  // Chiusura dell'edizione conclusa: l'informativa promette che l'accesso
+  // termina a fine corso, e questo e il punto in cui la promessa si mantiene.
+  // Chi ha solo quella, o a dati cancellati non ha piu niente, legge che il
+  // percorso e concluso; chi e anche nella nuova entra li.
+  const aperti = [...collegamenti.values()].filter((c) => !(chiuso && c.adesione.edizione === EDIZIONE_CONCLUSA));
+  if (aperti.length === 0) {
+    return { error: chiuso ? MESSAGGIO_PERCORSO_CHIUSO : MESSAGGIO_NESSUNA_ADESIONE, status: 403 };
+  }
+
+  // Un'adesione ritirata non toglie l'altra edizione: conta solo se non ce ne
+  // sono di vive, e allora il messaggio piu sotto dice perche non si entra.
+  const vivi = aperti.filter((c) => c.adesione.stato !== "ritirata");
+  const candidati = vivi.length > 0 ? vivi : aperti;
+  const edizioni = [...new Set(candidati.map((c) => c.adesione.edizione))].sort(edizionePiuRecente);
+  const scelta = edizioni.length > 1 ? await edizioneScelta() : null;
+  const edizione = scelta && edizioni.includes(scelta) ? scelta : edizioni[0];
+  const nellEdizione = candidati.filter((c) => c.adesione.edizione === edizione);
 
   // Prima, con `maybeSingle`, un secondo istituto faceva fallire la query in
   // silenzio e il docente leggeva "nessuna adesione". Scegliere uno dei due
   // a caso sarebbe peggio: gli mostrerebbe gli studenti di una scuola che
-  // magari non e piu la sua. Si ferma, e lo sistema lo staff.
-  if (collegamenti.size > 1) return { error: MESSAGGIO_PIU_ISTITUTI, status: 409 };
+  // magari non e piu la sua. Si ferma, e lo sistema lo staff. Due edizioni
+  // della stessa scuola non sono due istituti, e sopra si e gia scelto.
+  if (nellEdizione.length > 1) return { error: MESSAGGIO_PIU_ISTITUTI, status: 409 };
 
-  const { statoDocente, ...collegamento } = [...collegamenti.values()][0];
+  const { statoDocente, ...collegamento } = nellEdizione[0];
 
   // Uno studente non deve mai avere la vista sui compagni. L'invito lo
   // controlla, ma non basta: uno studente puo iscriversi dopo, con l'email
@@ -556,7 +601,7 @@ export async function requireDocente(
     error: null,
     status: 200,
     client,
-    ctx: { ...collegamento, userId: user.id, istruzioniAccettate },
+    ctx: { ...collegamento, edizioni, userId: user.id, istruzioniAccettate },
   };
 }
 
@@ -690,8 +735,21 @@ export type StudenteContext = {
     squadra_ruolo: string | null;
   };
   istituto: string;
+  /** L'edizione dell'adesione a cui e iscritto. */
+  edizione: string;
   userId: string;
 };
+
+/**
+ * Le iscrizioni di un account che contano, dall'edizione piu recente: quelle
+ * dell'edizione conclusa escono quando lo staff la chiude. Le righe portano
+ * l'embed `licei_adesioni(edizione)`; dentro un'edizione resta il loro ordine.
+ */
+export function iscrizioniAperteDalleEdizioni<T extends { licei_adesioni: unknown }>(righe: T[], chiuso: boolean): T[] {
+  return righe
+    .filter((r) => !(chiuso && edizioneDi(r.licei_adesioni) === EDIZIONE_CONCLUSA))
+    .sort((a, b) => edizionePiuRecente(edizioneDi(a.licei_adesioni), edizioneDi(b.licei_adesioni)));
+}
 
 /**
  * Autorizza lo studente sulla propria iscrizione.
@@ -726,23 +784,28 @@ export async function requireStudente(opts: { ancheInAttesa?: boolean } = {}): P
   } = await supabase.auth.getUser();
   if (!user) return { error: "Non autenticato.", status: 401 };
 
-  // Chiusura del percorso: l'informativa promette che l'accesso termina a
-  // fine corso, e questo e il punto in cui la promessa si mantiene.
-  if (await percorsoChiuso(client)) return { error: MESSAGGIO_PERCORSO_CHIUSO, status: 403 };
+  const [chiuso, { data }] = await Promise.all([
+    percorsoChiuso(client),
+    client
+      .from("licei_iscrizioni")
+      .select(
+        "id, adesione_id, nome, cognome, classe, anno_corso, stato, squadra_id, squadra_ruolo, licei_adesioni(istituto_denominazione, edizione)",
+      )
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true }),
+  ]);
+  const righe = iscrizioniAperteDalleEdizioni(data ?? [], chiuso);
 
-  const { data: righe } = await client
-    .from("licei_iscrizioni")
-    .select(
-      "id, adesione_id, nome, cognome, classe, anno_corso, stato, squadra_id, squadra_ruolo, licei_adesioni(istituto_denominazione)",
-    )
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true });
+  // Chiusura dell'edizione conclusa: l'informativa promette che l'accesso
+  // termina a fine corso, e questo e il punto in cui la promessa si mantiene.
+  // Uno studente iscritto anche alla nuova edizione entra li.
+  if (chiuso && righe.length === 0) return { error: MESSAGGIO_PERCORSO_CHIUSO, status: 403 };
 
   // Con `ancheInAttesa` un'iscrizione rifiutata o ritirata non conta: e
   // come non averla.
   const valide = ancheInAttesa
-    ? (righe ?? []).filter((r) => r.stato === "in_attesa" || r.stato === "confermata")
-    : (righe ?? []);
+    ? righe.filter((r) => r.stato === "in_attesa" || r.stato === "confermata")
+    : righe;
 
   if (valide.length === 0) {
     return {
@@ -751,8 +814,8 @@ export async function requireStudente(opts: { ancheInAttesa?: boolean } = {}): P
     };
   }
 
-  // Se qualcuno risultasse iscritto a due istituti, vale quella confermata:
-  // e l'unica di cui una scuola risponde.
+  // Chi e iscritto a due edizioni, o a due istituti: vale quella confermata,
+  // l'unica di cui una scuola risponde, e fra due confermate la piu recente.
   const riga = valide.find((r) => r.stato === "confermata") ?? valide[0];
 
   if (riga.stato !== "confermata" && !ancheInAttesa) {
@@ -782,6 +845,7 @@ export async function requireStudente(opts: { ancheInAttesa?: boolean } = {}): P
         squadra_ruolo: riga.squadra_ruolo,
       },
       istituto: ades?.istituto_denominazione ?? "",
+      edizione: edizioneDi(riga.licei_adesioni),
       userId: user.id,
     },
   };
@@ -1034,16 +1098,17 @@ export async function iscrizioneLiceiPerAvviso(
     // bando, cioe quasi tutti, si ferma alla prima lettura.
     const { data, error } = await client
       .from("licei_iscrizioni")
-      .select("stato, adesione_id, licei_adesioni(istituto_denominazione)")
+      .select("stato, adesione_id, licei_adesioni(istituto_denominazione, edizione)")
       .eq("user_id", userId)
       .in("stato", ["in_attesa", "confermata"])
       .order("created_at", { ascending: true })
       .limit(5);
     if (error || !data || data.length === 0) return null;
-    if (await percorsoChiuso(client)) return null;
-    // Come in `requireStudente`: se le iscrizioni sono due, vale quella
-    // confermata.
-    const riga = data.find((r) => r.stato === "confermata") ?? data[0];
+    // Come in `requireStudente`: a edizione conclusa chiusa le sue non
+    // contano, e se le iscrizioni sono due vale quella confermata.
+    const aperte = iscrizioniAperteDalleEdizioni(data, await percorsoChiuso(client));
+    if (aperte.length === 0) return null;
+    const riga = aperte.find((r) => r.stato === "confermata") ?? aperte[0];
     const a = riga.licei_adesioni as unknown as
       | { istituto_denominazione?: string | null }
       | { istituto_denominazione?: string | null }[]

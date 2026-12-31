@@ -114,6 +114,10 @@ export const AMBITI_PROGETTO = [
  * natura del percorso: per foto e video dell'evento finale servono i moduli
  * delle famiglie, e li raccoglie e li custodisce la scuola. Per il corso no:
  * lo studente di almeno 14 anni si iscrive e acconsente da sé.
+ *
+ * Niente date e luoghi: il testo si congela con ogni adesione, e oggi si
+ * aderisce a un'edizione che non li ha ancora. Le adesioni del 2026 hanno nel
+ * loro `dichiarazioni_testo` quello che hanno accettato allora.
  */
 export const IMPEGNI_ISTITUTO = [
   {
@@ -132,7 +136,7 @@ export const IMPEGNI_ISTITUTO = [
     campo: "impegno_evento",
     titolo: "Evento finale",
     testo:
-      "L'istituto favorisce la partecipazione delle classi coinvolte all'evento finale del 10 dicembre 2026 a Taranto, anche nell'ambito dei percorsi di orientamento in uscita.",
+      "L'istituto favorisce la partecipazione delle classi coinvolte all'evento finale, anche nell'ambito dei percorsi di orientamento in uscita. Data e luogo dell'evento finale saranno comunicati.",
   },
   {
     campo: "impegno_consensi",
@@ -344,7 +348,7 @@ export const DICHIARAZIONE_POTERI_TESTO =
   "Dichiaro di aver informato la dirigenza dell'istituto e di essere legittimato a trasmettere questa adesione per suo conto.";
 
 export const DICHIARAZIONE_ACCETTAZIONE_LICEI_TESTO =
-  "Ho letto il bando in ogni sua parte e ne accetto le disposizioni, comprese l'insindacabilità delle valutazioni della Commissione e la facoltà degli organizzatori di definire i termini e le modalità operative del percorso.";
+  "Ho letto il bando in ogni sua parte e ne accetto le disposizioni, comprese l'insindacabilità delle valutazioni della Commissione e la facoltà degli organizzatori di definire i termini e le modalità operative del percorso. L'adesione riguarda la nuova edizione: le date e i luoghi indicati nel bando sono quelli dell'edizione 2026 e non impegnano l'istituto, quelli nuovi saranno comunicati.";
 
 export const CONSENSO_PRIVACY_LICEI_TESTO =
   "Ho letto l'informativa privacy per scuole e docenti referenti.";
@@ -391,6 +395,10 @@ export const FAQ_LICEI = [
     a: "Il bando non fissa un termine: l'art. 10 rimanda i termini agli organizzatori, tramite il referente del consorzio degli istituti superiori. Appena la data sarà comunicata comparirà su questa pagina. Nel frattempo il modulo è aperto e conviene aderire, così ricevete il codice e potete iniziare a raccogliere le candidature.",
   },
   {
+    q: "Abbiamo partecipato all'edizione 2026: dobbiamo aderire di nuovo?",
+    a: "Sì. L'adesione vale per una sola edizione, quindi per la nuova serve un'adesione nuova, anche con un docente referente diverso. Riceverete un nuovo codice per gli studenti: quello del 2026 non iscrive alla nuova edizione. L'adesione del 2026 resta com'è.",
+  },
+  {
     q: "Possono partecipare le classi terze?",
     a: "Sì. La priorità è delle quarte e delle quinte, per la vicinanza alla scelta universitaria, e le terze concorrono ai posti eventualmente residui. Nel modulo indicate i numeri per ciascun anno.",
   },
@@ -404,11 +412,11 @@ export const FAQ_LICEI = [
   },
   {
     q: "Quanti studenti possiamo iscrivere?",
-    a: "Il bando non fissa un tetto per istituto. Indicate nel modulo quanti prevedete di coinvolgere: quei numeri servono agli organizzatori per dimensionare il percorso e i posti all'evento del 10 dicembre.",
+    a: "Il bando non fissa un tetto per istituto. Indicate nel modulo quanti prevedete di coinvolgere: quei numeri servono agli organizzatori per dimensionare il percorso e i posti all'evento finale. Data e luogo saranno comunicati.",
   },
   {
     q: "Come si formano le squadre?",
-    a: "Dentro il corso, non adesso. Il lavoro in team è uno dei contenuti del percorso: i ragazzi si conoscono durante le prime settimane e formano la squadra quando hanno un'idea da sviluppare. Uno crea la squadra dalla sua area e passa ai compagni il codice per entrare. Si va da 1 a 6 studenti, tutti dello stesso istituto: il progetto si può presentare anche da soli. I dieci progetti migliori salgono sul palco il 10 dicembre.",
+    a: "Dentro il corso, non adesso. Il lavoro in team è uno dei contenuti del percorso: i ragazzi si conoscono durante le prime settimane e formano la squadra quando hanno un'idea da sviluppare. Uno crea la squadra dalla sua area e passa ai compagni il codice per entrare. Si va da 1 a 6 studenti, tutti dello stesso istituto: il progetto si può presentare anche da soli. I dieci progetti migliori salgono sul palco dell'evento finale.",
   },
   {
     q: "Perché una squadra non può unire studenti di due scuole diverse?",

@@ -338,8 +338,9 @@ subito. In ordine:
 2. legami dell'account: adesioni di cui e `user_id` e righe di
    `licei_docenti` in stato `invitato` o `attivo`. Nessun legame: 403
    "Nessuna adesione risulta associata a questo account."; piu di un
-   istituto: 409 "Questo account risulta collegato a più istituti. Scrivi a
-   info@bioergotech.org e sistemiamo noi." (si sistema a mano);
+   istituto nella stessa edizione: 409 "Questo account risulta collegato a più
+   istituti nella stessa edizione. Scrivi a info@bioergotech.org e sistemiamo
+   noi." (si sistema a mano);
 3. docente del progetto il cui account e anche legato a una riga di
    `licei_iscrizioni`: 403 "Questo account risulta iscritto al percorso come
    studente, quindi non può avere anche l'accesso da docente. Scrivi a
@@ -1660,11 +1661,40 @@ cognome, classe, anno di corso ed email, e nient'altro. Niente data di
 nascita, niente codice fiscale, niente contatti dei genitori. L'anno di corso
 sostituisce l'eta ed e meno identificante.
 
-## Un istituto, un'adesione
+## Le edizioni
 
-La chiave di deduplicazione e il **codice meccanografico**, non l'email del
-referente: due docenti della stessa scuola devono collidere, non creare due
-adesioni. Chi ci riprova riceve un 409 con l'invito ad accedere.
+`licei_adesioni.edizione` (migrazione `20270101000000_licei_edizione.sql`, da
+applicare **prima** di rilasciare il sito) dice a quale edizione aderisce una
+scuola. E l'unica colonna: iscrizioni, squadre, progetti, docenti, inviti e
+accettazioni puntano a un'adesione, e la loro edizione e la sua. I valori e
+le funzioni stanno in `lib/eventi/licei-edizione.ts`:
+
+- `EDIZIONE_CONCLUSA` = `2026`: attestati, foto, ringraziamento, questionario,
+  finalisti, commissione e chiusura guardano solo questa;
+- `EDIZIONE_IN_CORSO` = `2027`: l'anno dell'evento finale, etichetta interna.
+  Alle scuole si dice "nuova edizione", senza anno. Le adesioni nuove, le
+  iscrizioni degli studenti e gli avvisi sui talk sono solo sue.
+
+**Il codice della scuola e nuovo.** Ogni adesione ne ha uno suo. Un codice del
+2026 non iscrive piu nessuno (410, "edizione conclusa"): il docente trova
+quello nuovo nella sua area.
+
+**Chi e in due edizioni.** `requireDocente` lavora su un'edizione per volta: la
+piu recente, o quella scelta nella console, che la ricorda nel cookie
+`licei_edizione`. Il cookie sceglie solo fra le adesioni che sono gia della
+persona. Lo studente entra nell'edizione piu recente in cui e confermato.
+
+**Date.** Il modulo di adesione, le email e l'area dei docenti della nuova
+edizione non hanno date: data, luogo, termine di consegna e moduli su foto e
+video arrivano quando sono decisi. Per ora `stato_squadre` e le altre fasi in
+`licei_config` sono comuni alle due edizioni, e le consegne restano chiuse.
+
+## Un istituto, un'adesione per edizione
+
+La chiave di deduplicazione e il **codice meccanografico** con l'edizione, non
+l'email del referente: due docenti della stessa scuola devono collidere, non
+creare due adesioni. Una scuola del 2026 aderisce di nuovo, anche con un altro
+docente e senza accedere, e la sua adesione del 2026 non cambia. Chi ci riprova riceve un 409 con l'invito ad accedere.
 
 Aggiornare un'adesione esistente puo farlo solo chi l'ha inviata, autenticato:
 senza quel controllo basterebbe conoscere un codice meccanografico, che e un
@@ -1676,7 +1706,7 @@ un'adesione **nuova** si rifiuta (409, "Non è possibile registrare
 l'adesione con questa email del referente. Scrivi a info@bioergotech.org e
 sistemiamo noi.") quando quell'account, o l'account con cui si e entrati, e
 gia referente di un'altra adesione o docente del progetto non revocato di un
-altro istituto: altrimenti chiunque conosca l'email di un docente potrebbe
+altro istituto nella stessa edizione: altrimenti chiunque conosca l'email di un docente potrebbe
 fargli rispondere 409 dalla guardia e togliergli l'accesso alla sua scuola.
 Lo staff non passa da questo controllo; un docente che segue davvero due
 scuole lo sistemiamo a mano.
@@ -1840,7 +1870,10 @@ avviso: due chiavi in `licei-server.ts`, il testo in `content.ts`, il
 modello in `licei-email.ts`, un'azione nella rotta e una card in
 `Avvisi.tsx` sopra `AvvisoUnaTantum`.
 
-## Chiusura del percorso
+## Chiusura dell'edizione 2026
+
+**Tocca solo l'edizione conclusa.** Le adesioni alla nuova edizione, con i loro
+docenti, studenti, squadre e inviti, restano, e le loro aree restano aperte.
 
 L'informativa promette due cose: l'accesso di docenti (referenti e docenti del
 progetto) e commissari si spegne a fine corso, e account, elaborati, progetti
@@ -1852,14 +1885,16 @@ non solo nel browser).
 1. **Disattiva gli accessi.** Scrive `percorso_chiuso_at` in `licei_config`.
    Da quel momento `requireDocente`, `requireStudente` e
    `requireCommissario` rispondono 403 con "Il percorso si è concluso e
-   l'accesso è stato disattivato.", e i cancelli di adesioni e iscrizioni
-   respingono i non staff. Le pagine pubbliche non cambiano. Si annulla con
+   l'accesso è stato disattivato." a chi e solo nel 2026. Chi e anche nella
+   nuova edizione entra in quella. Adesioni e iscrizioni alla nuova edizione
+   non cambiano. Si annulla con
    "Riattiva gli accessi", ma solo finche i dati ci sono.
 2. **Cancella i dati del percorso.** Abilitata solo dopo il passo 1. In
    quest'ordine: riflessioni delle lezioni (`lesson_submissions`), account,
-   poi schede, commissari, accettazioni (istruzioni dei docenti e scelte
-   degli studenti sulle riflessioni di prima), docenti del
-   progetto e adesioni (la cascata porta via iscrizioni, squadre e progetti).
+   talk, commissari con le loro schede, risposte al questionario, e per ultime
+   le adesioni con `edizione = '2026'` (la cascata porta via iscrizioni,
+   squadre, progetti, docenti, inviti e accettazioni). Senza la colonna
+   `edizione` la rotta si rifiuta e non cancella niente.
    Le tabelle che non esistono ancora si saltano. Gli account vanno prima
    delle righe perche le righe sono l'unico registro di quali account
    appartengono al percorso: se un account non si cancella, la rotta si ferma
@@ -1876,15 +1911,22 @@ domanda di adesione, se compare in
 `applications`, `projects`, `knowledge_documents`, `equipment_proposals`,
 `event_attendees`, `events`, `coin_transactions`, `redemption_requests`, nelle
 tabelle `universita_*`, in `bando_applications` o in `event_registrations`
-(per id o per email). Di chi resta si cancellano comunque i dati del
+(per id o per email), o se la persona e nella nuova edizione (per id o per
+email). Di chi resta si cancellano comunque i dati del
 percorso; le riflessioni si tengono solo se la persona segue il corso anche
-per un'altra via (staff, portale, percorso universitario). Se una qualsiasi
+per un'altra via (staff, portale, percorso universitario, nuova edizione).
+A chi e nella nuova edizione resta anche l'accettazione delle istruzioni,
+staccata dall'adesione del 2026. Se una qualsiasi
 di queste verifiche va in errore, la cancellazione si rifiuta: una tabella
 assente conta come vuota, una query fallita no.
 
 Fra le tabelle cancellate ci sono anche `licei_questionario_inviti` e
 `licei_questionario_risposte` (il questionario di fine percorso): le
-risposte vanno esportate prima, dalla scheda "Questionari".
+risposte vanno esportate prima, dalla scheda "Questionari". Le risposte sono
+anonime e senza edizione: si cancellano solo finche nessun invito e della
+nuova edizione. I commissari non hanno un'edizione: sono del 2026, tranne chi
+ha gia progetti della nuova da valutare. Conviene quindi chiudere il 2026
+prima di nominare la nuova commissione o di mandare un nuovo questionario.
 
 **Che cosa resta.** `event_registrations` (i finalisti iscritti all'evento
 seguono la conservazione dell'evento), `newsletter_subscribers` (consenso a
@@ -1899,9 +1941,10 @@ ne id). Il pannello mostra "Dati cancellati il ..." con i numeri.
 
 Nessuna migrazione per la chiusura: le chiavi vivono in `licei_config`, che e gia chiave/valore.
 Le tre chiavi non stanno in `CONFIG_CHIAVI`, quindi la rotta generica della
-configurazione non le puo scrivere. Per una nuova edizione del percorso le
-tre righe vanno tolte a mano:
-`delete from public.licei_config where chiave in ('percorso_chiuso_at', 'dati_cancellati_at', 'dati_cancellati_esito');`
+configurazione non le puo scrivere. Riguardano l'edizione 2026 e **non** vanno
+tolte per la nuova: adesioni e iscrizioni nuove non le guardano. Quando si
+chiudera l'edizione successiva serviranno chiavi sue, e `EDIZIONE_CONCLUSA` ed
+`EDIZIONE_IN_CORSO` da aggiornare.
 
 ## Debito noto
 

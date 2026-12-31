@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Chiusura del percorso: l'ultima schermata dello staff, e l'ultima cosa
- * che il percorso fa.
+ * Chiusura dell'edizione 2026: l'ultima schermata dello staff, e l'ultima
+ * cosa che quell'edizione fa. La nuova edizione non si tocca.
  *
  * L'informativa promette due cose: l'accesso di referenti e commissari si
  * spegne a fine corso, e account, elaborati, progetti e avanzamento si
@@ -104,11 +104,11 @@ function Mantenuti({ totale, perMotivo }: { totale: number; perMotivo: Record<st
   return (
     <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: 0 }}>
       {totale === 1 ? "1 account resta" : `${totale} account restano`}, perché usati anche fuori
-      dal percorso:{" "}
+      dall&apos;edizione 2026:{" "}
       {Object.entries(perMotivo)
         .map(([motivo, n]) => `${motivo.toLowerCase()} (${n})`)
         .join(", ")}
-      . Di queste persone si cancellano i dati del percorso, non l&apos;account.
+      . Di queste persone si cancellano i dati dell&apos;edizione 2026, non l&apos;account.
     </p>
   );
 }
@@ -186,9 +186,10 @@ export function ChiusuraPanel() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div>
-        <h1 className="text-2xl font-bold text-gray-800">Chiusura del percorso</h1>
+        <h1 className="text-2xl font-bold text-gray-800">Chiusura dell&apos;edizione 2026</h1>
         <p className="text-sm text-gray-600">
-          Gli impegni dell&apos;informativa privacy, da mantenere a fine corso
+          Gli impegni dell&apos;informativa privacy, da mantenere a fine corso. Le adesioni alla nuova
+          edizione, con i loro docenti e studenti, non si toccano.
         </p>
       </div>
 
@@ -234,7 +235,7 @@ export function ChiusuraPanel() {
               Dati cancellati il {dataOra(chiusura.cancellatiAt)}
             </h2>
             <span className="badge" style={{ background: "#1A9E921A", color: "#1A2332" }}>
-              Percorso chiuso
+              Edizione chiusa
             </span>
           </div>
           {chiusura.chiusoAt && (
@@ -263,14 +264,15 @@ export function ChiusuraPanel() {
           <ol className="text-sm text-gray-600" style={{ lineHeight: 1.8, paddingLeft: 18, margin: "0 0 4px" }}>
             <li>
               <strong>Disattiva gli accessi.</strong>{" "}Docenti referenti e docenti del progetto,
-              studenti e commissari non entrano più nelle loro aree e vedono il messaggio
+              studenti e commissari dell&apos;edizione 2026 non entrano più nelle loro aree e vedono il messaggio
               &laquo;Il percorso si è concluso e l&apos;accesso è stato disattivato.&raquo; Le
-              pagine pubbliche restano come sono. Da quel momento i docenti non scaricano più gli
+              pagine pubbliche e le adesioni alla nuova edizione restano come sono, e chi è anche
+              nella nuova edizione entra in quella. Da quel momento i docenti non scaricano più gli
               attestati; gli studenti li scaricano ancora dal link dell&apos;email. Si può annullare
               finché i dati non sono stati cancellati.
             </li>
             <li>
-              <strong>Cancella i dati del percorso.</strong> Si cancellano adesioni, iscrizioni,
+              <strong>Cancella i dati dell&apos;edizione 2026.</strong>{" "}Si cancellano le sue adesioni, iscrizioni,
               squadre, progetti, schede di valutazione, commissari, docenti del progetto con le
               accettazioni delle istruzioni, le riflessioni delle lezioni degli studenti con le
               loro scelte di condivisione, le iscrizioni di studenti e docenti ai talk con gli
@@ -284,7 +286,9 @@ export function ChiusuraPanel() {
             Restano le iscrizioni all&apos;evento finale, gli iscritti alla newsletter e le risposte
             al sondaggio «Che cosa vorresti da noi?» (con nome ed email, fino al 30 giugno 2027: poi
             si cancellano a mano, vedi la migrazione 20261231900000), che hanno regole proprie. Un account usato anche altrove (staff, portale dei membri, percorso
-            universitario, bando startup, evento) resta: se ne cancellano solo i dati del percorso.
+            universitario, bando startup, evento) resta: se ne cancellano solo i dati dell&apos;edizione
+            2026. Resta anche l&apos;account di chi è nella nuova edizione, con le sue riflessioni sulle
+            lezioni e l&apos;accettazione delle istruzioni.
           </p>
         </div>
       )}
@@ -311,7 +315,7 @@ export function ChiusuraPanel() {
             </div>
           ) : (
             <p style={{ color: "#E74C6F", fontSize: 14, margin: "8px 0 0", lineHeight: 1.7 }}>
-              Non è stato possibile verificare quali account sono usati anche fuori dal percorso
+              Non è stato possibile verificare quali account sono usati anche altrove
               {errorePiano ? ` (${errorePiano})` : ""}. Finché la verifica non riesce la
               cancellazione resta bloccata.
             </p>
@@ -333,7 +337,7 @@ export function ChiusuraPanel() {
                 color: chiuso ? "#8A6100" : "#1A9E92",
               }}
             >
-              {chiuso ? "Percorso chiuso" : "Percorso in corso"}
+              {chiuso ? "Edizione 2026 chiusa" : "Edizione 2026 da chiudere"}
             </span>
           </div>
           <p className="text-sm text-gray-600 mb-4" style={{ lineHeight: 1.7 }}>
@@ -371,7 +375,7 @@ export function ChiusuraPanel() {
                 onClick={() =>
                   esegui(
                     "disattiva",
-                    "Accessi disattivati. Referenti, studenti e commissari non entrano più nelle loro aree.",
+                    "Accessi disattivati. Referenti, studenti e commissari dell'edizione 2026 non entrano più nelle loro aree.",
                   )
                 }
               >
@@ -389,11 +393,11 @@ export function ChiusuraPanel() {
                       )
                     )
                       return;
-                    esegui("cancella", "Dati del percorso cancellati.");
+                    esegui("cancella", "Dati dell'edizione 2026 cancellati.");
                   }}
                   style={{ background: "#E74C6F", borderColor: "#E74C6F" }}
                 >
-                  Cancella i dati del percorso
+                  Cancella i dati dell&apos;edizione 2026
                 </Button>
                 <Button
                   type="button"

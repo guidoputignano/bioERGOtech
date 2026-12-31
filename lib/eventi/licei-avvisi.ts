@@ -22,6 +22,7 @@ import {
   STATI_ISCRIZIONE_ATTIVI,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { erroreSchemaMancante } from "@/lib/eventi/licei-server";
+import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 
 export type EsitoAvviso = {
   /** Persone a cui si e provato a scrivere, un indirizzo per persona. */
@@ -121,15 +122,20 @@ const PAGINA = 1000;
 
 /**
  * Gli studenti a cui scrivono gli avvisi: iscrizioni confermate e in attesa,
- * di tutti gli istituti, a pagine (PostgREST tronca oltre il suo tetto senza
- * dirlo).
+ * di tutti gli istituti di un'edizione, a pagine (PostgREST tronca oltre il
+ * suo tetto senza dirlo). Senza indicarla vale l'edizione conclusa, la sola di
+ * cui parlano questi avvisi: chi aderisce alla nuova non deve riceverli.
  */
-export async function righeStudentiAvviso(client: SupabaseClient): Promise<Destinatario[]> {
+export async function righeStudentiAvviso(
+  client: SupabaseClient,
+  edizione: string = EDIZIONE_CONCLUSA,
+): Promise<Destinatario[]> {
   const righe: Destinatario[] = [];
   for (let da = 0; ; da += PAGINA) {
     const { data, error } = await client
       .from("licei_iscrizioni")
-      .select("id, nome, email")
+      .select("id, nome, email, licei_adesioni!inner(edizione)")
+      .eq("licei_adesioni.edizione", edizione)
       .in("stato", [...STATI_ISCRIZIONE_ATTIVI])
       .order("id", { ascending: true })
       .range(da, da + PAGINA - 1);
@@ -147,12 +153,16 @@ export async function righeStudentiAvviso(client: SupabaseClient): Promise<Desti
  * questionario di fine percorso. Per il ringraziamento dopo l'evento. A
  * pagine, come sopra.
  */
-export async function righeStudentiConfermati(client: SupabaseClient): Promise<Destinatario[]> {
+export async function righeStudentiConfermati(
+  client: SupabaseClient,
+  edizione: string = EDIZIONE_CONCLUSA,
+): Promise<Destinatario[]> {
   const adesioni = new Set<string>();
   for (let da = 0; ; da += PAGINA) {
     const { data, error } = await client
       .from("licei_adesioni")
       .select("id")
+      .eq("edizione", edizione)
       .in("stato", [...STATI_ADESIONE_CHE_ACCETTANO])
       .order("id", { ascending: true })
       .range(da, da + PAGINA - 1);
@@ -217,10 +227,12 @@ export async function emailConsensoIniziative(client: SupabaseClient): Promise<s
  * `soloAttivi`: dei docenti del progetto solo quelli attivi, senza gli
  * invitati che non hanno mai accettato le istruzioni (le foto dell'evento,
  * come l'attestato ai docenti). I referenti restano tutti.
+ *
+ * `edizione`: senza indicarla, quella conclusa, come per gli studenti.
  */
 export async function righeDocentiAvviso(
   client: SupabaseClient,
-  opzioni: { soloAttivi?: boolean } = {},
+  opzioni: { soloAttivi?: boolean; edizione?: string } = {},
 ): Promise<Destinatario[]> {
   type Adesione = {
     id: string;
@@ -235,6 +247,7 @@ export async function righeDocentiAvviso(
     const { data, error } = await client
       .from("licei_adesioni")
       .select("id, referente_nome, referente_cognome, referente_email")
+      .eq("edizione", opzioni.edizione ?? EDIZIONE_CONCLUSA)
       .in("stato", [...STATI_ADESIONE_CHE_ACCETTANO])
       .order("id", { ascending: true })
       .range(da, da + PAGINA - 1);

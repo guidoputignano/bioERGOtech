@@ -22,6 +22,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Resend } from "resend";
 import { erroreSchemaMancante, leggiChiusuraPercorso } from "@/lib/eventi/licei-server";
+import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 import {
   STATI_ADESIONE_CHE_ACCETTANO,
   consegnaFuoriConcorso,
@@ -677,12 +678,17 @@ type Studente = {
   squadra_id: string | null;
 };
 
-/** Le scuole che partecipano, gli studenti confermati, le squadre e i loro progetti. */
+/**
+ * Le scuole che partecipano, gli studenti confermati, le squadre e i loro
+ * progetti. Solo l'edizione conclusa: il calendario automatico e il suo, e
+ * un passo rimasto indietro non deve scrivere a chi ha aderito alla nuova.
+ */
 async function leggiScuole(db: Db) {
   const adesioniR = await tutte<Record<string, string | null>>("licei_adesioni", (da, a) =>
     db
       .from("licei_adesioni")
       .select("id, istituto_denominazione, referente_nome, referente_cognome, referente_email, stato")
+      .eq("edizione", EDIZIONE_CONCLUSA)
       .in("stato", [...STATI_ADESIONE_CHE_ACCETTANO])
       .order("id", { ascending: true })
       .range(da, a),
