@@ -135,7 +135,7 @@ const STILE = `
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 .bando-page .hero {
   min-height: auto; display: block;
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #F1EEFF 100%);
+  background: #E1F5EE;
 }
 /* La regola .container di globals.css imposta "padding: 0 24px" dopo le
    utility di Tailwind, quindi qui pt-* e pb-* non attaccherebbero: lo spazio
@@ -213,12 +213,11 @@ const STILE = `
 @media (min-width: 1040px) {
   .bd-indice-cta {
     display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-    background: var(--primary); color: #fff; font-size: 13px; font-weight: 700;
+    background: var(--text-dark); color: #fff; font-size: 13px; font-weight: 700;
     padding: 10px 20px; border-radius: 8px;
-    box-shadow: 0 4px 14px rgba(19, 214, 176, .3);
     transition: background .2s ease, transform .2s ease;
   }
-  .bd-indice-cta:hover { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
+  .bd-indice-cta:hover { background: var(--primary); color: var(--text-dark); transform: none; }
 }
 
 /* ── Numeri chiave ─────────────────────────────────────────────────────── */

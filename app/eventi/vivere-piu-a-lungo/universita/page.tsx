@@ -168,7 +168,6 @@ const STILE = `
     display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
     background: var(--text-dark); color: #fff; font-size: 13px; font-weight: 700;
     padding: 10px 20px; border-radius: 8px;
-    box-shadow: 0 4px 14px rgba(19, 214, 176, .3);
     transition: background .2s ease, transform .2s ease;
   }
   .un-indice-cta:hover { background: var(--primary); color: var(--text-dark); transform: none; }

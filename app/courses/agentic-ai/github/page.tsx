@@ -72,7 +72,7 @@ export default function GitHubGuidePage() {
         <div style={{ fontSize: 12, color: "rgba(255,255,255,0.55)" }}>Guide · about 15 minutes</div>
       </div>
 
-      <div style={{ background: `linear-gradient(135deg, ${NAVY} 0%, #1a3a5c 100%)`, padding: "36px 24px 32px", color: "#fff", textAlign: "center" }}>
+      <div style={{ background: NAVY, padding: "36px 24px 32px", color: "#fff", textAlign: "center" }}>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: TEAL, marginBottom: 10 }}>Project guide</div>
         <h1 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: "clamp(22px, 4vw, 34px)", fontWeight: 800, margin: 0, lineHeight: 1.2 }}>
           Set Up GitHub for Your Project

@@ -204,7 +204,7 @@ export default function LessonSubmissionBox({
           </p>
           <button
             onClick={onGateOpen}
-            style={{ background: TEAL, color: "#fff", border: "none", borderRadius: 10, padding: "11px 24px", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
+            style={{ background: NAVY, color: "#fff", border: "none", borderRadius: 6, padding: "11px 24px", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
           >
             Log in or Sign up
           </button>
@@ -353,10 +353,10 @@ export default function LessonSubmissionBox({
               onClick={handleSubmit}
               disabled={saving}
               style={{
-                background: TEAL,
+                background: NAVY,
                 color: "#fff",
                 border: "none",
-                borderRadius: 10,
+                borderRadius: 6,
                 padding: "12px 24px",
                 fontSize: 14,
                 fontWeight: 700,
