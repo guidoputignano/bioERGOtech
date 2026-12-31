@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
+import { RegolamentoDetails } from "../RegolamentoDetails";
 import { BandoForm } from "./BandoForm";
-import { BandoIndice } from "./BandoIndice";
 import { EVENT } from "../content";
+import { EDIZIONE_CONCLUSA_LABEL } from "../archivio";
 import {
   ALLEGATI,
   AMBITI,
@@ -21,7 +20,6 @@ import {
   COSA_OFFRE,
   CRITERI,
   CRITERIO_DIRIMENTE,
-  EVENT_SLUG,
   FAQ_BANDO,
   MAX_FILE_LABEL,
   PREMI,
@@ -41,7 +39,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: `${BANDO.titolo} . Bando . Fondazione bioERGOtech`,
   description:
-    "Bando di partecipazione allo Showcase di Innovazione dell'11 dicembre 2026 al Teatro Fusco di Taranto. Tre categorie, tre premi, candidatura gratuita per startup, spin-off, team di ricerca e imprese innovative.",
+    "Lo Showcase di Innovazione per startup, spin-off, team di ricerca e imprese innovative. Edizione 2026 conclusa, prossima edizione in arrivo: qui resta il testo del bando, con categorie, criteri e premi.",
   alternates: { canonical: BANDO_PATH },
   openGraph: {
     title: `${BANDO.titolo} . Fondazione bioERGOtech`,
@@ -76,11 +74,16 @@ const STILE = `
   /* Il teal del sito su fondo bianco non arriva al contrasto richiesto per il
      testo: qui usiamo una versione profonda per tutto ciò che si legge, e
      lasciamo il teal pieno a icone, barre e bordi. */
-  --primary-dark: #0A7A66;
+  --primary-dark: #1A9E92;
   --primary-light: #E1F5EE;
   --text-light: #64748B;
 }
 .bando-page .section { padding: 76px 0; overflow: visible; }
+.bando-regolamento > summary { list-style: none; background: #F7FAFC; border-block: 1px solid var(--border-color); }
+.bando-regolamento[open] > summary { border-bottom-color: #CFE9E4; }
+.bando-regolamento > summary::-webkit-details-marker { display: none; }
+.bando-regolamento > summary i { color: #1A9E92; font-size: 13px; flex-shrink: 0; transition: transform .25s ease; }
+.bando-regolamento[open] > summary i { transform: rotate(180deg); }
 /* 71px di menu più 58 di indice: le ancore devono atterrare sotto entrambi. */
 .bando-page section[id] { scroll-margin-top: 138px; }
 
@@ -114,12 +117,12 @@ const STILE = `
 .bd-num {
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; border-radius: 9px;
-  background: var(--primary-light); color: var(--primary-dark);
+  background: var(--primary-light); color: var(--dark);
   font-size: 12px; font-weight: 800;
 }
 .bd-kicker {
   font-size: 11.5px; font-weight: 700; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--primary-dark);
+  text-transform: uppercase; color: var(--dark);
 }
 .bd-art {
   font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
@@ -135,12 +138,12 @@ const STILE = `
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 .bando-page .hero {
   min-height: auto; display: block;
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #F1EEFF 100%);
+  background: #E1F5EE;
 }
 /* La regola .container di globals.css imposta "padding: 0 24px" dopo le
    utility di Tailwind, quindi qui pt-* e pb-* non attaccherebbero: lo spazio
    del hero lo diamo per nome. */
-.bando-page .hero .container { padding-top: 26px; padding-bottom: 72px; }
+.bando-page .hero .container { padding-top: 14px; padding-bottom: 24px; }
 .bd-hero-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
 @media (min-width: 940px) { .bd-hero-grid { grid-template-columns: 1.08fr .92fr; gap: 56px; } }
 .bd-hero-img { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(26, 35, 50, .18); }
@@ -152,7 +155,7 @@ const STILE = `
   font-size: 12.5px; font-weight: 700; color: var(--text-dark);
   box-shadow: 0 8px 24px rgba(26, 35, 50, .16);
 }
-.bd-hero-tag i { color: var(--primary-dark); }
+.bd-hero-tag i { color: var(--dark); }
 
 .bd-fatti { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .bd-fatto {
@@ -160,7 +163,7 @@ const STILE = `
   background: #fff; border: 1px solid var(--border-color); border-radius: 999px;
   padding: 7px 15px; font-size: 12.5px; font-weight: 600; color: var(--text-dark);
 }
-.bd-fatto i { color: var(--primary-dark); font-size: 12px; }
+.bd-fatto i { color: var(--dark); font-size: 12px; }
 
 .bd-stato {
   display: flex; align-items: flex-start; gap: 11px;
@@ -187,7 +190,7 @@ const STILE = `
   font-size: 10.5px; font-weight: 700; letter-spacing: .09em;
   text-transform: uppercase; color: var(--text-light);
 }
-.bd-meta-et i { color: var(--primary-dark); font-size: 12px; }
+.bd-meta-et i { color: var(--dark); font-size: 12px; }
 .bd-meta-val { font-size: 14px; font-weight: 600; color: var(--text-dark); line-height: 1.45; }
 
 /* ── Indice appiccicato ────────────────────────────────────────────────── */
@@ -208,17 +211,16 @@ const STILE = `
   padding: 7px 12px; border-radius: 8px; transition: background .2s ease, color .2s ease;
 }
 .bd-voce:hover { background: var(--bg-light); color: var(--text-dark); }
-.bd-voce-attiva, .bd-voce-attiva:hover { background: var(--primary-light); color: var(--primary-dark); }
+.bd-voce-attiva, .bd-voce-attiva:hover { background: var(--primary-light); color: var(--dark); }
 .bd-indice-cta { display: none; }
 @media (min-width: 1040px) {
   .bd-indice-cta {
     display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-    background: var(--primary); color: #fff; font-size: 13px; font-weight: 700;
+    background: var(--text-dark); color: #fff; font-size: 13px; font-weight: 700;
     padding: 10px 20px; border-radius: 8px;
-    box-shadow: 0 4px 14px rgba(19, 214, 176, .3);
     transition: background .2s ease, transform .2s ease;
   }
-  .bd-indice-cta:hover { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
+  .bd-indice-cta:hover { background: var(--primary); color: var(--text-dark); transform: none; }
 }
 
 /* ── Numeri chiave ─────────────────────────────────────────────────────── */
@@ -227,7 +229,7 @@ const STILE = `
   margin-top: 46px; padding-top: 36px; border-top: 1px solid var(--border-color);
 }
 @media (min-width: 780px) { .bd-numeri { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.bd-numero { font-size: 2.4rem; font-weight: 800; color: var(--primary-dark); line-height: 1; }
+.bd-numero { font-size: 2.4rem; font-weight: 800; color: var(--dark); line-height: 1; }
 .bd-numero-et { font-size: 13px; color: var(--text-mid); margin-top: 9px; line-height: 1.45; }
 
 /* ── Categorie ─────────────────────────────────────────────────────────── */
@@ -246,12 +248,12 @@ const STILE = `
 .bd-lettera {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 42px; height: 42px; border-radius: 12px;
-  background: var(--primary-light); color: var(--primary-dark); font-size: 19px; font-weight: 800;
+  background: var(--primary-light); color: var(--dark); font-size: 19px; font-weight: 800;
 }
 .bd-cat-et { display: block; font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--text-light); }
 .bd-cat-top h3 { font-size: 17px; margin: 3px 0 0; color: var(--text-dark); line-height: 1.3; }
 .bd-cat-sintesi {
-  font-size: 13.5px; font-weight: 600; color: var(--primary-dark);
+  font-size: 13.5px; font-weight: 600; color: var(--dark);
   background: var(--primary-light); border-radius: 10px; padding: 11px 14px;
   margin-bottom: 16px; line-height: 1.5;
 }
@@ -277,7 +279,7 @@ const STILE = `
 .bd-scheda:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(26, 35, 50, .08); border-color: #CFE9E4; }
 .bd-scheda-icona {
   width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; font-size: 15px;
-  background: var(--primary-light); color: var(--primary-dark);
+  background: var(--primary-light); color: var(--dark);
   display: flex; align-items: center; justify-content: center;
 }
 .bd-scheda h3 { font-size: 14.5px; margin: 0 0 4px; color: var(--text-dark); line-height: 1.35; }
@@ -297,7 +299,7 @@ const STILE = `
 .bd-premio h3 { font-size: 15px; line-height: 1.5; margin: 0 0 18px; color: var(--text-dark); }
 .bd-premio ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
 .bd-premio li { display: flex; gap: 11px; font-size: 13.5px; color: var(--text-mid); line-height: 1.6; }
-.bd-premio li i { color: var(--primary-dark); font-size: 11px; margin-top: 5px; flex-shrink: 0; }
+.bd-premio li i { color: var(--dark); font-size: 11px; margin-top: 5px; flex-shrink: 0; }
 
 /* ── Criteri ───────────────────────────────────────────────────────────── */
 .bd-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
@@ -306,7 +308,7 @@ const STILE = `
   background: #fff; border: 1px solid var(--border-color); border-radius: 999px;
   padding: 9px 17px; font-size: 13px; color: var(--text-mid);
 }
-.bd-chip i { color: var(--primary-dark); }
+.bd-chip i { color: var(--dark); }
 .bd-chip b { color: var(--text-dark); font-weight: 700; }
 .bd-criteri { display: grid; grid-template-columns: 1fr; gap: 22px; }
 @media (min-width: 1040px) { .bd-criteri { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -321,7 +323,7 @@ const STILE = `
 .bd-crit-voce:last-of-type { border-bottom: none; padding-bottom: 4px; }
 .bd-crit-riga { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .bd-crit-nome { font-size: 13.5px; font-weight: 600; color: var(--text-dark); line-height: 1.35; }
-.bd-crit-punti { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+.bd-crit-punti { font-size: 12.5px; font-weight: 800; color: var(--dark); white-space: nowrap; }
 .bd-crit-barra { height: 5px; border-radius: 999px; background: var(--primary-light); margin: 10px 0 9px; }
 .bd-crit-barra span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
 .bd-crit-desc { font-size: 12.5px; color: var(--text-mid); line-height: 1.55; margin: 0; }
@@ -342,14 +344,14 @@ const STILE = `
 .bd-sotto { font-size: 15.5px; font-weight: 700; color: var(--text-dark); margin: 0 0 18px; }
 .bd-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 15px; }
 .bd-lista li { display: flex; gap: 12px; font-size: 14px; color: var(--text-mid); line-height: 1.65; }
-.bd-lista > li > i { color: var(--primary-dark); font-size: 13px; margin-top: 5px; flex-shrink: 0; }
+.bd-lista > li > i { color: var(--dark); font-size: 13px; margin-top: 5px; flex-shrink: 0; }
 .bd-lista b { color: var(--text-dark); font-weight: 600; }
 .bd-tag {
   display: inline-block; margin-left: 7px; vertical-align: 1px;
   font-size: 9.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
   border-radius: 6px; padding: 3px 7px;
 }
-.bd-tag-obb { background: var(--primary-light); color: var(--primary-dark); }
+.bd-tag-obb { background: var(--primary-light); color: var(--dark); }
 .bd-tag-fac { background: #EEF2F7; color: var(--text-light); }
 
 /* ── Calendario ────────────────────────────────────────────────────────── */
@@ -363,15 +365,15 @@ const STILE = `
   width: 36px; height: 36px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: 800;
-  background: #fff; color: var(--primary-dark); border: 2px solid var(--primary-light);
+  background: #fff; color: var(--dark); border: 2px solid var(--primary-light);
 }
 .bd-tappa-ora .bd-tappa-n { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(19, 214, 176, .35); }
 .bd-tappa-txt { padding-top: 5px; }
 .bd-tappa-fase { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; font-size: 14.5px; font-weight: 600; color: var(--text-dark); }
-.bd-tappa-data { font-size: 13px; color: var(--primary-dark); font-weight: 600; margin-top: 3px; }
+.bd-tappa-data { font-size: 13px; color: var(--dark); font-weight: 600; margin-top: 3px; }
 .bd-ora {
   font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-  background: var(--primary-light); color: var(--primary-dark); border-radius: 6px; padding: 3px 8px;
+  background: var(--primary-light); color: var(--dark); border-radius: 6px; padding: 3px 8px;
 }
 
 /* ── Formato del palco ─────────────────────────────────────────────────── */
@@ -392,7 +394,7 @@ const STILE = `
 .bd-lettera-sm {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 30px; height: 30px; border-radius: 9px;
-  background: var(--primary-light); color: var(--primary-dark); font-size: 14px; font-weight: 800;
+  background: var(--primary-light); color: var(--dark); font-size: 14px; font-weight: 800;
 }
 
 /* ── Avviso ────────────────────────────────────────────────────────────── */
@@ -409,7 +411,7 @@ const STILE = `
 .bd-passo-n {
   flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; margin-top: 1px;
   display: flex; align-items: center; justify-content: center;
-  background: var(--primary-light); color: var(--primary-dark); font-size: 12px; font-weight: 800;
+  background: var(--primary-light); color: var(--dark); font-size: 12px; font-weight: 800;
 }
 .bd-passi p { margin: 0; font-size: 14px; color: var(--text-mid); line-height: 1.65; }
 
@@ -427,7 +429,7 @@ const STILE = `
 }
 .bd-faq summary::-webkit-details-marker { display: none; }
 .bd-faq summary:hover { background: #FAFCFE; }
-.bd-faq summary i { color: var(--primary-dark); font-size: 13px; flex-shrink: 0; transition: transform .25s ease; }
+.bd-faq summary i { color: var(--dark); font-size: 13px; flex-shrink: 0; transition: transform .25s ease; }
 .bd-faq details[open] summary i { transform: rotate(180deg); }
 .bd-faq-risposta { padding: 0 22px 20px; font-size: 14px; color: var(--text-mid); line-height: 1.75; }
 
@@ -437,13 +439,12 @@ const STILE = `
 .bd-contatto { background: #fff; border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; }
 .bd-contatto-icona {
   width: 42px; height: 42px; border-radius: 12px; margin-bottom: 15px;
-  background: var(--primary-light); color: var(--primary-dark);
+  background: var(--primary-light); color: var(--dark);
   display: flex; align-items: center; justify-content: center;
 }
 .bd-contatto-ruolo { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-light); }
 .bd-contatto h3 { font-size: 16px; margin: 6px 0 8px; color: var(--text-dark); }
-.bd-contatto a { color: var(--primary-dark); font-weight: 600; font-size: 14px; }
-.bd-contatto a:hover { text-decoration: underline; }
+.bd-contatto a { color: var(--dark); font-weight: 600; font-size: 14px; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; }
 .bd-contatto p { font-size: 13.5px; color: var(--text-mid); line-height: 1.65; margin: 12px 0 0; }
 .bd-chiusura {
   display: flex; flex-direction: column; align-items: flex-start; gap: 20px;
@@ -550,27 +551,33 @@ export default async function BandoPage() {
 
       <div className="bando-page">
         {/* ── Hero ── */}
-        <section className="hero" style={{ paddingTop: 120 }}>
+        <section className="hero" style={{ paddingTop: 75 }}>
           <div className="container mx-auto px-6 pt-6 pb-20 relative z-10">
             <div className="bd-hero-grid">
               <div>
                 <div className="bd-kicker" style={{ marginBottom: 18, letterSpacing: "0.14em", fontSize: 12 }}>
                   {BANDO.occhiello} . Bando di partecipazione
                 </div>
-                <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-gray-800">
-                  {BANDO.titolo}
+                <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-5 text-gray-800">
+                  Showcase di Innovazione
                 </h1>
-                <p className="text-lg md:text-xl text-gray-700 mb-7">{BANDO.sottotitolo}</p>
+                <p className="text-lg md:text-xl text-gray-700 mb-6">
+                  Bando per startup, spin-off, team di ricerca e imprese innovative.
+                </p>
 
                 <div className="bd-fatti">
                   <span className="bd-fatto">
-                    <i className="fas fa-circle-check" aria-hidden="true" /> Candidatura gratuita
+                    <i className="fas fa-users" aria-hidden="true" /> Startup, spin-off, ricerca e imprese
                   </span>
                   <span className="bd-fatto">
-                    <i className="fas fa-layer-group" aria-hidden="true" /> Tre categorie
+                    <i className="fas fa-layer-group" aria-hidden="true" /> Tre categorie e tre premi
                   </span>
                   <span className="bd-fatto">
-                    <i className="fas fa-globe" aria-hidden="true" /> Nessun limite geografico
+                    <i className="fas fa-euro-sign" aria-hidden="true" /> Candidatura gratuita
+                  </span>
+                  <span className="bd-fatto">
+                    <i className="fas fa-calendar" aria-hidden="true" />{" "}
+                    {stato === "chiuso" ? EDIZIONE_CONCLUSA_LABEL : "11 dicembre 2026, Teatro Fusco"}
                   </span>
                 </div>
 
@@ -609,7 +616,7 @@ export default async function BandoPage() {
                     )}
                     {stato === "chiuso" && (
                       <>
-                        <strong>Candidature chiuse.</strong> Per le prossime iniziative scrivi a{" "}
+                        <strong>Candidature chiuse.</strong> Per informazioni sulla prossima edizione scrivi a{" "}
                         {CONTATTI.fondazione.email}.
                       </>
                     )}
@@ -618,9 +625,9 @@ export default async function BandoPage() {
 
                 <div className="bd-azioni">
                   {stato === "aperto" ? (
-                    <Link href="#candidatura" className="btn-primary text-center">
+                    <a href="#candidatura" className="btn-primary text-center">
                       Candida il tuo progetto
-                    </Link>
+                    </a>
                   ) : (
                     <span className="bd-btn-spento" aria-disabled="true">
                       <i className="fas fa-lock" aria-hidden="true" />
@@ -629,49 +636,25 @@ export default async function BandoPage() {
                         : "Candidature chiuse"}
                     </span>
                   )}
-                  <Link href={`/eventi/${EVENT_SLUG}`} className="btn-outline text-center">
-                    Torna all&apos;evento
-                  </Link>
                 </div>
               </div>
 
-              <div className="bd-hero-img">
-                <Image
-                  src="/assets/images/eventi/vivere-piu-a-lungo/hero.webp"
-                  alt="Il pubblico di una giornata della Fondazione bioERGOtech a Taranto"
-                  width={1200}
-                  height={800}
-                  priority
-                  sizes="(max-width: 940px) 100vw, 520px"
-                />
-                <span className="bd-hero-tag">
-                  <i className="fas fa-microphone-lines" aria-hidden="true" />
-                  Fino a {BANDO.postiTotali} progetti sul palco
-                </span>
-              </div>
             </div>
 
-            <div className="bd-meta">
-              {[
-                { icon: "fa-calendar", label: "Showcase", value: BANDO.dataLabel },
-                { icon: "fa-clock", label: "Orario", value: BANDO.orarioLabel },
-                { icon: "fa-location-dot", label: "Luogo", value: BANDO.luogo },
-                { icon: "fa-hourglass-half", label: "Scadenza", value: CANDIDATURE_SCADENZA_LABEL },
-              ].map((box) => (
-                <div key={box.label} className="bd-meta-box">
-                  <div className="bd-meta-et">
-                    <i className={`fas ${box.icon}`} aria-hidden="true" />
-                    {box.label}
-                  </div>
-                  <div className="bd-meta-val">{box.value}</div>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 
-        {/* ── Indice ── */}
-        <BandoIndice ctaLabel={stato === "aperto" ? "Candidati" : "Vai al modulo"} />
+        <RegolamentoDetails id="regolamento-completo" className="bando-regolamento">
+          <summary className="py-6 cursor-pointer font-semibold text-gray-800">
+            <span className="container mx-auto flex items-center gap-3">
+              <i className="fas fa-chevron-down" aria-hidden="true" />
+              Regolamento completo, requisiti, documenti e domande frequenti
+            </span>
+          </summary>
+          <p className="container mx-auto px-6 pb-2 text-sm text-gray-600">
+            Qui trovi il testo completo del bando, inclusi criteri, commissione, calendario e tutela della proprietà intellettuale.
+            {stato === "chiuso" && " Date e scadenze sono quelle dell'edizione 2026."}
+          </p>
 
         {/* ── Premessa ── */}
         <section className="section" id="premessa">
@@ -1237,9 +1220,9 @@ export default async function BandoPage() {
                     La candidatura è gratuita e resta modificabile fino al {CANDIDATURE_SCADENZA_LABEL}.
                   </p>
                 </div>
-                <Link href="#candidatura" className="btn-primary text-center whitespace-nowrap">
+                <a href="#candidatura" className="btn-primary text-center whitespace-nowrap">
                   Vai al modulo
-                </Link>
+                </a>
               </div>
             )}
 
@@ -1253,6 +1236,7 @@ export default async function BandoPage() {
             </p>
           </div>
         </section>
+        </RegolamentoDetails>
       </div>
 
       <SiteFooter />

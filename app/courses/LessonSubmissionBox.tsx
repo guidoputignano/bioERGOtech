@@ -11,10 +11,10 @@ import {
   riflessioniPassateVisibili,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 
-const TEAL = "#00C4B4";
-const TEAL_DARK = "#009688";
-const TEAL_LIGHT = "#E6F9F7";
-const NAVY = "#0D1B32";
+const TEAL = "#2EC4B6";
+const TEAL_DARK = "#1A9E92";
+const TEAL_LIGHT = "#E1F5EE";
+const NAVY = "#1A2332";
 const TEXT = "#1A2332";
 const TEXT_MID = "#4A5568";
 const TEXT_LIGHT = "#718096";
@@ -204,7 +204,7 @@ export default function LessonSubmissionBox({
           </p>
           <button
             onClick={onGateOpen}
-            style={{ background: TEAL, color: "#fff", border: "none", borderRadius: 10, padding: "11px 24px", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
+            style={{ background: NAVY, color: "#fff", border: "none", borderRadius: 6, padding: "11px 24px", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
           >
             Log in or Sign up
           </button>
@@ -353,10 +353,10 @@ export default function LessonSubmissionBox({
               onClick={handleSubmit}
               disabled={saving}
               style={{
-                background: TEAL,
+                background: NAVY,
                 color: "#fff",
                 border: "none",
-                borderRadius: 10,
+                borderRadius: 6,
                 padding: "12px 24px",
                 fontSize: 14,
                 fontWeight: 700,

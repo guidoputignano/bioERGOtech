@@ -23,7 +23,7 @@ export function DocumentoPagina({ doc, indice = true }: { doc: Documento; indice
       <div className="doc-pagina" style={{ paddingTop: "70px" }}>
         <section className="section">
           <div className="container mx-auto px-6 max-w-3xl">
-            <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--primary-dark)" }}>
+            <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--text-dark)" }}>
               {doc.occhiello}
             </span>
             <h1 className="text-4xl font-bold mb-3 text-gray-800">{doc.titolo}</h1>
@@ -41,7 +41,7 @@ export function DocumentoPagina({ doc, indice = true }: { doc: Documento; indice
                   playsInline
                   preload="none"
                   poster={doc.video.poster}
-                  style={{ width: "100%", borderRadius: 12, border: "1px solid var(--border-color)", background: "#0A1628" }}
+                  style={{ width: "100%", borderRadius: 12, border: "1px solid var(--border-color)", background: "#1A2332" }}
                 >
                   <source src={doc.video.src} type="video/mp4" />
                 </video>
@@ -78,7 +78,7 @@ export function DocumentoPagina({ doc, indice = true }: { doc: Documento; indice
             {indice && (
               <p className="no-print text-sm text-gray-500 mt-12">
                 Tutti i documenti del percorso, con chi li firma e come, sono nella pagina{" "}
-                <Link href={DOCUMENTI_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+                <Link href={DOCUMENTI_PATH} className="text-link" style={{ fontWeight: 600 }}>
                   Documenti del percorso
                 </Link>
                 .

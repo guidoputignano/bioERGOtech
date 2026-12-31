@@ -17,7 +17,7 @@ export function InformativaBody({ t }: { t: Informativa }) {
       <p className="mb-10">
         <Link
           href={t.altraLingua.href}
-          style={{ color: "var(--primary)", fontWeight: 600, fontSize: 14 }}
+          className="text-link" style={{ fontWeight: 600, fontSize: 14 }}
         >
           {t.altraLingua.etichetta}
         </Link>
@@ -32,7 +32,7 @@ export function InformativaBody({ t }: { t: Informativa }) {
             <p>Via Ciro Giovinazzi 70, 74123 Taranto, Italy</p>
             <p>C.F. 90287640735</p>
             <p className="mt-2">
-              <a href="mailto:info@bioergotech.org" style={{ color: "var(--primary)" }}>
+              <a href="mailto:info@bioergotech.org" className="text-link">
                 info@bioergotech.org
               </a>
             </p>
@@ -146,7 +146,7 @@ export function InformativaBody({ t }: { t: Informativa }) {
                 href="https://www.garanteprivacy.it"
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: "var(--primary)" }}
+                className="text-link"
               >
                 www.garanteprivacy.it
               </a>
@@ -155,7 +155,7 @@ export function InformativaBody({ t }: { t: Informativa }) {
         </div>
 
         <div className="pt-4 border-t border-gray-100">
-          <Link href={t.cookieHref} style={{ color: "var(--primary)", fontWeight: 600, fontSize: 14 }}>
+          <Link href={t.cookieHref} className="text-link" style={{ fontWeight: 600, fontSize: 14 }}>
             → {t.cookie}
           </Link>
         </div>

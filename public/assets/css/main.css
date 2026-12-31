@@ -4,15 +4,15 @@
 
 /* --- CSS Variables --- */
 :root {
-    --primary: #13d6b0;
-    --primary-dark: #0eb093;
+    --primary: #2EC4B6;
+    --primary-dark: #1A9E92;
     /* Bright accent for the logo hover and the scroll progress bar only.
        This used to be called --primary-light, which clobbered the design
        system's soft tint of the same name in globals.css on every page that
        did not pin it back by hand. */
     --primary-bright: #61ffe0;
-    --dark: #333;
-    --darker: #1a1a1a;
+    --dark: #1A2332;
+    --darker: #0F1722;
     --light: #fff;
     --light-gray: #f5f5f5;
     --medium-gray: #9e9e9e;
@@ -43,7 +43,7 @@ body {
 }
 
 .gradient-text {
-    background: linear-gradient(90deg, var(--primary) 0%, #64ffda 100%);
+    background: linear-gradient(90deg, var(--primary-dark) 0%, var(--primary) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -52,7 +52,7 @@ body {
 .highlight {
     position: relative;
     display: inline-block;
-    color: var(--primary);
+    color: var(--dark);
     font-weight: 600;
 }
 
@@ -63,8 +63,8 @@ body {
     left: 0;
     width: 100%;
     height: 10%;
-    background-color: var(--primary);
-    opacity: .3;
+    background-color: var(--primary-light);
+    opacity: 1;
     z-index: -1;
     transition: height .3s ease;
 }
@@ -75,141 +75,91 @@ body {
 
 /* --- Buttons --- */
 .btn-primary {
-    background-color: var(--primary);
+    background-color: #1A2332;
     color: #fff;
     padding: 12px 28px;
-    border-radius: 8px;
+    border-radius: 6px;
     font-weight: 600;
     transition: all .3s ease;
     display: inline-block;
     cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    z-index: 1;
-    box-shadow: 0 4px 15px rgba(19, 214, 176, .2);
-}
-
-.btn-primary::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 100%;
-    background-color: rgba(255, 255, 255, .2);
-    transition: all .5s ease;
-    z-index: -1;
+    text-decoration: none;
+    box-shadow: none;
 }
 
 .btn-primary:hover {
-    background-color: var(--primary-dark);
-    transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgba(19, 214, 176, .3);
-}
-
-.btn-primary:hover::before {
-    width: 100%;
+    background-color: #2EC4B6;
+    color: #1A2332;
+    transform: none;
+    box-shadow: none;
 }
 
 .btn-outline {
-    border: 2px solid var(--primary);
-    color: var(--dark);
+    border: 1px solid #E8EDF3;
+    color: #1A2332;
     padding: 11px 28px;
-    border-radius: 8px;
+    border-radius: 6px;
     font-weight: 600;
     transition: all .3s ease;
     display: inline-block;
     cursor: pointer;
-    position: relative;
-    overflow: hidden;
     background-color: transparent;
-    z-index: 1;
-}
-
-.btn-outline::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 100%;
-    background-color: var(--primary);
-    transition: all .5s ease;
-    z-index: -1;
+    text-decoration: none;
 }
 
 .btn-outline:hover {
-    color: #fff;
-}
-
-.btn-outline:hover::before {
-    width: 100%;
+    color: #1A2332;
+    border-color: #2EC4B6;
+    background-color: #E1F5EE;
 }
 
 /* --- Sections --- */
 .section {
-    padding: 100px 20px;
+    padding: 80px 0;
     position: relative;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .section-title {
-    color: var(--primary);
-    font-size: 2.5rem;
+    color: #1A2332;
+    font-size: 2rem;
     font-weight: 700;
     margin-bottom: 30px;
     position: relative;
-    display: inline-block;
+    display: block;
+    padding-bottom: 20px;
 }
 
 .section-title::after {
     content: '';
     position: absolute;
-    bottom: -10px;
+    bottom: 0;
     left: 0;
-    width: 60px;
-    height: 4px;
-    background-color: var(--primary);
-    transition: width .5s ease;
+    width: 0;
+    height: 0;
+    background-color: transparent;
+    transition: none;
 }
 
 .section-title:hover::after {
-    width: 100%;
+    width: 0;
 }
 
 /* --- Cards --- */
 .card {
-    background-color: rgba(255, 255, 255, .8);
-    border-radius: 16px;
+    background-color: #fff;
+    border-radius: 12px;
     padding: 30px;
-    margin: 15px 0;
-    transition: all .5s ease;
-    border-left: 4px solid transparent;
+    transition: border-color .2s ease;
+    border: 1px solid #E8EDF3;
     position: relative;
-    overflow: hidden;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .05);
-}
-
-.card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 100%;
-    background: linear-gradient(to bottom, var(--primary), transparent);
-    opacity: 0;
-    transition: all .5s ease;
+    box-shadow: none;
 }
 
 .card:hover {
-    transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, .1);
-    background-color: #fff;
-}
-
-.card:hover::before {
-    opacity: 1;
+    transform: none;
+    box-shadow: none;
+    border-color: #CFE9E4;
 }
 
 .problem-card,

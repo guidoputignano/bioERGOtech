@@ -21,7 +21,7 @@ const quando = (iso: string | null) => {
   return Number.isNaN(d.getTime()) ? null : oraRoma.format(d);
 };
 
-const OK = { background: "#0A7A661A", color: "#0A7A66" };
+const OK = { background: "#1A9E921A", color: "#1A2332" };
 const ATTESA = { background: "#F1F5F9", color: "var(--text-dark)" };
 
 function Tessera({ n, etichetta, colore }: { n: number; etichetta: string; colore?: string }) {
@@ -101,7 +101,7 @@ export function AttestatiPanel() {
 
       {n && (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <Tessera n={n.idonei} etichetta="Hanno i requisiti" colore="#0A7A66" />
+          <Tessera n={n.idonei} etichetta="Hanno i requisiti" colore="#1A9E92" />
           <Tessera n={n.finalisti} etichetta="Di cui finalisti" />
           <Tessera n={n.progetto_si_lezioni_no} etichetta="Progetto sì, lezioni da completare" colore="#8A6100" />
           <Tessera n={n.lezioni_si_progetto_no} etichetta="Lezioni sì, progetto no" />
@@ -165,7 +165,7 @@ export function AttestatiPanel() {
         {docenti && (
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4" style={{ marginTop: 14 }}>
-              <Tessera n={docenti.referenti + docenti.docenti} etichetta="Docenti con l'attestato" colore="#0A7A66" />
+              <Tessera n={docenti.referenti + docenti.docenti} etichetta="Docenti con l'attestato" colore="#1A9E92" />
               <Tessera n={docenti.referenti} etichetta="Referenti" />
               <Tessera n={docenti.docenti} etichetta="Docenti del progetto" />
             </div>

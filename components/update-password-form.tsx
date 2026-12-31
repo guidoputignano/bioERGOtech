@@ -145,7 +145,7 @@ export function UpdatePasswordForm() {
           </div>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: "#1A2332", fontFamily: "var(--font-sans), sans-serif", marginBottom: 8 }}>{signedOut ? "Signed out" : "Link expired or invalid"}</h2>
           <p style={{ fontSize: 14, color: "#8896A6", lineHeight: 1.6, marginBottom: 24 }}>{sessionError}</p>
-          <a href="/auth/forgot-password" style={{ display: "inline-block", padding: "11px 24px", borderRadius: 12, background: `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: "#fff", fontSize: 14, fontWeight: 700, textDecoration: "none" }}>Request a new link →</a>
+          <a href="/auth/forgot-password" style={{ display: "inline-block", padding: "11px 24px", borderRadius: 6, background: "#1A2332", color: "#fff", fontSize: 14, fontWeight: 700, textDecoration: "none" }}>Request a new link →</a>
         </div>
       </div>
     );
@@ -217,7 +217,7 @@ export function UpdatePasswordForm() {
 
           {error && <div style={{ padding: "10px 14px", borderRadius: 10, background: "#FDECF1", border: "1px solid #F9C3CE", color: "#D63563", fontSize: 13 }}>{error}</div>}
 
-          <button type="submit" disabled={isLoading} style={{ padding: "12px 0", borderRadius: 12, border: "none", background: isLoading ? "#E8EDF3" : `linear-gradient(135deg, ${TEAL}, ${TEAL_DARK})`, color: isLoading ? "#8896A6" : "#fff", fontSize: 14, fontWeight: 700, cursor: isLoading ? "default" : "pointer", fontFamily: "var(--font-sans), sans-serif", boxShadow: isLoading ? "none" : `0 2px 8px ${TEAL}33`, marginTop: 4 }}>
+          <button type="submit" disabled={isLoading} style={{ padding: "12px 0", borderRadius: 6, border: "none", background: isLoading ? "#E8EDF3" : "#1A2332", color: isLoading ? "#8896A6" : "#fff", fontSize: 14, fontWeight: 700, cursor: isLoading ? "default" : "pointer", fontFamily: "var(--font-sans), sans-serif", marginTop: 4 }}>
             {isLoading ? "Setting password…" : "Set password and continue"}
           </button>
         </form>

@@ -416,7 +416,7 @@ export function SquadrePanel({
                             href={progetto.link_materiali}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ color: "var(--primary-dark)" }}
+                            className="text-link"
                           >
                             {progetto.link_materiali}
                           </a>

@@ -177,7 +177,7 @@ function Field({ label, required, children, hint }: { label: string; required?: 
   const control = isValidElement<{ id?: string }>(children) && typeof children.type === "string" && ["input", "select", "textarea"].includes(children.type);
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={control ? id : undefined} className="text-sm font-semibold text-gray-700">{label}{required && <span style={{ color: "#1A9E92" }}> *</span>}</label>
+      <label htmlFor={control ? id : undefined} className="text-sm font-semibold text-gray-700">{label}{required && <span style={{ color: "#1A2332" }}> *</span>}</label>
       {control ? cloneElement(children, { id }) : children}
       {hint && <p className="text-xs text-gray-500">{hint}</p>}
     </div>

@@ -294,7 +294,7 @@ export function VolontariForm({ origine }: { origine: OrigineVolontario }) {
             href="/legal/informativa-privacy"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+            className="text-link" style={{ fontWeight: 600 }}
           >
             Leggi l&apos;informativa
           </Link>

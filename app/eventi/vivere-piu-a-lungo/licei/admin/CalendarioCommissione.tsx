@@ -52,7 +52,7 @@ const NOMI_ANTEPRIME: Record<string, string> = {
 };
 
 const COLORI: Record<string, { bg: string; fg: string; testo: string }> = {
-  fatto: { bg: "#0A7A661A", fg: "#0A7A66", testo: "Fatto" },
+  fatto: { bg: "#1A9E921A", fg: "#1A9E92", testo: "Fatto" },
   in_programma: { bg: "#F1F5F9", fg: "var(--text-mid)", testo: "In programma" },
   in_attesa: { bg: "#8A61001A", fg: "#8A6100", testo: "Da fare" },
   scaduto: { bg: "#B44A5E1A", fg: "#B44A5E", testo: "Non eseguito" },
@@ -269,7 +269,7 @@ export function CalendarioCommissione() {
         </Button>
       </div>
 
-      {avviso && <p style={{ fontSize: 13, color: "#0A7A66", lineHeight: 1.6, margin: "12px 0 0" }}>{avviso}</p>}
+      {avviso && <p style={{ fontSize: 13, color: "#1A2332", lineHeight: 1.6, margin: "12px 0 0" }}>{avviso}</p>}
       {errore && <p style={{ fontSize: 13, color: "#E74C6F", lineHeight: 1.6, margin: "12px 0 0" }}>{errore}</p>}
     </div>
   );

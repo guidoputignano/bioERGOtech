@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 const COLORE_COME: Record<VoceGuida["come"], { bg: string; fg: string }> = {
   "Da leggere": { bg: "#F1F4F8", fg: "#4A5568" },
-  "Da firmare": { bg: "var(--primary-light)", fg: "var(--primary-dark)" },
+  "Da firmare": { bg: "var(--primary-light)", fg: "var(--text-dark)" },
   "Si accetta online": { bg: "#EEF3FF", fg: "#28456F" },
 };
 
@@ -36,7 +36,7 @@ export default function Page() {
       <div className="doc-pagina" style={{ paddingTop: "70px" }}>
         <section className="section">
           <div className="container mx-auto px-6 max-w-3xl">
-            <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--primary-dark)" }}>
+            <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--text-dark)" }}>
               Documenti
             </span>
             <h1 className="text-4xl font-bold mb-3 text-gray-800">Documenti del percorso</h1>
@@ -82,8 +82,8 @@ export default function Page() {
                         </ul>
                         <Link
                           href={v.href}
-                          className="no-print inline-block mt-3 text-sm"
-                          style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                          className="text-link no-print inline-block mt-3 text-sm"
+                          style={{ fontWeight: 600 }}
                         >
                           Apri il documento
                         </Link>
@@ -97,11 +97,11 @@ export default function Page() {
             <p className="text-sm text-gray-500 mt-12">
               Ogni documento riporta la data dell&apos;ultimo aggiornamento. Per domande sui dati
               personali scrivi a{" "}
-              <a href="mailto:info@bioergotech.org" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <a href="mailto:info@bioergotech.org" className="text-link" style={{ fontWeight: 600 }}>
                 info@bioergotech.org
               </a>
               .{" "}
-              <Link href={LICEI_PATH} className="no-print" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={LICEI_PATH} className="text-link no-print" style={{ fontWeight: 600 }}>
                 Torna al percorso
               </Link>
             </p>

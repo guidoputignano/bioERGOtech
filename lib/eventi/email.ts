@@ -215,22 +215,22 @@ export function involucroHtml(o: { subject: string; saluto: string; intro: strin
 <body style="margin:0;padding:16px 8px;background:#ffffff;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">${intro}</div>
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
-    <div style="background:#0A1628;padding:28px 36px;border-radius:12px 12px 0 0;">
-      <p style="color:#00C896;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin:0;">Fondazione bioERGOtech</p>
+    <div style="background:#1A2332;padding:28px 36px;border-radius:12px 12px 0 0;">
+      <p style="color:#2EC4B6;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin:0;">Fondazione bioERGOtech</p>
       <p style="color:#ffffff;font-size:20px;font-weight:700;margin:6px 0 0;">${EVENT.titolo}</p>
       <p style="color:#94A3B8;font-size:13px;margin:4px 0 0;">${EVENT.dataLabel}, ${EVENT.citta}. Ingresso gratuito.</p>
     </div>
 
     <div style="padding:32px 36px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h1 style="color:#0A1628;font-size:20px;line-height:1.4;margin:0 0 10px;font-weight:700;">${o.saluto}</h1>
+      <h1 style="color:#1A2332;font-size:20px;line-height:1.4;margin:0 0 10px;font-weight:700;">${o.saluto}</h1>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">${intro}</p>
 
       ${o.corpo}
 
       <hr style="border:none;border-top:1px solid #E2E8F0;margin:28px 0 20px;" />
       <p style="color:#718096;font-size:12px;margin:0;line-height:1.6;">
-        Per qualsiasi domanda rispondi a questa email o scrivi a <a href="mailto:${EMAIL_RISPOSTE}" style="color:#008F6B;">${EMAIL_RISPOSTE}</a>.<br>
-        Fondazione bioERGOtech, Taranto. <a href="${attr(`${SITE_URL}/eventi/${EVENT_SLUG}`)}" style="color:#008F6B;">Il programma dell'evento</a>
+        Per qualsiasi domanda rispondi a questa email o scrivi a <a href="mailto:${EMAIL_RISPOSTE}" style="color:#1A2332;">${EMAIL_RISPOSTE}</a>.<br>
+        Fondazione bioERGOtech, Taranto. <a href="${attr(`${SITE_URL}/eventi/${EVENT_SLUG}`)}" style="color:#1A2332;">Il programma dell'evento</a>
       </p>
     </div>
   </div>
@@ -255,14 +255,14 @@ export function emailBiglietto(input: EmailBigliettoInput): EmailBiglietto {
     .map(({ g, s }) => {
       const calendario =
         g.status === "confermato"
-          ? `<a href="${attr(googleCalendarUrl(s, codice))}" style="color:#008F6B;font-size:13px;font-weight:600;text-decoration:none;">Aggiungi a Google Calendar</a>`
+          ? `<a href="${attr(googleCalendarUrl(s, codice))}" style="color:#1A2332;font-size:13px;font-weight:600;text-decoration:none;">Aggiungi a Google Calendar</a>`
           : "";
       return `
       <tr><td style="padding:0 0 12px;">
         <div style="background:#ffffff;border:1px solid #E2E8F0;border-radius:10px;padding:16px 18px;">
           <table role="presentation" style="width:100%;border-collapse:collapse;"><tr>
             <td style="vertical-align:top;">
-              <p style="margin:0;color:#0A1628;font-size:16px;font-weight:700;">${s.giornoLabel}</p>
+              <p style="margin:0;color:#1A2332;font-size:16px;font-weight:700;">${s.giornoLabel}</p>
               <p style="margin:4px 0 0;color:#4A5568;font-size:14px;line-height:1.5;">${s.orario}<br>
                 <a href="${attr(s.mappaUrl)}" style="color:#4A5568;">${s.luogo}</a></p>
               <p style="margin:6px 0 0;color:#718096;font-size:13px;">${s.titolo}</p>
@@ -278,7 +278,7 @@ export function emailBiglietto(input: EmailBigliettoInput): EmailBiglietto {
   const confermate = note.filter((x) => x.g.status === "confermato").map((x) => x.s.slug);
   const inAttesa = note.filter((x) => x.g.status === "lista_attesa").map((x) => x.s.slug);
   const ics = confermate.length
-    ? `<p style="margin:0 0 24px;color:#4A5568;font-size:13px;line-height:1.6;">Usi Apple Calendar o Outlook? <a href="${attr(icsUrl(confermate, codice))}" style="color:#008F6B;font-weight:600;">Scarica il file del calendario</a>.</p>`
+    ? `<p style="margin:0 0 24px;color:#4A5568;font-size:13px;line-height:1.6;">Usi Apple Calendar o Outlook? <a href="${attr(icsUrl(confermate, codice))}" style="color:#1A2332;font-weight:600;">Scarica il file del calendario</a>.</p>`
     : "";
 
   // Il biglietto aggiornato serve soprattutto a chi a novembre aveva scelto
@@ -314,16 +314,16 @@ export function emailBiglietto(input: EmailBigliettoInput): EmailBiglietto {
     : "";
 
   const account = input.nuovoAccount
-    ? `<div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:14px 18px;margin-bottom:24px;">
-        <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">Con l'iscrizione abbiamo creato anche il tuo account gratuito nel Member Portal della Fondazione. Per scegliere la password, <a href="${attr(`${SITE_URL}/auth/forgot-password`)}" style="color:#008F6B;font-weight:700;">apri questa pagina</a> e scrivi il tuo indirizzo email.</p>
+    ? `<div style="background:#f0fdf9;border-left:3px solid #2EC4B6;border-radius:0 6px 6px 0;padding:14px 18px;margin-bottom:24px;">
+        <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">Con l'iscrizione abbiamo creato anche il tuo account gratuito nel Member Portal della Fondazione. Per scegliere la password, <a href="${attr(`${SITE_URL}/auth/forgot-password`)}" style="color:#1A2332;font-weight:700;">apri questa pagina</a> e scrivi il tuo indirizzo email.</p>
       </div>`
     : "";
 
   const gestisciUrl = attr(`${ticketUrl}#gestisci`);
   const libera = confermate.length
-    ? `<p style="color:#718096;font-size:13px;line-height:1.6;margin:0 0 8px;">Se cambi programma, <a href="${gestisciUrl}" style="color:#008F6B;font-weight:600;">libera il posto dal biglietto online</a>: lo diamo a chi è in lista d'attesa.</p>`
+    ? `<p style="color:#718096;font-size:13px;line-height:1.6;margin:0 0 8px;">Se cambi programma, <a href="${gestisciUrl}" style="color:#1A2332;font-weight:600;">libera il posto dal biglietto online</a>: lo diamo a chi è in lista d'attesa.</p>`
     : inAttesa.length
-      ? `<p style="color:#718096;font-size:13px;line-height:1.6;margin:0 0 8px;">Se non ti interessa più, <a href="${gestisciUrl}" style="color:#008F6B;font-weight:600;">esci dalla lista d'attesa dal biglietto online</a>.</p>`
+      ? `<p style="color:#718096;font-size:13px;line-height:1.6;margin:0 0 8px;">Se non ti interessa più, <a href="${gestisciUrl}" style="color:#1A2332;font-weight:600;">esci dalla lista d'attesa dal biglietto online</a>.</p>`
       : "";
 
   // Chi è solo in lista d'attesa vede la stessa nota del biglietto online,
@@ -340,9 +340,9 @@ export function emailBiglietto(input: EmailBigliettoInput): EmailBiglietto {
       <div style="background:#ffffff;border:1px solid #E2E8F0;border-radius:10px;padding:24px;text-align:center;margin-bottom:24px;">
         <p style="color:#718096;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 12px;">Il tuo biglietto</p>
         ${notaAttesa}<img src="${attr(qrUrl)}" width="220" height="220" alt="QR code del biglietto, codice ${codiceHtml}" style="display:block;margin:0 auto;width:220px;height:220px;border:1px solid #E2E8F0;border-radius:8px;" />
-        <p style="color:#0A1628;font-size:24px;font-weight:800;letter-spacing:0.12em;font-family:'SFMono-Regular',Menlo,Consolas,monospace;margin:14px 0 4px;">${codiceHtml}</p>
+        <p style="color:#1A2332;font-size:24px;font-weight:800;letter-spacing:0.12em;font-family:'SFMono-Regular',Menlo,Consolas,monospace;margin:14px 0 4px;">${codiceHtml}</p>
         <p style="color:#718096;font-size:13px;margin:0 0 16px;">Se il QR non si vede, all'ingresso basta questo codice.</p>
-        <a href="${attr(ticketUrl)}" style="display:inline-block;background:#0A1628;color:#ffffff;font-size:14px;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none;">Apri il biglietto online</a>
+        <a href="${attr(ticketUrl)}" style="display:inline-block;background:#1A2332;color:#ffffff;font-size:14px;font-weight:700;padding:12px 22px;border-radius:8px;text-decoration:none;">Apri il biglietto online</a>
       </div>
 
       ${invito}
@@ -466,7 +466,7 @@ export function emailAnnullamento(input: EmailAnnullamentoInput): EmailBiglietto
     resta
       ? `<div style="background:#ffffff;border:1px solid #E2E8F0;border-radius:10px;padding:20px 22px;margin-bottom:24px;">
         <p style="color:#4A5568;font-size:14px;line-height:1.6;margin:0 0 14px;">${resta}</p>
-        ${pulsante(ticketUrl, "Apri il biglietto online", "#0A1628")}
+        ${pulsante(ticketUrl, "Apri il biglietto online", "#1A2332")}
       </div>`
       : ""
   }

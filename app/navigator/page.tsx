@@ -159,7 +159,7 @@ export default function NavigatorPage() {
                     className="h-full rounded-full transition-all duration-500 ease-out motion-reduce:transition-none"
                     style={{
                       width: `${((stepIndex + 1) / visibleQuestions.length) * 100}%`,
-                      background: "linear-gradient(135deg, #2EC4B6, #1A9E92)",
+                      background: "#2EC4B6",
                     }}
                   />
                 </div>
@@ -201,10 +201,9 @@ export default function NavigatorPage() {
                     className="px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 flex items-center gap-2"
                     style={{
                       background:
-                        canAdvance() && !submitting ? "linear-gradient(135deg, #2EC4B6, #1A9E92)" : "#E8EDF3",
+                        canAdvance() && !submitting ? "#1A2332" : "#E8EDF3",
                       color: canAdvance() && !submitting ? "#fff" : "#C5CED8",
                       cursor: canAdvance() && !submitting ? "pointer" : "default",
-                      boxShadow: canAdvance() && !submitting ? "0 2px 8px #2EC4B633" : "none",
                     }}
                   >
                     {submitting ? "Checking eligibility…" : isLastStep ? "See my results ✓" : "Next →"}

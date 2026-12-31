@@ -31,7 +31,7 @@ export const LICEI = {
   occhiello: "Fondazione bioERGOtech e SafesPro",
   titolo: "Biotecnologie e Intelligenza Artificiale",
   sottotitolo:
-    "Percorso formativo gratuito per gli studenti del triennio degli istituti superiori di Taranto e provincia, con mentor dalla ricerca e dall'impresa, che si chiude sul palco del PalaMazzola.",
+    "Percorso gratuito online su biotecnologie e intelligenza artificiale per gli studenti del triennio, con mentor dalla ricerca e dall'impresa.",
   /** L'evento finale, art. 6. È la sola data certa del bando. */
   dataLabel: "Giovedì 10 dicembre 2026",
   luogo: "PalaMazzola, Taranto",
@@ -303,7 +303,7 @@ export const adesioniAperte = (stato: StatoAdesioni): boolean =>
  */
 export const STATI_ADESIONE = [
   { value: "ricevuta", label: "Ricevuta", colore: "#4A5568" },
-  { value: "confermata", label: "Confermata", colore: "#0A7A66" },
+  { value: "confermata", label: "Confermata", colore: "#1A9E92" },
   { value: "attiva", label: "Attiva sul corso", colore: "#2B6CB0" },
   { value: "ritirata", label: "Ritirata", colore: "#8896A6" },
 ] as const;
@@ -433,10 +433,19 @@ export const FAQ_LICEI = [
    firmare, non raccoglie il modulo firmato.
    ═══════════════════════════════════════════════════════════════════════ */
 
-export const ISCRIZIONE_SLUG = "iscrizione";
 export const REFERENTE_SLUG = "referente";
 
-export const ISCRIZIONE_PATH = `${LICEI_PATH}/${ISCRIZIONE_SLUG}`;
+/**
+ * Dove uno studente si iscrive: la registrazione del sito, uguale per tutti,
+ * e subito dopo il codice della scuola (`app/auth/join`). Il vecchio indirizzo,
+ * `/licei/iscrizione?codice=`, resta e porta qui: e su circolari ed email.
+ */
+export const ISCRIZIONE_PATH = "/join";
+
+/** Il link da dare agli studenti: il codice della scuola e gia inserito. */
+export const linkIscrizioneScuola = (codice: string): string =>
+  `${SITE_URL}${ISCRIZIONE_PATH}?code=${encodeURIComponent(codice)}`;
+
 export const REFERENTE_PATH = `${LICEI_PATH}/${REFERENTE_SLUG}`;
 
 /**
@@ -470,7 +479,7 @@ export const iscrizioniAperte = (stato: StatoIscrizioni): boolean =>
  */
 export const STATI_ISCRIZIONE = [
   { value: "in_attesa", label: "In attesa di conferma", colore: "#8A6100" },
-  { value: "confermata", label: "Confermata", colore: "#0A7A66" },
+  { value: "confermata", label: "Confermata", colore: "#1A9E92" },
   { value: "rifiutata", label: "Non riconosciuta", colore: "#B44A5E" },
   { value: "ritirata", label: "Ritirata", colore: "#8896A6" },
 ] as const;
@@ -513,33 +522,6 @@ export const statoIscrizioneLabel = (v: string): string =>
 export const statoIscrizioneColore = (v: string): string =>
   STATI_ISCRIZIONE.find((s) => s.value === v)?.colore ?? "#4A5568";
 
-/* ── Dichiarazioni dello studente ─────────────────────────────────────── */
-
-/*
- * Il modello è quello dei documenti privacy del percorso: lo studente di
- * almeno 14 anni si iscrive e acconsente da sé (art. 2-quinquies del Codice
- * privacy), la scuola non raccoglie consensi per conto della Fondazione. Il
- * modulo firmato dai genitori resta solo per foto e video dell'evento.
- * I testi delle caselle sono quelli della «schermata di iscrizione».
- */
-export const DICHIARAZIONE_ETA_TESTO = "Dichiaro di avere compiuto 14 anni.";
-
-export const CONSENSO_PRIVACY_STUDENTE_TESTO =
-  "Ho letto l'informativa privacy del corso e chiedo di essere iscritto/a al percorso.";
-
-export const ACCETTAZIONE_REGOLAMENTO_TESTO =
-  "Ho letto e accetto il regolamento di partecipazione.";
-
-export const CONSENSO_NEWSLETTER_STUDENTE_TESTO =
-  "Desidero ricevere, all'indirizzo indicato, la newsletter e informazioni su future iniziative di Fondazione bioERGOtech ETS. Facoltativo: non incide sulla partecipazione al corso e si può revocare in qualsiasi momento scrivendo a info@bioergotech.org.";
-
-/**
- * Avviso mostrato allo studente prima dell'invio: che la scuola lo deve
- * riconoscere, e le due regole che valgono dal primo accesso.
- */
-export const NOTA_ISCRIZIONE_STUDENTE =
-  "Il percorso è gratuito e riservato agli studenti del triennio che hanno almeno 14 anni. La tua iscrizione arriva al docente referente del tuo istituto, che la conferma. L'account è personale: non condividere password o credenziali con altre persone. Per assistenza o per chiudere l'account scrivi a info@bioergotech.org.";
-
 /* Documenti pubblici del percorso: informative, regolamento, i due documenti
    che scuola e docente firmano e la pagina che li raccoglie tutti. */
 export const INFORMATIVA_STUDENTI_PATH = `${LICEI_PATH}/informativa-studenti`;
@@ -548,6 +530,26 @@ export const REGOLAMENTO_PATH = `${LICEI_PATH}/regolamento`;
 export const ISTRUZIONI_DOCENTE_PATH = `${LICEI_PATH}/istruzioni-docente`;
 export const ADESIONE_SCUOLA_PATH = `${LICEI_PATH}/adesione-scuola`;
 export const DOCUMENTI_PATH = `${LICEI_PATH}/documenti`;
+
+/* ── Dichiarazioni dello studente ─────────────────────────────────────── */
+
+/*
+ * Il modello è quello dei documenti privacy del percorso: lo studente di
+ * almeno 14 anni si iscrive e acconsente da sé (art. 2-quinquies del Codice
+ * privacy), la scuola non raccoglie consensi per conto della Fondazione. Il
+ * modulo firmato dai genitori resta solo per foto e video dell'evento.
+ * La casella è una sola, e il testo che lo studente accetta si salva intero con
+ * l'iscrizione: i pezzi servono al form per mettere i due link al loro posto.
+ */
+export const DICHIARAZIONE_STUDENTE: readonly { testo: string; href?: string }[] = [
+  { testo: "Ho almeno 14 anni, ho letto l'" },
+  { testo: "informativa privacy", href: INFORMATIVA_STUDENTI_PATH },
+  { testo: ", accetto il " },
+  { testo: "regolamento", href: REGOLAMENTO_PATH },
+  { testo: " e chiedo di essere iscritto/a al percorso." },
+];
+
+export const DICHIARAZIONE_STUDENTE_TESTO = DICHIARAZIONE_STUDENTE.map((x) => x.testo).join("");
 
 /* ── Modulo di autorizzazione per le famiglie ─────────────────────────── */
 
@@ -595,7 +597,7 @@ export const DOCENTI_PROGETTO_MAX = 5;
  */
 export const STATI_DOCENTE_PROGETTO = [
   { value: "invitato", label: "Invitato", colore: "#8A6100" },
-  { value: "attivo", label: "Attivo", colore: "#0A7A66" },
+  { value: "attivo", label: "Attivo", colore: "#1A9E92" },
   { value: "revocato", label: "Revocato", colore: "#8896A6" },
 ] as const;
 
@@ -1012,7 +1014,6 @@ export const STATO_VALUTAZIONE_DEFAULT: StatoValutazione = "chiusa";
 export const squadreAperte = (stato: StatoSquadre): boolean =>
   !ARCHIVE_MODE && stato === "aperte";
 
-
 /** Il termine della consegna è passato? */
 export const consegnaScaduta = (adesso: number = Date.now()): boolean =>
   adesso > Date.parse(SCADENZA_CONSEGNA);
@@ -1027,7 +1028,7 @@ export const valutazioneAperta = (stato: StatoValutazione): boolean =>
 
 export const STATI_PROGETTO = [
   { value: "bozza", label: "Bozza", colore: "#8A6100" },
-  { value: "consegnato", label: "Consegnato", colore: "#0A7A66" },
+  { value: "consegnato", label: "Consegnato", colore: "#1A9E92" },
   { value: "ritirato", label: "Ritirato", colore: "#8896A6" },
 ] as const;
 

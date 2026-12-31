@@ -9,10 +9,10 @@ interface CourseSidebarProps {
   onLockedClick: () => void;
 }
 
-const TEAL = "#00C4B4";
+const TEAL = "#2EC4B6";
 const BORDER = "#E2E8F0";
 const TEXT = "#1A2332";
-const TEXT_LIGHT = "#718096";
+const TEXT_LIGHT = "#64748B";
 
 export default function CourseSidebar({
   isAuthenticated,
@@ -66,7 +66,7 @@ export default function CourseSidebar({
                 alignItems: "center",
                 gap: 6,
                 fontSize: 13,
-                color: TEAL,
+                color: TEXT,
                 fontWeight: 600,
               }}
             >
@@ -82,7 +82,7 @@ export default function CourseSidebar({
               href="/auth/sign-up"
               style={{
                 display: "block",
-                background: TEAL,
+                background: TEXT,
                 color: "#fff",
                 borderRadius: 10,
                 padding: "11px 16px",
@@ -94,7 +94,7 @@ export default function CourseSidebar({
                 transition: "background 0.2s",
               }}
             >
-              🎓 Enrol. It&apos;s Free
+              Enrol. It&apos;s Free
             </Link>
             <Link
               href={`/auth/login?returnTo=${encodeURIComponent(pathname)}`}
@@ -107,7 +107,7 @@ export default function CourseSidebar({
               }}
             >
               Already enrolled?{" "}
-              <span style={{ color: TEAL, fontWeight: 600 }}>Log in →</span>
+              <span style={{ color: TEXT, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}>Log in →</span>
             </Link>
           </>
         )}
@@ -190,7 +190,7 @@ export default function CourseSidebar({
                         }
                         style={{
                           fontSize: 12,
-                          color: active ? TEAL : TEXT_LIGHT,
+                          color: active ? TEXT : TEXT_LIGHT,
                           fontWeight: active ? 700 : 400,
                           textDecoration: "none",
                           flex: 1,
@@ -222,8 +222,8 @@ export default function CourseSidebar({
                       <span
                         style={{
                           fontSize: 9,
-                          background: "#E6F9F7",
-                          color: "#009688",
+                          background: "#E1F5EE",
+                          color: "#1A2332",
                           padding: "2px 5px",
                           borderRadius: 4,
                           fontWeight: 700,

@@ -90,7 +90,7 @@ export function AttestatoCard({ attestato: a }: { attestato: AttestatoStudente }
     corpo = (
       <div style={{ marginTop: 14, fontSize: 14, lineHeight: 1.6, color: "var(--text-mid)" }}>
         <p style={{ margin: 0 }}>
-          <i className="fas fa-circle-check" aria-hidden="true" style={{ color: "#0A7A66", marginRight: 8 }} />
+          <i className="fas fa-circle-check" aria-hidden="true" style={{ color: "#1A2332", marginRight: 8 }} />
           La tua squadra ha consegnato il progetto.
         </p>
         <p style={{ margin: "6px 0 0" }}>
@@ -103,7 +103,7 @@ export function AttestatoCard({ attestato: a }: { attestato: AttestatoStudente }
           {a.indirizzo === false && (
             <>{a.lezioni_mancanti.length > 0 ? "Serve anche" : "Serve"} una delle lezioni di indirizzo (4.1, 4.2 o 4.3). </>
           )}
-          <Link href="/courses/agentic-ai" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <Link href="/courses/agentic-ai" className="text-link" style={{ fontWeight: 600 }}>
             Vai alle lezioni
           </Link>
         </p>

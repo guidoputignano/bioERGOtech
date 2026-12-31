@@ -62,13 +62,13 @@ export default function GateModal({ onClose }: GateModalProps) {
           ×
         </button>
 
-        <div style={{ fontSize: 48, marginBottom: 14 }}>🔐</div>
+        <div aria-hidden="true" style={{ width: 40, height: 3, background: "#2EC4B6", margin: "0 auto 24px" }} />
 
         <h2
           style={{
             fontSize: 21,
             fontWeight: 800,
-            color: "#0D1B32",
+          color: "#1A2332",
             fontFamily: "var(--font-sans), sans-serif",
             marginBottom: 10,
           }}
@@ -93,17 +93,17 @@ export default function GateModal({ onClose }: GateModalProps) {
           href={signUpHref}
           style={{
             display: "block",
-            background: "#00C4B4",
+            background: "#1A2332",
             color: "#fff",
             padding: 14,
-            borderRadius: 10,
+            borderRadius: 6,
             fontSize: 15,
             fontWeight: 700,
             textDecoration: "none",
             marginBottom: 10,
           }}
         >
-          🎓 Join the Program. It&apos;s Free
+          Join the Program. It&apos;s Free
         </Link>
 
         <Link

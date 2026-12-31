@@ -57,6 +57,12 @@
 .referente .eyebrow { margin-bottom: 8px; color: var(--slate); }
 .referenteActions { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
 
+/* The school step: what it is on the left, the form of /auth/join on the right. */
+.join { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px clamp(40px, 6vw, 88px); align-items: start; padding: clamp(24px, 3vw, 36px) clamp(22px, 3.6vw, 48px); border: 1px solid var(--line-strong); border-radius: 18px; background: #fff; }
+.join h2 { margin: 0 0 6px; font-size: clamp(1.5rem, 2.3vw, 2rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.035em; color: var(--slate); }
+.join h2 + p { margin: 0; line-height: 1.6; }
+.join .eyebrow { margin-bottom: 8px; color: var(--slate); }
+
 /* ─── Two columns: the course, and everything around it ─── */
 
 .columns { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 56px clamp(40px, 6vw, 88px); align-items: start; margin-top: clamp(36px, 4.4vw, 60px); }
@@ -108,6 +114,17 @@
 .list .when { margin: 0 0 4px; font-size: 0.93rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .columns .empty { margin: 16px 0 0; padding: 20px 22px; border-radius: 14px; background: var(--porcelain); line-height: 1.55; }
 
+/* "Have a school code?": a row of the list above that opens the school step in place. */
+.schoolCode summary { display: grid; justify-items: start; cursor: pointer; list-style: none; line-height: 1.6; }
+.schoolCode summary::-webkit-details-marker { display: none; }
+.schoolCode summary h3 + span { margin-top: 4px; }
+.schoolCode summary > span:last-child { margin-top: 10px; }
+.schoolCode[open] .whenClosed,
+.schoolCode:not([open]) .whenOpen { display: none; }
+.schoolCode[open] summary { margin-bottom: 20px; }
+.schoolCode form p,
+.schoolCode [role="status"] p { margin: 0; }
+
 .links { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-strong); }
 .links li { border-bottom: 1px solid var(--line); }
 .links a { display: block; padding: 14px 0; color: var(--body); text-decoration: none; }
@@ -144,7 +161,7 @@
 
 @media (max-width: 960px) {
   .gate { min-height: 0; padding: 118px 0 64px; }
-  .gateGrid, .columns, .details { grid-template-columns: minmax(0, 1fr); }
+  .gateGrid, .columns, .details, .join { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 760px) {

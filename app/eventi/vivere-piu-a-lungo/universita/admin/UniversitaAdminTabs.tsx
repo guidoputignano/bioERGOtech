@@ -318,7 +318,7 @@ export function UniversitaAdminTabs() {
           <h1 className="text-2xl font-bold text-gray-800">Percorso universitario</h1>
           <p className="text-sm text-gray-600">
             Biotecnologie e Intelligenza Artificiale . bando del 2 settembre 2026 .{" "}
-            <a href={UNIVERSITA_PATH} style={{ color: "var(--primary-dark)" }}>
+            <a href={UNIVERSITA_PATH} className="text-link">
               la pagina pubblica
             </a>
           </p>

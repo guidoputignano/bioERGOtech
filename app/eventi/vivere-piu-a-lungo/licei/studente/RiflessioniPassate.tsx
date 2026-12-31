@@ -212,13 +212,13 @@ export function AvvisoRiflessioniPassate({
     lineHeight: 1.6,
     margin: "8px 0 0",
   };
-  const linkStile: React.CSSProperties = { color: "var(--primary-dark)", fontWeight: 600 };
+  const linkStile: React.CSSProperties = { fontWeight: 600 };
 
   // Nel box il rimando all'area e un link; nell'area basta la frase.
   const nota = compatta ? (
     <>
       Puoi cambiare idea quando vuoi dalla{" "}
-      <Link href={STUDENTE_PATH} style={linkStile}>
+      <Link href={STUDENTE_PATH} className="text-link" style={linkStile}>
         tua area
       </Link>
       .

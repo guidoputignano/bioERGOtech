@@ -15,10 +15,10 @@
  */
 
 import { useState } from "react";
-import { ISCRIZIONE_PATH, LICEI, SITE_URL } from "../content";
+import { LICEI, linkIscrizioneScuola } from "../content";
 
 function componiTesto(codice: string): string {
-  const link = `${SITE_URL}${ISCRIZIONE_PATH}?codice=${encodeURIComponent(codice)}`;
+  const link = linkIscrizioneScuola(codice);
   return [
     `Oggetto: percorso gratuito su ${LICEI.titolo}`,
     "",
@@ -33,10 +33,9 @@ function componiTesto(codice: string): string {
     "",
     link,
     "",
-    "Servono solo nome, cognome, un indirizzo email che leggete davvero, la classe e",
-    "l'anno di corso. Subito dopo l'iscrizione riceverete un messaggio con il link per",
-    "impostare la password: apritelo subito, perché senza password le lezioni non si",
-    "aprono.",
+    "Ci si registra con Google o con un indirizzo email che leggete davvero, poi si",
+    "conferma il codice e si scrivono nome, cognome e classe. Chi usa l'email riceve un",
+    "messaggio per confermarla: apritelo subito, perché l'iscrizione si completa dopo.",
     "",
     "Le iscrizioni le confermo io una per una, quindi iscrivetevi con il vostro nome vero.",
     "Per qualsiasi dubbio potete rivolgervi a me.",

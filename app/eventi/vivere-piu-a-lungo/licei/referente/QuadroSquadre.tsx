@@ -37,7 +37,7 @@ const ora = (iso: string): string =>
 const STATI_SQUADRA: Record<StatoSquadraQuadro, { label: string; colore: string }> = {
   sotto_minimo: { label: `Serve almeno ${SQUADRA_MIN} componenti`, colore: "#B44A5E" },
   bozza: { label: "Progetto in bozza", colore: "#8A6100" },
-  consegnato: { label: "Progetto consegnato", colore: "#0A7A66" },
+  consegnato: { label: "Progetto consegnato", colore: "#1A9E92" },
   finalista: { label: "Finalista", colore: "#1A9E92" },
   ritirato: { label: "Progetto ritirato", colore: "#8896A6" },
 };

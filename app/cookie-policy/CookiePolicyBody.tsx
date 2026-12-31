@@ -9,7 +9,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
       <h1 className="text-4xl font-bold mb-2 text-gray-800">{t.titolo}</h1>
       <p className="text-sm text-gray-500 mb-3">{t.aggiornamento}</p>
       <p className="mb-10">
-        <Link href={t.altraLingua.href} style={{ color: "var(--primary)", fontWeight: 600, fontSize: 14 }}>
+        <Link href={t.altraLingua.href} className="text-link" style={{ fontWeight: 600, fontSize: 14 }}>
           {t.altraLingua.etichetta}
         </Link>
       </p>
@@ -32,7 +32,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
               <div key={c.titolo} className="rounded-2xl border border-gray-100 p-5 bg-gray-50">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
                   <h3 className="text-base font-semibold text-gray-800">{c.titolo}</h3>
-                  <span className="badge" style={{ background: "var(--primary-light)", color: "var(--primary-dark)", fontSize: 11 }}>
+                  <span className="badge" style={{ background: "var(--primary-light)", color: "#1A2332", fontSize: 11 }}>
                     {c.stato}
                   </span>
                 </div>
@@ -80,12 +80,12 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
           {t.gestione.paragrafi.map((p) => (
             <p key={p} className="mb-3">{p}</p>
           ))}
-          <CookieSettingsButton label={t.gestione.pulsante} style={{ color: "var(--primary-dark)", fontWeight: 700 }} />
+          <CookieSettingsButton label={t.gestione.pulsante} style={{ color: "#1A2332", fontWeight: 700 }} />
           <p className="mt-4 text-sm">{t.gestione.browser}</p>
           <ul className="list-disc pl-5 space-y-1 text-sm">
             {GUIDE_BROWSER.map((b) => (
               <li key={b.nome}>
-                <a href={b.href} target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary)" }}>
+                <a href={b.href} target="_blank" rel="noopener noreferrer" className="text-link">
                   {b.nome}
                 </a>
               </li>
@@ -101,7 +101,7 @@ export function CookiePolicyBody({ t }: { t: CookiePolicy }) {
         ))}
 
         <div className="pt-4 border-t border-gray-100">
-          <Link href={t.privacy.href} style={{ color: "var(--primary)", fontWeight: 600, fontSize: 14 }}>
+          <Link href={t.privacy.href} className="text-link" style={{ fontWeight: 600, fontSize: 14 }}>
             {t.privacy.etichetta}
           </Link>
         </div>

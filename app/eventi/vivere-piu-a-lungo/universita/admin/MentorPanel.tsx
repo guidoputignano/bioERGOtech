@@ -840,7 +840,7 @@ export function MentorPanel() {
                         href={m.sito}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ color: "var(--primary-dark)" }}
+                        className="text-link"
                       >
                         {m.sito}
                       </a>
@@ -854,7 +854,7 @@ export function MentorPanel() {
                         href={m.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ color: "var(--primary-dark)" }}
+                        className="text-link"
                       >
                         {m.linkedin}
                       </a>

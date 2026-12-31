@@ -514,7 +514,7 @@ export const GUIDA_PATH = `${UNIVERSITA_PATH}/guida`;
  */
 export const STATI_CANDIDATURA = [
   { value: "candidata", label: "Candidata", colore: "#8A6100" },
-  { value: "confermata", label: "Nel percorso", colore: "#0A7A66" },
+  { value: "confermata", label: "Nel percorso", colore: "#1A9E92" },
   { value: "esclusa", label: "Esclusa", colore: "#8896A6" },
 ] as const;
 
@@ -637,7 +637,7 @@ export const RICHIESTA_MESSAGGIO_MAX = 500;
 
 export const STATI_RICHIESTA = [
   { value: "in_attesa", label: "In attesa", colore: "#8A6100" },
-  { value: "accettata", label: "Accettata", colore: "#0A7A66" },
+  { value: "accettata", label: "Accettata", colore: "#1A9E92" },
   { value: "rifiutata", label: "Rifiutata", colore: "#8896A6" },
   { value: "ritirata", label: "Ritirata", colore: "#8896A6" },
 ] as const;
@@ -685,7 +685,7 @@ export const ambitoLabel = (v: string): string =>
 
 export const STATI_PROGETTO_UNIVERSITA = [
   { value: "bozza", label: "Bozza", colore: "#8A6100" },
-  { value: "consegnato", label: "Consegnato", colore: "#0A7A66" },
+  { value: "consegnato", label: "Consegnato", colore: "#1A9E92" },
   { value: "ritirato", label: "Ritirato", colore: "#8896A6" },
 ] as const;
 
@@ -961,7 +961,7 @@ export const disponibilitaMentorLabel = (v: string): string =>
 
 export const STATI_MENTOR = [
   { value: "proposta", label: "In valutazione", colore: "#8A6100" },
-  { value: "approvata", label: "Mentor del percorso", colore: "#0A7A66" },
+  { value: "approvata", label: "Mentor del percorso", colore: "#1A9E92" },
   { value: "respinta", label: "Non accolta", colore: "#8896A6" },
   { value: "sospesa", label: "Sospesa", colore: "#8896A6" },
 ] as const;

@@ -18,9 +18,9 @@ const PROJECT_BOX: Record<string, "setup" | "submit"> = {
 };
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
-const TEAL = "#00C4B4";
-const TEAL_LIGHT = "#E6F9F7";
-const NAVY = "#0D1B32";
+const TEAL = "#2EC4B6";
+const TEAL_LIGHT = "#E1F5EE";
+const NAVY = "#1A2332";
 const TEXT = "#1A2332";
 const TEXT_MID = "#4A5568";
 const TEXT_LIGHT = "#718096";
@@ -73,7 +73,7 @@ function CalloutBox({ label, children, variant = "default" }: { label: string; c
 function ReflectionPrompt({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ background: "#FFF8E6", border: "1px solid #F0A500", borderLeft: "4px solid #F0A500", borderRadius: "0 10px 10px 0", padding: "18px 20px", marginBottom: 24, fontSize: 14, color: "#7D5A00", lineHeight: 1.7 }}>
-      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" as const, color: "#F0A500", marginBottom: 8 }}>✏️ Student Reflection</div>
+      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" as const, color: NAVY, marginBottom: 8 }}>Student Reflection</div>
       {children}
     </div>
   );
@@ -92,7 +92,7 @@ function ExampleCard({ number, title, children }: { number: string; title: strin
 }
 
 function TrackBadge({ track }: { track: "A" | "B" | "C" }) {
-  const styles = { A: { color: "#009688", bg: "#E6F9F7", label: "Track A: No-Code" }, B: { color: "#4A7DFF", bg: "#EBF1FF", label: "Track B: Low-Code" }, C: { color: "#9B59B6", bg: "#F3EDFF", label: "Track C: Full-Code" } }[track];
+  const styles = { A: { color: "#1A2332", bg: "#E1F5EE", label: "Track A: No-Code" }, B: { color: "#4A7DFF", bg: "#EBF1FF", label: "Track B: Low-Code" }, C: { color: "#9B59B6", bg: "#F3EDFF", label: "Track C: Full-Code" } }[track];
   return <div style={{ display: "inline-block", background: styles.bg, color: styles.color, fontSize: 12, fontWeight: 700, padding: "4px 12px", borderRadius: 20, marginBottom: 16 }}>{styles.label}</div>;
 }
 
@@ -1386,7 +1386,7 @@ function CourseClosing({ separateTrack }: { separateTrack?: boolean }) {
       </Section>
 
 <div style={{ background: `linear-gradient(135deg, ${NAVY} 0%, #1a3a5c 100%)`, borderRadius: 14, padding: 36, textAlign: "center", color: "#fff", marginBottom: 24 }}>
-        <div style={{ fontSize: 32, marginBottom: 12 }}>🎓</div>
+        <div aria-hidden="true" style={{ width: 40, height: 3, background: TEAL, margin: "0 auto 24px" }} />
         <h2 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 22, fontWeight: 800, color: "#fff", marginBottom: 10 }}>You started with an idea.</h2>
         <p style={{ fontSize: 16, color: "rgba(255,255,255,0.75)", lineHeight: 1.65, maxWidth: 480, margin: "0 auto" }}>You built something real. You thought carefully about what it means to build with AI. That combination of technical capability, domain knowledge, and ethical awareness is genuinely rare and genuinely valuable.</p>
       </div>
@@ -1478,11 +1478,11 @@ export default function LessonPageClient({ lesson, isAuthenticated, gateOpen = f
 
       {/* Header bar */}
       <div style={{ background: NAVY, color: "#fff", padding: "12px 16px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" as const }}>
-        <Link href="/courses/agentic-ai" style={{ color: TEAL, textDecoration: "none", fontSize: 13, fontWeight: 600 }}>← Course Home</Link>
+        <Link href="/courses/agentic-ai" style={{ color: "#fff", textDecoration: "underline", textUnderlineOffset: 3, fontSize: 13, fontWeight: 600 }}>← Course Home</Link>
         <div style={{ width: 1, height: 16, background: "rgba(255,255,255,0.2)" }} />
         <div style={{ fontSize: 12, color: "rgba(255,255,255,0.55)" }}>Phase {lesson.phase} · Week {lesson.week}</div>
         <div style={{ width: 1, height: 16, background: "rgba(255,255,255,0.2)" }} />
-        <div style={{ fontSize: 12, color: "rgba(255,255,255,0.55)" }}>⏱ {lesson.duration}</div>
+        <div style={{ fontSize: 12, color: "rgba(255,255,255,0.72)" }}>{lesson.duration}</div>
         {lesson.track !== "all" && (
           <>
             <div style={{ width: 1, height: 16, background: "rgba(255,255,255,0.2)" }} />
@@ -1493,7 +1493,7 @@ export default function LessonPageClient({ lesson, isAuthenticated, gateOpen = f
       </div>
 
       {/* Lesson title */}
-      <div style={{ background: `linear-gradient(135deg, ${NAVY} 0%, #1a3a5c 100%)`, padding: "36px 24px 32px", color: "#fff", textAlign: "center" }}>
+      <div style={{ background: NAVY, padding: "40px 24px 36px", color: "#fff", textAlign: "center" }}>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" as const, color: TEAL, marginBottom: 10 }}>Lesson {lesson.number}</div>
         <h1 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: "clamp(20px, 4vw, 34px)", fontWeight: 800, color: "#fff", margin: 0, lineHeight: 1.2 }}>{lesson.title}</h1>
       </div>
@@ -1505,7 +1505,7 @@ export default function LessonPageClient({ lesson, isAuthenticated, gateOpen = f
             <ContentComponent separateTrack={!!extra} />
           ) : (
             <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 48, textAlign: "center", boxShadow: SHADOW }}>
-              <div style={{ fontSize: 48, marginBottom: 16 }}>🚧</div>
+              <div aria-hidden="true" style={{ width: 40, height: 3, background: TEAL, margin: "0 auto 24px" }} />
               <h2 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 20, fontWeight: 700, color: TEXT, marginBottom: 8 }}>Lesson Coming Soon</h2>
               <p style={{ fontSize: 15, color: TEXT_LIGHT }}>This lesson is being prepared. Check back soon.</p>
             </div>
@@ -1541,7 +1541,7 @@ export default function LessonPageClient({ lesson, isAuthenticated, gateOpen = f
 
             {nextLesson ? (
               (nextLesson.free || isAuthenticated) && isSubmitted ? (
-                <Link href={lessonHref(nextLesson)} style={{ display: "flex", flexDirection: "column", gap: 4, padding: "14px 20px", background: TEAL, border: `1px solid ${TEAL}`, borderRadius: 10, textDecoration: "none", boxShadow: SHADOW, flex: 1, textAlign: "right" as const }}>
+                <Link href={lessonHref(nextLesson)} style={{ display: "flex", flexDirection: "column", gap: 4, padding: "14px 20px", background: NAVY, border: `1px solid ${NAVY}`, borderRadius: 10, textDecoration: "none", boxShadow: SHADOW, flex: 1, textAlign: "right" as const }}>
                   <span style={{ fontSize: 11, color: "rgba(255,255,255,0.7)" }}>Next →</span>
                   <span style={{ fontSize: 14, fontWeight: 600, color: "#fff" }}>{nextLesson.number}, {nextLesson.title}</span>
                 </Link>

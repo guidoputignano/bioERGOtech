@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 const TEAL = "#2EC4B6";
 const TEAL_DARK = "#1A9E92";
 const TEAL_LIGHT = "#E8F8F6";
-const NAVY = "#0D1B32";
+const NAVY = "#1A2332";
 const TEXT = "#1A2332";
 const TEXT_MID = "#4A5568";
 const TEXT_LIGHT = "#8896A6";

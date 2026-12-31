@@ -125,7 +125,7 @@ export default async function VerifyPage({ params }: Props) {
                   <>
                     <dt style={{ color: "var(--text-mid)" }}>Final project</dt>
                     <dd style={{ margin: 0, overflowWrap: "anywhere" }}>
-                      <a href={cert.project_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--primary-dark, #1FA89C)", fontWeight: 600 }}>
+                      <a href={cert.project_url} target="_blank" rel="noopener noreferrer" className="text-link" style={{ fontWeight: 600 }}>
                         {cert.project_url.replace(/^https:\/\//, "")}
                       </a>
                     </dd>
@@ -162,8 +162,8 @@ export default async function VerifyPage({ params }: Props) {
 
           <p style={{ marginTop: 24, fontSize: 14, color: "var(--text-mid)", lineHeight: 1.7 }}>
             Questions about a certificate? Write to{" "}
-            <a href="mailto:info@bioergotech.org" style={{ color: "var(--primary-dark, #1FA89C)" }}>info@bioergotech.org</a>.{" "}
-            <Link href="/courses/agentic-ai" style={{ color: "var(--primary-dark, #1FA89C)" }}>About the Agentic AI course</Link>
+            <a href="mailto:info@bioergotech.org" className="text-link">info@bioergotech.org</a>.{" "}
+            <Link href="/courses/agentic-ai" className="text-link">About the Agentic AI course</Link>
           </p>
         </div>
       </main>

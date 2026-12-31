@@ -20,7 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/eventi/vivere-piu-a-lungo/classi", priority: 0.8, changeFrequency: "weekly" },
     { path: "/eventi/vivere-piu-a-lungo/bando", priority: 0.8, changeFrequency: "weekly" },
     { path: "/eventi/vivere-piu-a-lungo/licei", priority: 0.8, changeFrequency: "weekly" },
-    { path: "/eventi/vivere-piu-a-lungo/licei/iscrizione", priority: 0.7, changeFrequency: "weekly" },
     // I documenti del percorso: l'indice, le informative, il regolamento e i
     // due moduli che si firmano. Pubblici, cosi una scuola li ritrova da sola.
     { path: "/eventi/vivere-piu-a-lungo/licei/documenti", priority: 0.5, changeFrequency: "monthly" },

@@ -83,18 +83,18 @@ const STILE = `
 .un-page .section { padding: 76px 0; overflow: visible; }
 .un-page .section-title {
   display: block; font-size: 2rem; line-height: 1.25;
-  color: var(--text-dark); padding-bottom: 20px; margin: 0 0 20px;
+  color: var(--text-dark); padding-bottom: 0; margin: 0 0 20px;
 }
-.un-page .section-title::after { width: 56px; height: 3px; }
-.un-page .section-title:hover::after { width: 56px; }
+.un-page .section-title::after,
+.un-page .section-title:hover::after { width: 0; height: 0; }
 .un-page .card {
   margin: 0; background: #fff; border: 1px solid var(--border-color);
   transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 .un-page .card::before { display: none; }
 .un-page .card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 34px rgba(26, 35, 50, .10);
+  transform: none;
+  box-shadow: none;
   border-color: #CFE9E4;
 }
 
@@ -105,14 +105,14 @@ const STILE = `
 
 .un-page .hero {
   min-height: auto; display: block;
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #EEF3FF 100%);
+  background: #E1F5EE;
 }
 .un-page .hero .container { padding-top: 26px; padding-bottom: 64px; }
 
 /* ── Testate di sezione ────────────────────────────────────────────────── */
 .un-head { max-width: 800px; margin-bottom: 36px; }
 .un-head-riga { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-.un-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary-dark); }
+.un-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dark); }
 .un-art {
   font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   color: var(--text-light); background: #fff;
@@ -161,17 +161,16 @@ const STILE = `
   padding: 7px 12px; border-radius: 8px; transition: background .2s ease, color .2s ease;
 }
 .un-voce:hover { background: var(--bg-light); color: var(--text-dark); }
-.un-voce-attiva, .un-voce-attiva:hover { background: var(--primary-light); color: var(--primary-dark); }
+.un-voce-attiva, .un-voce-attiva:hover { background: var(--primary-light); color: var(--text-dark); }
 .un-indice-cta { display: none; }
 @media (min-width: 1040px) {
   .un-indice-cta {
     display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-    background: var(--primary); color: #fff; font-size: 13px; font-weight: 700;
+    background: var(--text-dark); color: #fff; font-size: 13px; font-weight: 700;
     padding: 10px 20px; border-radius: 8px;
-    box-shadow: 0 4px 14px rgba(19, 214, 176, .3);
     transition: background .2s ease, transform .2s ease;
   }
-  .un-indice-cta:hover { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
+  .un-indice-cta:hover { background: var(--primary); color: var(--text-dark); transform: none; }
 }
 
 /* ── Schede ────────────────────────────────────────────────────────────── */
@@ -268,7 +267,7 @@ const STILE = `
 .un-contatto { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px; }
 .un-contatto-ruolo { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-light); margin-bottom: 9px; }
 .un-contatto b { display: block; font-size: 15.5px; color: var(--text-dark); margin-bottom: 5px; }
-.un-contatto a { font-size: 14px; color: var(--primary-dark); font-weight: 600; word-break: break-word; }
+.un-contatto a { font-size: 14px; color: var(--dark); font-weight: 600; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; word-break: break-word; }
 .un-contatto span { font-size: 13px; color: var(--text-mid); line-height: 1.6; display: block; margin-top: 7px; }
 `;
 
@@ -715,7 +714,7 @@ export default function UniversitaPage() {
                   distinte.{" "}
                   <Link
                     href={`/eventi/${EVENT_SLUG}#iscrizione`}
-                    style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                    className="text-link" style={{ fontWeight: 600 }}
                   >
                     Iscriviti anche all&apos;evento
                   </Link>

@@ -47,7 +47,7 @@ function Block({
     <section className="mt-11">
       <h2
         className="text-xl font-bold mb-4"
-        style={{ color: tone === "limit" ? "#8A4B2A" : "#1A2B4A" }}
+        style={{ color: "#1A2332" }}
       >
         {title}
       </h2>
@@ -64,7 +64,7 @@ function Block({
                   width: 6,
                   height: 6,
                   borderRadius: "50%",
-                  background: tone === "limit" ? "#C97A4E" : "var(--primary)",
+                  background: tone === "limit" ? "#1A9E92" : "var(--primary)",
                 }}
               />
               <span>{t}</span>

@@ -59,7 +59,7 @@ trascrizione, resta possibile: basta che lo staff tenga gli account.
 | Pagina pubblica | `app/eventi/vivere-piu-a-lungo/licei/page.tsx` |
 | Indice appiccicato | `app/eventi/vivere-piu-a-lungo/licei/LiceiIndice.tsx` |
 | Modulo di adesione | `app/eventi/vivere-piu-a-lungo/licei/AdesioneForm.tsx` |
-| Iscrizione studenti | `app/eventi/vivere-piu-a-lungo/licei/iscrizione/` |
+| Iscrizione studenti | `app/auth/join/` ("Join your school", dopo la registrazione di tutti in `/auth/sign-up`). Il passo si apre da solo solo a chi arriva con un codice, che resta sull'account (`school_code`) finché non lo usa o lo salta; gli altri in `/member-portal` hanno la riga "Have a school code?", che apre lo stesso modulo. Il link da condividere è `/join?code=LIC-XXXXXXXX`; `licei/iscrizione/?codice=` resta e porta lì |
 | Area dei docenti (referente e docenti del progetto) | `app/eventi/vivere-piu-a-lungo/licei/referente/`: `ReferenteConsole.tsx`, `AccettazioneIstruzioni.tsx`, `DocentiProgetto.tsx`, `QuadroSquadre.tsx`, `RiflessioniReferente.tsx`, `FiltroClasse.tsx`, `filtroPerClasse.ts`, `CorreggiEmail.tsx` |
 | Modulo autorizzazione | `licei/referente/generaAutorizzazione.ts` |
 | Area dello studente | `app/eventi/vivere-piu-a-lungo/licei/studente/` (`StudenteConsole.tsx`, `RiflessioniPassate.tsx` per la scelta sulle riflessioni di prima, `riflessioni/page.tsx` per il link diretto alla scelta) |
@@ -67,7 +67,7 @@ trascrizione, resta possibile: basta che lo staff tenga gli account.
 | Aggancio al corso | `app/courses/agentic-ai/lesson/[slug]/page.tsx` (`LEZIONI_LICEI`) |
 | Pannello staff | `app/eventi/vivere-piu-a-lungo/licei/admin/` |
 | Invio adesione | `app/api/eventi/licei/adesioni/route.ts` |
-| Invio iscrizione | `app/api/eventi/licei/iscrizioni/route.ts` |
+| Invio iscrizione (con sessione) e lettura del codice | `app/api/eventi/licei/iscrizioni/route.ts`, `lib/eventi/licei-scuola.ts`; prove in `tests/registration-flow.test.mjs` |
 | API dei docenti | `app/api/eventi/licei/referente/`: elenco (`route.ts`), `export`, `docenti`, `istruzioni`, `riflessioni` |
 | API squadre | `app/api/eventi/licei/squadre/route.ts` |
 | API della scelta sulle riflessioni di prima | `app/api/eventi/licei/studente/riflessioni-passate/route.ts` |
@@ -741,6 +741,11 @@ referente non la trovava nell'elenco, e lei non poteva entrare in una
 squadra ne iscriversi al talk. Tre rimedi, uno per ogni punto in cui e
 andata storta.
 
+**Dal 2027 l'iscrizione usa l'email dell'account**, gia verificata: il
+controllo qui sotto sta nella registrazione (`components/sign-up-form.tsx`),
+che ferma le terminazioni impossibili e per gli altri refusi suggerisce
+soltanto. Il resto del paragrafo racconta com'era il vecchio modulo.
+
 **Prima: il modulo riconosce i refusi** (`lib/eventi/email-refusi.ts`). Due
 livelli. Una terminazione che non esiste (".cpm", ".con", ".ti", un punto
 finale) e un errore certo: `validateIscrizione` rifiuta, nel modulo e nella
@@ -840,7 +845,7 @@ del progetto, non il referente. Ora:
   quelli di un docente del progetto, con un messaggio che, se c'e una
   sessione d'altri, dice di uscire e scrivere la propria email;
 - il modulo dice chi e collegato ("Su questo dispositivo è collegato
-  l'account di ..."), con "Non sono io, esci";
+  l'account di ..."), con "Non sono io, esci" (ora "Use another account", in `app/auth/join`);
 - le iscrizioni di prima legate all'account di un altro si vedono nella
   console: `accountAltrui` (in `licei-correggi-email.ts`) le segna se
   l'account e di chi guarda, di un altro docente dell'istituto (anche

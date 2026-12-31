@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { COURSE_LESSONS, INTRO_SLUG, PHASES, TRACKS, type Lesson } from "@/app/courses/course-data";
 import {
-  ISCRIZIONE_PATH,
   ISTRUZIONI_DOCENTE_PATH,
   REFERENTE_PATH,
   STUDENTE_PATH,
@@ -10,6 +9,8 @@ import { TALK_PATH } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
 import s from "@/components/site/editorial.module.css";
 import type { StudentState } from "@/lib/course/data";
 import { nextLesson, nextStep } from "@/lib/course/next-step";
+import { JoinSchool } from "@/app/auth/join/join-school";
+import type { AccountName } from "@/lib/auth/join";
 import type { PublicDocument, UpcomingItem } from "./data";
 import { MyDetails, type Details } from "./my-details";
 import p from "./portal.module.css";
@@ -49,13 +50,15 @@ type Props = {
   committeeArea: string | null;
   /** A judge with no other role: no course step, project or certificate to chase. */
   judgeOnly: boolean;
+  /** For an account that could join a school. With a code the step is in front, without one it is a small row. */
+  joinSchool: { code: string; name: AccountName } | null;
   course: StudentState | null;
   upcoming: { items: UpcomingItem[]; failed: boolean };
   documents: PublicDocument[];
   details: Details;
 };
 
-export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStudent, universityArea, committeeArea, judgeOnly, course, upcoming, documents, details }: Props) {
+export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStudent, universityArea, committeeArea, judgeOnly, joinSchool, course, upcoming, documents, details }: Props) {
   const step = nextStep(course, isSchoolStudent);
   return (
     <div className={p.space}>
@@ -116,6 +119,18 @@ export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStude
           <Area id="university" eyebrow="University path" title="Your student area" text="Your team and your mentors." href={universityArea} label="Open student area" />
         )}
 
+        {/* First when a code is waiting: it is what they registered for. */}
+        {joinSchool?.code && (
+          <section className={p.join} aria-labelledby="join-title">
+            <div>
+              <p className={p.eyebrow}>School edition</p>
+              <h2 id="join-title">Join your school</h2>
+              <p>Add your class, so your teacher can find you and you can join a team.</p>
+            </div>
+            <JoinSchool code={joinSchool.code} name={joinSchool.name} />
+          </section>
+        )}
+
         {!judgeOnly && (
           <section className={`${s.bandDark} ${p.next}`} aria-labelledby="next-title">
             <div>
@@ -136,7 +151,7 @@ export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStude
             <Upcoming {...upcoming} />
             {!judgeOnly && (
               <>
-                <Project isSchoolStudent={isSchoolStudent} askSchoolCode={!isSchoolStudent && !isTeacher && !universityArea && !committeeArea} />
+                <Project isSchoolStudent={isSchoolStudent} joinAs={joinSchool && !joinSchool.code ? joinSchool.name : null} />
                 <Certificate isSchoolStudent={isSchoolStudent} isTeacher={isTeacher} />
               </>
             )}
@@ -313,7 +328,8 @@ function Row({ title, text, href, label }: { title: string; text: string; href: 
   );
 }
 
-function Project({ isSchoolStudent, askSchoolCode }: { isSchoolStudent: boolean; askSchoolCode: boolean }) {
+/** `joinAs`: the name of whoever could join a school and has no code waiting. */
+function Project({ isSchoolStudent, joinAs }: { isSchoolStudent: boolean; joinAs: AccountName | null }) {
   return (
     <section id="project" aria-labelledby="project-title">
       <h2 id="project-title">My team and project</h2>
@@ -328,13 +344,20 @@ function Project({ isSchoolStudent, askSchoolCode }: { isSchoolStudent: boolean;
           href={`${COURSE}/github`}
           label="Open the guide"
         />
-        {askSchoolCode && (
-          <Row
-            title="Have a school code?"
-            text="Register with it so your teacher can find you."
-            href={ISCRIZIONE_PATH}
-            label="Register with school code"
-          />
+        {joinAs && (
+          <li>
+            <details className={p.schoolCode}>
+              <summary>
+                <h3>Have a school code?</h3>
+                <span>Add it to your account so your teacher can find you.</span>
+                <span className={s.link}>
+                  <span className={p.whenClosed}>Join your school</span>
+                  <span className={p.whenOpen}>Close</span>
+                </span>
+              </summary>
+              <JoinSchool name={joinAs} skippable={false} />
+            </details>
+          </li>
         )}
       </ul>
     </section>

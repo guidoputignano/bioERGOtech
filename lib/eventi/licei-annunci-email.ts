@@ -54,7 +54,7 @@ export function emailCapogruppo(input: EmailCapogruppoInput): EmailBiglietto {
       .replace("zona VIP, in Via Venezia", "<strong>zona VIP, in Via Venezia</strong>"),
   )}
       ${p(escapeHtml(importante).replace("entro le 8:00", "<strong>entro le 8:00</strong>"))}
-      <p style="color:#0A1628;font-size:15px;font-weight:700;margin:0 0 8px;">Due cose pratiche</p>
+      <p style="color:#1A2332;font-size:15px;font-weight:700;margin:0 0 8px;">Due cose pratiche</p>
       <ul style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 20px;padding-left:22px;">${pratiche
         .map((t) => `<li style="margin:0 0 6px;">${escapeHtml(t)}</li>`)
         .join("")}</ul>
@@ -125,7 +125,7 @@ export function emailFinalista(input: EmailFinalistaInput): EmailBiglietto {
           .replace("scrivi subito un messaggio WhatsApp", "<strong>scrivi subito un messaggio WhatsApp</strong>")
           .replace(
             TELEFONO_FINALISTI,
-            `<a href="${WHATSAPP_FINALISTI}" style="color:#008F6B;font-weight:700;text-decoration:underline;">${TELEFONO_FINALISTI}</a>`,
+            `<a href="${WHATSAPP_FINALISTI}" style="color:#1A2332;font-weight:700;text-decoration:underline;">${TELEFONO_FINALISTI}</a>`,
           ),
       )}
       ${p(escapeHtml(podio))}
