@@ -433,10 +433,19 @@ export const FAQ_LICEI = [
    firmare, non raccoglie il modulo firmato.
    ═══════════════════════════════════════════════════════════════════════ */
 
-export const ISCRIZIONE_SLUG = "iscrizione";
 export const REFERENTE_SLUG = "referente";
 
-export const ISCRIZIONE_PATH = `${LICEI_PATH}/${ISCRIZIONE_SLUG}`;
+/**
+ * Dove uno studente si iscrive: la registrazione del sito, uguale per tutti,
+ * e subito dopo il codice della scuola (`app/auth/join`). Il vecchio indirizzo,
+ * `/licei/iscrizione?codice=`, resta e porta qui: e su circolari ed email.
+ */
+export const ISCRIZIONE_PATH = "/join";
+
+/** Il link da dare agli studenti: il codice della scuola e gia inserito. */
+export const linkIscrizioneScuola = (codice: string): string =>
+  `${SITE_URL}${ISCRIZIONE_PATH}?code=${encodeURIComponent(codice)}`;
+
 export const REFERENTE_PATH = `${LICEI_PATH}/${REFERENTE_SLUG}`;
 
 /**
@@ -529,16 +538,6 @@ export const CONSENSO_PRIVACY_STUDENTE_TESTO =
 
 export const ACCETTAZIONE_REGOLAMENTO_TESTO =
   "Ho letto e accetto il regolamento di partecipazione.";
-
-export const CONSENSO_NEWSLETTER_STUDENTE_TESTO =
-  "Desidero ricevere, all'indirizzo indicato, la newsletter e informazioni su future iniziative di Fondazione bioERGOtech ETS. Facoltativo: non incide sulla partecipazione al corso e si può revocare in qualsiasi momento scrivendo a info@bioergotech.org.";
-
-/**
- * Avviso mostrato allo studente prima dell'invio: che la scuola lo deve
- * riconoscere, e le due regole che valgono dal primo accesso.
- */
-export const NOTA_ISCRIZIONE_STUDENTE =
-  "Il percorso è gratuito e riservato agli studenti del triennio che hanno almeno 14 anni. La tua iscrizione arriva al docente referente del tuo istituto, che la conferma. L'account è personale: non condividere password o credenziali con altre persone. Per assistenza o per chiudere l'account scrivi a info@bioergotech.org.";
 
 /* Documenti pubblici del percorso: informative, regolamento, i due documenti
    che scuola e docente firmano e la pagina che li raccoglie tutti. */
@@ -1011,7 +1010,6 @@ export const STATO_VALUTAZIONE_DEFAULT: StatoValutazione = "chiusa";
 
 export const squadreAperte = (stato: StatoSquadre): boolean =>
   !ARCHIVE_MODE && stato === "aperte";
-
 
 /** Il termine della consegna è passato? */
 export const consegnaScaduta = (adesso: number = Date.now()): boolean =>

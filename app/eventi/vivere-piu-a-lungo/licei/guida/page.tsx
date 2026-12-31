@@ -206,7 +206,7 @@ const DOCENTE_BASE: Passo[] = [
   {
     titolo: "Metta in circolare il link, non il codice",
     testo:
-      "Nell'email di conferma trova un indirizzo che contiene già il codice della sua scuola. Chi lo apre trova il campo compilato e deve solo mettere nome, cognome, email, classe e anno. Se invece diffonde il codice da solo, i ragazzi devono digitarlo, e qualcuno lo sbaglia.",
+      "Nell'email di conferma trova un indirizzo che contiene già il codice della sua scuola. Chi lo apre si registra, con Google o con la sua email, trova il codice già inserito e deve solo controllare nome e cognome e scrivere la classe. Se invece diffonde il codice da solo, i ragazzi devono digitarlo, e qualcuno lo sbaglia.",
     poi: {
       titolo: "Se non trova l'email",
       testo: "Il testo pronto da incollare lo genera qui sotto, con il suo codice.",
@@ -256,7 +256,7 @@ const STUDENTE: Passo[] = [
   {
     titolo: "Iscriviti con il link del tuo professore",
     testo:
-      "Ti servono nome, cognome, email, classe e anno di corso. Nient'altro: niente data di nascita, niente codice fiscale, niente contatti dei tuoi genitori.",
+      "Il link apre la registrazione del sito: entri con Google o con la tua email. Subito dopo trovi il codice della tua scuola già inserito e scrivi nome, cognome e classe. Nient'altro: niente data di nascita, niente codice fiscale, niente contatti dei tuoi genitori.",
     link: {
       etichetta: "Iscrizione",
       href: ISCRIZIONE_PATH,
@@ -265,19 +265,19 @@ const STUDENTE: Passo[] = [
     poi: {
       titolo: "Usa l'email che leggi davvero",
       testo:
-        "Tutto il resto passa da lì, e se sbagli indirizzo non te ne accorgi subito. Se te ne accorgi dopo, non rifare l'iscrizione e non creare un altro account: chiedi al tuo professore di correggerla. Meglio iscriversi dal proprio telefono: se il modulo dice che sul dispositivo è collegato qualcun altro, per esempio il professore, premi «Non sono io, esci» prima di iscriverti.",
+        "Tutto il resto passa da lì. Meglio iscriversi dal proprio telefono: la pagina dice con quale account sei collegato, e se è quello di qualcun altro, per esempio del professore, premi «Use another account» prima di continuare.",
     },
   },
   {
-    titolo: "Apri subito il link della password",
+    titolo: "Conferma l'email e unisciti alla scuola",
     testo:
-      "Appena ti iscrivi ti creiamo un account e ti mandiamo un link per impostare la password. Le lezioni sono dietro accesso: senza password non entri.",
+      "Se ti registri con Google passi subito al codice della scuola. Se usi l'email, ti mandiamo un messaggio per confermarla: apri il link, accedi e nella tua pagina trovi «Join your school», con il codice.",
     avvisi: [
       {
         grave: true,
         forte: "È qui che si perde più gente.",
         testo:
-          "Chi rimanda risulta iscritto ovunque e non apre una lezione. Se il messaggio non arriva, guarda nello spam e poi chiedi al tuo professore di rimandartelo: gli basta un clic. Non rifare l'iscrizione.",
+          "Finché non premi «Join» il tuo professore non ti vede nel suo elenco, anche se hai già un account. Se il messaggio non arriva, guarda nello spam, oppure registrati con Google.",
       },
     ],
   },
@@ -407,16 +407,16 @@ const GUASTI = [
     r: 'Spesso la posta istituzionale blocca i messaggi esterni. Chieda alla scuola di accettare quelli di bioergotech.org, poi dalla sua area usi "Rimanda il link a chi non è mai entrato": parte un link nuovo a tutti in una volta. Le iscrizioni restano valide, gli studenti non devono rifarle.',
   },
   {
-    d: "Uno studente ha sbagliato l'email nell'iscrizione",
+    d: "Uno studente già in elenco ha un'email sbagliata",
     r: 'Non deve rifare l\'iscrizione. Nella sua area, sulla riga dello studente, usi "Correggi email": si può finché lo studente non è mai entrato, e il link per la password parte al nuovo indirizzo. Le righe con un indirizzo che sembra sbagliato, come "gmail.cpm", sono segnate "Email da controllare".',
   },
   {
     d: "Uno studente si è iscritto ma il professore non lo vede",
-    r: 'Ha usato il codice di un\'altra scuola, oppure si è iscritto mentre era già collegato con un altro account. Oppure, non riuscendo a entrare, si è creato un account dal sito invece di iscriversi con il codice della scuola: segue le lezioni, ma fuori dal percorso. In questo caso, se nell\'elenco c\'è la sua prima iscrizione, usi "Correggi email" su quella riga con l\'indirizzo che usa ora: la colleghiamo al suo account, con le lezioni già fatte. Altrimenti lo studente entri con quell\'account e si iscriva dal link della scuola. Negli altri casi ce lo segnali e lo sistemiamo.',
+    r: 'Ha usato il codice di un\'altra scuola, oppure si è iscritto mentre era già collegato con un altro account. Oppure ha un account sul sito ma non ha ancora aggiunto il codice della scuola: segue le lezioni, ma fuori dal percorso. In questo caso, se nell\'elenco c\'è la sua prima iscrizione, usi "Correggi email" su quella riga con l\'indirizzo che usa ora: la colleghiamo al suo account, con le lezioni già fatte. Altrimenti lo studente entri con quell\'account e apra il link della scuola, o aggiunga il codice dalla sua pagina ("My space"). Negli altri casi ce lo segnali e lo sistemiamo.',
   },
   {
     d: "Gli studenti si ritrovano con il nome del docente",
-    r: 'Si sono iscritti da un computer su cui era collegato il docente, e l\'iscrizione finiva sul suo account. Ora il modulo dice chi è collegato, con "Non sono io, esci", e non lega più l\'iscrizione a un account con un\'altra email. Le iscrizioni di prima sono segnate "Account da ricollegare" nel suo elenco: su ognuna usi "Correggi email" lasciando l\'indirizzo dello studente, e gli mandiamo il link per la password. Sui computer della scuola, a fine lezione, esca dal suo account.',
+    r: 'Si sono iscritti da un computer su cui era collegato il docente, e l\'iscrizione finiva sul suo account. Ora la pagina dice chi è collegato, con "Use another account" per uscire, e l\'account di un docente non può più iscriversi come studente. Le iscrizioni di prima sono segnate "Account da ricollegare" nel suo elenco: su ognuna usi "Correggi email" lasciando l\'indirizzo dello studente, e gli mandiamo il link per la password. Sui computer della scuola, a fine lezione, esca dal suo account.',
   },
   {
     d: "Dopo l'accesso uno studente legge \"Viewer\" o \"Spettatore\"",

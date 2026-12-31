@@ -35,9 +35,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   ANNI_CORSO,
-  ISCRIZIONE_PATH,
+  linkIscrizioneScuola,
   REFERENTE_PATH,
-  SITE_URL,
   STATI_ISCRIZIONE,
   statoAdesioneColore,
   statoAdesioneLabel,
@@ -498,7 +497,7 @@ export function ReferenteConsole({
     [righeFiltrate],
   );
 
-  const linkIscrizione = `${SITE_URL}${ISCRIZIONE_PATH}`;
+  const linkIscrizione = linkIscrizioneScuola(adesione?.codice ?? "");
   const principale = ruolo === "referente";
   const nomeReferente = `${adesione?.referente_nome ?? ""} ${adesione?.referente_cognome ?? ""}`.trim();
   const area = principale
@@ -606,7 +605,7 @@ export function ReferenteConsole({
             Il codice del vostro istituto
           </h2>
           <p className="text-sm text-gray-600 mb-3">
-            Lo mette in circolare. Gli studenti lo usano per iscriversi da soli.
+            Lo mette in circolare. Gli studenti lo usano per iscriversi da soli: il link lo porta già con sé.
           </p>
           <div
             style={{

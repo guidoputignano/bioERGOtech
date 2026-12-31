@@ -20,7 +20,7 @@ import {
   GUIDA_PATH,
   INFORMATIVA_SCUOLE_PATH,
   INFORMATIVA_STUDENTI_PATH,
-  ISCRIZIONE_PATH,
+  linkIscrizioneScuola,
   ISTRUZIONI_DOCENTE_PATH,
   LICEI,
   LICEI_PATH,
@@ -172,11 +172,6 @@ export function liceiEmailHtml(input: LiceiEmailInput): string {
 export type StudenteEmailInput = {
   nome: string;
   istituto: string;
-  /**
-   * Link per impostare la password: account appena creato, o gia esistente ma
-   * senza alcun accesso. Senza link, l'email spiega come accedere.
-   */
-  setPasswordUrl?: string;
 };
 
 export function studenteEmailSubject(): string {
@@ -189,7 +184,7 @@ export function studenteEmailSubject(): string {
  * deve riconoscere e che senza il modulo firmato non partecipa.
  */
 export function studenteEmailHtml(input: StudenteEmailInput): string {
-  const { nome, istituto, setPasswordUrl } = input;
+  const { nome, istituto } = input;
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
@@ -207,7 +202,7 @@ export function studenteEmailHtml(input: StudenteEmailInput): string {
       <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 10px;">Due cose da fare</p>
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:20px;margin-bottom:24px;">
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 14px;">
-          <strong style="color:#0A1628;">1. ${setPasswordUrl ? "Imposta la password." : "Accedi al tuo account."}</strong> Il tuo account è
+          <strong style="color:#0A1628;">1. Comincia le lezioni.</strong> Il tuo account è
           personale: non condividere password o credenziali con altre persone. Per assistenza o per
           chiudere l'account scrivi a info@bioergotech.org.
         </p>
@@ -217,24 +212,16 @@ export function studenteEmailHtml(input: StudenteEmailInput): string {
         </p>
       </div>
 
-      ${
-        setPasswordUrl
-          ? `<div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
-              <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">
-                Abbiamo creato il tuo account, che ti servirà per seguire le lezioni.
-                <a href="${setPasswordUrl}" style="color:#008F6B;font-weight:700;">Imposta la password</a>.
-              </p>
-            </div>`
-          : `<div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
-              <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">
-                Con questa email hai già un account sul sito: accedi con la tua password da
-                <a href="${SITE_URL}/auth/login" style="color:#008F6B;font-weight:700;">questa pagina</a>.
-                Se non hai mai impostato una password, o non la ricordi, usa
-                <a href="${SITE_URL}/auth/forgot-password" style="color:#008F6B;font-weight:700;">Password dimenticata</a>
-                e ti mandiamo un link.
-              </p>
-            </div>`
-      }
+      <div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
+        <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">
+          Per tornare nel corso accedi da
+          <a href="${SITE_URL}/auth/login" style="color:#008F6B;font-weight:700;">questa pagina</a>
+          con questa email, con Google o con la tua password, come ti sei registrato. Se non ricordi la
+          password, usa
+          <a href="${SITE_URL}/auth/forgot-password" style="color:#008F6B;font-weight:700;">Password dimenticata</a>
+          e ti mandiamo un link.
+        </p>
+      </div>
 
       <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:0 0 24px;">
         Il percorso è online e fuori dall'orario scolastico, quindi non ti toglie ore di lezione.
@@ -656,7 +643,7 @@ export function adesioneConfermataEmailSubject(): string {
 export function adesioneConfermataEmailHtml(input: AdesioneConfermataEmailInput): string {
   const { referente, istituto, codice, attiva } = input;
   const areaUrl = `${SITE_URL}${REFERENTE_PATH}`;
-  const iscrizioneUrl = `${SITE_URL}${ISCRIZIONE_PATH}?codice=${encodeURIComponent(codice)}`;
+  const iscrizioneUrl = linkIscrizioneScuola(codice);
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
@@ -675,8 +662,8 @@ export function adesioneConfermataEmailHtml(input: AdesioneConfermataEmailInput)
         <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 12px;">Codice del vostro istituto</p>
         <p style="color:#0A1628;font-size:26px;font-weight:800;letter-spacing:0.12em;font-family:monospace;margin:0 0 12px;">${codice}</p>
         <p style="color:#718096;font-size:13px;line-height:1.6;margin:0;">
-          Lo metta in circolare insieme al link qui sotto: chi lo apre trova il campo del codice
-          già compilato.
+          Lo metta in circolare insieme al link qui sotto: chi lo apre si registra, con Google o con
+          la sua email, e trova il codice già inserito.
         </p>
       </div>
 

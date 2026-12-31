@@ -163,7 +163,7 @@ export const GRUPPI: Gruppo[] = [
         titolo: "Iscrizione dello studente",
         href: ISCRIZIONE_PATH,
         accesso: "pubblico",
-        desc: "Dove lo studente si iscrive con il codice della sua scuola. Accetta anche ?codice=LIC-XXXXXXXX, cosi il referente puo mettere in circolare un link gia compilato.",
+        desc: "Dove lo studente si registra, con Google o con la sua email, e poi aggiunge il codice della sua scuola. Con ?code=LIC-XXXXXXXX il codice e gia inserito: e il link che il referente mette in circolare. Il vecchio indirizzo licei/iscrizione?codice= continua a funzionare.",
       },
       {
         titolo: "Area del docente referente",

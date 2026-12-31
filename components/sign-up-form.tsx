@@ -1,7 +1,8 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { safeReturnTo } from "@/lib/auth/return-to";
+import { afterSignUp, leadsToJoin, schoolCodeIn } from "@/lib/auth/join";
+import { refusoEmail } from "@/lib/eventi/email-refusi";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -35,7 +36,7 @@ function SignUpFormInner() {
   const [emailStatus, setEmailStatus] = useState<"idle" | "checking" | "taken" | "available">("idle");
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
-  const [isStudent, setIsStudent] = useState(false);
+  const [emailLeft, setEmailLeft] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -44,6 +45,12 @@ function SignUpFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnTo = searchParams.get("returnTo");
+  // Everyone registers here; the school code, if there is one, comes right after.
+  const next = afterSignUp(returnTo);
+  const schoolCode = schoolCodeIn(returnTo);
+  // A slip in the domain ("gmail.cpm") goes unnoticed, and then the
+  // confirmation email never arrives.
+  const typo = refusoEmail(email);
   const emailCheckTimer = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -75,6 +82,7 @@ function SignUpFormInner() {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (emailStatus === "taken") { setError("This email is already registered. Please sign in instead."); return; }
+    if (typo?.impossibile) { setEmailLeft(true); setError("Please check your email address: we could not write to it."); return; }
     const supabase = createClient();
     setIsLoading(true); setError(null);
     if (password !== repeatPassword) { setError("Passwords do not match"); setIsLoading(false); return; }
@@ -82,20 +90,15 @@ function SignUpFormInner() {
     try {
       const { data, error } = await supabase.auth.signUp({
         email, password,
-        options: { emailRedirectTo: `${window.location.origin}/member-portal`, data: { full_name: fullName.trim() } },
+        options: { emailRedirectTo: `${window.location.origin}/member-portal`, data: { full_name: fullName.trim(), ...(schoolCode && { school_code: schoolCode }) } },
       });
       if (error) throw error;
-      if (data.user) {
-        const profileUpdate: Record<string, string> = {
-          updated_at: new Date().toISOString(),
-        };
-        if (fullName.trim()) profileUpdate.full_name = fullName.trim();
-        if (isStudent) profileUpdate.partnership_level = "student";
-        await supabase.from("profiles").update(profileUpdate).eq("id", data.user.id);
+      if (data.user && fullName.trim()) {
+        await supabase.from("profiles").update({ updated_at: new Date().toISOString(), full_name: fullName.trim() }).eq("id", data.user.id);
       }
       // With a session there is no email to confirm: straight in.
-      if (data.session) router.push(safeReturnTo(returnTo));
-      else router.push(returnTo ? `/auth/sign-up-success?returnTo=${encodeURIComponent(returnTo)}` : "/auth/sign-up-success");
+      if (data.session) router.push(next);
+      else router.push(`/auth/sign-up-success?returnTo=${encodeURIComponent(next)}`);
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally { setIsLoading(false); }
@@ -120,15 +123,14 @@ function SignUpFormInner() {
 
   return (
     <>
-      {/* Arriva dai pulsanti "Register for free" del sito o da una lezione
-          del corso: prima di creare un account da qui, lo studente del
-          percorso licei deve iscriversi con il codice della scuola. */}
-      {(!returnTo || returnTo.startsWith("/courses/agentic-ai")) && (
+      {/* For students of the schools in the programme who arrive without the
+          link of their teacher: the code is asked for right after this. */}
+      {!schoolCode && leadsToJoin(next) && (
         <div style={{ marginBottom: 20 }}>
-          <AvvisoStudentiLicei />
+          <AvvisoStudentiLicei registering />
         </div>
       )}
-      <GoogleSignIn returnTo={returnTo} />
+      <GoogleSignIn returnTo={next} />
       <form onSubmit={handleSignUp} className={a.form}>
         <div className={a.field}>
           <label htmlFor="full-name">Full name</label>
@@ -144,6 +146,7 @@ function SignUpFormInner() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => setEmailLeft(true)}
             aria-invalid={emailStatus === "taken"}
             aria-describedby="email-status"
           />
@@ -157,7 +160,22 @@ function SignUpFormInner() {
                 </Link>
               </p>
             )}
-            {emailStatus === "available" && <p className={a.note}>✓ Email is available</p>}
+            {emailStatus === "available" && !typo && <p className={a.note}>✓ Email is available</p>}
+            {emailLeft && typo && (
+              <p className={a.note}>
+                {typo.suggerimento ? (
+                  <>
+                    Did you mean{" "}
+                    <button type="button" className={`${s.link} ${a.textButton}`} onClick={() => setEmail(typo.suggerimento!)}>
+                      {typo.suggerimento}
+                    </button>
+                    ?
+                  </>
+                ) : (
+                  "Please check the end of this address."
+                )}
+              </p>
+            )}
           </div>
         </div>
 
@@ -222,11 +240,6 @@ function SignUpFormInner() {
             </p>
           )}
         </div>
-
-        <label className={a.check}>
-          <input type="checkbox" checked={isStudent} onChange={(e) => setIsStudent(e.target.checked)} />
-          <span>I am a student joining the Agentic AI High School Innovation Program</span>
-        </label>
 
         {error && (
           <p role="alert" className={a.error}>

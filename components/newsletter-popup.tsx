@@ -8,12 +8,13 @@ import { usePathname } from "next/navigation";
  * a second popup on top of it would only get in the way, and on the phone it
  * would cover the registration bar. There the popup never opens, and the
  * "already shown" flag is not spent, so it can still appear elsewhere later.
+ * Same on the registration pages (/auth): it would cover the form on the phone.
  */
-const suPagineEvento = (path: string) => path === "/eventi" || path.startsWith("/eventi/");
+const senzaPopup = (path: string) => path === "/eventi" || path.startsWith("/eventi/") || path.startsWith("/auth/");
 
 export default function NewsletterPopup() {
   const pathname = usePathname() ?? "";
-  const nascosto = suPagineEvento(pathname);
+  const nascosto = senzaPopup(pathname);
   const [isOpen, setIsOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");

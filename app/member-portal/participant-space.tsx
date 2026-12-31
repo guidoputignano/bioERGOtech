@@ -10,6 +10,7 @@ import { TALK_PATH } from "@/app/eventi/vivere-piu-a-lungo/talk/content";
 import s from "@/components/site/editorial.module.css";
 import type { StudentState } from "@/lib/course/data";
 import { nextLesson, nextStep } from "@/lib/course/next-step";
+import { JoinSchool } from "@/app/auth/join/join-school";
 import type { PublicDocument, UpcomingItem } from "./data";
 import { MyDetails, type Details } from "./my-details";
 import p from "./portal.module.css";
@@ -49,14 +50,26 @@ type Props = {
   committeeArea: string | null;
   /** A judge with no other role: no course step, project or certificate to chase. */
   judgeOnly: boolean;
+  /** The school step, for an account that has not joined a school or skipped it. */
+  joinSchool: { code: string; name: string } | null;
   course: StudentState | null;
   upcoming: { items: UpcomingItem[]; failed: boolean };
   documents: PublicDocument[];
   details: Details;
 };
 
-export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStudent, universityArea, committeeArea, judgeOnly, course, upcoming, documents, details }: Props) {
+export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStudent, universityArea, committeeArea, judgeOnly, joinSchool, course, upcoming, documents, details }: Props) {
   const step = nextStep(course, isSchoolStudent);
+  const school = joinSchool && (
+    <section className={p.join} aria-labelledby="join-title">
+      <div>
+        <p className={p.eyebrow}>School edition</p>
+        <h2 id="join-title">Join your school</h2>
+        <p>Add the code your teacher gave you, so they can find you and you can join a team.</p>
+      </div>
+      <JoinSchool code={joinSchool.code} name={joinSchool.name} next="/member-portal" />
+    </section>
+  );
   return (
     <div className={p.space}>
       <header className={p.welcome}>
@@ -116,6 +129,9 @@ export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStude
           <Area id="university" eyebrow="University path" title="Your student area" text="Your team and your mentors." href={universityArea} label="Open student area" />
         )}
 
+        {/* First when a code is waiting: it is what they registered for. */}
+        {joinSchool?.code && school}
+
         {!judgeOnly && (
           <section className={`${s.bandDark} ${p.next}`} aria-labelledby="next-title">
             <div>
@@ -129,6 +145,8 @@ export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStude
           </section>
         )}
 
+        {!joinSchool?.code && school}
+
         <div className={p.columns}>
           <Lessons course={course} />
 
@@ -136,7 +154,7 @@ export function ParticipantSpace({ name, role, isAdmin, isTeacher, isSchoolStude
             <Upcoming {...upcoming} />
             {!judgeOnly && (
               <>
-                <Project isSchoolStudent={isSchoolStudent} askSchoolCode={!isSchoolStudent && !isTeacher && !universityArea && !committeeArea} />
+                <Project isSchoolStudent={isSchoolStudent} askSchoolCode={!joinSchool && !isSchoolStudent && !isTeacher && !universityArea && !committeeArea} />
                 <Certificate isSchoolStudent={isSchoolStudent} isTeacher={isTeacher} />
               </>
             )}
@@ -331,9 +349,9 @@ function Project({ isSchoolStudent, askSchoolCode }: { isSchoolStudent: boolean;
         {askSchoolCode && (
           <Row
             title="Have a school code?"
-            text="Register with it so your teacher can find you."
+            text="Add it to your account so your teacher can find you."
             href={ISCRIZIONE_PATH}
-            label="Register with school code"
+            label="Join your school"
           />
         )}
       </ul>

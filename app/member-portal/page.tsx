@@ -8,7 +8,9 @@ import { EditorialPage } from "@/components/site/editorial-page";
 import { SchoolNote } from "@/components/site/school-note";
 import s from "@/components/site/editorial.module.css";
 import { requireMember } from "@/lib/auth/admin";
+import { cleanSchoolCode } from "@/lib/auth/join";
 import { areaAccount } from "@/lib/eventi/area-account";
+import { verificaIscrizioniAperte } from "@/lib/eventi/licei-server";
 import { createClient } from "@/lib/supabase/server";
 import { AdminTools } from "./admin-tools";
 import { readCourse, readDocuments, readUpcoming } from "./data";
@@ -108,6 +110,15 @@ export default async function MemberPortal({ searchParams }: { searchParams: Pro
     );
   }
 
+  // The school step stays in front until the account has joined a school or
+  // skipped it, for whoever could join one. The code is the one the account
+  // registered with, when the confirmation email was opened somewhere else.
+  const canJoin = !!area && !area.portale && !area.docente && !area.studente && !area.commissione;
+  const joinSchool =
+    canJoin && user.user_metadata?.school_step !== "done" && (await verificaIscrizioniAperte(false)).ok
+      ? { code: cleanSchoolCode(user.user_metadata?.school_code), name: fullName }
+      : null;
+
   const guard = await requireMember();
   const [course, upcoming, documents] = await Promise.all([
     guard.client ? readCourse(guard.client, user.id) : null,
@@ -141,6 +152,7 @@ export default async function MemberPortal({ searchParams }: { searchParams: Pro
         universityArea={area?.studente && area.studente !== SCHOOL_STUDENT_PATH ? area.studente : null}
         committeeArea={area?.commissione ?? null}
         judgeOnly={judgeOnly}
+        joinSchool={joinSchool}
         course={course}
         upcoming={upcoming}
         documents={documents}
