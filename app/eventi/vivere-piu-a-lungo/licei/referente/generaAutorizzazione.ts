@@ -23,7 +23,7 @@ import {
  * Due versioni, come i documenti privacy dell'evento: per lo studente
  * minorenne firma il genitore, lo studente maggiorenne firma da se. Il
  * modulo contiene solo le scelte A e B sulle immagini: alla partecipazione al
- * corso lo studente di almeno 14 anni acconsente da se, all'iscrizione. I
+ * corso lo studente di almeno 14 anni acconsente da se, quando crea l'account. I
  * testi delle scelte vengono da `informativa-immagini/content.ts`, gli stessi
  * della pagina pubblica dell'informativa.
  *

@@ -2,15 +2,18 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { STUDENTE_PATH as SCHOOL_STUDENT_PATH } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import { Display } from "@/components/site/display";
 import { EditorialPage } from "@/components/site/editorial-page";
 import { SchoolNote } from "@/components/site/school-note";
 import s from "@/components/site/editorial.module.css";
 import { requireMember } from "@/lib/auth/admin";
+import { consentPath } from "@/lib/auth/consent";
+import { mustConsent } from "@/lib/auth/consent-server";
 import { accountName, cleanSchoolCode } from "@/lib/auth/join";
 import { areaAccount } from "@/lib/eventi/area-account";
-import { verificaIscrizioniAperte } from "@/lib/eventi/licei-server";
+import { liceiAdminClient, verificaIscrizioniAperte } from "@/lib/eventi/licei-server";
 import { createClient } from "@/lib/supabase/server";
 import { AdminTools } from "./admin-tools";
 import { readCourse, readDocuments, readUpcoming } from "./data";
@@ -82,6 +85,10 @@ export default async function MemberPortal({ searchParams }: { searchParams: Pro
   // Everyone who signs in stays here. Students, teachers and judges of the
   // programmes also get a link to their own area.
   const area = await areaAccount(user.id);
+
+  // Accounts from before the consent, and those made elsewhere. Staff, teachers
+  // and judges go on: see mustConsent.
+  if (await mustConsent(liceiAdminClient(), user.id, area)) redirect(consentPath("/member-portal"));
 
   const { data: profile } = await supabase
     .from("profiles")

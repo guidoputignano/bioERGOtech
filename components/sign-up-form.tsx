@@ -1,8 +1,10 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { CONSENT_MISSING, CONSENT_TEXT, type ConsentShown, type ConsentVersions } from "@/lib/auth/consent";
 import { afterSignUp, leadsToJoin, schoolCodeIn } from "@/lib/auth/join";
 import { refusoEmail } from "@/lib/eventi/email-refusi";
+import { ConsentBox } from "@/components/consent-box";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -30,7 +32,11 @@ function generateStrongPassword(): string {
   return [...required, ...remaining].sort(() => Math.random() - 0.5).join("");
 }
 
-function SignUpFormInner() {
+/** `versions`: the documents in force, from the page. They are saved with the sentence of the box. */
+function SignUpFormInner({ versions }: { versions: ConsentVersions }) {
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
+  const consentBox = useRef<HTMLInputElement | null>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [emailStatus, setEmailStatus] = useState<"idle" | "checking" | "taken" | "available">("idle");
@@ -70,6 +76,12 @@ function SignUpFormInner() {
     return () => { if (emailCheckTimer.current) clearTimeout(emailCheckTimer.current); };
   }, [email]);
 
+  const shown: ConsentShown = { testo: CONSENT_TEXT, versioni: versions };
+  const askConsent = () => {
+    setConsentError(CONSENT_MISSING);
+    consentBox.current?.focus();
+  };
+
   const handleGeneratePassword = () => {
     const pwd = generateStrongPassword();
     setPassword(pwd); setRepeatPassword(pwd); setGeneratedPassword(pwd); setShowPassword(true); setCopied(false);
@@ -84,6 +96,7 @@ function SignUpFormInner() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!consent) return askConsent();
     if (emailStatus === "taken") { setError("This email is already registered. Please sign in instead."); return; }
     if (typo?.impossibile) { setEmailLeft(true); setError("Please check your email address: we could not write to it."); return; }
     const supabase = createClient();
@@ -93,7 +106,10 @@ function SignUpFormInner() {
     try {
       const { data, error } = await supabase.auth.signUp({
         email, password,
-        options: { emailRedirectTo: `${window.location.origin}/member-portal`, data: { full_name: fullName.trim(), ...(schoolCode && { school_code: schoolCode }) } },
+        // `consenso` is copied to the profile by the database when it creates
+        // the account, with its own time. An account created without it meets
+        // the consent step at its first access.
+        options: { emailRedirectTo: `${window.location.origin}/member-portal`, data: { full_name: fullName.trim(), ...(schoolCode && { school_code: schoolCode }), consenso: shown } },
       });
       if (error) throw error;
       if (data.user && fullName.trim()) {
@@ -133,7 +149,17 @@ function SignUpFormInner() {
           <AvvisoStudentiLicei registering={toStep ? "step" : "space"} />
         </div>
       )}
-      <GoogleSignIn returnTo={next} />
+      {/* Above both ways to register, because both need it. */}
+      <ConsentBox
+        checked={consent}
+        onChange={(checked) => {
+          setConsent(checked);
+          setConsentError(null);
+        }}
+        error={consentError}
+        inputRef={consentBox}
+      />
+      <GoogleSignIn returnTo={next} consent={{ given: consent ? shown : null, onMissing: askConsent }} />
       <form onSubmit={handleSignUp} className={a.form}>
         <div className={a.field}>
           <label htmlFor="full-name">Full name</label>
@@ -264,10 +290,10 @@ function SignUpFormInner() {
   );
 }
 
-export function SignUpForm() {
+export function SignUpForm({ versions }: { versions: ConsentVersions }) {
   return (
     <Suspense>
-      <SignUpFormInner />
+      <SignUpFormInner versions={versions} />
     </Suspense>
   );
 }

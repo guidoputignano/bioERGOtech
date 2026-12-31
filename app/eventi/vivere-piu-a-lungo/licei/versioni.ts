@@ -1,9 +1,9 @@
 /**
- * Le versioni dei due documenti che lo studente accetta iscrivendosi.
+ * Le versioni dei due documenti che lo studente accetta creando l'account.
  *
- * Con ogni iscrizione si salvano la frase della casella, per intero, e la
- * versione dell'informativa e del regolamento in quel momento
- * (`dichiarazioni_testo.versioni`). I testi in vigore sono in `documenti.ts`,
+ * Con il consenso (`profiles.consensi`) e con ogni iscrizione a una scuola
+ * (`dichiarazioni_testo`) si salvano la frase della casella, per intero, e la
+ * versione dell'informativa e del regolamento in quel momento (`versioni`). I testi in vigore sono in `documenti.ts`,
  * quelli dell'edizione 2026 in `documenti-2026.ts`, con una pagina ciascuno
  * sotto `/licei/documenti/archivio`.
  */
@@ -36,7 +36,7 @@ const IN_VIGORE: Record<DocumentoStudente, Documento> = {
   regolamento: REGOLAMENTO,
 };
 
-/** Quello che si salva con ogni nuova iscrizione. */
+/** Quello che si salva con ogni nuovo consenso. */
 export const versioniInVigore = () => ({
   informativa_studenti: versioneDi(INFORMATIVA_STUDENTI),
   regolamento: versioneDi(REGOLAMENTO),

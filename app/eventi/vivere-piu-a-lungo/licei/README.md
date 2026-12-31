@@ -232,7 +232,7 @@ testo cambia anche la sua data, nello stesso commit.** Le firme autografe non
 vanno pubblicate sulle pagine: gli originali firmati restano agli atti.
 
 Informativa per gli studenti e regolamento hanno anche una `versione`, ed e
-quella che si salva con l'iscrizione. I testi dell'edizione 2026 stanno in
+quella che si salva con il consenso e con l'iscrizione. I testi dell'edizione 2026 stanno in
 `documenti-2026.ts`, uno per ogni versione uscita sul sito, e si leggono da
 `/licei/documenti/archivio` (noindex). Non si modificano.
 `versioneAccettata(documento, versione, ts)` in `versioni.ts` ritrova il testo
@@ -240,6 +240,34 @@ accettato da un'iscrizione: il 13 ottobre 2026 l'informativa e cambiata piu
 volte con la stessa data, quindi serve anche l'ora. Se si cambia un testo in
 vigore, prima si archivia quello di adesso e poi si cambia la `versione`: lo
 controlla `tests/licei-testi-studenti.test.mjs`.
+
+### Il consenso si da con l'account
+
+Eta (14 anni), informativa e regolamento si accettano una volta sola, con una
+casella obbligatoria in `/auth/sign-up`, anche per chi usa Google. Testo e
+regole in `lib/auth/consent.ts` e `lib/auth/consent-server.ts`, prova in
+`profiles.consensi` (migrazione `20270102000000_account_consensi.sql`, da
+applicare **prima** di rilasciare il sito): frase mostrata, versioni, ora del
+server e origine (`registrazione`, `google`, `accesso`).
+
+- **Chi non l'ha mai dato** lo trova in `/auth/consent`, prima di My space e di
+  "Join your school". Un account nuovo creato con Google dalla pagina "Sign in",
+  che non ha la casella, ci passa subito, anche se andava a una lezione.
+- **Staff, membri e partner, docenti e commissari** in My space non lo vedono.
+  Lo staff che prova "Join your school" si: quello che invia si salva davvero.
+- **Chi si e iscritto con la scuola nel 2026** ha gia dichiarato le tre cose
+  nell'iscrizione: My space non le richiede. Per la nuova edizione servono i
+  documenti nuovi, quindi "Join your school" le chiede. Quando le iscrizioni del
+  2026 si cancellano, la dichiarazione non c'e piu e anche My space le chiede.
+- **Con il codice della scuola** resta solo "Chiedo di essere iscritto/a al
+  percorso.". In `dichiarazioni_testo` vanno la richiesta (`iscrizione`), il
+  consenso dell'account (`consenso_account`) e le sue `versioni`;
+  `consenso_privacy_ts` e l'ora di quel consenso.
+- Cambiare la `versione` di un documento o la frase richiede il consenso a tutti.
+
+L'informativa `2026-12-31-nuova-edizione` e stata corretta prima di andare sul
+sito, per dire che il consenso si da con l'account: nessuno l'aveva accettata,
+quindi non ha cambiato versione e non e in archivio.
 
 Per le istruzioni dei docenti la data e anche la versione che si accetta
 (`VERSIONE_ISTRUZIONI_DOCENTE = ISTRUZIONI_DOCENTE.aggiornato`, salvata in

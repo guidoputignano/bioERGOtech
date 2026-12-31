@@ -23,9 +23,9 @@ export type IscrizioneInput = {
   anno_corso: number;
 
   /**
-   * La casella unica: almeno 14 anni (soglia del consenso diretto ai servizi
-   * online), informativa privacy, regolamento e richiesta di iscrizione. Il
-   * testo e in DICHIARAZIONE_STUDENTE_TESTO.
+   * La richiesta di iscrizione al percorso (DICHIARAZIONE_STUDENTE_TESTO). Eta,
+   * informativa e regolamento li ha gia accettati l'account, e lo controlla la
+   * rotta.
    */
   accetta_dichiarazione: boolean;
 };
@@ -102,9 +102,9 @@ export function validateIscrizione(input: Partial<IscrizioneInput>): string | nu
   if (![3, 4, 5].includes(anno))
     return "Il percorso è riservato agli studenti del triennio: terza, quarta o quinta.";
 
-  // Solo un vero `true`: e il consenso di un minore, non si deduce da altro.
+  // Solo un vero `true`: e la richiesta di un minore, non si deduce da altro.
   if (input.accetta_dichiarazione !== true)
-    return "Per iscriverti devi avere almeno 14 anni e accettare l'informativa privacy e il regolamento. Se hai meno di 14 anni, scrivi a info@bioergotech.org insieme a un genitore.";
+    return "Per iscriverti conferma che chiedi di essere iscritto/a al percorso.";
 
   return null;
 }

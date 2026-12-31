@@ -3,7 +3,7 @@
  * that registering and joining a school use. For tests on this machine only.
  *
  * Not reproduced: row level security, triggers other than the profile of a new
- * account, and token signatures. Emails are not sent: the confirmation link of
+ * account and its consent (migration 20270102000000), and token signatures. Emails are not sent: the confirmation link of
  * a new account is in `db.outbox`.
  *
  * On its own, for trying the site by hand:
@@ -37,7 +37,7 @@ export function createMock({ googleUser = { email: "giulia.verdi@gmail.com", ful
       identities: [{ id: randomUUID(), provider }],
     };
     db.users.push(user);
-    db.tables.profiles.push({ id: user.id, email, full_name: data.full_name ?? "", partnership_level: "viewer" });
+    db.tables.profiles.push({ id: user.id, email, full_name: data.full_name ?? "", partnership_level: "viewer", consensi: data.consenso ? [{ ...data.consenso, ts: now, origine: "registrazione" }] : [] });
     return user;
   };
   const session = (user) => {

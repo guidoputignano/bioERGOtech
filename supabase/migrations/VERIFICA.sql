@@ -65,6 +65,11 @@ with oggetti as (
     ('20261203000000_protect_profile_privileges', 'funzione', 'profiles_guard_privileged',    null),
     ('20261203000000_protect_profile_privileges', 'trigger',  'trg_profiles_guard_privileged', null),
 
+    -- ── Consenso dell'account (prima di rilasciare il sito che lo usa) ─
+    ('20270102000000_account_consensi',           'colonna',  'profiles',                     'consensi'),
+    ('20270102000000_account_consensi',           'trigger',  'trg_profiles_guard_consensi',  null),
+    ('20270102000000_account_consensi',           'trigger',  'on_auth_user_created_consenso', null),
+
     -- ── Percorso licei ────────────────────────────────────────────────
     ('20261204000000_create_licei_adesioni',      'tabella',  'licei_adesioni',               null),
     ('20261204000000_create_licei_adesioni',      'tabella',  'licei_config',                 null),

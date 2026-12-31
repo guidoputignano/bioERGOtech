@@ -6,6 +6,8 @@ import { REFERENTE_PATH, STUDENTE_PATH } from "@/app/eventi/vivere-piu-a-lungo/l
 import { AuthShell } from "@/components/site/auth-shell";
 import a from "@/components/site/auth.module.css";
 import s from "@/components/site/editorial.module.css";
+import { consentPath } from "@/lib/auth/consent";
+import { currentConsent } from "@/lib/auth/consent-server";
 import { accountName, cleanSchoolCode, joinPath } from "@/lib/auth/join";
 import { liceiAdminClient, verificaIscrizioniAperte } from "@/lib/eventi/licei-server";
 import { legameScuola } from "@/lib/eventi/licei-scuola";
@@ -86,9 +88,16 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
 
   const gate = await verificaIscrizioniAperte(staff);
   const open = gate.ok;
+  // Before any form of this page: the consent to the documents in force, which
+  // the registration with the school refers to. Staff trying the step out give
+  // it too, because what they send is saved like everyone else's.
+  const consentFirst = async () => {
+    if (client && (await currentConsent(client, user.id)) === null) redirect(consentPath(here));
+  };
 
   if (link.tipo === "iscritto") {
     const confirmed = link.stato === "confermata";
+    if (!confirmed && open) await consentFirst();
     return (
       <AuthShell
         title="You have joined your school"
@@ -131,6 +140,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
     const { error } = await supabase.auth.updateUser({ data: { school_code: code } });
     if (error) console.error("Join your school, code not kept:", error.message);
   }
+  await consentFirst();
 
   return (
     <AuthShell

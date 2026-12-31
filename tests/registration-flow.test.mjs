@@ -11,6 +11,8 @@ import { PENDING_SCHOOL, SCHOOL, createMock } from "./support/supabase-mock.mjs"
 const ROOT = new URL("../", import.meta.url);
 
 const { accountName, afterSignUp, joinPath, schoolCodeIn } = await import("../lib/auth/join.ts");
+const { CONSENT_TEXT } = await import("../lib/auth/consent.ts");
+const { versioniInVigore } = await import("../app/eventi/vivere-piu-a-lungo/licei/versioni.ts");
 const { annoDaClasse } = await import("../lib/eventi/licei-iscrizioni.ts");
 
 /* ── Where people go ── */
@@ -118,7 +120,7 @@ beforeEach(() => {
   mock.db.users.length = 0;
   mock.db.tables.licei_config = [{ chiave: "stato_iscrizioni", valore: "aperte" }];
   mock.db.tables.licei_adesioni = [{ ...SCHOOL, user_id: "teacher", referente_email: "prof@scuola.it" }, { ...PENDING_SCHOOL }];
-  user = mock.createUser({ email: "Giulia.Verdi@gmail.com", data: { full_name: "Giulia Verdi" }, confirmed: true });
+  user = mock.createUser({ email: "Giulia.Verdi@gmail.com", data: { full_name: "Giulia Verdi", consenso: { testo: CONSENT_TEXT, versioni: versioniInVigore() } }, confirmed: true });
 });
 
 test("the code shows the school", async () => {
@@ -141,17 +143,21 @@ test("joining writes the same row a teacher has always confirmed", async () => {
   assert.ok(row.consenso_privacy_ts);
 });
 
-test("the one declaration is saved in full, with what it covers and the versions of the documents", async () => {
+test("the request is saved in full, with the consent of the account and its versions", async () => {
+  const [consent] = mock.db.tables.profiles[0].consensi;
+  consent.ts = "2026-12-31T15:00:00.000Z";
   await call("POST", body);
   const { ts, versioni, ...rest } = rows()[0].dichiarazioni_testo;
   assert.deepEqual(rest, {
-    combinata: "Ho almeno 14 anni, ho letto l'informativa privacy, accetto il regolamento e chiedo di essere iscritto/a al percorso.",
+    iscrizione: "Chiedo di essere iscritto/a al percorso.",
+    consenso_account: { testo: "I am at least 14 years old, I have read the privacy notice and I accept the rules.", ts: consent.ts, origine: "registrazione" },
     privacy: true,
     eta_14: true,
     regolamento: true,
     newsletter: null,
   });
-  assert.equal(ts, rows()[0].consenso_privacy_ts);
+  assert.equal(rows()[0].consenso_privacy_ts, consent.ts);
+  assert.ok(Date.now() - Date.parse(ts) < 60_000);
   assert.deepEqual(versioni, { informativa_studenti: "2026-12-31-nuova-edizione", regolamento: "2026-12-31-nuova-edizione" });
 });
 
@@ -171,6 +177,19 @@ test("nobody joins without an account, a consent or a class of years 3 to 5", as
   user = null;
   assert.deepEqual([(await call("POST", body)).status, (await call("GET", SCHOOL.codice)).status], [401, 401]);
   assert.equal(rows().length, 0);
+});
+
+test("nobody joins before the account has accepted the documents in force", async () => {
+  const profile = mock.db.tables.profiles[0];
+  const [good] = profile.consensi;
+  for (const consensi of [[], null, [{ ...good, testo: "ok" }], [{ ...good, versioni: { ...good.versioni, regolamento: "2026-12-31" } }]]) {
+    profile.consensi = consensi;
+    const { status, code } = await call("POST", body);
+    assert.deepEqual([status, code], [403, "consenso"], JSON.stringify(consensi));
+  }
+  assert.equal(rows().length, 0);
+  profile.consensi = [{ ...good, versioni: { informativa_studenti: "old", regolamento: "old" } }, good];
+  assert.equal((await call("POST", body)).status, 200);
 });
 
 test("the same account joins a school once", async () => {

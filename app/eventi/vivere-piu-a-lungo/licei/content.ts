@@ -545,21 +545,14 @@ export const ARCHIVIO_DOCUMENTI_PATH = `${DOCUMENTI_PATH}/archivio`;
 
 /*
  * Il modello è quello dei documenti privacy del percorso: lo studente di
- * almeno 14 anni si iscrive e acconsente da sé (art. 2-quinquies del Codice
- * privacy), la scuola non raccoglie consensi per conto della Fondazione. Il
+ * almeno 14 anni acconsente da sé (art. 2-quinquies del Codice privacy), la
+ * scuola non raccoglie consensi per conto della Fondazione. Il
  * modulo firmato dai genitori resta solo per foto e video dell'evento.
- * La casella è una sola, e il testo che lo studente accetta si salva intero con
- * l'iscrizione: i pezzi servono al form per mettere i due link al loro posto.
+ * Età, informativa e regolamento si accettano una volta sola, quando si crea
+ * l'account (`lib/auth/consent.ts`). Qui, con il codice della scuola, resta
+ * solo la richiesta di iscrizione, salvata per intero con la riga.
  */
-export const DICHIARAZIONE_STUDENTE: readonly { testo: string; href?: string }[] = [
-  { testo: "Ho almeno 14 anni, ho letto l'" },
-  { testo: "informativa privacy", href: INFORMATIVA_STUDENTI_PATH },
-  { testo: ", accetto il " },
-  { testo: "regolamento", href: REGOLAMENTO_PATH },
-  { testo: " e chiedo di essere iscritto/a al percorso." },
-];
-
-export const DICHIARAZIONE_STUDENTE_TESTO = DICHIARAZIONE_STUDENTE.map((x) => x.testo).join("");
+export const DICHIARAZIONE_STUDENTE_TESTO = "Chiedo di essere iscritto/a al percorso.";
 
 /* ── Modulo di autorizzazione per le famiglie ─────────────────────────── */
 
@@ -569,7 +562,7 @@ export const DICHIARAZIONE_STUDENTE_TESTO = DICHIARAZIONE_STUDENTE.map((x) => x.
  * maggiorenne lo firma da sé. Le due scelte, A e B, sono facoltative e i loro
  * testi stanno in `../informativa-immagini/content.ts`. La partecipazione al
  * corso non è nel modulo: lo studente di almeno 14 anni vi acconsente da sé
- * al momento dell'iscrizione.
+ * quando crea l'account.
  */
 /**
  * Impegni dei docenti, referente e docenti del progetto, dal documento

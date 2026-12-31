@@ -9,7 +9,8 @@ import { open } from "./support/pages.mjs";
 
 const LICEI = "../app/eventi/vivere-piu-a-lungo/licei";
 const { INFORMATIVA_STUDENTI, REGOLAMENTO, versioneDi } = await import(`${LICEI}/documenti.ts`);
-const { DICHIARAZIONE_STUDENTE, DICHIARAZIONE_STUDENTE_TESTO } = await import(`${LICEI}/content.ts`);
+const { DICHIARAZIONE_STUDENTE_TESTO } = await import(`${LICEI}/content.ts`);
+const { CONSENT, CONSENT_TEXT } = await import("../lib/auth/consent.ts");
 const { ARCHIVIO_2026 } = await import(`${LICEI}/documenti-2026.ts`);
 const { archivioDi, percorsoVersione, versioneAccettata, versioniInVigore } = await import(`${LICEI}/versioni.ts`);
 const { default: Informativa } = await import(`${LICEI}/informativa-studenti/page.tsx`);
@@ -30,7 +31,7 @@ test("i testi della nuova edizione non hanno date, scadenze, luoghi o premi del 
     assert.match(doc.intro, /nuova edizione/);
     assert.match(corpo(doc), /Data e luogo dell'evento finale saranno comunicati/);
   }
-  assert.doesNotMatch(DICHIARAZIONE_STUDENTE_TESTO, DEL_2026);
+  assert.doesNotMatch(DICHIARAZIONE_STUDENTE_TESTO + CONSENT_TEXT, DEL_2026);
   // Il controllo riconosce davvero i testi di prima.
   for (const v of ARCHIVIO_2026) assert.match(corpo(v.testo), DEL_2026, v.id);
 });
@@ -38,20 +39,33 @@ test("i testi della nuova edizione non hanno date, scadenze, luoghi o premi del 
 test("la sostanza legale resta: titolare, eta, base giuridica, conservazione", () => {
   const prima = archivioDi("informativa-studenti").at(-1).testo;
   const sezione = (doc, h) => doc.sezioni.find((s) => s.h === h);
-  for (const h of ["Chi usa i dati", "Chi può iscriversi", "Perché li usiamo e su quale base", "Fornitori tecnici", "Messaggi e mentor", "Per quanto tempo conserviamo i dati", "I tuoi diritti"]) {
+  for (const h of ["Chi usa i dati", "Fornitori tecnici", "Messaggi e mentor", "Per quanto tempo conserviamo i dati", "I tuoi diritti"]) {
     assert.ok(sezione(prima, h), h);
     assert.deepEqual(sezione(INFORMATIVA_STUDENTI, h), sezione(prima, h), h);
   }
+  // Queste due cambiano solo per dire quando si da il consenso: con l'account.
+  const parole = (h) => [prima, INFORMATIVA_STUDENTI].map((doc) => sezione(doc, h).p);
+  const [chiPrima, chi] = parole("Chi può iscriversi");
+  assert.deepEqual(chi, [
+    chiPrima[0].replace("Iscrivendoti dichiari", "Quando crei il tuo account dichiari"),
+    chiPrima[1].replace("completare l'iscrizione da solo", "creare l'account da solo"),
+  ]);
+  const [basePrima, base] = parole("Perché li usiamo e su quale base");
+  assert.deepEqual(base.toSpliced(1, 1), basePrima.toSpliced(1, 1));
+  assert.match(base[1], /il consenso che esprimi quando crei l'account, oppure al primo accesso/);
+  assert.match(base[1], /a partire dai 14 anni puoi dare da solo per i servizi online \(art\. 2-quinquies del Codice privacy\)/);
+  assert.ok(base[1].endsWith(basePrima[1].slice(basePrima[1].indexOf("Puoi ritirarlo"))));
+  assert.doesNotMatch(corpo(INFORMATIVA_STUDENTI), /consenso che esprimi con l'iscrizione/);
   const regole = archivioDi("regolamento").at(-1).testo;
   for (const s of regole.sezioni.filter((x) => !/^[16]\./.test(x.h))) assert.deepEqual(sezione(REGOLAMENTO, s.h), s, s.h);
 });
 
 test("la casella porta ai testi in vigore", async () => {
-  const pagine = { "informativa privacy": [Informativa, INFORMATIVA_STUDENTI], regolamento: [Regolamento, REGOLAMENTO] };
-  const link = DICHIARAZIONE_STUDENTE.filter((x) => x.href);
+  const pagine = { "privacy notice": [Informativa, INFORMATIVA_STUDENTI], rules: [Regolamento, REGOLAMENTO] };
+  const link = CONSENT.filter((x) => x.href);
   assert.equal(link.length, 2);
-  for (const { testo, href } of link) {
-    const [pagina, doc] = pagine[testo];
+  for (const { text, href } of link) {
+    const [pagina, doc] = pagine[text];
     const { html } = await open(pagina);
     assert.ok(html.includes(doc.titolo) && html.includes("Vale per la nuova edizione."), href);
     assert.ok(html.includes("/licei/documenti/archivio"));
@@ -66,7 +80,7 @@ test("ogni versione in vigore ha un solo testo", () => {
   assert.deepEqual(
     [INFORMATIVA_STUDENTI, REGOLAMENTO].map((d) => [versioneDi(d), impronta(d)]),
     [
-      ["2026-12-31-nuova-edizione", "25e24f9cc1971881"],
+      ["2026-12-31-nuova-edizione", "c8b8eb389fcfbaef"],
       ["2026-12-31-nuova-edizione", "3c2b20cb5b364850"],
     ],
   );

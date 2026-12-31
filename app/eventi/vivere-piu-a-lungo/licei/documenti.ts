@@ -18,7 +18,8 @@
  * anche la sua data, nello stesso commit.
  *
  * Informativa per gli studenti e regolamento hanno anche una `versione`: è
- * quella che si salva con l'iscrizione. I testi accettati nel 2026 sono in
+ * quella che si salva con il consenso dell'account e con l'iscrizione alla
+ * scuola. I testi accettati nel 2026 sono in
  * `documenti-2026.ts`. Prima di cambiare uno dei due testi in vigore si copia
  * nell'archivio quello di adesso, e gli si dà una `versione` nuova: un test
  * controlla che testo e versione cambino insieme.
@@ -132,8 +133,8 @@ export const INFORMATIVA_STUDENTI: Documento = {
     {
       h: "Chi può iscriversi",
       p: [
-        "Il corso è destinato agli studenti del triennio delle scuole secondarie di secondo grado che hanno almeno 14 anni. Iscrivendoti dichiari di avere compiuto 14 anni.",
-        "Se hai meno di 14 anni non puoi completare l'iscrizione da solo: scrivi a info@bioergotech.org insieme a un genitore o tutore.",
+        "Il corso è destinato agli studenti del triennio delle scuole secondarie di secondo grado che hanno almeno 14 anni. Quando crei il tuo account dichiari di avere compiuto 14 anni.",
+        "Se hai meno di 14 anni non puoi creare l'account da solo: scrivi a info@bioergotech.org insieme a un genitore o tutore.",
       ],
     },
     {
@@ -141,6 +142,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
       p: ["Quando crei l'account e quando ti unisci alla tua scuola:"],
       ul: [
         "nome, cognome ed email, per l'account;",
+        "la tua conferma di avere almeno 14 anni, di aver letto questa informativa e di accettare il regolamento, con il testo, la versione dei documenti e l'ora;",
         "il codice del tuo istituto, che ti dà il docente referente, la classe e l'anno di corso, quando ti unisci alla scuola.",
       ],
       dopo: [
@@ -154,7 +156,7 @@ export const INFORMATIVA_STUDENTI: Documento = {
       h: "Perché li usiamo e su quale base",
       p: [
         "Per creare il tuo account, farti seguire le 21 lezioni del corso, gestire squadre e progetti, far valutare i progetti dalla Commissione e selezionare i finalisti, rilasciarti a fine percorso l'attestato di partecipazione, rispondere alle tue domande, darti assistenza e mantenere sicura la piattaforma.",
-        "La base giuridica è il consenso che esprimi con l'iscrizione, che a partire dai 14 anni puoi dare da solo per i servizi online (art. 2-quinquies del Codice privacy). Puoi ritirarlo in qualsiasi momento, con la conseguente chiusura dell'account. Per la sicurezza della piattaforma e la gestione degli accessi la base è il legittimo interesse della Fondazione.",
+        "La base giuridica è il consenso che esprimi quando crei l'account, oppure al primo accesso se non lo hai ancora dato, e che a partire dai 14 anni puoi dare da solo per i servizi online (art. 2-quinquies del Codice privacy). Quando ti unisci alla tua scuola chiedi l'iscrizione al percorso, e questo consenso resta valido: non te lo chiediamo di nuovo. Puoi ritirarlo in qualsiasi momento, con la conseguente chiusura dell'account. Per la sicurezza della piattaforma e la gestione degli accessi la base è il legittimo interesse della Fondazione.",
         "Il questionario di fine corso serve a valutare e migliorare il percorso: la base è il legittimo interesse della Fondazione, e rispondere è facoltativo.",
         "Puoi scegliere separatamente di ricevere la newsletter e informazioni su future iniziative: puoi farlo nella finestra della newsletter che può comparire mentre navighi sul sito, oppure in qualsiasi momento scrivendo a info@bioergotech.org. È facoltativo, non è preselezionato e non incide sulla partecipazione.",
         "Nessuna decisione che ti riguarda è presa in modo automatico: i progetti sono valutati da persone.",

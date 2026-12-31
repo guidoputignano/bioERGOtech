@@ -1,24 +1,25 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ANNI_CORSO, DICHIARAZIONE_STUDENTE } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
+import { ANNI_CORSO, DICHIARAZIONE_STUDENTE_TESTO } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
 import a from "@/components/site/auth.module.css";
 import s from "@/components/site/editorial.module.css";
-import { cleanSchoolCode, type AccountName } from "@/lib/auth/join";
+import { consentPath } from "@/lib/auth/consent";
+import { cleanSchoolCode, joinPath, type AccountName } from "@/lib/auth/join";
 import { CODICE_RE, annoDaClasse } from "@/lib/eventi/licei-iscrizioni";
 import { createClient } from "@/lib/supabase/client";
 
 /*
  * "Join your school": the school code, checked while it is typed, the class and
- * one consent. The name comes from the account, and its fields only show when a
+ * the request to be enrolled. Age, privacy notice and rules are not asked here:
+ * the account has accepted them already, and the pages with this form send
+ * whoever has not to /auth/consent first. The name comes from the account, and its fields only show when a
  * part is missing, when first and last name are a guess to check, or when the
  * student wants to correct them. The same form is on /auth/join and in My space. It writes the registration that the teacher
  * confirms (POST /api/eventi/licei/iscrizioni).
  *
- * The step is in English like the rest of the site. The declaration stays in
- * Italian: it is the exact text saved with the registration, and the documents
- * it links to are in Italian.
+ * The step is in English like the rest of the site. The request stays in
+ * Italian: it is the exact text saved with the registration.
  */
 
 const API = "/api/eventi/licei/iscrizioni";
@@ -125,7 +126,7 @@ export function JoinSchool({
     if (!person.cognome.trim()) return refuse("cognome", "Enter your last name.");
     if (!classe.trim()) return refuse("classe", "Enter your class, for example 4A.");
     if (!readYear && !anno) return refuse("anno", "Choose your year. The programme is for years 3, 4 and 5.");
-    if (!consent) return refuse("consent", "Tick this box to join. If you are under 14, write to info@bioergotech.org with a parent.");
+    if (!consent) return refuse("consent", "Tick this box to join.");
 
     setBusy("join");
     try {
@@ -143,6 +144,8 @@ export function JoinSchool({
       });
       const data = await res.json();
       if (!res.ok) {
+        // The documents changed while this page was open: the consent comes first.
+        if (data.code === "consenso") return window.location.assign(consentPath(joinPath(clean)));
         setError({ message: MESSAGES[data.code] ?? FAILED });
         return;
       }
@@ -279,18 +282,7 @@ export function JoinSchool({
           <div className={a.field}>
             <label className={a.consent} lang="it">
               <input type="checkbox" name="consent" checked={consent} onChange={(e) => setConsent(e.target.checked)} {...invalid("consent")} />
-              {/* A link inside a label opens without ticking the box. In a new tab, so the form stays as it is. */}
-              <span>
-                {DICHIARAZIONE_STUDENTE.map((x) =>
-                  x.href ? (
-                    <Link key={x.testo} href={x.href} target="_blank" className={s.link}>
-                      {x.testo}
-                    </Link>
-                  ) : (
-                    x.testo
-                  ),
-                )}
-              </span>
+              <span>{DICHIARAZIONE_STUDENTE_TESTO}</span>
             </label>
             {problem("consent")}
           </div>
