@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd, breadcrumbs } from "@/components/json-ld";
-import { Navbar } from "@/components/navbar";
-import { SiteFooter } from "@/components/site-footer";
+import { EditorialPage } from "@/components/site/editorial-page";
+import s from "@/components/site/editorial.module.css";
 import { MentorForm } from "../MentorForm";
 import { EVENT } from "../../../content";
 import {
@@ -18,6 +18,7 @@ import {
   UNIVERSITA_PATH,
 } from "../../content";
 import { LINEE_GUIDA_MENTOR_PATH } from "../../../linee-guida-mentor/content";
+import m from "../modulo.module.css";
 
 /**
  * Il modulo di candidatura a mentor, su una pagina sua.
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
 
 export default function CandidaturaMentorPage() {
   return (
-    <>
+    <EditorialPage>
       {/* La stessa briciola dell'elenco con un anello in piu. Anche qui
           nessun nodo Person: questa pagina non descrive nessuno, raccoglie
           soltanto. */}
@@ -65,117 +66,58 @@ export default function CandidaturaMentorPage() {
           { name: "Candidarsi come mentor", path: MENTOR_CANDIDATURA_PATH },
         ])}
       />
-      <Navbar />
 
-      <div style={{ paddingTop: 100 }} className="bg-light-gray">
-        <div className="container mx-auto px-6 py-12">
-          <div style={{ maxWidth: 760, margin: "0 auto" }}>
-            <div style={{ marginBottom: 26 }}>
-              <span
-                style={{
-                  fontSize: 11.5,
-                  fontWeight: 700,
-                  letterSpacing: "0.12em",
-                  textTransform: "uppercase",
-                  color: "var(--dark)",
-                }}
-              >
-                {MENTOR.occhiello}
-              </span>
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mt-3 mb-3">
-                Candidarsi come mentor
-              </h1>
-              <p className="text-lg text-gray-700">{MENTOR.sottotitolo}</p>
-            </div>
+      <section className={`${s.bandSoft} ${m.pagina}`} lang="it">
+        <div className={`${s.wrap} ${m.colonne}`}>
+          <div className={m.intro}>
+            <p className={`${s.eyebrow} ${s.eyebrowRule}`}>{MENTOR.occhiello}</p>
+            <h1 className={m.titolo}>Candidarsi come mentor</h1>
+            <p className={s.lead}>{MENTOR.sottotitolo}</p>
 
             {/* Le quattro cose che chiediamo, in forma corta e prima del
-                modulo. Per esteso stanno nell'elenco dei mentor: qui servono
-                a far decidere in dieci secondi se vale la pena compilare, non
-                a essere lette una per una. */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3" style={{ marginBottom: 26 }}>
+                modulo: servono a far decidere in dieci secondi se vale la
+                pena compilare, non a essere lette una per una. */}
+            <ul className={m.patti}>
               {MENTOR_COSA_CHIEDIAMO.map((c) => (
-                <div key={c.titolo} className="card-sm" style={{ padding: 14 }}>
-                  <i
-                    className={`fas ${c.icona}`}
-                    style={{ color: "var(--dark)", fontSize: 15 }}
-                    aria-hidden="true"
-                  />
-                  <div
-                    className="font-semibold text-gray-800"
-                    style={{ fontSize: 13, marginTop: 7, lineHeight: 1.4 }}
-                  >
-                    {c.titolo}
-                  </div>
-                </div>
+                <li key={c.titolo}>{c.titolo}</li>
               ))}
-            </div>
+            </ul>
 
-            <p
-              style={{
-                fontSize: 13.5,
-                color: "var(--text-mid)",
-                lineHeight: 1.75,
-                margin: "0 0 22px",
-              }}
-            >
+            <p className={m.testo}>
               Il percorso lo prevede il bando: l&apos;art. 3 affida le attività al supporto di
               ricercatori, docenti, esperti e professionisti, e l&apos;art. 5 mette il mentoring fra
               le cose che il progetto offre ai team. I mentor sono a disposizione di tutto il
               percorso, studenti dei licei e studenti universitari, e accettano le{" "}
-              <Link
-                href={LINEE_GUIDA_MENTOR_PATH}
-                className="text-link" style={{ fontWeight: 600 }}
-              >
+              <Link href={LINEE_GUIDA_MENTOR_PATH} className={s.link}>
                 linee guida per i mentor
               </Link>
               . Compilare richiede qualche minuto.{" "}
-              <Link href={MENTOR_PATH} className="text-link" style={{ fontWeight: 600 }}>
+              <Link href={MENTOR_PATH} className={s.link}>
                 Chi c&apos;è già è in elenco qui
               </Link>
               .
             </p>
+          </div>
 
+          <div>
             <MentorForm />
 
             {/* L'avviso sull'approvazione sta dopo il modulo e non prima: e
                 la cosa giusta da sapere una volta inviato, e in cima
                 scoraggerebbe proprio chi non sa di essere il profilo che
                 serve. */}
-            <div
-              style={{
-                background: "#FFF8E6",
-                border: "1px solid #F0D89B",
-                borderRadius: 10,
-                padding: "12px 16px",
-                fontSize: 13.5,
-                color: "#75570F",
-                lineHeight: 1.6,
-                marginTop: 22,
-              }}
-            >
-              {MENTOR_NOTA_APPROVAZIONE}
-            </div>
+            <p className={m.nota}>{MENTOR_NOTA_APPROVAZIONE}</p>
 
-            <p
-              style={{
-                fontSize: 12.5,
-                color: "var(--text-light)",
-                lineHeight: 1.7,
-                marginTop: 22,
-                textAlign: "center",
-              }}
-            >
+            <p className={m.testo}>
               È uno studente e cerca il percorso?{" "}
-              <Link href={UNIVERSITA_PATH} className="text-link" style={{ fontWeight: 600 }}>
+              <Link href={UNIVERSITA_PATH} className={s.link}>
                 Il bando è qui
               </Link>
               . Per qualsiasi dubbio: {CONTATTI_UNIVERSITA.fondazione.email}
             </p>
           </div>
         </div>
-      </div>
-
-      <SiteFooter />
-    </>
+      </section>
+    </EditorialPage>
   );
 }

@@ -37,6 +37,7 @@ import {
   LINEE_GUIDA_MENTOR_CONSENSO,
   LINEE_GUIDA_MENTOR_PATH,
 } from "../../linee-guida-mentor/content";
+import stile from "./modulo.module.css";
 
 type Stato = "compilazione" | "invio" | "fatto";
 
@@ -51,55 +52,55 @@ const AREE_MAX = 6;
 
 const boxStyle: React.CSSProperties = {
   width: "100%",
-  border: "1px solid var(--border-color)",
+  border: "1px solid var(--muted)",
   borderRadius: 8,
-  padding: 10,
-  fontSize: 14,
+  padding: "12px 16px",
+  fontSize: 16,
   background: "#fff",
-  color: "var(--text-dark)",
+  color: "var(--slate)",
 };
 
 const selectStyle: React.CSSProperties = {
   ...boxStyle,
-  height: 40,
-  padding: "0 10px",
+  height: 52,
+  padding: "0 12px",
 };
 
 const aiutoStyle: React.CSSProperties = {
-  fontSize: 12,
-  color: "var(--text-light)",
-  margin: "3px 0 0",
+  fontSize: 14,
+  color: "var(--body)",
+  margin: "4px 0 0",
   lineHeight: 1.55,
 };
 
 const contatoreStyle: React.CSSProperties = {
-  fontSize: 11,
-  color: "var(--text-light)",
+  fontSize: 13,
+  color: "var(--muted)",
   textAlign: "right",
 };
 
 /**
- * Il riquadro ambra del modulo. Sta qui una volta sola perche compare in due
+ * Il riquadro neutro del modulo. Sta qui una volta sola perche compare in due
  * punti che dicono la stessa cosa con parole diverse: un avviso che cambia
  * colore fra due schede sembra un altro tipo di avviso.
  */
 const NOTA_ATTESA: React.CSSProperties = {
-  background: "#FFF8E6",
-  border: "1px solid #F0D89B",
+  background: "var(--porcelain)",
+  border: "1px solid var(--line)",
   borderRadius: 10,
-  padding: "12px 16px",
-  fontSize: 13.5,
-  color: "#75570F",
+  padding: "14px 18px",
+  fontSize: 15,
+  color: "var(--slate)",
   lineHeight: 1.6,
 };
 
 const NOTA_OK: React.CSSProperties = {
-  background: "#ECFAF6",
-  border: "1px solid #B4E3D8",
+  background: "var(--mint)",
+  border: "1px solid var(--teal-dark)",
   borderRadius: 10,
-  padding: "12px 16px",
-  fontSize: 14,
-  color: "#08594A",
+  padding: "14px 18px",
+  fontSize: 15,
+  color: "var(--slate)",
 };
 
 function Campo({
@@ -144,9 +145,9 @@ function Consenso({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        style={{ marginTop: 3, width: 17, height: 17, flexShrink: 0, accentColor: "var(--primary)" }}
+        style={{ marginTop: 3, width: 20, height: 20, flexShrink: 0, accentColor: "var(--slate)" }}
       />
-      <span style={{ fontSize: 13.5, lineHeight: 1.65, color: "var(--text-mid)" }}>{children}</span>
+      <span style={{ fontSize: 15, lineHeight: 1.6, color: "var(--body)" }}>{children}</span>
     </label>
   );
 }
@@ -255,7 +256,7 @@ export function MentorForm() {
 
   if (stato === "fatto") {
     return (
-      <div className="card" style={{ borderTop: "4px solid var(--primary)" }} role="status">
+      <div className={stile.foglio} role="status">
         <div
           className="icon-circle icon-circle-primary"
           style={{ width: 56, height: 56, marginBottom: 16 }}
@@ -299,8 +300,8 @@ export function MentorForm() {
   return (
     <form
       onSubmit={invia}
-      className="card"
-      style={{ display: "flex", flexDirection: "column", gap: 18 }}
+      className={stile.foglio}
+      style={{ display: "flex", flexDirection: "column", gap: 26 }}
       noValidate
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -380,7 +381,7 @@ export function MentorForm() {
         <div>
           <span
             id="mn-aree-label"
-            style={{ fontWeight: 600, color: "var(--text-dark)", fontSize: 14 }}
+            style={{ fontWeight: 600, color: "var(--text-dark)", fontSize: 15 }}
           >
             Aree disciplinari *
           </span>
@@ -403,8 +404,8 @@ export function MentorForm() {
                 aria-pressed={scelta}
                 style={{
                   borderRadius: 999,
-                  padding: "7px 14px",
-                  fontSize: 13,
+                  padding: "10px 18px",
+                  fontSize: 15,
                   lineHeight: 1.4,
                   cursor: spenta ? "not-allowed" : "pointer",
                   opacity: spenta ? 0.45 : 1,
@@ -546,7 +547,7 @@ export function MentorForm() {
         {/* Approvata e pubblicata sono due cose distinte, e chi compila non
             ha modo di saperlo: senza questa riga la casella sembra un passo
             obbligato e chi non la vuole spuntare rinuncia del tutto. */}
-        <p style={{ ...aiutoStyle, margin: "-6px 0 0 28px" }}>
+        <p style={{ ...aiutoStyle, margin: "-6px 0 0 31px" }}>
           Si può essere mentor del percorso senza comparire nella pagina pubblica. Il consenso non
           incide sulla valutazione della candidatura e si può dare o ritirare anche dopo.
         </p>
@@ -579,12 +580,12 @@ export function MentorForm() {
       </div>
 
       {errore && (
-        <p style={{ color: "#E74C6F", fontSize: 14, margin: 0, lineHeight: 1.6 }} role="alert">
+        <p style={{ color: "#B42318", fontSize: 15, margin: 0, lineHeight: 1.6 }} role="alert">
           {errore}
         </p>
       )}
 
-      <Button type="submit" disabled={inCorso}>
+      <Button type="submit" disabled={inCorso} className={stile.invia}>
         {inCorso ? "Invio in corso..." : "Invia la candidatura"}
       </Button>
     </form>

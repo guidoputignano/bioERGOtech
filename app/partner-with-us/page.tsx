@@ -161,6 +161,11 @@ export default function PartnerWithUs() {
               </li>
             ))}
           </Rise>
+          <p className={i.under}>
+            <Link href="/partner-projects" className={s.link}>
+              See what a challenge looks like
+            </Link>
+          </p>
         </div>
       </section>
 

@@ -19,7 +19,7 @@ const COPIES = Array.from({ length: REPEATS * 2 }, (_, i) => i);
  * motion" on, or in print, only the first five marks are there, centred and
  * still. Assistive technology reads those five and none of the copies.
  */
-export function LogoMarquee({ title, id }: { title: string; id?: string }) {
+export function LogoMarquee({ title, note, id }: { title: string; /** A line under the marks. */ note?: string; id?: string }) {
   const paused = usePaused();
   return (
     <section className={m.logos} aria-labelledby="logos-title" id={id}>
@@ -40,6 +40,11 @@ export function LogoMarquee({ title, id }: { title: string; id?: string }) {
           ))}
         </div>
       </div>
+      {note && (
+        <div className={s.wrap}>
+          <p className={m.note}>{note}</p>
+        </div>
+      )}
     </section>
   );
 }

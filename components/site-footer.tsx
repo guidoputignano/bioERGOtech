@@ -35,7 +35,9 @@ const COLUMNS = [
     title: "Network",
     links: [
       { href: "/ambassadors", label: "Ambassadors" },
+      { href: "/mentors", label: "Mentors" },
       { href: "/partner-with-us", label: "Partner with us" },
+      { href: "/partner-projects", label: "Partner projects" },
       { href: "/join-us", label: "Get involved" },
       { href: "/member-portal", label: "My space" },
       { href: "/build-with-us", label: "Build with us" },
