@@ -69,6 +69,7 @@ with oggetti as (
     ('20270102000000_account_consensi',           'colonna',  'profiles',                     'consensi'),
     ('20270102000000_account_consensi',           'trigger',  'trg_profiles_guard_consensi',  null),
     ('20270102000000_account_consensi',           'trigger',  'on_auth_user_created_consenso', null),
+    ('20270103000000_account_ultimo_uso',         'funzione', 'account_ultimo_uso',           null),
 
     -- ── Percorso licei ────────────────────────────────────────────────
     ('20261204000000_create_licei_adesioni',      'tabella',  'licei_adesioni',               null),

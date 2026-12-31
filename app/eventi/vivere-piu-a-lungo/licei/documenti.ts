@@ -192,7 +192,9 @@ export const INFORMATIVA_STUDENTI: Documento = {
     {
       h: "Per quanto tempo conserviamo i dati",
       p: [
-        "Account, iscrizione, squadra, progetto, valutazioni, riflessioni, dati di avanzamento e questionario di fine corso (invito e risposte) vengono cancellati o resi anonimi entro un mese dalla conclusione del corso.",
+        "Il tuo account resta finché lo usi, e puoi chiederne la chiusura in qualsiasi momento scrivendo a info@bioergotech.org.",
+        "I dati di ogni edizione, cioè iscrizione, squadra, progetto, valutazioni, riflessioni, dati di avanzamento e questionario di fine corso (invito e risposte), vengono cancellati o resi anonimi entro un mese dalla conclusione di quell'edizione. Se dopo la conclusione non usi più l'account, e non ti serve per altre attività della Fondazione, cancelliamo anche quello.",
+        "Per partecipare a una nuova edizione non devi creare un altro account: accetti i nuovi testi e ti unisci di nuovo alla tua scuola con il codice della nuova edizione. Se segui le lezioni da solo, senza una scuola, riflessioni e avanzamento restano con il tuo account.",
         "Se scegli la newsletter conserviamo solo email e prova della scelta per 24 mesi, salvo revoca anticipata. L'iscrizione all'evento dei finalisti segue i tempi dell'evento.",
       ],
     },
@@ -315,7 +317,8 @@ export const REGOLAMENTO: Documento = {
     {
       h: "7. Chiusura del corso",
       p: [
-        "Account e contenuti del corso sono cancellati o resi anonimi entro un mese dalla conclusione del percorso. Lo studente può chiedere in anticipo la chiusura dell'account scrivendo a info@bioergotech.org.",
+        "I contenuti di ogni edizione, cioè iscrizione, squadra, progetto, riflessioni e avanzamento, sono cancellati o resi anonimi entro un mese dalla conclusione di quell'edizione.",
+        "L'account resta finché lo studente lo usa, come indicato nell'informativa privacy. Per partecipare a una nuova edizione lo studente non ne crea un altro: accetta i nuovi testi e si unisce di nuovo alla propria scuola con il codice della nuova edizione. Può chiedere in qualsiasi momento la chiusura dell'account scrivendo a info@bioergotech.org.",
       ],
     },
   ],

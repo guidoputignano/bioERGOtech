@@ -5,8 +5,8 @@
  * cosa che quell'edizione fa. La nuova edizione non si tocca.
  *
  * L'informativa promette due cose: l'accesso di referenti e commissari si
- * spegne a fine corso, e account, elaborati, progetti e avanzamento si
- * cancellano o si rendono anonimi entro un mese. Questa schermata e il modo
+ * spegne a fine corso, e i dati dell'edizione si cancellano o si rendono
+ * anonimi entro un mese. L'account resta a chi lo usa ancora. Questa schermata e il modo
  * di mantenerle senza scrivere SQL a mano.
  *
  * I passi sono due e restano due. Spegnere gli accessi si puo annullare;
@@ -103,8 +103,8 @@ function Mantenuti({ totale, perMotivo }: { totale: number; perMotivo: Record<st
   if (totale === 0) return null;
   return (
     <p className="text-sm text-gray-600" style={{ lineHeight: 1.7, margin: 0 }}>
-      {totale === 1 ? "1 account resta" : `${totale} account restano`}, perché usati anche fuori
-      dall&apos;edizione 2026:{" "}
+      {totale === 1 ? "1 account resta" : `${totale} account restano`}, perché ancora in uso o
+      usati anche fuori dall&apos;edizione 2026:{" "}
       {Object.entries(perMotivo)
         .map(([motivo, n]) => `${motivo.toLowerCase()} (${n})`)
         .join(", ")}
@@ -276,8 +276,8 @@ export function ChiusuraPanel() {
               squadre, progetti, schede di valutazione, commissari, docenti del progetto con le
               accettazioni delle istruzioni, le riflessioni delle lezioni degli studenti con le
               loro scelte di condivisione, le iscrizioni di studenti e docenti ai talk con gli
-              esperti, inviti e risposte del questionario di fine percorso e gli account creati solo
-              per il percorso. Non si può annullare: prima esporta classifica, progetti, elenchi e
+              esperti, inviti e risposte del questionario di fine percorso e gli account usati solo
+              per il percorso in cui nessuno è più entrato dopo l&apos;11 dicembre. Non si può annullare: prima esporta classifica, progetti, elenchi e
               risposte ai questionari (scheda «Questionari») che servono ancora. Dopo, gli attestati
               non si scaricano più, nemmeno dal link dell&apos;email.
             </li>
@@ -287,8 +287,10 @@ export function ChiusuraPanel() {
             al sondaggio «Che cosa vorresti da noi?» (con nome ed email, fino al 30 giugno 2027: poi
             si cancellano a mano, vedi la migrazione 20261231900000), che hanno regole proprie. Un account usato anche altrove (staff, portale dei membri, percorso
             universitario, bando startup, evento) resta: se ne cancellano solo i dati dell&apos;edizione
-            2026. Resta anche l&apos;account di chi è nella nuova edizione, con le sue riflessioni sulle
-            lezioni e l&apos;accettazione delle istruzioni.
+            2026. Restano anche l&apos;account di chi è nella nuova edizione, con l&apos;accettazione delle
+            istruzioni, e quello di chi dopo l&apos;11 dicembre è entrato nel sito, ha inviato una
+            riflessione o ha accettato i nuovi testi. Di questi studenti si cancellano le riflessioni
+            inviate fino all&apos;11 dicembre.
           </p>
         </div>
       )}
@@ -315,7 +317,7 @@ export function ChiusuraPanel() {
             </div>
           ) : (
             <p style={{ color: "#E74C6F", fontSize: 14, margin: "8px 0 0", lineHeight: 1.7 }}>
-              Non è stato possibile verificare quali account sono usati anche altrove
+              Non è stato possibile verificare quali account sono ancora in uso
               {errorePiano ? ` (${errorePiano})` : ""}. Finché la verifica non riesce la
               cancellazione resta bloccata.
             </p>

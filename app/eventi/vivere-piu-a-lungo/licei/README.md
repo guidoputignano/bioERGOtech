@@ -265,9 +265,9 @@ server e origine (`registrazione`, `google`, `accesso`).
   `consenso_privacy_ts` e l'ora di quel consenso.
 - Cambiare la `versione` di un documento o la frase richiede il consenso a tutti.
 
-L'informativa `2026-12-31-nuova-edizione` e stata corretta prima di andare sul
-sito, per dire che il consenso si da con l'account: nessuno l'aveva accettata,
-quindi non ha cambiato versione e non e in archivio.
+I testi `2026-12-31-nuova-edizione` sono stati corretti prima di andare sul
+sito (il consenso si da con l'account, la conservazione e per edizione): nessuno
+li aveva accettati, quindi non hanno cambiato versione e non sono in archivio.
 
 Per le istruzioni dei docenti la data e anche la versione che si accetta
 (`VERSIONE_ISTRUZIONI_DOCENTE = ISTRUZIONI_DOCENTE.aggiornato`, salvata in
@@ -663,9 +663,8 @@ email nuova.
   staff." (`aggiornato` resta 2026-10-13); l'email una tantum dice "Quelle
   che hai già inviato le potranno leggere tre giorni dopo che la piattaforma
   te lo segnala, a meno che tu scelga che restino solo allo staff.".
-- **Chiusura**: la cancellazione del percorso svuota tutta
-  `licei_accettazioni`, quindi anche queste righe; vanno via anche in
-  cascata con l'account o con l'adesione.
+- **Chiusura**: queste righe vanno via in cascata con l'account o con
+  l'adesione dell'edizione conclusa.
 
 ### Prima della migrazione
 
@@ -1913,9 +1912,12 @@ modello in `licei-email.ts`, un'azione nella rotta e una card in
 **Tocca solo l'edizione conclusa.** Le adesioni alla nuova edizione, con i loro
 docenti, studenti, squadre e inviti, restano, e le loro aree restano aperte.
 
-L'informativa promette due cose: l'accesso di docenti (referenti e docenti del
-progetto) e commissari si spegne a fine corso, e account, elaborati, progetti
-e avanzamento si cancellano entro un mese dalla conclusione. La scheda
+La regola e per edizione (decisa dalla Fondazione il 31 dicembre 2026):
+l'account resta finche la persona lo usa; i dati di ogni edizione si cancellano
+o si rendono anonimi entro un mese dalla sua conclusione; chi torna non crea un
+altro account, accetta i nuovi testi e si unisce di nuovo alla scuola con il
+codice nuovo. L'accesso di docenti (referenti e docenti del progetto) e
+commissari si spegne a fine corso. La scheda
 **Chiusura** del pannello staff le mantiene, con due comandi separati e la
 parola `CHIUDI` da scrivere per ciascuno (il controllo e ripetuto nella rotta,
 non solo nel browser).
@@ -1941,8 +1943,8 @@ non solo nel browser).
 Rotta: `app/api/eventi/licei/admin/chiusura/route.ts` (GET anteprima, POST
 `disattiva`, `riattiva`, `cancella`).
 
-**Quali account si cancellano.** Solo quelli che il database mostra usati
-dal percorso licei e da nient'altro (referenti, docenti del progetto,
+**Quali account si cancellano.** Solo quelli che nessuno usa piu e che il
+database mostra usati dal percorso licei e da nient'altro (referenti, docenti del progetto,
 revocati compresi, studenti, commissari). Un account resta se e staff
 (`partnership_level = admin`), se e membro o partner del portale o ha una
 domanda di adesione, se compare in
@@ -1950,9 +1952,18 @@ domanda di adesione, se compare in
 `event_attendees`, `events`, `coin_transactions`, `redemption_requests`, nelle
 tabelle `universita_*`, in `bando_applications` o in `event_registrations`
 (per id o per email), o se la persona e nella nuova edizione (per id o per
-email). Di chi resta si cancellano comunque i dati del
-percorso; le riflessioni si tengono solo se la persona segue il corso anche
-per un'altra via (staff, portale, percorso universitario, nuova edizione).
+email). Resta anche se e **ancora in uso**: dalla fine dell'edizione
+(`CHIUSURA_SBLOCCATA_DAL`, il 12 dicembre 2026) la persona e entrata o e tornata
+con la sessione aperta, ha inviato una riflessione o ha accettato i nuovi testi
+(`profiles.consensi`). L'ultimo uso lo legge `account_ultimo_uso`, migrazione
+`20270103000000_account_ultimo_uso.sql`: senza, l'anteprima fallisce e non si
+cancella niente. Chi entra solo per scaricare l'attestato conta come in uso.
+Di chi resta si cancellano comunque i dati del percorso. Le riflessioni non
+hanno un'edizione: di uno studente che resta si cancellano quelle non piu
+toccate dalla fine dell'edizione, anche se e nella nuova; restano tutte solo a
+chi segue il corso per un'altra via (staff, portale, percorso universitario).
+Chi segue le lezioni senza una scuola non e in nessuna edizione, e la chiusura
+non lo tocca.
 A chi e nella nuova edizione resta anche l'accettazione delle istruzioni,
 staccata dall'adesione del 2026. Se una qualsiasi
 di queste verifiche va in errore, la cancellazione si rifiuta: una tabella
@@ -1981,8 +1992,9 @@ Nessuna migrazione per la chiusura: le chiavi vivono in `licei_config`, che e gi
 Le tre chiavi non stanno in `CONFIG_CHIAVI`, quindi la rotta generica della
 configurazione non le puo scrivere. Riguardano l'edizione 2026 e **non** vanno
 tolte per la nuova: adesioni e iscrizioni nuove non le guardano. Quando si
-chiudera l'edizione successiva serviranno chiavi sue, e `EDIZIONE_CONCLUSA` ed
-`EDIZIONE_IN_CORSO` da aggiornare.
+chiudera l'edizione successiva serviranno chiavi sue, e `EDIZIONE_CONCLUSA`,
+`EDIZIONE_IN_CORSO` e `CHIUSURA_SBLOCCATA_DAL` da aggiornare: l'ultima e anche la
+data da cui un account conta come ancora in uso.
 
 ## Debito noto
 

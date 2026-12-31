@@ -143,3 +143,10 @@ the browser. The second trigger is on `auth.users`. Registration with an email
 goes from the browser straight to Supabase Auth, so the database is the only
 server that sees it. An error there never stops a registration: the site asks
 again at the first access.
+
+## Last use of an account: apply before closing an edition
+
+`20270103000000_account_ultimo_uso.sql` adds one read-only function, callable
+only with the service role: the last sign-in or session refresh of the given
+accounts. The licei closure uses it to keep the accounts people still use.
+Without it the closure refuses to run, and nothing else on the site changes.

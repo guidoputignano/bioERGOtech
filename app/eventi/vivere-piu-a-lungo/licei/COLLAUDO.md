@@ -698,8 +698,9 @@ passava all'account dello staff.
 La scheda **Chiusura** cancella i dati di tutto il percorso: non la provi su
 produzione prima della fine. Su un ambiente di prova, l'anteprima conta
 anche i "Docenti del progetto", revocati compresi; dopo **Cancella i dati del
-percorso** l'account di prof2 non c'e piu in Authentication, Users, e
-`licei_docenti` e `licei_accettazioni` sono vuote.
+percorso** `licei_docenti` e vuota. L'account di prof2 non c'e piu in
+Authentication, Users, solo se dopo la fine dell'edizione non e mai entrato:
+chi usa ancora l'account lo tiene.
 
 ## Che cosa ha collaudato, e cosa no
 
@@ -724,7 +725,7 @@ richiesta, con le stesse colonne degli studenti, e niente per un docente
 revocato), l'adesione ritirata
 che ferma i docenti e non gli studenti, la correzione dello staff che non
 sposta l'adesione e, su un ambiente di prova, la chiusura che cancella anche
-gli account dei docenti del progetto.
+gli account dei docenti del progetto non piu usati.
 
 **Non** ha collaudato: il comportamento con numeri veri (trecento studenti
 distribuiti su venti istituti), che e l'unica cosa che questo collaudo non

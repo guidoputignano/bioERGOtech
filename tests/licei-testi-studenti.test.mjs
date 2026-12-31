@@ -39,7 +39,7 @@ test("i testi della nuova edizione non hanno date, scadenze, luoghi o premi del 
 test("la sostanza legale resta: titolare, eta, base giuridica, conservazione", () => {
   const prima = archivioDi("informativa-studenti").at(-1).testo;
   const sezione = (doc, h) => doc.sezioni.find((s) => s.h === h);
-  for (const h of ["Chi usa i dati", "Fornitori tecnici", "Messaggi e mentor", "Per quanto tempo conserviamo i dati", "I tuoi diritti"]) {
+  for (const h of ["Chi usa i dati", "Fornitori tecnici", "Messaggi e mentor", "I tuoi diritti"]) {
     assert.ok(sezione(prima, h), h);
     assert.deepEqual(sezione(INFORMATIVA_STUDENTI, h), sezione(prima, h), h);
   }
@@ -57,7 +57,20 @@ test("la sostanza legale resta: titolare, eta, base giuridica, conservazione", (
   assert.ok(base[1].endsWith(basePrima[1].slice(basePrima[1].indexOf("Puoi ritirarlo"))));
   assert.doesNotMatch(corpo(INFORMATIVA_STUDENTI), /consenso che esprimi con l'iscrizione/);
   const regole = archivioDi("regolamento").at(-1).testo;
-  for (const s of regole.sezioni.filter((x) => !/^[16]\./.test(x.h))) assert.deepEqual(sezione(REGOLAMENTO, s.h), s, s.h);
+  for (const s of regole.sezioni.filter((x) => !/^[167]\./.test(x.h))) assert.deepEqual(sezione(REGOLAMENTO, s.h), s, s.h);
+});
+
+test("la conservazione e per edizione, e l'account resta finche si usa", () => {
+  const paragrafi = (doc, h) => doc.sezioni.find((s) => s.h === h).p;
+  const [account, edizione, ritorno, ...altro] = paragrafi(INFORMATIVA_STUDENTI, "Per quanto tempo conserviamo i dati");
+  assert.match(account, /^Il tuo account resta finché lo usi/);
+  assert.match(edizione, /iscrizione, squadra, progetto, valutazioni, riflessioni, dati di avanzamento e questionario.*entro un mese dalla conclusione di quell'edizione/);
+  assert.match(ritorno, /non devi creare un altro account: accetti i nuovi testi e ti unisci di nuovo alla tua scuola con il codice/);
+  // Newsletter ed evento restano come prima.
+  assert.deepEqual(altro, paragrafi(archivioDi("informativa-studenti").at(-1).testo, "Per quanto tempo conserviamo i dati").slice(1));
+  const articolo7 = paragrafi(REGOLAMENTO, "7. Chiusura del corso").join(" ");
+  assert.match(articolo7, /entro un mese dalla conclusione di quell'edizione/);
+  assert.match(articolo7, /L'account resta finché lo studente lo usa/);
 });
 
 test("la casella porta ai testi in vigore", async () => {
@@ -80,8 +93,8 @@ test("ogni versione in vigore ha un solo testo", () => {
   assert.deepEqual(
     [INFORMATIVA_STUDENTI, REGOLAMENTO].map((d) => [versioneDi(d), impronta(d)]),
     [
-      ["2026-12-31-nuova-edizione", "c8b8eb389fcfbaef"],
-      ["2026-12-31-nuova-edizione", "3c2b20cb5b364850"],
+      ["2026-12-31-nuova-edizione", "f0b540aa68944567"],
+      ["2026-12-31-nuova-edizione", "c6347885f80d8867"],
     ],
   );
 });

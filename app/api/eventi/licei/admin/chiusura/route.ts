@@ -14,6 +14,7 @@ import { chiaveCicloRimandaTutti, chiaveRimandaTutti } from "@/lib/eventi/licei-
 import { EDIZIONE_CONCLUSA } from "@/lib/eventi/licei-edizione";
 import {
   CHIAVE_CONSEGNA_TARDIVA,
+  CHIUSURA_SBLOCCATA_DAL,
   CHIUSURA_SBLOCCATA_LABEL,
   chiusuraBloccata,
 } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
@@ -23,9 +24,12 @@ const RUOLI_TALK_LICEI = ["studente_licei", "docente"];
 
 /**
  * Chiusura dell'edizione conclusa (`EDIZIONE_CONCLUSA`, il 2026) del percorso
- * licei: il comando che mantiene la promessa dell'informativa. Account, elaborati, progetti e avanzamento si cancellano
- * entro un mese dalla conclusione del corso, e l'accesso di docenti
- * (referenti e docenti del progetto) e commissari si spegne a fine corso.
+ * licei: il comando che mantiene la promessa dell'informativa. I dati di
+ * un'edizione si cancellano entro un mese dalla sua conclusione, e l'accesso di
+ * docenti (referenti e docenti del progetto) e commissari si spegne a fine corso.
+ *
+ * L'ACCOUNT RESTA FINCHE LA PERSONA LO USA. Si cancella solo quello che, finita
+ * l'edizione, nessuno ha piu usato e che non serve ad altro (vedi `MOTIVI`).
  *
  * Due passi separati, e non uno solo, perche hanno costi diversi. Spegnere
  * gli accessi e reversibile e va fatto il giorno in cui il corso finisce.
@@ -42,9 +46,10 @@ const RUOLI_TALK_LICEI = ["studente_licei", "docente"];
  * `licei_adesioni`, e tutto il resto le appartiene per `adesione_id`: si
  * cancellano le adesioni del 2026 e, in cascata, le loro iscrizioni,
  * squadre, progetti, schede, docenti, inviti e accettazioni. Chi c'e anche
- * nella nuova edizione (stesso account o stessa email) tiene l'account, le
- * riflessioni sul corso, che non hanno edizione, e l'accettazione delle
- * istruzioni, che si fa una volta per versione. Se la colonna `edizione`
+ * nella nuova edizione (stesso account o stessa email) tiene l'account e
+ * l'accettazione delle istruzioni, che si fa una volta per versione. Le
+ * riflessioni sul corso non hanno edizione: di uno studente che resta si
+ * cancellano quelle scritte prima della fine dell'edizione, non le successive. Se la colonna `edizione`
  * non c'e, la verifica fallisce e non si cancella niente.
  *
  * Tre cose non hanno un'edizione. I commissari sono del 2026, tranne chi ha
@@ -176,15 +181,18 @@ async function tutteLeRigheSeEsiste<T>(client: Db, tabella: string, colonne: str
  *
  * `corso` dice se quel motivo riguarda anche il corso online: lo staff, i
  * membri del portale e gli studenti universitari seguono lo stesso corso, e
- * le loro riflessioni sulle lezioni non sono solo del percorso licei.
+ * le loro riflessioni sulle lezioni non sono solo del percorso licei. Chi torna
+ * nella nuova edizione, o usa ancora l'account, perde invece quelle
+ * dell'edizione conclusa: ricomincia con la nuova.
  */
 const MOTIVI = {
   staff: { label: "Staff della Fondazione", corso: true },
   portale: { label: "Membro o candidato del portale", corso: true },
   universita: { label: "Percorso universitario", corso: true },
-  nuova_edizione: { label: "Nuova edizione del percorso", corso: true },
+  nuova_edizione: { label: "Nuova edizione del percorso", corso: false },
   bando: { label: "Bando startup", corso: false },
   evento: { label: "Iscritto all'evento", corso: false },
+  in_uso: { label: "Account ancora in uso", corso: false },
 } as const;
 
 type Motivo = keyof typeof MOTIVI;
@@ -220,6 +228,54 @@ const TRACCE: { tabella: string; colonna: string; tipo: "id" | "email"; motivo: 
   { tabella: "event_registrations", colonna: "email", tipo: "email", motivo: "evento" },
 ];
 
+/**
+ * La fine dell'edizione conclusa: passati i due giorni dell'evento. Quello che
+ * un account fa da qui in poi e uso di adesso, non dell'edizione.
+ */
+const FINE_EDIZIONE = Date.parse(CHIUSURA_SBLOCCATA_DAL);
+const dopoLaFine = (quando: unknown): boolean => typeof quando === "string" && Date.parse(quando) >= FINE_EDIZIONE;
+
+/**
+ * Chi, finita l'edizione, e entrato o e tornato con la sessione aperta.
+ * Nel dubbio non si cancella: se la funzione non c'e o fallisce, si solleva.
+ */
+async function entratiDopo(client: Db, ids: string[]): Promise<Set<string>> {
+  const usati = new Set<string>();
+  for (const blocco of blocchi(ids)) {
+    const { data, error } = await client.rpc("account_ultimo_uso", { p_utenti: blocco });
+    if (error) {
+      throw new Error(`uso degli account non letto, serve la migrazione 20270103000000_account_ultimo_uso: ${error.message}`);
+    }
+    for (const r of (data ?? []) as { user_id: string; ultimo_uso: string | null }[]) {
+      if (dopoLaFine(r.ultimo_uso)) usati.add(r.user_id);
+    }
+  }
+  return usati;
+}
+
+type Riflessione = { id: string; user_id: string; created_at: string | null; updated_at: string | null };
+
+/** Le riflessioni di questi account, a pagine. Null se la tabella non c'e. */
+async function riflessioniDi(client: Db, ids: string[]): Promise<Riflessione[] | null> {
+  const PAGINA = 1000;
+  const righe: Riflessione[] = [];
+  for (const blocco of blocchi(ids)) {
+    for (let da = 0; ; da += PAGINA) {
+      const { data, error } = await client
+        .from("lesson_submissions")
+        .select("id, user_id, created_at, updated_at")
+        .in("user_id", blocco)
+        .order("id", { ascending: true })
+        .range(da, da + PAGINA - 1);
+      if (tabellaAssente(error)) return null;
+      if (error) throw new Error(`lesson_submissions: ${error.message}`);
+      righe.push(...((data ?? []) as Riflessione[]));
+      if (!data || data.length < PAGINA) break;
+    }
+  }
+  return righe;
+}
+
 type Persona = { id: string; studente: boolean; emails: Set<string>; motivi: Set<Motivo> };
 
 type Piano = {
@@ -248,7 +304,8 @@ type Piano = {
   tabelle_assenti: string[];
   /** Interni, non escono dalla rotta. */
   daCancellare: string[];
-  utentiRiflessioni: string[];
+  /** Le riflessioni dell'edizione conclusa di chi tiene l'account, per id. */
+  riflessioniConcluse: string[];
   /** Le righe dell'edizione conclusa, per id. */
   adesioniConcluse: string[];
   commissariConclusi: string[];
@@ -367,6 +424,9 @@ async function calcolaPiano(client: Db): Promise<Piano> {
       else if (livello === "member" || livello === "partner") p.motivi.add("portale");
       const domanda = r.application_status as string | undefined;
       if (domanda && domanda !== "none") p.motivi.add("portale");
+      // Ha accettato i testi a edizione finita: vuole continuare.
+      const consensi = Array.isArray(r.consensi) ? (r.consensi as { ts?: string }[]) : [];
+      if (consensi.some((c) => dopoLaFine(c?.ts))) p.motivi.add("in_uso");
     }
   }
 
@@ -407,40 +467,42 @@ async function calcolaPiano(client: Db): Promise<Piano> {
     }
   }
 
+  // Chi usa ancora l'account: e entrato, o ha scritto una riflessione, dopo la
+  // fine dell'edizione.
+  const tutteRiflessioni = await riflessioniDi(client, ids);
+  if (tutteRiflessioni === null) tabelleAssenti.add("lesson_submissions");
+  const scritta = (r: Riflessione) => r.updated_at ?? r.created_at;
+  const inUso = await entratiDopo(client, ids);
+  for (const r of tutteRiflessioni ?? []) if (dopoLaFine(scritta(r))) inUso.add(r.user_id);
+  for (const id of inUso) persone.get(id)?.motivi.add("in_uso");
+
   const daCancellare: string[] = [];
   const perMotivo: Record<string, number> = {};
-  const utentiRiflessioni = new Set<string>();
+  /** Studenti che tengono l'account: perdono le riflessioni dell'edizione conclusa. */
+  const soloConcluse = new Set<string>();
   for (const p of persone.values()) {
     if (p.motivi.size === 0) {
       daCancellare.push(p.id);
-      // L'account se ne va: le sue riflessioni con lui, che sia studente,
-      // referente o commissario.
-      utentiRiflessioni.add(p.id);
       continue;
     }
     const primo = ORDINE_MOTIVI.find((m) => p.motivi.has(m)) as Motivo;
     const label = MOTIVI[primo].label;
     perMotivo[label] = (perMotivo[label] ?? 0) + 1;
-    // Lo studente che resta per un motivo estraneo al corso (l'evento, il
-    // bando) perde comunque le riflessioni: sono avanzamento del percorso.
-    // Chi segue il corso anche per un'altra via le tiene.
+    // Lo studente che resta perde comunque le riflessioni dell'edizione: sono
+    // avanzamento del percorso. Chi segue il corso anche per un'altra via
+    // (staff, portale, universita) le tiene.
     const corsoCondiviso = [...p.motivi].some((m) => MOTIVI[m].corso);
-    if (p.studente && !corsoCondiviso) utentiRiflessioni.add(p.id);
+    if (p.studente && !corsoCondiviso) soloConcluse.add(p.id);
   }
 
-  let riflessioni = 0;
-  for (const blocco of blocchi([...utentiRiflessioni])) {
-    const { count, error } = await client
-      .from("lesson_submissions")
-      .select("user_id", { count: "exact", head: true })
-      .in("user_id", blocco);
-    if (tabellaAssente(error)) {
-      tabelleAssenti.add("lesson_submissions");
-      break;
-    }
-    if (error) throw new Error(`lesson_submissions: ${error.message}`);
-    riflessioni += count ?? 0;
-  }
+  // Di chi perde l'account se ne vanno tutte, che sia studente, referente o
+  // commissario.
+  const senzaAccount = new Set(daCancellare);
+  const riflessioniConcluse = (tutteRiflessioni ?? [])
+    .filter((r) => soloConcluse.has(r.user_id) && !dopoLaFine(scritta(r)))
+    .map((r) => r.id);
+  const riflessioni =
+    riflessioniConcluse.length + (tutteRiflessioni ?? []).filter((r) => senzaAccount.has(r.user_id)).length;
 
   // Le iscrizioni ai talk di studenti e docenti dei licei, che l'account
   // resti o no. Prima della migrazione 20261216000000 la tabella non c'e e
@@ -501,7 +563,7 @@ async function calcolaPiano(client: Db): Promise<Piano> {
     },
     tabelle_assenti: [...tabelleAssenti],
     daCancellare,
-    utentiRiflessioni: [...utentiRiflessioni],
+    riflessioniConcluse,
     adesioniConcluse: [...idAdesioni],
     commissariConclusi: commissari.map((c) => c.id),
     talkConclusi: talk.map((t) => t.id),
@@ -635,9 +697,11 @@ export async function POST(request: Request) {
     //    `auth.users` che non vediamo (la tabella non ha migrazione) potrebbe
     //    impedire la cancellazione dell'account.
     if (!piano.tabelle_assenti.includes("lesson_submissions")) {
-      for (const blocco of blocchi(piano.utentiRiflessioni)) {
-        const { error } = await client.from("lesson_submissions").delete().in("user_id", blocco);
-        if (error) throw new Error(`lesson_submissions: ${error.message}`);
+      for (const [colonna, valori] of [["user_id", piano.daCancellare], ["id", piano.riflessioniConcluse]] as const) {
+        for (const blocco of blocchi(valori)) {
+          const { error } = await client.from("lesson_submissions").delete().in(colonna, blocco);
+          if (error) throw new Error(`lesson_submissions: ${error.message}`);
+        }
       }
     }
 
