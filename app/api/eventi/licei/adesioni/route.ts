@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { utenteCorrente } from "@/lib/eventi/bando-server";
+import { inviaConUnNuovoTentativo } from "@/lib/eventi/evento-server";
 import {
   erroreSchemaMancante,
   leggiConfigLicei,
@@ -312,10 +313,14 @@ export async function POST(request: Request) {
     }
 
     // ── Email di conferma ──
+    // L'adesione e salvata: un problema email non deve farla fallire, ma la
+    // schermata finale deve sapere quali email sono partite davvero.
+    let conferma = false;
+    let confermaAttivazione = false;
     if (process.env.RESEND_API_KEY) {
-      try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        await resend.emails.send({
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      const c = await inviaConUnNuovoTentativo(async () =>
+        resend.emails.send({
           from: "Fondazione bioERGOtech <noreply@bioergotech.org>",
           to: referenteEmail,
           subject: liceiEmailSubject(aggiornata),
@@ -328,11 +333,15 @@ export async function POST(request: Request) {
             setPasswordUrl,
             confermataSubito: confermaAutomatica,
           }),
-        });
-        // Con la conferma automatica parte subito anche l'email che lo staff
-        // manderebbe alla conferma manuale: codice e link pronti da girare.
-        if (confermaAutomatica) {
-          await resend.emails.send({
+        }),
+      );
+      conferma = c.ok;
+      if (!c.ok) console.error("Licei confirmation email failed:", c.errore);
+      // Con la conferma automatica parte subito anche l'email che lo staff
+      // manderebbe alla conferma manuale: codice e link pronti da girare.
+      if (confermaAutomatica) {
+        const a = await inviaConUnNuovoTentativo(async () =>
+          resend.emails.send({
             from: "Fondazione bioERGOtech <noreply@bioergotech.org>",
             to: referenteEmail,
             subject: adesioneConfermataEmailSubject(),
@@ -342,15 +351,16 @@ export async function POST(request: Request) {
               codice,
               attiva: false,
             }),
-          });
-        }
-      } catch (mailErr) {
-        // L'adesione e salvata: un problema email non deve farla fallire.
-        console.error("Licei confirmation email failed:", mailErr);
+          }),
+        );
+        confermaAttivazione = a.ok;
+        if (!a.ok) console.error("Licei activation email failed:", a.errore);
       }
+    } else {
+      console.error("Licei adesione: RESEND_API_KEY mancante, email non inviate.");
     }
 
-    return NextResponse.json({ success: true, codice, aggiornata, confermata: confermaAutomatica });
+    return NextResponse.json({ success: true, codice, aggiornata, confermata: confermaAutomatica, conferma, confermaAttivazione });
   } catch (err) {
     console.error("Licei adesione error:", err);
     return NextResponse.json(

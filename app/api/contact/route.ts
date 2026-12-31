@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { inviaConUnNuovoTentativo } from '@/lib/eventi/evento-server';
 
 const NOTIFICATION_RECIPIENTS = [
   'info@bioergotech.org',
@@ -11,11 +12,37 @@ const NOTIFICATION_RECIPIENTS = [
 const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
+const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+
+type Submission = { name: string; email: string; organisation: string; subject: string; message: string };
+
+/**
+ * The message did not reach the staff, and no table stores contact messages:
+ * the server log is the only copy, so it carries every submitted field, on one
+ * line of JSON. To find them, search the logs for "contact_message_not_delivered".
+ */
+function notDelivered(submission: Submission, reason: string) {
+  console.error(JSON.stringify({ event: 'contact_message_not_delivered', at: new Date().toISOString(), reason, submission }));
+  return NextResponse.json(
+    { error: 'Your message could not be sent. Please write to us directly at info@bioergotech.org.' },
+    { status: 502 }
+  );
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY);
-    const body = await request.json();
-    const { name, email, organisation, subject, message } = body;
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+    }
+    const submission: Submission = {
+      name: text(body.name),
+      email: text(body.email),
+      organisation: text(body.organisation),
+      subject: text(body.subject),
+      message: text(body.message),
+    };
+    const { name, email, organisation, subject, message } = submission;
 
     // Basic server-side validation
     if (!name || !email || !subject || !message) {
@@ -32,10 +59,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const key = process.env.RESEND_API_KEY;
+    if (!key) return notDelivered(submission, 'RESEND_API_KEY is not set');
+    const resend = new Resend(key);
+
     const html = { name: esc(name), email: esc(email), organisation: esc(organisation), subject: esc(subject), message: esc(message) };
 
-    // 1. Send notification email to bioERGOtech team
-    await resend.emails.send({
+    // 1. Send notification email to bioERGOtech team. Resend reports most
+    // failures in its answer, without throwing.
+    const notification = await inviaConUnNuovoTentativo(() => resend.emails.send({
       from: 'bioERGOtech Contact Form <noreply@bioergotech.org>',
       to: NOTIFICATION_RECIPIENTS,
       replyTo: email,
@@ -94,10 +126,12 @@ export async function POST(request: NextRequest) {
           </div>
         </div>
       `,
-    });
+    }));
+    if (!notification.ok) return notDelivered(submission, notification.errore);
 
-    // 2. Send auto-reply to the person who submitted
-    await resend.emails.send({
+    // 2. Send auto-reply to the person who submitted. The staff already have the
+    // message: if this one fails, the submission is still a success.
+    const confirmation = await inviaConUnNuovoTentativo(() => resend.emails.send({
       from: 'bioERGOtech Foundation <noreply@bioergotech.org>',
       to: email,
       subject: `We have received your message | bioERGOtech Foundation`,
@@ -132,14 +166,15 @@ export async function POST(request: NextRequest) {
           </div>
         </div>
       `,
-    });
+    }));
+    if (!confirmation.ok) console.error('Contact form: confirmation not sent:', confirmation.errore);
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, confirmationSent: confirmation.ok });
 
   } catch (error) {
     console.error('Contact form error:', error);
     return NextResponse.json(
-      { error: 'Failed to send message. Please try again.' },
+      { error: 'Something went wrong. Please try again, or write to us directly at info@bioergotech.org.' },
       { status: 500 }
     );
   }

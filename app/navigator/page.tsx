@@ -62,6 +62,7 @@ export default function NavigatorPage() {
   const [answers, setAnswers] = useState<Answers>({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<null | EligibleScheme[]>(null);
+  const [emailSent, setEmailSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const visibleQuestions = NAVIGATOR_QUESTIONS.filter((q) => {
@@ -103,6 +104,7 @@ export default function NavigatorPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Submission failed");
+      setEmailSent(data.emailSent === true);
       setResult(data.eligible);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
@@ -112,7 +114,7 @@ export default function NavigatorPage() {
   }
 
   if (result) {
-    return <NavigatorResults schemes={result} email={String(answers.email ?? "")} />;
+    return <NavigatorResults schemes={result} email={String(answers.email ?? "")} emailSent={emailSent} />;
   }
 
   return (
@@ -356,7 +358,7 @@ function QuestionBlock({
   );
 }
 
-function NavigatorResults({ schemes, email }: { schemes: EligibleScheme[]; email: string }) {
+function NavigatorResults({ schemes, email, emailSent }: { schemes: EligibleScheme[]; email: string; emailSent: boolean }) {
   const hasMatches = schemes.length > 0;
 
   // Fire the Google Ads conversion exactly once, when the visitor actually
@@ -406,8 +408,10 @@ function NavigatorResults({ schemes, email }: { schemes: EligibleScheme[]; email
                   </h1>
                   <p className="text-sm text-gray-500">
                     {hasMatches
-                      ? `${schemes.length} scheme${schemes.length > 1 ? "s" : ""} matched your profile. We've also sent a copy to ${email}.`
-                      : `We've sent a copy of your answers to ${email}.`}
+                      ? `${schemes.length} scheme${schemes.length > 1 ? "s" : ""} matched your profile. ${emailSent ? `We've also sent a copy to ${email}.` : "We could not email you a copy, so please keep a note of them."}`
+                      : emailSent
+                        ? `We've sent a copy of your answers to ${email}.`
+                        : "We have received your answers. We could not email you a copy."}
                   </p>
                 </div>
 
@@ -455,8 +459,8 @@ function NavigatorResults({ schemes, email }: { schemes: EligibleScheme[]; email
                       mean there&apos;s no fit: our team reviews every submission by hand.
                     </p>
                     <p className="text-sm text-gray-700 leading-relaxed">
-                      Reply directly to the email we just sent, or talk to us below, and we&apos;ll take a
-                      closer look at your specific situation.
+                      {emailSent ? "Reply directly to the email we just sent, or talk to us below," : "Talk to us below,"}{" "}
+                      and we&apos;ll take a closer look at your specific situation.
                     </p>
                   </div>
                 )}
