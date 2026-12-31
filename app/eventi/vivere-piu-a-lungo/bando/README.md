@@ -74,7 +74,7 @@ toccarlo:
   toccare le altre pagine.
 - Per lo stesso motivo `main.css` ridefinisce anche `--primary` e
   `--primary-light`. Sotto `.bando-page` fissiamo `--primary-dark` a un teal
-  profondo (`#0A7A66`) e lo usiamo per tutto ciò che si legge, lasciando il
+  profondo (`#1A9E92`) e lo usiamo per tutto ciò che si legge, lasciando il
   teal pieno a icone, barre e bordi.
 - La regola `.container` di `globals.css` arriva dopo le utility di Tailwind,
   quindi su un elemento `.container` le classi `pt-*` e `pb-*` non attaccano:

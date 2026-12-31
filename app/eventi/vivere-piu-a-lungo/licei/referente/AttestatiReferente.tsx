@@ -31,7 +31,7 @@ export type AttestatiDocente = { aperto: boolean; lezioni_lette: boolean } | nul
 
 /** I badge: colore pieno per chi ha o puo ancora avere l'attestato, grigio leggibile per gli altri. */
 const COLORI = {
-  pronto: { t: "Ha i requisiti", s: { background: "#0A7A661A", color: "#0A7A66" } },
+  pronto: { t: "Ha i requisiti", s: { background: "#1A9E921A", color: "#1A2332" } },
   lezioni: { t: "Lezioni da completare", s: { background: "#8A61001A", color: "#8A6100" } },
   progetto: { t: "Progetto non consegnato", s: { background: "#F1F5F9", color: "var(--text-mid)" } },
   ignoto: { t: "Non disponibile", s: { background: "#F1F5F9", color: "var(--text-mid)" } },

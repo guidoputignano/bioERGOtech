@@ -41,7 +41,7 @@
 
 .form .check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 10px; font-weight: 500; line-height: 1.45; cursor: pointer; }
 .check:has(input:checked) { border-color: var(--teal-dark); background: var(--mint); }
-.check input { flex-shrink: 0; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #1A9E92; }
+.check input { flex-shrink: 0; width: 18px; height: 18px; margin: 2px 0 0; accent-color: #1A2332; }
 
 .form .submit { width: 100%; cursor: pointer; }
 .form .submit:disabled { opacity: 0.55; cursor: default; }

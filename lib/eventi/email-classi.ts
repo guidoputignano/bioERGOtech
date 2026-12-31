@@ -318,7 +318,7 @@ export function emailClasse(input: EmailClasseInput): EmailBiglietto {
   /* ── HTML ── */
 
   const rigaDato = (etichetta: string, valore: string) =>
-    `<tr><td style="padding:3px 12px 3px 0;color:#718096;font-size:13px;vertical-align:top;white-space:nowrap;">${etichetta}</td><td style="padding:3px 0;color:#0A1628;font-size:14px;font-weight:600;line-height:1.5;">${valore}</td></tr>`;
+    `<tr><td style="padding:3px 12px 3px 0;color:#718096;font-size:13px;vertical-align:top;white-space:nowrap;">${etichetta}</td><td style="padding:3px 0;color:#1A2332;font-size:14px;font-weight:600;line-height:1.5;">${valore}</td></tr>`;
   const riepilogo = `<div style="background:#ffffff;border:1px solid #E2E8F0;border-radius:10px;padding:16px 18px;margin-bottom:12px;">
         <table role="presentation" style="border-collapse:collapse;">
           ${rigaDato("Scuola", escapeHtml(scuola))}
@@ -331,7 +331,7 @@ export function emailClasse(input: EmailClasseInput): EmailBiglietto {
   const schede = note
     .map(({ g, s }) => {
       const settore = g.settore?.trim()
-        ? `<p style="margin:10px 0 0;color:#0A1628;font-size:14px;"><strong>Settore:</strong> ${escapeHtml(suUnaRiga(g.settore))}</p>`
+        ? `<p style="margin:10px 0 0;color:#1A2332;font-size:14px;"><strong>Settore:</strong> ${escapeHtml(suUnaRiga(g.settore))}</p>`
         : "";
       const attesa =
         g.status === "lista_attesa" && !soloAttesa
@@ -339,14 +339,14 @@ export function emailClasse(input: EmailClasseInput): EmailBiglietto {
           : "";
       const calendario =
         g.status === "confermato"
-          ? `<p style="margin:10px 0 0;"><a href="${attr(googleCalendarUrl(s, codice))}" style="color:#008F6B;font-size:13px;font-weight:600;text-decoration:none;">Aggiungi a Google Calendar</a></p>`
+          ? `<p style="margin:10px 0 0;"><a href="${attr(googleCalendarUrl(s, codice))}" style="color:#1A2332;font-size:13px;font-weight:600;text-decoration:none;">Aggiungi a Google Calendar</a></p>`
           : "";
       return `
       <tr><td style="padding:0 0 12px;">
         <div style="background:#ffffff;border:1px solid #E2E8F0;border-radius:10px;padding:16px 18px;">
           <table role="presentation" style="width:100%;border-collapse:collapse;"><tr>
             <td style="vertical-align:top;">
-              <p style="margin:0;color:#0A1628;font-size:16px;font-weight:700;">${s.giornoLabel}</p>
+              <p style="margin:0;color:#1A2332;font-size:16px;font-weight:700;">${s.giornoLabel}</p>
               <p style="margin:4px 0 0;color:#4A5568;font-size:14px;line-height:1.5;">${s.orario}<br>
                 <a href="${attr(s.mappaUrl)}" style="color:#4A5568;">${s.luogo}</a></p>
               <p style="margin:6px 0 0;color:#718096;font-size:13px;">${s.titolo}</p>
@@ -360,19 +360,19 @@ export function emailClasse(input: EmailClasseInput): EmailBiglietto {
     .join("");
 
   const ics = confermate.length
-    ? `<p style="margin:0 0 24px;color:#4A5568;font-size:13px;line-height:1.6;">Usi Apple Calendar o Outlook? <a href="${attr(icsUrl(confermate, codice))}" style="color:#008F6B;font-weight:600;">Scarica il file del calendario</a>.</p>`
+    ? `<p style="margin:0 0 24px;color:#4A5568;font-size:13px;line-height:1.6;">Usi Apple Calendar o Outlook? <a href="${attr(icsUrl(confermate, codice))}" style="color:#1A2332;font-weight:600;">Scarica il file del calendario</a>.</p>`
     : "";
 
   const qr = `<div style="background:#ffffff;border:1px solid #E2E8F0;border-radius:10px;padding:24px;text-align:center;margin-bottom:24px;">
         <p style="color:#718096;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 12px;">Il QR della classe</p>
         ${soloAttesa ? `<p style="background:#FEF6E7;color:#7A4B00;font-size:13px;line-height:1.5;text-align:left;border-radius:8px;padding:10px 12px;margin:0 0 14px;">${NOTA_QR_ATTESA}</p>` : ""}<img src="${attr(qrUrl)}" width="220" height="220" alt="QR code della classe, codice ${codiceHtml}" style="display:block;margin:0 auto;width:220px;height:220px;border:1px solid #E2E8F0;border-radius:8px;" />
-        <p style="color:#0A1628;font-size:24px;font-weight:800;letter-spacing:0.12em;font-family:'SFMono-Regular',Menlo,Consolas,monospace;margin:14px 0 4px;">${codiceHtml}</p>
+        <p style="color:#1A2332;font-size:24px;font-weight:800;letter-spacing:0.12em;font-family:'SFMono-Regular',Menlo,Consolas,monospace;margin:14px 0 4px;">${codiceHtml}</p>
         <p style="color:#718096;font-size:13px;margin:0 0 16px;">Un solo codice per tutta la classe. Se il QR non si vede, all'ingresso basta questo codice.</p>
-        ${pulsante(paginaUrl, "Apri la pagina della classe", "#0A1628")}
+        ${pulsante(paginaUrl, "Apri la pagina della classe", "#1A2332")}
       </div>`;
 
   const elencoNote = [...(confermate.length ? NOTE_INGRESSO : []), NOTA_STUDENTI];
-  const daSapere = `<div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:14px 18px;margin-bottom:24px;">
+  const daSapere = `<div style="background:#f0fdf9;border-left:3px solid #2EC4B6;border-radius:0 6px 6px 0;padding:14px 18px;margin-bottom:24px;">
         <p style="color:#065f46;font-size:14px;font-weight:700;margin:0 0 6px;">${confermate.length ? "Il giorno dell'evento" : "Da sapere"}</p>
         <ul style="color:#065f46;font-size:14px;line-height:1.6;margin:0;padding-left:20px;">${elencoNote
           .map((t) => `<li style="margin:0 0 4px;">${t}</li>`)
@@ -380,11 +380,11 @@ export function emailClasse(input: EmailClasseInput): EmailBiglietto {
       </div>`;
 
   const cambiare = confermate.length
-    ? `Se cambia il numero di studenti o di docenti, o se la classe non può più venire, aggiorna la prenotazione dalla <a href="${attr(paginaUrl)}" style="color:#008F6B;font-weight:600;">pagina della classe</a> prima che la giornata inizi: i posti liberati passano a chi è in lista d'attesa.`
-    : `Se cambia il numero di studenti o di docenti, o se la classe non è più interessata, aggiorna la prenotazione dalla <a href="${attr(paginaUrl)}" style="color:#008F6B;font-weight:600;">pagina della classe</a>.`;
+    ? `Se cambia il numero di studenti o di docenti, o se la classe non può più venire, aggiorna la prenotazione dalla <a href="${attr(paginaUrl)}" style="color:#1A2332;font-weight:600;">pagina della classe</a> prima che la giornata inizi: i posti liberati passano a chi è in lista d'attesa.`
+    : `Se cambia il numero di studenti o di docenti, o se la classe non è più interessata, aggiorna la prenotazione dalla <a href="${attr(paginaUrl)}" style="color:#1A2332;font-weight:600;">pagina della classe</a>.`;
   const altraClasse =
     input.motivo === "prenotazione"
-      ? `<p style="color:#718096;font-size:13px;line-height:1.6;margin:0 0 8px;">Per un'altra classe serve una prenotazione a parte, una per classe e fino a ${MAX_PERSONE_CLASSE} persone docenti compresi: <a href="${attr(prenotaUrl)}" style="color:#008F6B;font-weight:600;">prenota un'altra classe</a>.</p>`
+      ? `<p style="color:#718096;font-size:13px;line-height:1.6;margin:0 0 8px;">Per un'altra classe serve una prenotazione a parte, una per classe e fino a ${MAX_PERSONE_CLASSE} persone docenti compresi: <a href="${attr(prenotaUrl)}" style="color:#1A2332;font-weight:600;">prenota un'altra classe</a>.</p>`
       : "";
 
   // Solo per le modifiche fatte dalla pagina della classe: quelle dello staff le ha fatte lo staff.
@@ -529,10 +529,10 @@ export function emailInvitoScuola(input: EmailInvitoScuolaInput): EmailBiglietto
     `<p style="color:#4A5568;font-size:15px;line-height:1.7;margin:${margine};">${testo}</p>`;
   const corpo = `<div style="background:#ffffff;border:1px solid #E2E8F0;border-radius:10px;padding:16px 18px;margin-bottom:20px;">
         <p style="color:#718096;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 8px;">Il programma</p>
-        ${programma.map((t) => `<p style="color:#0A1628;font-size:14px;line-height:1.6;margin:0 0 6px;">${t}</p>`).join("")}
+        ${programma.map((t) => `<p style="color:#1A2332;font-size:14px;line-height:1.6;margin:0 0 6px;">${t}</p>`).join("")}
         <p style="color:#4A5568;font-size:13px;line-height:1.6;margin:8px 0 0;">${escapeHtml(altreGiornate.trim())}</p>
       </div>
-      <p style="color:#0A1628;font-size:15px;font-weight:700;margin:0 0 8px;">Come si prenota</p>
+      <p style="color:#1A2332;font-size:15px;font-weight:700;margin:0 0 8px;">Come si prenota</p>
       <ul style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 20px;padding-left:22px;">${comeFunziona
         .map((t) => `<li style="margin:0 0 6px;">${t}</li>`)
         .join("")}</ul>

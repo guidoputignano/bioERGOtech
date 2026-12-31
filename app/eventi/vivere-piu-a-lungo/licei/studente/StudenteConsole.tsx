@@ -511,7 +511,7 @@ export function StudenteConsole({
                     classe {m.classe}
                   </span>
                   {m.squadra_ruolo === "capo" && (
-                    <span className="badge" style={{ background: "#0A7A661A", color: "#0A7A66", fontSize: 11 }}>
+                    <span className="badge" style={{ background: "#1A9E921A", color: "#1A2332", fontSize: 11 }}>
                       capitano
                     </span>
                   )}
@@ -743,7 +743,7 @@ export function StudenteConsole({
                               cursor: !consegneAperte || pieno ? "default" : "pointer",
                               border: `1.5px solid ${scelto ? "var(--primary)" : "var(--border-color)"}`,
                               background: scelto ? "#E6F8F5" : "#fff",
-                              color: scelto ? "#0A7A66" : pieno ? "var(--text-light)" : "var(--text-dark)",
+                              color: scelto ? "#1A9E92" : pieno ? "var(--text-light)" : "var(--text-dark)",
                               opacity: pieno ? 0.6 : 1,
                             }}
                           >
@@ -786,7 +786,7 @@ export function StudenteConsole({
                       {/* La scuola con la consegna tardiva non va ai giudici: il criterio
                           resta come traccia, senza i punti. */}
                       {criterio && (
-                        <p style={{ fontSize: 11.5, color: "#0A7A66", fontWeight: 600, margin: "0 0 6px" }}>
+                        <p style={{ fontSize: 11.5, color: "#1A2332", fontWeight: 600, margin: "0 0 6px" }}>
                           Criterio: {criterio.criterio}
                           {!tardiva && (
                             <>

@@ -4,7 +4,7 @@
 
 /* --- Hero Gradient (article header) --- */
 .hero-gradient {
-    background: linear-gradient(135deg, #13d6b0 0%, #0d9488 100%);
+    background: linear-gradient(135deg, #2EC4B6 0%, #1A9E92 100%);
     position: relative;
     overflow: hidden;
 }
@@ -105,7 +105,7 @@
     left: 0;
     width: 40px;
     height: 3px;
-    background-color: #13d6b0;
+    background-color: #2EC4B6;
 }
 
 .article-content p {
@@ -139,14 +139,14 @@
 }
 
 /* --- Theme Colours (article utilities) --- */
-.teal-primary  { color: #13d6b0; }
-.teal-bg       { background-color: #13d6b0; }
-.teal-border   { border-color: #13d6b0; }
+.teal-primary  { color: #1A2332; }
+.teal-bg       { background-color: #2EC4B6; }
+.teal-border   { border-color: #2EC4B6; }
 
 /* --- Highlight Box --- */
 .highlight-box {
     background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
-    border-left: 4px solid #13d6b0;
+    border-left: 4px solid #2EC4B6;
 }
 
 /* --- Stat Card --- */
@@ -158,7 +158,7 @@
 /* --- Block Quotes --- */
 .custom-blockquote {
     background-color: #f8fafc;
-    border-left: 5px solid #13d6b0;
+    border-left: 5px solid #2EC4B6;
     padding: 1.5rem;
     margin: 1.5rem 0;
     position: relative;
@@ -174,7 +174,7 @@
     content: '\f10d';
     font-family: 'Font Awesome 6 Free';
     font-weight: 900;
-    color: #13d6b0;
+    color: #2EC4B6;
     font-size: 2rem;
     position: absolute;
     top: .5rem;
@@ -196,7 +196,7 @@
     left: 0;
     width: 50px;
     height: 3px;
-    background-color: #13d6b0;
+    background-color: #2EC4B6;
 }
 
 /* --- Startup Cards --- */
@@ -206,7 +206,7 @@
     padding: 2rem;
     margin-bottom: 2rem;
     box-shadow: 0 8px 25px rgba(0, 0, 0, .08);
-    border-left: 4px solid #13d6b0;
+    border-left: 4px solid #2EC4B6;
     transition: transform .3s ease, box-shadow .3s ease;
 }
 
@@ -240,7 +240,7 @@
     display: block;
     font-size: 2.5rem;
     font-weight: 700;
-    color: #13d6b0;
+    color: #2EC4B6;
 }
 
 .metric-label {
@@ -268,7 +268,7 @@
     display: block;
     font-size: 3rem;
     font-weight: 700;
-    color: #13d6b0;
+    color: #2EC4B6;
 }
 
 .impact-description {
@@ -281,7 +281,7 @@
 /* --- Quote Container --- */
 .quote-container {
     background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
-    border-left: 4px solid #13d6b0;
+    border-left: 4px solid #2EC4B6;
     padding: 2rem;
     border-radius: 12px;
     margin: 2rem 0;
@@ -298,7 +298,7 @@
 .quote-author {
     font-size: .875rem;
     font-weight: 600;
-    color: #13d6b0;
+    color: #2EC4B6;
 }
 
 /* --- Glass Card --- */
@@ -321,7 +321,7 @@
 /* --- Q&A Question (interview articles) --- */
 .question {
     font-weight: 600;
-    color: #13d6b0;
+    color: #2EC4B6;
     font-style: italic;
 }
 
@@ -378,8 +378,8 @@
     border-radius: 9999px;
     font-size: .875rem;
     font-weight: 600;
-    background-color: rgba(19, 214, 176, .1);
-    color: #13d6b0;
+    background-color: rgba(46, 196, 182, .1);
+    color: #2EC4B6;
     margin-bottom: 1rem;
 }
 
@@ -389,20 +389,20 @@
     border-radius: 9999px;
     font-size: .875rem;
     font-weight: 600;
-    background-color: rgba(19, 214, 176, .15);
-    color: #0d9488;
+    background-color: rgba(46, 196, 182, .15);
+    color: #1A2332;
     margin-bottom: .5rem;
 }
 
 /* --- Event Info Card --- */
 .event-info-card {
-    background: linear-gradient(135deg, #13d6b0 0%, #0d9488 100%);
+    background: linear-gradient(135deg, #2EC4B6 0%, #1A9E92 100%);
     color: #fff;
     border-radius: 16px;
     padding: 2.5rem;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 15px 40px rgba(19, 214, 176, .25);
+    box-shadow: 0 15px 40px rgba(46, 196, 182, .25);
 }
 
 /* --- Speaker Cards --- */
@@ -434,7 +434,7 @@
 
 .speaker-title {
     font-size: 1rem;
-    color: #13d6b0;
+    color: #2EC4B6;
     font-weight: 500;
     margin-top: .25rem;
 }
@@ -442,7 +442,7 @@
 .speaker-role {
     display: block;
     font-size: .875rem;
-    color: #13d6b0;
+    color: #2EC4B6;
     font-weight: 500;
     margin-bottom: .75rem;
 }
@@ -471,12 +471,12 @@
 }
 
 .panel-number-circle {
-    background-color: #13d6b0;
+    background-color: #2EC4B6;
     flex-shrink: 0;
 }
 
 .panel-intro {
-    border-left: 4px solid #13d6b0;
+    border-left: 4px solid #2EC4B6;
 }
 
 /* --- Stats Cards (cell therapies article) --- */
@@ -497,7 +497,7 @@
     display: block;
     font-size: 3rem;
     font-weight: 700;
-    color: #13d6b0;
+    color: #2EC4B6;
 }
 
 .stats-label {
@@ -510,7 +510,7 @@
 /* --- Quote Section (alternate quote style) --- */
 .quote-section {
     background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
-    border-left: 4px solid #13d6b0;
+    border-left: 4px solid #2EC4B6;
     padding: 2rem;
     border-radius: 12px;
     margin: 2rem 0;
@@ -522,8 +522,8 @@
 }
 
 /* --- Colour utilities (non-Tailwind) --- */
-.text-primary  { color: #13d6b0; }
-.bg-primary    { background-color: #13d6b0; }
+.text-primary  { color: #2EC4B6; }
+.bg-primary    { background-color: #2EC4B6; }
 
 /* --- Article content lists --- */
 .article-content ul {
@@ -548,7 +548,7 @@
     top: .6rem;
     width: 8px;
     height: 8px;
-    background-color: #13d6b0;
+    background-color: #2EC4B6;
     border-radius: 50%;
 }
 

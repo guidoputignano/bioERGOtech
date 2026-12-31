@@ -3,15 +3,17 @@
 import { useState } from "react";
 import CourseSidebar from "../CourseSidebar";
 import GateModal from "../GateModal";
+import { Navbar } from "@/components/navbar";
+import { SiteFooter } from "@/components/site-footer";
 
 // ─── Design tokens (matching portal) ─────────────────────────────────────────
-const TEAL = "#00C4B4";
-const TEAL_DARK = "#009688";
-const TEAL_LIGHT = "#E6F9F7";
-const NAVY = "#0D1B32";
+const TEAL = "#2EC4B6";
+const TEAL_DARK = "#1A9E92";
+const TEAL_LIGHT = "#E1F5EE";
+const NAVY = "#1A2332";
 const TEXT = "#1A2332";
 const TEXT_MID = "#4A5568";
-const TEXT_LIGHT = "#718096";
+const TEXT_LIGHT = "#64748B";
 const BORDER = "#E2E8F0";
 const CARD = "#FFFFFF";
 const SHADOW = "0 2px 12px rgba(0,0,0,0.05)";
@@ -21,6 +23,7 @@ const SHADOW = "0 2px 12px rgba(0,0,0,0.05)";
 function Block({ children }: { children: React.ReactNode }) {
   return (
     <div
+      className="course-block"
       style={{
         background: CARD,
         border: `1px solid ${BORDER}`,
@@ -137,7 +140,7 @@ function PhasePill({ children }: { children: React.ReactNode }) {
     <span
       style={{
         display: "inline-block",
-        background: TEAL,
+        background: NAVY,
         color: "#fff",
         fontSize: 11,
         fontWeight: 700,
@@ -165,6 +168,7 @@ export default function CourseIntroClient({
 
   return (
     <>
+      <Navbar />
       <style>{`
         * { box-sizing: border-box; }
         body { margin: 0; font-family: var(--font-sans), system-ui, sans-serif; background: #F7F9FC; }
@@ -172,44 +176,50 @@ export default function CourseIntroClient({
         a:hover { opacity: 0.85; }
         details summary { cursor: pointer; list-style: none; }
         details summary::-webkit-details-marker { display: none; }
+        @media (max-width: 760px) {
+          .course-main-layout { display: block !important; padding: 32px 18px 56px !important; }
+          .course-block { padding: 24px !important; }
+          .course-stat { padding: 0 14px !important; min-width: 112px; }
+        }
       `}</style>
 
             {/* ── Hero ── */}
-      <div style={{ background: '#00C896', padding: '80px 24px 0', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ background: '#E1F5EE', padding: '112px 24px 0', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         {/* Dot pattern overlay */}
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.09) 1px, transparent 1px)', backgroundSize: '24px 24px', pointerEvents: 'none' }} />
         {/* Badge */}
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.4)', color: '#fff', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '6px 16px', borderRadius: 20, marginBottom: 28, position: 'relative', zIndex: 1 }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#fff', display: 'inline-block' }} />
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid #CFE9E4', color: '#1A2332', fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '7px 16px', borderRadius: 6, marginBottom: 28, position: 'relative', zIndex: 1 }}>
+          <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#1A9E92', display: 'inline-block' }} />
           Free Program · Open Enrollment
         </div>
         {/* H1 */}
-        <h1 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 'clamp(30px, 5vw, 52px)', fontWeight: 800, lineHeight: 1.12, margin: '0 auto 20px', maxWidth: 720, color: '#fff', position: 'relative', zIndex: 1 }}>
+        <h1 style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 'clamp(30px, 5vw, 52px)', fontWeight: 700, lineHeight: 1.08, letterSpacing: '-0.04em', margin: '0 auto 20px', maxWidth: 720, color: '#1A2332', position: 'relative', zIndex: 1 }}>
           Agentic AI{" "}
-          <span style={{ color: '#0A1628' }}>High School</span>
+          <span style={{ color: '#1A2332' }}>High School</span>
           <br />Innovation Program
         </h1>
         {/* Subtitle */}
-        <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.82)', maxWidth: 520, margin: '0 auto 56px', lineHeight: 1.7, position: 'relative', zIndex: 1 }}>
+        <p style={{ fontSize: 17, color: '#4A5568', maxWidth: 520, margin: '0 auto 44px', lineHeight: 1.7, position: 'relative', zIndex: 1 }}>
           Go from understanding what AI agents are to building and demonstrating a working prototype. No prior coding experience required.
         </p>
         {/* Stats card */}
-        <div style={{ display: 'inline-flex', background: '#fff', borderRadius: '20px 20px 0 0', padding: '28px 0', boxShadow: '0 -8px 40px rgba(0,0,0,0.12)', position: 'relative', zIndex: 2 }}>
+        <div style={{ display: 'inline-flex', flexWrap: 'wrap', background: '#fff', border: '1px solid #DDE6EB', borderBottom: 0, borderRadius: '12px 12px 0 0', padding: '24px 0', position: 'relative', zIndex: 2 }}>
           {[
             { num: '10',   label: 'Weeks' },
             { num: '21+',  label: 'Lessons' },
             { num: '3',    label: 'Technical Tracks' },
             { num: '100%', label: 'Free Forever' },
           ].map(({ num, label }, i) => (
-            <div key={label} style={{ textAlign: 'center', padding: '0 44px', borderLeft: i > 0 ? '1px solid #E2E8F0' : 'none' }}>
-              <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 34, fontWeight: 800, color: '#0A1628', lineHeight: 1 }}>{num}</div>
-              <div style={{ fontSize: 11, color: '#718096', letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700, marginTop: 6 }}>{label}</div>
+            <div key={label} className="course-stat" style={{ textAlign: 'center', padding: '0 30px', borderLeft: i > 0 ? '1px solid #E2E8F0' : 'none' }}>
+              <div style={{ fontFamily: "var(--font-sans), sans-serif", fontSize: 34, fontWeight: 800, color: '#1A2332', lineHeight: 1 }}>{num}</div>
+              <div style={{ fontSize: 11, color: '#4A5568', letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700, marginTop: 6 }}>{label}</div>
             </div>
           ))}
         </div>
       </div>
       {/* ── Body ── */}
       <div
+        className="course-main-layout"
         style={{
           maxWidth: 1100,
           margin: "0 auto",
@@ -233,16 +243,9 @@ export default function CourseIntroClient({
               Agent, and Agno.
             </p>
             <p style={{ fontSize: 15, color: TEXT_MID, lineHeight: 1.7, marginBottom: 14 }}>
-              The program is built around a single conviction: the most powerful thing a high
-              school student can do in the current moment is learn to build AI agents that
-              solve genuine problems in domains they care about. You do not need a university
-              degree or years of programming experience. You need curiosity, a real problem
-              worth solving, and the ability to think carefully about what you are building
-              and why.
-            </p>
-            <p style={{ fontSize: 15, color: TEXT_MID, lineHeight: 1.7 }}>
-              This course is completely free, without ads, and open to any student accepted
-              into the program.
+              Students build an agent around a real problem they care about. No university
+              degree or years of programming experience are required. The course is free,
+              without ads, and open to students accepted into the program.
             </p>
           </Block>
 
@@ -541,7 +544,7 @@ export default function CourseIntroClient({
                     width: 36,
                     height: 36,
                     borderRadius: "50%",
-                    background: TEAL,
+                    background: NAVY,
                     color: "#fff",
                     fontWeight: 800,
                     fontSize: 14,
@@ -640,7 +643,7 @@ export default function CourseIntroClient({
             ))}
           </Block>
 
-          <Callout variant="info" label="💡 After This Course">
+          <Callout variant="info" label="After This Course">
             We recommend the{" "}
             <a
               href="https://huggingface.co/learn"
@@ -676,7 +679,7 @@ export default function CourseIntroClient({
                 display: "flex",
                 alignItems: "center",
                 gap: 8,
-                background: TEAL,
+                background: NAVY,
                 color: "#fff",
                 border: "none",
                 borderRadius: 10,
@@ -701,6 +704,7 @@ export default function CourseIntroClient({
 
       {/* Gate modal */}
       {showModal && <GateModal onClose={() => setShowModal(false)} />}
+      <SiteFooter />
     </>
   );
 }

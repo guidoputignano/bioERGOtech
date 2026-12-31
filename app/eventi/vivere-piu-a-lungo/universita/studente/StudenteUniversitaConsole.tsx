@@ -881,7 +881,7 @@ export function StudenteUniversitaConsole({
                   {m.squadra_ruolo === "capo" && (
                     <span
                       className="badge"
-                      style={{ background: "#0A7A661A", color: "#0A7A66", fontSize: 11 }}
+                      style={{ background: "#1A9E921A", color: "#1A2332", fontSize: 11 }}
                     >
                       capitano
                     </span>
@@ -1633,7 +1633,7 @@ export function StudenteUniversitaConsole({
                   </label>
                   <p style={aiutoStyle}>{c.aiuto}</p>
                   {criterio && (
-                    <p style={{ fontSize: 11.5, color: "#0A7A66", fontWeight: 600, margin: "0 0 6px" }}>
+                    <p style={{ fontSize: 11.5, color: "#1A2332", fontWeight: 600, margin: "0 0 6px" }}>
                       Criterio: {criterio.nome} . {criterio.punti} punti su {PUNTEGGIO_MASSIMO}
                     </p>
                   )}

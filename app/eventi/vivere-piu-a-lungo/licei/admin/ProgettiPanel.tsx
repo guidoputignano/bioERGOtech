@@ -448,7 +448,7 @@ export function ProgettiPanel() {
           <div className="stat-label">Progetti consegnati</div>
         </div>
         <div className="card-sm" style={{ padding: 16 }}>
-          <div className="stat-number" style={{ fontSize: 26, color: "#0A7A66" }}>{finalisti}</div>
+          <div className="stat-number" style={{ fontSize: 26, color: "#1A2332" }}>{finalisti}</div>
           <div className="stat-label">Finalisti designati</div>
         </div>
       </div>
@@ -777,7 +777,7 @@ export function ProgettiPanel() {
                       width: 30,
                       fontSize: 15,
                       fontWeight: 800,
-                      color: sulPalco ? "#0A7A66" : "var(--text-light)",
+                      color: sulPalco ? "#1A9E92" : "var(--text-light)",
                       flexShrink: 0,
                     }}
                   >
@@ -799,8 +799,8 @@ export function ProgettiPanel() {
                       <span
                         className="badge"
                         style={{
-                          background: "#0A7A661A",
-                          color: "#0A7A66",
+                          background: "#1A9E921A",
+                          color: "#1A2332",
                           marginTop: 5,
                           display: "inline-block",
                         }}
@@ -962,8 +962,8 @@ export function ProgettiPanel() {
                     <span
                       className="badge"
                       style={{
-                        background: membri.length >= SQUADRA_MIN ? "#0A7A661A" : "#8A61001A",
-                        color: membri.length >= SQUADRA_MIN ? "#0A7A66" : "#8A6100",
+                        background: membri.length >= SQUADRA_MIN ? "#1A9E921A" : "#8A61001A",
+                        color: membri.length >= SQUADRA_MIN ? "#1A9E92" : "#8A6100",
                         flexShrink: 0,
                       }}
                     >

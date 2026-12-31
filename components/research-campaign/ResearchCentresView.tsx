@@ -21,7 +21,7 @@ const TEXT_MID = "#4A5568";
 const TEXT_LIGHT = "#8896A6";
 const RED = "#D63563";
 const AMBER = "#9A6500";
-const GREEN = "#008F6B";
+const GREEN = "#1A9E92";
 const SHADOW = "0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03)";
 
 // ── Types ───────────────────────────────────────────────────────────────

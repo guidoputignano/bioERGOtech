@@ -7,11 +7,11 @@
  *
  * Colori del sistema: teal #2EC4B6 per bottoni, icone e bordi, #1A9E92 nei
  * gradienti, #E1F5EE per i fondi chiari. Il testo piccolo in teal (occhielli,
- * link) usa #0A7A66 come le pagine di licei e universita: #1A9E92 su bianco
+ * link) usa #1A9E92 come le pagine di licei e universita: #1A9E92 su bianco
  * non regge il contrasto minimo a 12 px.
  */
 export const STILE_TALK = `
-.tk-page { --tk-accento: #0A7A66; }
+.tk-page { --tk-accento: #1A9E92; }
 .tk-page .section { padding: 64px 0; overflow: visible; }
 .tk-page section[id] { scroll-margin-top: 96px; }
 
@@ -21,10 +21,10 @@ export const STILE_TALK = `
 }
 .tk-page .card::before { display: none; }
 .tk-page .card:hover { transform: none; box-shadow: var(--shadow); border-color: var(--border-color); }
-.tk-page a.card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(26, 35, 50, .10); border-color: #CFE9E4; }
+.tk-page a.card:hover { transform: none; box-shadow: none; border-color: #CFE9E4; }
 
 .tk-hero {
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #EEF3FF 100%);
+  background: #E1F5EE;
   padding: 112px 0 56px;
 }
 .tk-briciole { font-size: 13px; margin-bottom: 18px; }
@@ -32,7 +32,7 @@ export const STILE_TALK = `
 .tk-briciole a:hover { text-decoration: underline; }
 .tk-kicker {
   font-size: 11.5px; font-weight: 700; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--tk-accento);
+  text-transform: uppercase; color: var(--text-dark);
 }
 .tk-h1 {
   font-size: clamp(1.9rem, 6.4vw, 3rem); line-height: 1.15; font-weight: 700;

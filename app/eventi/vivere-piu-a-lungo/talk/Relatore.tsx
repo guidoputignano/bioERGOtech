@@ -58,7 +58,7 @@ export function VoltoRelatore({
         alignItems: "center",
         justifyContent: "center",
         background: "var(--primary-light)",
-        color: "#0A7A66",
+        color: "#1A2332",
         fontWeight: 700,
         fontSize: Math.round(dimensione * 0.36),
         letterSpacing: "0.02em",

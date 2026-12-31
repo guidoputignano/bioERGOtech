@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Navbar } from '@/components/navbar';
+import { SiteFooter } from '@/components/site-footer';
 
 interface FormData {
   name: string;
@@ -117,21 +119,23 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F8FAFB] py-16 px-4">
+    <>
+    <Navbar />
+    <main className="min-h-screen bg-[#F8FAFB] py-28 px-4">
       <div className="max-w-2xl mx-auto">
 
         {/* Header */}
         <div className="mb-10">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-[#008F6B] hover:text-[#00C896] transition-colors mb-6"
+            className="inline-flex items-center gap-2 text-sm text-[#1A2332] hover:text-[#1A2332] transition-colors mb-6"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
             Back to home
           </Link>
-          <h1 className="text-4xl font-bold text-[#0A1628] mb-3">Get in touch</h1>
+          <h1 className="text-4xl font-bold text-[#1A2332] mb-3">Get in touch</h1>
           <p className="text-[#4A5568] text-lg">
             Write to us about our programmes for students, the Ambassador Network, or how your organisation can take part.
           </p>
@@ -140,15 +144,15 @@ export default function ContactPage() {
         {/* Contact Info Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
           {[
-            { icon: '✉️', label: 'Email', value: 'info@bioergotech.org' },
-            { icon: '🌐', label: 'Website', value: 'www.bioergotech.org' },
-            { icon: '📍', label: 'Location', value: 'Taranto, Italy' },
+            { icon: '01', label: 'Email', value: 'info@bioergotech.org' },
+            { icon: '02', label: 'Website', value: 'www.bioergotech.org' },
+            { icon: '03', label: 'Location', value: 'Taranto, Italy' },
           ].map((item) => (
             <div key={item.label} className="bg-white rounded-xl p-4 border border-[#E2E8F0] flex items-start gap-3">
-              <span className="text-xl">{item.icon}</span>
+              <span className="text-xs font-semibold tracking-wide text-[#1A9E92]" aria-hidden="true">{item.icon}</span>
               <div>
-                <p className="text-xs font-semibold text-[#008F6B] uppercase tracking-wider">{item.label}</p>
-                <p className="text-sm text-[#0A1628] font-medium mt-0.5">{item.value}</p>
+              <p className="text-xs font-semibold text-[#1A2332] uppercase tracking-wider">{item.label}</p>
+                <p className="text-sm text-[#1A2332] font-medium mt-0.5">{item.value}</p>
               </div>
             </div>
           ))}
@@ -161,7 +165,7 @@ export default function ContactPage() {
             {/* Name + Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
+                <label className="block text-sm font-semibold text-[#1A2332] mb-1.5">
                   Full Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -170,15 +174,15 @@ export default function ContactPage() {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Your full name"
-                  className={`w-full px-4 py-3 rounded-lg border text-[#0A1628] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 ${
-                    errors.name ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#00C896]'
+                  className={`w-full px-4 py-3 rounded-lg border text-[#1A2332] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#2EC4B6]/30 ${
+                    errors.name ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#2EC4B6]'
                   }`}
                 />
                 {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
+                <label className="block text-sm font-semibold text-[#1A2332] mb-1.5">
                   Email Address <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -187,8 +191,8 @@ export default function ContactPage() {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="your@email.com"
-                  className={`w-full px-4 py-3 rounded-lg border text-[#0A1628] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 ${
-                    errors.email ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#00C896]'
+                  className={`w-full px-4 py-3 rounded-lg border text-[#1A2332] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#2EC4B6]/30 ${
+                    errors.email ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#2EC4B6]'
                   }`}
                 />
                 {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
@@ -197,7 +201,7 @@ export default function ContactPage() {
 
             {/* Organisation */}
             <div>
-              <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
+              <label className="block text-sm font-semibold text-[#1A2332] mb-1.5">
                 Organisation / School <span className="text-[#A0AEC0] font-normal">(optional)</span>
               </label>
               <input
@@ -206,23 +210,23 @@ export default function ContactPage() {
                 value={formData.organisation}
                 onChange={handleChange}
                 placeholder="Your school, university or organisation"
-                className="w-full px-4 py-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFB] text-[#0A1628] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 focus:border-[#00C896]"
+                className="w-full px-4 py-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFB] text-[#1A2332] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#2EC4B6]/30 focus:border-[#2EC4B6]"
               />
             </div>
 
             {/* Subject */}
             <div>
-              <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
+              <label className="block text-sm font-semibold text-[#1A2332] mb-1.5">
                 Subject <span className="text-red-500">*</span>
               </label>
               <select
                 name="subject"
                 value={formData.subject}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 rounded-lg border text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 appearance-none bg-no-repeat ${
-                  formData.subject ? 'text-[#0A1628]' : 'text-[#A0AEC0]'
+                className={`w-full px-4 py-3 rounded-lg border text-sm transition-colors outline-none focus:ring-2 focus:ring-[#2EC4B6]/30 appearance-none bg-no-repeat ${
+                  formData.subject ? 'text-[#1A2332]' : 'text-[#A0AEC0]'
                 } ${
-                  errors.subject ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#00C896]'
+                  errors.subject ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#2EC4B6]'
                 }`}
                 style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A0AEC0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundPosition: 'right 12px center', paddingRight: '40px' }}
               >
@@ -236,7 +240,7 @@ export default function ContactPage() {
 
             {/* Message */}
             <div>
-              <label className="block text-sm font-semibold text-[#0A1628] mb-1.5">
+              <label className="block text-sm font-semibold text-[#1A2332] mb-1.5">
                 Message <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -245,8 +249,8 @@ export default function ContactPage() {
                 onChange={handleChange}
                 rows={6}
                 placeholder="Tell us how we can help you..."
-                className={`w-full px-4 py-3 rounded-lg border text-[#0A1628] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#00C896]/30 resize-none ${
-                  errors.message ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#00C896]'
+                className={`w-full px-4 py-3 rounded-lg border text-[#1A2332] placeholder-[#A0AEC0] text-sm transition-colors outline-none focus:ring-2 focus:ring-[#2EC4B6]/30 resize-none ${
+                  errors.message ? 'border-red-400 bg-red-50' : 'border-[#E2E8F0] bg-[#F8FAFB] focus:border-[#2EC4B6]'
                 }`}
               />
               <div className="flex justify-between items-center mt-1">
@@ -270,7 +274,7 @@ export default function ContactPage() {
             <button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="w-full bg-[#0A1628] hover:bg-[#008F6B] text-white font-semibold py-3.5 px-6 rounded-lg transition-all duration-200 text-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full bg-[#1A2332] hover:bg-[#1A9E92] text-white font-semibold py-3.5 px-6 rounded-lg transition-all duration-200 text-sm disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>
@@ -297,5 +301,7 @@ export default function ContactPage() {
         </div>
       </div>
     </main>
+    <SiteFooter />
+    </>
   );
 }

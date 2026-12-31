@@ -34,7 +34,7 @@ const URL_ACCESSO = `${SITE_URL}/auth/login`;
 
 /* ── Il guscio ────────────────────────────────────────────────────────── */
 
-const LINK = 'style="color:#1A9E92;font-weight:600;"';
+const LINK = 'style="color:#1A2332;font-weight:600;"';
 const P = 'style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#44506B;"';
 
 /**
@@ -53,7 +53,7 @@ function guscio(titolo: string, corpo: string): string {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;padding:36px 32px;">
             <tr>
               <td>
-                <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#1A9E92;">
+                <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#1A2332;">
                   Fondazione bioERGOtech e SafesPro
                 </p>
                 <h1 style="margin:0 0 20px;font-size:22px;line-height:1.3;color:#1A2332;">

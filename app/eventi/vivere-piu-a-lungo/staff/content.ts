@@ -48,7 +48,7 @@ export const LICEI_ADMIN_PATH = `/eventi/${EVENT_SLUG}/licei/admin`;
  * risposta e che sta guardando con l'account sbagliato.
  */
 export const ACCESSI = {
-  pubblico: { label: "Pubblico", colore: "#0A7A66", desc: "Si apre senza account." },
+  pubblico: { label: "Pubblico", colore: "#1A9E92", desc: "Si apre senza account." },
   partecipante: {
     label: "Partecipante",
     colore: "#2B6CB0",

@@ -1,5 +1,4 @@
-import { Navbar } from "@/components/navbar";
-import { SiteFooter } from "@/components/site-footer";
+import { EditorialPage } from "@/components/site/editorial-page";
 import Image from "next/image";
 import type { Metadata } from "next";
 
@@ -11,15 +10,14 @@ export const metadata: Metadata = {
 
 export default function Careers() {
   return (
-    <>
-      <Navbar />
+    <EditorialPage>
 
       {/* Hero */}
-      <section className="hero bg-light-gray" style={{ paddingTop: "70px" }}>
+      <section className="hero bg-[#E1F5EE]" style={{ paddingTop: "70px" }}>
         <div className="container mx-auto px-6 pt-20 pb-12 relative z-10 text-center">
           <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6 text-gray-800">
             Build a career that{" "}
-            <span style={{ color: "var(--primary)" }}>reaches patients</span>
+            <span style={{ color: "var(--primary-dark)" }}>reaches patients</span>
           </h1>
           <p className="text-xl max-w-3xl mx-auto text-gray-700">
             We don&apos;t just look at where you studied. We care about what you&apos;ve built, what you want to build next, and the patients your work could reach.
@@ -112,7 +110,6 @@ export default function Careers() {
         </div>
       </section>
 
-      <SiteFooter />
-    </>
+    </EditorialPage>
   );
 }

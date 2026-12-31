@@ -1,5 +1,4 @@
-import { Navbar } from "@/components/navbar";
-import { SiteFooter } from "@/components/site-footer";
+import { EditorialPage } from "@/components/site/editorial-page";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -12,11 +11,10 @@ export const metadata: Metadata = {
 
 export default function Taranto() {
   return (
-    <>
-      <Navbar />
+    <EditorialPage>
 
       {/* Hero */}
-      <section className="hero bg-light-gray" style={{ paddingTop: "120px", paddingBottom: "60px" }}>
+      <section className="hero bg-[#E1F5EE]" style={{ paddingTop: "120px", paddingBottom: "60px" }}>
         <div className="container mx-auto px-6 pt-20 pb-12 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
             <div>
@@ -123,7 +121,6 @@ export default function Taranto() {
         </div>
       </section>
 
-      <SiteFooter />
-    </>
+    </EditorialPage>
   );
 }

@@ -24,9 +24,6 @@ const navLinks = [
 const access = { href: "/auth/login", label: "Access" };
 const space = { href: "/member-portal", label: "My space" };
 const involved = { href: "/join-us", label: "Get involved" };
-// The event pages are in Italian, and so is their button: it leads to the
-// event page, which says on its own whether registrations are open.
-const ctaEventi = { href: "/eventi/vivere-piu-a-lungo", label: "L'evento" };
 
 // A session cookie of Supabase, whole or in chunks. The code verifier that a
 // sign-up leaves behind has a similar name and is not a session.
@@ -40,7 +37,7 @@ export function Navbar() {
   const [signedIn, setSignedIn] = useState(false);
   const eventi = pathname === "/eventi" || pathname.startsWith("/eventi/");
   const account = signedIn ? space : access;
-  const azione = eventi ? ctaEventi : account;
+  const azione = account;
 
   // Follows the session, also when it changes in this tab or another one.
   // Supabase is loaded only for a session cookie or on the sign-in pages:

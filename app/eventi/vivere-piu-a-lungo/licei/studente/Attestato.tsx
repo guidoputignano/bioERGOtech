@@ -90,7 +90,7 @@ export function AttestatoCard({ attestato: a }: { attestato: AttestatoStudente }
     corpo = (
       <div style={{ marginTop: 14, fontSize: 14, lineHeight: 1.6, color: "var(--text-mid)" }}>
         <p style={{ margin: 0 }}>
-          <i className="fas fa-circle-check" aria-hidden="true" style={{ color: "#0A7A66", marginRight: 8 }} />
+          <i className="fas fa-circle-check" aria-hidden="true" style={{ color: "#1A2332", marginRight: 8 }} />
           La tua squadra ha consegnato il progetto.
         </p>
         <p style={{ margin: "6px 0 0" }}>

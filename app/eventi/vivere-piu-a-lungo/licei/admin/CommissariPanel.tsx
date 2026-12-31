@@ -485,8 +485,8 @@ export function CommissariPanel() {
               <span
                 className="badge"
                 style={{
-                  background: r.diritto_voto ? "#0A7A661A" : "#8A61001A",
-                  color: r.diritto_voto ? "#0A7A66" : "#8A6100",
+                  background: r.diritto_voto ? "#1A9E921A" : "#8A61001A",
+                  color: r.diritto_voto ? "#1A9E92" : "#8A6100",
                   flexShrink: 0,
                 }}
               >
@@ -505,8 +505,8 @@ export function CommissariPanel() {
                       : "Non ha ancora aperto l'area della Commissione"
                   }
                   style={{
-                    background: r.accesso.entrato ? "#0A7A661A" : "#8A61001A",
-                    color: r.accesso.entrato ? "#0A7A66" : "#8A6100",
+                    background: r.accesso.entrato ? "#1A9E921A" : "#8A61001A",
+                    color: r.accesso.entrato ? "#1A9E92" : "#8A6100",
                     flexShrink: 0,
                   }}
                 >
@@ -561,7 +561,7 @@ export function CommissariPanel() {
                     border: "none",
                     padding: 0,
                     fontSize: 12.5,
-                    color: "#0A7A66",
+                    color: "#1A2332",
                     textDecoration: "underline",
                     cursor: "pointer",
                     flexShrink: 0,

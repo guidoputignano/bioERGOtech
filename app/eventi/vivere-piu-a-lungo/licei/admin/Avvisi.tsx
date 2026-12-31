@@ -191,7 +191,7 @@ function AvvisoUnaTantum({
           {titolo}
         </h2>
         {stato.inviato_at ? (
-          <span className="badge" style={{ background: "#0A7A661A", color: "#0A7A66" }}>
+          <span className="badge" style={{ background: "#1A9E921A", color: "#1A2332" }}>
             Inviato
           </span>
         ) : (
@@ -233,7 +233,7 @@ function AvvisoUnaTantum({
         <p
           role={messaggio.errore ? "alert" : "status"}
           style={{
-            color: messaggio.errore ? "#E74C6F" : "#0A7A66",
+            color: messaggio.errore ? "#E74C6F" : "#1A9E92",
             fontSize: 13.5,
             margin: "0 0 12px",
             lineHeight: 1.6,
@@ -689,7 +689,7 @@ export function AvvisoNotizie({
               Nessun talk in programma: la parte sul talk non compare.
             </p>
           )}
-          <div style={{ background: "#0A1628", color: "#CBD5E1", borderRadius: 10, padding: "14px 16px", margin: "0 0 8px" }}>
+          <div style={{ background: "#1A2332", color: "#CBD5E1", borderRadius: 10, padding: "14px 16px", margin: "0 0 8px" }}>
             <p style={{ margin: "0 0 4px", color: "#fff", fontWeight: 700 }}>{T.instagramTitolo}</p>
             <p style={{ margin: "0 0 8px" }}>{T.instagram}</p>
             {post.length > 0 && <p style={{ margin: "0 0 6px", fontSize: 12.5, color: "#94A3B8" }}>{T.instagramPost}</p>}
@@ -715,7 +715,7 @@ export function AvvisoNotizie({
                 ))}
               </ul>
             )}
-            <p style={{ margin: 0, color: "#00C896", fontWeight: 700 }}>
+            <p style={{ margin: 0, color: "#2EC4B6", fontWeight: 700 }}>
               [{T.instagramBottone}] ({SOCIAL.instagram})
             </p>
           </div>

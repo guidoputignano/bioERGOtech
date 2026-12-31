@@ -52,7 +52,7 @@ const quando = (iso: string | null) => {
 };
 const pct = (n: number, tot: number) => (tot > 0 ? Math.round((n / tot) * 100) : 0);
 
-const OK = { background: "#0A7A661A", color: "#0A7A66" };
+const OK = { background: "#1A9E921A", color: "#1A2332" };
 const ATTESA = { background: "#F1F5F9", color: "var(--text-dark)" };
 const MANCATO = { background: "#8A61001A", color: "#8A6100" };
 
@@ -204,7 +204,7 @@ export function QuestionariPanel() {
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <Tessera n={r.invitati} etichetta="Invitati" />
-                <Tessera n={r.hanno_risposto} etichetta="Hanno risposto" colore="#0A7A66" />
+                <Tessera n={r.hanno_risposto} etichetta="Hanno risposto" colore="#1A9E92" />
                 <Tessera n={`${pct(r.hanno_risposto, r.invitati)}%`} etichetta="Tasso di risposta" />
               </div>
 
