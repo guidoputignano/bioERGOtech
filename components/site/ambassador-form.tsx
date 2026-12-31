@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { MACRO_REGIONS, regionByName, regionsOf } from "@/lib/italy-regions";
+import { trackEvent } from "@/lib/track-event";
 import { REGION_EVENT } from "./network-map";
 import s from "./editorial.module.css";
 
@@ -94,6 +95,7 @@ export function AmbassadorForm() {
       const data = await res.json().catch(() => null);
       setConfirmed(data?.confirmationSent === true);
       setState(res.ok ? "sent" : "failed");
+      if (res.ok) trackEvent("ambassador_application");
     } catch {
       setState("failed");
     }

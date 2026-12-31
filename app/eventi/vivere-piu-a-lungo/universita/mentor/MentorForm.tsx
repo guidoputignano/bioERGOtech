@@ -19,6 +19,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { trackEvent } from "@/lib/track-event";
 import { validateMentor, type MentorInput } from "@/lib/eventi/universita-mentor";
 import {
   AREE_DISCIPLINARI,
@@ -249,6 +250,7 @@ export function MentorForm() {
       setPubblicato(pubblicazione);
       setConferma(corpo?.conferma === true);
       setStato("fatto");
+      trackEvent("mentor_application");
     } catch {
       setErrore(
         "Non è stato possibile contattare il server. Controlli la connessione e riprovi.",

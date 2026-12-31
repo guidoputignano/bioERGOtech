@@ -21,6 +21,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/track-event";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -307,6 +308,8 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
         conferma: data.conferma === true,
         confermaAttivazione: data.confermaAttivazione === true,
       });
+      // Solo le adesioni nuove, non la correzione di una già inviata.
+      if (data.aggiornata === false) trackEvent("licei_school_adhesion");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invio non riuscito.");
     } finally {

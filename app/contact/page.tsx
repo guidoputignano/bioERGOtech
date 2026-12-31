@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Navbar } from '@/components/navbar';
 import { SiteFooter } from '@/components/site-footer';
+import { trackEvent } from '@/lib/track-event';
 
 interface FormData {
   name: string;
@@ -108,6 +109,7 @@ export default function ContactPage() {
         throw new Error(data.error || 'Failed to send message');
       }
 
+      trackEvent('contact_form_submitted');
       router.push('/contact/thank-you');
     } catch (error) {
       setSubmitError(

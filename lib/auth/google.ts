@@ -7,6 +7,20 @@
 /** Where the button keeps returnTo while the visitor is away at Google. */
 export const OAUTH_NEXT_COOKIE = "oauth_next";
 
+/**
+ * In the address after the callback made a new account, for the sign_up event,
+ * which only the browser can send (components/google-sign-up-event.tsx). In the
+ * address and not in a cookie: nothing is stored for Analytics before the
+ * consent. Its value, when the account was made, tells two accounts apart.
+ */
+export const NEW_SIGN_UP_PARAM = "google_sign_up";
+
+export function withNewSignUp(path: string, createdAt: number): string {
+  const url = new URL(path, "https://www.bioergotech.org");
+  url.searchParams.set(NEW_SIGN_UP_PARAM, String(createdAt));
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 export const GOOGLE_ERROR_PARAM = "google_error";
 
 const MESSAGES = {

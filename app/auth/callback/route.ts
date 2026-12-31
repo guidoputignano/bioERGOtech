@@ -1,6 +1,6 @@
 import { OAUTH_CONSENT_COOKIE, consentPath } from "@/lib/auth/consent";
 import { isCurrent, mustConsent, recordConsent } from "@/lib/auth/consent-server";
-import { GOOGLE_ERROR_PARAM, OAUTH_NEXT_COOKIE, googleErrorFrom, type GoogleError } from "@/lib/auth/google";
+import { GOOGLE_ERROR_PARAM, OAUTH_NEXT_COOKIE, googleErrorFrom, withNewSignUp, type GoogleError } from "@/lib/auth/google";
 import { safeReturnTo } from "@/lib/auth/return-to";
 import { areaAccount } from "@/lib/eventi/area-account";
 import { liceiAdminClient } from "@/lib/eventi/licei-server";
@@ -54,8 +54,11 @@ export async function GET(request: NextRequest) {
       const user = data.user;
       const saved = !!client && isCurrent(consent) && (await recordConsent(client, user, "google"));
       const isNew = Date.now() - Date.parse(user.created_at) < NEW_ACCOUNT_MS;
-      if (!saved && isNew && (await mustConsent(client, user.id, await areaAccount(user.id)))) redirect(consentPath(next));
-      redirect(next);
+      // Not for an account made minutes ago in another way: with the email it was counted by the form.
+      const counted = isNew && user.app_metadata?.provider === "google";
+      const landing = counted ? withNewSignUp(next, Date.parse(user.created_at)) : next;
+      if (!saved && isNew && (await mustConsent(client, user.id, await areaAccount(user.id)))) redirect(consentPath(landing));
+      redirect(landing);
     }
     console.error("Google sign-in: code exchange failed:", error.message);
     failure = "failed";

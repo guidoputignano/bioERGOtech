@@ -14,6 +14,7 @@ const { default: JoinStep } = await import("../app/auth/join/page.tsx");
 const { default: ConsentPage } = await import("../app/auth/consent/page.tsx");
 const { default: SignUp } = await import("../app/auth/sign-up/page.tsx");
 const { POST } = await import("../app/api/auth/consent/route.ts");
+const { withNewSignUp } = await import("../lib/auth/google.ts");
 const { GET: callback } = await import("../app/auth/callback/route.ts");
 
 let mock, user;
@@ -158,6 +159,14 @@ test("the way back from Google saves the box ticked before leaving", async () =>
   assert.equal(await back({ oauth_next: LESSON }), consentPath(LESSON));
   assert.equal(await back({ oauth_next: LESSON, oauth_consent: JSON.stringify({ ...SHOWN, testo: "forged" }) }), consentPath(LESSON));
   assert.deepEqual(profile().consensi, []);
+  // Made with Google: the same step, and the flag of the sign_up event goes along to the page after it.
+  user.app_metadata = { provider: "google" };
+  const flagged = withNewSignUp(LESSON, Date.parse(user.created_at));
+  assert.equal(await back({ oauth_next: LESSON }), consentPath(flagged));
+  assert.ok((await open(ConsentPage, { returnTo: flagged })).html);
+  await accept();
+  assert.equal((await open(ConsentPage, { returnTo: flagged })).redirect, flagged);
+  user.app_metadata = { provider: "email" };
   // An account that was already there signs in as always.
   user.created_at = "2026-10-20T10:00:00Z";
   assert.equal(await back({ oauth_next: LESSON }), LESSON);

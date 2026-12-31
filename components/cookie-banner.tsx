@@ -4,6 +4,15 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { EVENTO_APRI_COOKIE } from "@/app/cookie-policy/content";
+import {
+  COOKIE_KEY,
+  EVENTO_CONSENSO_APPLICATO,
+  PERCORSI_SENZA_ANALYTICS,
+  analyticsConsentiti,
+  getStoredPreferences,
+  inPercorso,
+  type CookiePreferences,
+} from "@/lib/cookie-consent";
 import { consentSignals, gtag } from "@/lib/gtag";
 import {
   CF_WEB_ANALYTICS_TOKEN,
@@ -11,25 +20,7 @@ import {
   GOOGLE_ADS_ID,
 } from "@/lib/tracking";
 
-type CookiePreferences = {
-  necessary: boolean;
-  functional: boolean;
-  analytics: boolean;
-  marketing: boolean;
-};
-
-const COOKIE_KEY = "bioergotech_cookie_consent";
 const GA_ID = GA_MEASUREMENT_ID;
-
-function getStoredPreferences(): CookiePreferences | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const stored = localStorage.getItem(COOKIE_KEY);
-    return stored ? JSON.parse(stored) : null;
-  } catch {
-    return null;
-  }
-}
 
 function savePreferences(prefs: CookiePreferences) {
   if (typeof window === "undefined") return;
@@ -58,32 +49,6 @@ const PERCORSI_SENZA_ADS = [
   "/auth",
 ];
 
-/**
- * Pagine in cui Google Analytics non registra nulla. L'indirizzo del
- * biglietto online, quello della pagina di una classe e il link del
- * questionario dei licei contengono un codice che fa da chiave (per gestire
- * l'iscrizione, la prenotazione o rispondere): non deve finire nei report. Due difese: su queste pagine
- * Analytics non si configura (loadGoogleTags), e se è già stato configurato
- * su un'altra pagina della stessa visita (per esempio il consenso dato sulla
- * pagina dell'evento, poi Indietro fino al biglietto) il flag
- * ga-disable-<ID>, che gtag.js legge prima di ogni invio, lo ferma. Il flag
- * segue l'indirizzo: vedi aggiornaBloccoGA.
- */
-const PERCORSI_SENZA_ANALYTICS = [
-  "/eventi/vivere-piu-a-lungo/biglietto",
-  "/eventi/vivere-piu-a-lungo/classe",
-  // Il link personale del questionario porta il token nell'indirizzo.
-  "/eventi/vivere-piu-a-lungo/licei/questionario",
-  // Anche quello del sondaggio "Che cosa vorresti da noi?".
-  "/eventi/vivere-piu-a-lungo/licei/sondaggio",
-];
-
-const inPercorso = (elenco: readonly string[]) => {
-  if (typeof window === "undefined") return true;
-  const path = window.location.pathname;
-  return elenco.some((p) => path === p || path.startsWith(p + "/"));
-};
-
 /** Accende o spegne il blocco di Analytics in base all'indirizzo attuale. */
 function aggiornaBloccoGA() {
   if (typeof window === "undefined") return;
@@ -94,11 +59,6 @@ function aggiornaBloccoGA() {
 function adsConsentiti(): boolean {
   if (typeof window === "undefined") return false;
   return !inPercorso(PERCORSI_SENZA_ADS);
-}
-
-function analyticsConsentiti(): boolean {
-  if (typeof window === "undefined") return false;
-  return !inPercorso(PERCORSI_SENZA_ANALYTICS);
 }
 
 /**
@@ -181,6 +141,7 @@ function applyConsent(prefs: CookiePreferences) {
   if (!prefs.analytics) removeGACookies(["_ga", "_gid", "_gat"]);
   // Revocato il marketing, via anche i cookie di conversione di Google Ads.
   if (!prefs.marketing) removeGACookies(["_gcl"]);
+  window.dispatchEvent(new Event(EVENTO_CONSENSO_APPLICATO));
 }
 
 /**

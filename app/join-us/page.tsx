@@ -6,6 +6,7 @@ import { Display } from "@/components/site/display";
 import { EditorialPage } from "@/components/site/editorial-page";
 import { PHOTOS } from "@/components/site/parts";
 import { RolePicker, type Role } from "@/components/site/role-picker";
+import { trackEvent } from "@/lib/track-event";
 import s from "@/components/site/editorial.module.css";
 import i from "@/components/site/inner.module.css";
 
@@ -465,6 +466,7 @@ export default function JoinUs() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Submission failed");
       setSubmitted(true);
+      trackEvent("partner_application");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again or email join@bioergotech.org.");
     } finally { setSubmitting(false); }

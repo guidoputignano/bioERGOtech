@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Poppins } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import CookieBanner from "@/components/cookie-banner";
+import GoogleSignUpEvent from "@/components/google-sign-up-event";
 import NewsletterPopup from "@/components/newsletter-popup";
 import { StructuredData } from "@/components/structured-data";
 import { SITE } from "@/lib/home/copia";
@@ -104,6 +105,8 @@ export default function RootLayout({
           {children}
           <NewsletterPopup />
           <CookieBanner />
+          {/* After the banner, which creates window.gtag. */}
+          <GoogleSignUpEvent />
         </ThemeProvider>
 
         {/* Deferred global JS */}

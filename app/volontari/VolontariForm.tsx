@@ -15,6 +15,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { trackEvent } from "@/lib/track-event";
 import {
   AREE_VOLONTARIO,
   CONSENSO_PRIVACY_VOLONTARI,
@@ -150,6 +151,7 @@ export function VolontariForm({ origine }: { origine: OrigineVolontario }) {
         return;
       }
       setInviata({ nome: v.dati.nome, conferma: data.conferma === true });
+      trackEvent("volunteer_application");
     } catch {
       setErrore("Sembra che non ci sia connessione: la candidatura non è partita. Riprova.");
     } finally {

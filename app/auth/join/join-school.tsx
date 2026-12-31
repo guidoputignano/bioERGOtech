@@ -8,6 +8,7 @@ import { consentPath } from "@/lib/auth/consent";
 import { cleanSchoolCode, joinPath, type AccountName } from "@/lib/auth/join";
 import { CODICE_RE, annoDaClasse } from "@/lib/eventi/licei-iscrizioni";
 import { createClient } from "@/lib/supabase/client";
+import { trackEvent } from "@/lib/track-event";
 
 /*
  * "Join your school": the school code, checked while it is typed, the class and
@@ -150,6 +151,7 @@ export function JoinSchool({
         return;
       }
       setJoined(data.istituto);
+      trackEvent("licei_student_joined");
       void closeStep();
     } catch {
       setError({ message: FAILED });
