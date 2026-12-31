@@ -587,7 +587,7 @@ export default function CourseIntroClient({
               },
               {
                 q: "Can I work alone, or do I need a team?",
-                a: "Solo projects are permitted with mentor approval. Teams benefit from shared domain knowledge and distributed skills. Most students find 2 to 3 people optimal.",
+                a: "You can work solo or in a team; most students find 2 to 3 people works best. Teams benefit from shared domain knowledge and distributed skills.",
               },
               {
                 q: "What happens if I fall behind?",
