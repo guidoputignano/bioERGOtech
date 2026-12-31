@@ -36,7 +36,7 @@ export default function InformativaImmaginiPage() {
       <div style={{ paddingTop: "70px" }}>
         <section className="section">
           <div className="container mx-auto px-6 max-w-3xl">
-            <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--primary-dark)" }}>
+            <span className="badge mb-3" style={{ background: "var(--primary-light)", color: "var(--text-dark)" }}>
               Privacy
             </span>
             <h1 className="text-4xl font-bold mb-2 text-gray-800">{t.titolo}</h1>
@@ -107,7 +107,7 @@ export default function InformativaImmaginiPage() {
               <div className="card" style={{ background: "var(--primary-light)" }}>
                 <h2 className="text-xl font-semibold text-gray-800 mb-2">{t.moduli.h}</h2>
                 <p className="mb-3">{t.moduli.p}</p>
-                <Link href={REFERENTE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+                <Link href={REFERENTE_PATH} className="text-link" style={{ fontWeight: 600 }}>
                   Vai all&apos;area del docente referente
                 </Link>
               </div>

@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 
 const STILE = `
 .gd-page {
-  --primary-dark: #0A7A66;
+  --primary-dark: #1A9E92;
   --primary-light: #E1F5EE;
   --text-light: #64748B;
 }
@@ -57,11 +57,11 @@ const STILE = `
 .gd-page .card::before { display: none; }
 .gd-page .card:hover { transform: none; box-shadow: none; }
 
-.lc-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary-dark); }
+.lc-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--dark); }
 .lc-nota { font-size: 13.5px; color: var(--text-light); line-height: 1.7; }
 
 .gd-hero {
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #EEF3FF 100%);
+  background: #E1F5EE;
   padding: 116px 0 52px;
 }
 .gd-catena { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 26px; }
@@ -69,7 +69,7 @@ const STILE = `
   font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
   background: #fff; border: 1px solid var(--border-color); color: var(--text-mid);
 }
-.gd-anello[data-noi="1"] { background: var(--primary-light); border-color: transparent; color: var(--primary-dark); }
+.gd-anello[data-noi="1"] { background: var(--primary-light); border-color: var(--primary); color: var(--dark); }
 
 /* ── Passi ── */
 .gd-passi { list-style: none; margin: 28px 0 0; padding: 0; }
@@ -78,7 +78,7 @@ const STILE = `
 .gd-num {
   width: 30px; height: 30px; flex: none; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--primary-light); color: var(--primary-dark);
+  background: var(--primary-light); color: var(--dark);
   font-size: 13px; font-weight: 800;
 }
 .gd-filo { width: 2px; flex: 1; background: var(--border-color); margin: 6px 0; min-height: 10px; }
@@ -93,7 +93,7 @@ const STILE = `
   display: inline-flex; align-items: center; gap: 9px; align-self: flex-start;
   font-size: 13px; font-family: monospace; word-break: break-all;
   padding: 9px 13px; border-radius: 9px; text-decoration: none;
-  background: #F8FAFB; border: 1px solid var(--border-color); color: var(--primary-dark);
+  background: #F8FAFB; border: 1px solid var(--border-color); color: var(--dark);
   font-weight: 600;
 }
 .gd-link:hover { border-color: #7FD8CC; }
@@ -102,7 +102,7 @@ const STILE = `
   font-size: 14px; line-height: 1.7; color: var(--text-mid);
   padding-left: 13px; border-left: 2px solid #2EC4B6;
 }
-.gd-poi b { display: block; font-size: 12.5px; letter-spacing: .04em; color: var(--primary-dark); }
+.gd-poi b { display: block; font-size: 12.5px; letter-spacing: .04em; color: var(--dark); }
 .gd-avviso { font-size: 14px; line-height: 1.7; padding: 13px 15px; border-radius: 9px; background: #FBF1DC; color: #8A6100; }
 .gd-avviso[data-grave="1"] { background: #FBE7EA; color: #A8394E; }
 
@@ -134,10 +134,10 @@ const STILE = `
 .am-nome { display: flex; align-items: center; gap: 6px; }
 .am-nome span { width: 38%; height: 8px; border-radius: 4px; background: #CBD3DB; }
 .am-nome em { width: 18%; height: 12px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-light); }
-.am-contatto { font-size: 10.5px; font-weight: 600; color: var(--primary-dark); }
+.am-contatto { font-size: 10.5px; font-weight: 600; color: var(--dark); }
 .am-contatto i { margin-right: 4px; }
-.am-richiamo { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; margin: 2px 6px -8px 0; color: #0A7A66; }
-.am-etichetta { order: 2; font-size: 12px; font-weight: 700; background: #2EC4B6; color: #fff; padding: 5px 11px; border-radius: 999px; margin-bottom: 26px; }
+.am-richiamo { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; margin: 2px 6px -8px 0; color: #1A2332; }
+.am-etichetta { order: 2; font-size: 12px; font-weight: 700; background: #2EC4B6; color: #1A2332; padding: 5px 11px; border-radius: 999px; margin-bottom: 26px; }
 .am-freccia { order: 1; width: 58px; height: 40px; flex: none; color: #2EC4B6; }
 .gd-page figcaption { font-size: 12.5px; line-height: 1.6; color: var(--text-light); margin-top: 8px; }
 
@@ -206,7 +206,7 @@ const DOCENTE_BASE: Passo[] = [
   {
     titolo: "Metta in circolare il link, non il codice",
     testo:
-      "Nell'email di conferma trova un indirizzo che contiene già il codice della sua scuola. Chi lo apre trova il campo compilato e deve solo mettere nome, cognome, email, classe e anno. Se invece diffonde il codice da solo, i ragazzi devono digitarlo, e qualcuno lo sbaglia.",
+      "Nell'email di conferma trova un indirizzo che contiene già il codice della sua scuola. Chi lo apre si registra, con Google o con la sua email, trova il codice già inserito e deve solo controllare nome e cognome e scrivere la classe. Se invece diffonde il codice da solo, i ragazzi devono digitarlo, e qualcuno lo sbaglia.",
     poi: {
       titolo: "Se non trova l'email",
       testo: "Il testo pronto da incollare lo genera qui sotto, con il suo codice.",
@@ -256,7 +256,7 @@ const STUDENTE: Passo[] = [
   {
     titolo: "Iscriviti con il link del tuo professore",
     testo:
-      "Ti servono nome, cognome, email, classe e anno di corso. Nient'altro: niente data di nascita, niente codice fiscale, niente contatti dei tuoi genitori.",
+      "Il link apre la registrazione del sito: entri con Google o con la tua email. Subito dopo trovi il codice della tua scuola già inserito e scrivi nome, cognome e classe. Nient'altro: niente data di nascita, niente codice fiscale, niente contatti dei tuoi genitori.",
     link: {
       etichetta: "Iscrizione",
       href: ISCRIZIONE_PATH,
@@ -265,19 +265,19 @@ const STUDENTE: Passo[] = [
     poi: {
       titolo: "Usa l'email che leggi davvero",
       testo:
-        "Tutto il resto passa da lì, e se sbagli indirizzo non te ne accorgi subito. Se te ne accorgi dopo, non rifare l'iscrizione e non creare un altro account: chiedi al tuo professore di correggerla. Meglio iscriversi dal proprio telefono: se il modulo dice che sul dispositivo è collegato qualcun altro, per esempio il professore, premi «Non sono io, esci» prima di iscriverti.",
+        "Tutto il resto passa da lì. Meglio iscriversi dal proprio telefono: la pagina dice con quale account sei collegato, e se è quello di qualcun altro, per esempio del professore, premi «Use another account» prima di continuare.",
     },
   },
   {
-    titolo: "Apri subito il link della password",
+    titolo: "Conferma l'email e unisciti alla scuola",
     testo:
-      "Appena ti iscrivi ti creiamo un account e ti mandiamo un link per impostare la password. Le lezioni sono dietro accesso: senza password non entri.",
+      "Se ti registri con Google passi subito al codice della scuola. Se usi l'email, ti mandiamo un messaggio per confermarla: apri il link, accedi e nella tua pagina trovi «Join your school», con il codice. Se non sei partito dal link del professore, il codice si aggiunge lì, alla voce «Have a school code?».",
     avvisi: [
       {
         grave: true,
         forte: "È qui che si perde più gente.",
         testo:
-          "Chi rimanda risulta iscritto ovunque e non apre una lezione. Se il messaggio non arriva, guarda nello spam e poi chiedi al tuo professore di rimandartelo: gli basta un clic. Non rifare l'iscrizione.",
+          "Finché non premi «Join» il tuo professore non ti vede nel suo elenco, anche se hai già un account. Se il messaggio non arriva, guarda nello spam, oppure registrati con Google.",
       },
     ],
   },
@@ -407,16 +407,16 @@ const GUASTI = [
     r: 'Spesso la posta istituzionale blocca i messaggi esterni. Chieda alla scuola di accettare quelli di bioergotech.org, poi dalla sua area usi "Rimanda il link a chi non è mai entrato": parte un link nuovo a tutti in una volta. Le iscrizioni restano valide, gli studenti non devono rifarle.',
   },
   {
-    d: "Uno studente ha sbagliato l'email nell'iscrizione",
+    d: "Uno studente già in elenco ha un'email sbagliata",
     r: 'Non deve rifare l\'iscrizione. Nella sua area, sulla riga dello studente, usi "Correggi email": si può finché lo studente non è mai entrato, e il link per la password parte al nuovo indirizzo. Le righe con un indirizzo che sembra sbagliato, come "gmail.cpm", sono segnate "Email da controllare".',
   },
   {
     d: "Uno studente si è iscritto ma il professore non lo vede",
-    r: 'Ha usato il codice di un\'altra scuola, oppure si è iscritto mentre era già collegato con un altro account. Oppure, non riuscendo a entrare, si è creato un account dal sito invece di iscriversi con il codice della scuola: segue le lezioni, ma fuori dal percorso. In questo caso, se nell\'elenco c\'è la sua prima iscrizione, usi "Correggi email" su quella riga con l\'indirizzo che usa ora: la colleghiamo al suo account, con le lezioni già fatte. Altrimenti lo studente entri con quell\'account e si iscriva dal link della scuola. Negli altri casi ce lo segnali e lo sistemiamo.',
+    r: 'Ha usato il codice di un\'altra scuola, oppure si è iscritto mentre era già collegato con un altro account. Oppure ha un account sul sito ma non ha ancora aggiunto il codice della scuola: segue le lezioni, ma fuori dal percorso. In questo caso, se nell\'elenco c\'è la sua prima iscrizione, usi "Correggi email" su quella riga con l\'indirizzo che usa ora: la colleghiamo al suo account, con le lezioni già fatte. Altrimenti lo studente entri con quell\'account e apra il link della scuola, o aggiunga il codice dalla sua pagina ("My space"). Negli altri casi ce lo segnali e lo sistemiamo.',
   },
   {
     d: "Gli studenti si ritrovano con il nome del docente",
-    r: 'Si sono iscritti da un computer su cui era collegato il docente, e l\'iscrizione finiva sul suo account. Ora il modulo dice chi è collegato, con "Non sono io, esci", e non lega più l\'iscrizione a un account con un\'altra email. Le iscrizioni di prima sono segnate "Account da ricollegare" nel suo elenco: su ognuna usi "Correggi email" lasciando l\'indirizzo dello studente, e gli mandiamo il link per la password. Sui computer della scuola, a fine lezione, esca dal suo account.',
+    r: 'Si sono iscritti da un computer su cui era collegato il docente, e l\'iscrizione finiva sul suo account. Ora la pagina dice chi è collegato, con "Use another account" per uscire, e l\'account di un docente non può più iscriversi come studente. Le iscrizioni di prima sono segnate "Account da ricollegare" nel suo elenco: su ognuna usi "Correggi email" lasciando l\'indirizzo dello studente, e gli mandiamo il link per la password. Sui computer della scuola, a fine lezione, esca dal suo account.',
   },
   {
     d: "Dopo l'accesso uno studente legge \"Viewer\" o \"Spettatore\"",
@@ -577,7 +577,7 @@ export default async function GuidaPage() {
             <p className="lc-nota" style={{ maxWidth: 760, marginTop: 28 }}>
               L&apos;adesione della scuola, che firma il dirigente, e le istruzioni per i docenti,
               che si accettano al primo accesso, sono con le informative nella pagina{" "}
-              <Link href={DOCUMENTI_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={DOCUMENTI_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 Documenti del percorso
               </Link>
               , insieme a che cosa fare con ognuno.
@@ -627,12 +627,12 @@ export default async function GuidaPage() {
             </dl>
             <p className="lc-nota" style={{ maxWidth: 800, marginTop: 26 }}>
               Per qualunque dubbio scriva a{" "}
-              <a href={`mailto:${CONTATTI_LICEI.fondazione.email}`} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <a href={`mailto:${CONTATTI_LICEI.fondazione.email}`} className="text-link" style={{ fontWeight: 600 }}>
                 {CONTATTI_LICEI.fondazione.email}
               </a>
               . I dati che raccogliamo e per quanto li conserviamo sono descritti
               nell&apos;
-              <Link href="/legal/informativa-privacy" style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href="/legal/informativa-privacy" className="text-link" style={{ fontWeight: 600 }}>
                 informativa sulla privacy
               </Link>
               .

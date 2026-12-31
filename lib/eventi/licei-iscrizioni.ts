@@ -5,14 +5,11 @@
  * per il feedback immediato, e nell'API, dove la validazione conta davvero.
  *
  * I campi raccolti sono cinque, e sono il minimo: nome, cognome, email,
- * classe, anno di corso. Chi aggiunge un campo qui aggiunge un dato di un
- * minore, quindi deve poter spiegare a che cosa serve.
+ * classe, anno di corso. Nome, cognome ed email vengono dall'account, e l'anno
+ * di solito si legge dalla classe: allo studente resta da scrivere solo quella.
+ * Chi aggiunge un campo qui aggiunge un dato di un minore, quindi deve poter
+ * spiegare a che cosa serve.
  */
-
-import { messaggioRefusoEmail } from "./email-refusi";
-
-/** Come si conferma, nel modulo, un indirizzo che somiglia a un refuso. */
-export const CONFERMA_EMAIL_COME = "scegli «È giusto così» sotto il campo";
 
 export type IscrizioneInput = {
   /** Codice dell'istituto, formato LIC-XXXXXXXX, dal docente referente. */
@@ -20,26 +17,17 @@ export type IscrizioneInput = {
 
   nome: string;
   cognome: string;
+  /** Quella dell'account, gia verificata: la mette la rotta, non lo studente. */
   email: string;
   classe: string;
   anno_corso: number;
 
-  /** Ho letto l'informativa del corso e chiedo di essere iscritto/a. */
-  consenso_privacy: boolean;
-  /** Ho compiuto 14 anni: soglia del consenso diretto ai servizi online. */
-  dichiara_14_anni: boolean;
-  accetta_regolamento: boolean;
-  /** Facoltativo, mai preselezionato. */
-  consenso_newsletter?: boolean;
   /**
-   * Lo studente ha confermato un indirizzo che somiglia a un refuso
-   * ("gmial.com"): e giusto cosi. Non si salva. Non vale per un indirizzo
-   * con una terminazione che non esiste ("gmail.cpm"), che va corretto.
+   * La casella unica: almeno 14 anni (soglia del consenso diretto ai servizi
+   * online), informativa privacy, regolamento e richiesta di iscrizione. Il
+   * testo e in DICHIARAZIONE_STUDENTE_TESTO.
    */
-  email_confermata?: boolean;
-
-  /** Honeypot anti-spam. Deve restare vuoto. */
-  website?: string;
+  accetta_dichiarazione: boolean;
 };
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -87,9 +75,13 @@ export function normalizzaClasse(v: string | null | undefined): string {
   return arabo + pulita.slice(romano[1].length);
 }
 
-export function validateIscrizione(input: Partial<IscrizioneInput>): string | null {
-  if (input.website && input.website.trim() !== "") return "Richiesta non valida.";
+/** L'anno di corso scritto nella classe ("4A", "IV B"), o null se non si legge o non e del triennio. */
+export function annoDaClasse(classe: string): 3 | 4 | 5 | null {
+  const anno = /^([345])(?!\d)/.exec(normalizzaClasse(classe));
+  return anno ? (Number(anno[1]) as 3 | 4 | 5) : null;
+}
 
+export function validateIscrizione(input: Partial<IscrizioneInput>): string | null {
   const codice = normalizzaCodice(testo(input.codice));
   if (!codice) return "Inserisci il codice del tuo istituto.";
   if (!CODICE_RE.test(codice))
@@ -102,11 +94,6 @@ export function validateIscrizione(input: Partial<IscrizioneInput>): string | nu
 
   if (!isEmail(testo(input.email)))
     return "Inserisci un indirizzo email valido. Ti servirà per accedere alle lezioni.";
-  const refuso = messaggioRefusoEmail(testo(input.email), {
-    confermata: input.email_confermata === true,
-    confermaComeDire: CONFERMA_EMAIL_COME,
-  });
-  if (refuso) return refuso;
 
   if (!testo(input.classe)) return "Indica la tua classe, per esempio 4A.";
   if (testo(input.classe).length > 40) return "La classe è troppo lunga.";
@@ -115,12 +102,9 @@ export function validateIscrizione(input: Partial<IscrizioneInput>): string | nu
   if (![3, 4, 5].includes(anno))
     return "Il percorso è riservato agli studenti del triennio: terza, quarta o quinta.";
 
-  if (!input.dichiara_14_anni)
-    return "Il percorso è riservato a chi ha almeno 14 anni. Se ne hai meno, scrivi a info@bioergotech.org insieme a un genitore.";
-  if (!input.consenso_privacy)
-    return "Per iscriverti devi dichiarare di aver letto l'informativa privacy del corso.";
-  if (!input.accetta_regolamento)
-    return "Per iscriverti devi accettare il regolamento di partecipazione.";
+  // Solo un vero `true`: e il consenso di un minore, non si deduce da altro.
+  if (input.accetta_dichiarazione !== true)
+    return "Per iscriverti devi avere almeno 14 anni e accettare l'informativa privacy e il regolamento. Se hai meno di 14 anni, scrivi a info@bioergotech.org insieme a un genitore.";
 
   return null;
 }

@@ -55,7 +55,7 @@ export const metadata: Metadata = {
 };
 
 const STILE = `
-.gu-page { --primary-dark: #0A7A66; --text-light: #64748B; }
+.gu-page { --primary-dark: #1A9E92; --text-light: #64748B; }
 .gu-page .section { padding: 60px 0; overflow: visible; }
 .gu-page .card { margin: 0; background: #fff; border: 1px solid var(--border-color); }
 .gu-page .card::before { display: none; }
@@ -63,12 +63,12 @@ const STILE = `
 .gu-page section[id] { scroll-margin-top: 96px; }
 
 .gu-hero {
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #EEF3FF 100%);
+  background: #E1F5EE;
   padding: 116px 0 52px;
 }
 .gu-kicker {
   font-size: 11.5px; font-weight: 700; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--primary-dark);
+  text-transform: uppercase; color: var(--dark);
 }
 .gu-nota { font-size: 13.5px; color: var(--text-light); line-height: 1.7; }
 
@@ -78,7 +78,7 @@ const STILE = `
   background: #fff; border: 1px solid var(--border-color); color: var(--text-dark);
   transition: border-color .2s ease, color .2s ease;
 }
-.gu-anello:hover { border-color: var(--primary); color: var(--primary-dark); }
+.gu-anello:hover { border-color: var(--primary); color: var(--dark); }
 
 /* ── I passi, incolonnati su una guida verticale ── */
 .gu-passi { list-style: none; padding: 0; margin: 0; max-width: 820px; }
@@ -86,7 +86,7 @@ const STILE = `
 .gu-rail { display: flex; flex-direction: column; align-items: center; }
 .gu-num {
   flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px;
-  background: var(--primary-light); color: var(--primary-dark);
+  background: var(--primary-light); color: var(--dark);
   font-size: 13px; font-weight: 800;
   display: inline-flex; align-items: center; justify-content: center;
 }
@@ -98,7 +98,8 @@ const STILE = `
 .gu-testo { font-size: 15px; line-height: 1.75; color: var(--text-mid); margin: 0; }
 .gu-link {
   display: inline-flex; align-items: center; gap: 9px; margin-top: 13px;
-  font-size: 13.5px; font-weight: 600; color: var(--primary-dark);
+  font-size: 13.5px; font-weight: 600; color: var(--dark);
+  text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px;
   background: #F4FCFA; border: 1px solid #B4E3D8; border-radius: 9px; padding: 8px 14px;
   transition: background .2s ease;
 }
@@ -456,12 +457,12 @@ export default function GuidaUniversitaPage() {
               Per qualsiasi altra cosa:{" "}
               <a
                 href={`mailto:${CONTATTI_UNIVERSITA.fondazione.email}`}
-                style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                className="text-link" style={{ fontWeight: 600 }}
               >
                 {CONTATTI_UNIVERSITA.fondazione.email}
               </a>
               . Il bando completo, con gli articoli per esteso, resta{" "}
-              <Link href={UNIVERSITA_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={UNIVERSITA_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 a questa pagina
               </Link>
               .

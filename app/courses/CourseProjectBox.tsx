@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-const TEAL = "#00C4B4";
-const TEAL_DARK = "#009688";
-const TEAL_LIGHT = "#E6F9F7";
+const TEAL = "#2EC4B6";
+const TEAL_DARK = "#1A9E92";
+const TEAL_LIGHT = "#E1F5EE";
 const TEXT = "#1A2332";
 const TEXT_MID = "#4A5568";
 const TEXT_LIGHT = "#718096";
@@ -356,8 +356,8 @@ const linkBtn: React.CSSProperties = { background: "none", border: "none", paddi
 
 function btn(primary: boolean): React.CSSProperties {
   return {
-    display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "10px 20px", borderRadius: 10,
+    display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "10px 20px", borderRadius: 6,
     fontSize: 14, fontWeight: 700, textDecoration: "none", whiteSpace: "nowrap",
-    background: primary ? TEAL : CARD, color: primary ? "#fff" : TEAL_DARK, border: primary ? "none" : `1.5px solid ${TEAL}`,
+    background: primary ? TEXT : CARD, color: primary ? "#fff" : TEXT, border: primary ? "none" : `1.5px solid ${TEAL}`,
   };
 }

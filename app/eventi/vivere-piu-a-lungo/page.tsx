@@ -239,13 +239,14 @@ const TEAM_PUBBLICO = TEAM_ORGANIZZATIVO.filter((p) => !p.daCaricare);
  * scritto mobile first: le media query allargano, non restringono.
  */
 const CSS = `
-.event-page .section-title { padding-bottom: 22px; margin-bottom: 1.5rem; }
-.event-page .section-title::after { width: 72px; height: 4px; }
+.event-page .section-title { padding-bottom: 0; margin-bottom: 1.5rem; }
+.event-page .section-title::after,
+.event-page .section-title:hover::after { width: 0; height: 0; }
 @media (max-width: 480px) { .event-page .section-title { font-size: 1.5rem; } }
-@media (min-width: 768px) { .event-page .section-title { padding-bottom: 26px; margin-bottom: 2rem; } }
+@media (min-width: 768px) { .event-page .section-title { padding-bottom: 0; margin-bottom: 2rem; } }
 
 .event-page a:focus-visible, .event-page summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-.ev-link { color: var(--ev-link); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(15,118,110,0.35); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.ev-link { color: #1A2332; font-weight: 600; text-decoration: underline; text-decoration-color: #2EC4B6; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .ev-link:hover { text-decoration-color: currentColor; }
 .ev-ancora { scroll-margin-top: 86px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

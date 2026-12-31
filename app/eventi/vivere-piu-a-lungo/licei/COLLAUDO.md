@@ -9,10 +9,10 @@ parte, un account senza password, una conferma che nessuno riceve.
 
 ## La trappola da conoscere prima di cominciare
 
-Sia l'adesione sia l'iscrizione, **se il browser e gia loggato, agganciano il
-record all'account loggato** invece di crearne uno nuovo per l'email indicata
-nel modulo (`adesioni/route.ts` e `iscrizioni/route.ts`, entrambe partono da
-`let userId = utente.id`).
+L'adesione, **se il browser e gia loggato, aggancia il record all'account
+loggato** invece di crearne uno nuovo per l'email indicata nel modulo
+(`adesioni/route.ts`). L'iscrizione dello studente vale **sempre** per
+l'account collegato: lo studente prima si registra, poi aggiunge il codice.
 
 Se fa tutto il collaudo in una finestra sola, loggato come staff, succede
 questo: l'adesione della scuola finta risulta sua, l'iscrizione dello studente
@@ -124,29 +124,40 @@ dalla sparizione del banner.
 
 ### Passo 4. Il cancello delle iscrizioni
 
-Prima di aprirle, provi a iscrivere uno studente: `/eventi/vivere-piu-a-lungo/licei/iscrizione`.
+Prima di aprirle, apra il link della scuola in incognito: `/join?code=LIC-…`.
+Provi anche il vecchio indirizzo,
+`/eventi/vivere-piu-a-lungo/licei/iscrizione?codice=LIC-…`: deve portare li.
 
-**Cosa deve succedere:** un rifiuto, perche `stato_iscrizioni` e ancora
+**Cosa deve succedere:** "School registration is closed", perche `stato_iscrizioni` e ancora
 `chiuse`. Se invece passa, il cancello non funziona ed e un problema serio.
 
 Poi, dal pannello, metta **Iscrizione degli studenti** su `aperte`.
 
 ### Passo 5. Due studenti si iscrivono (due finestre separate)
 
-**Studente 1**, incognito nuovo, `lei+studente1@`: si iscriva con il codice
-`LIC-…`, classe `4A`, anno 4. **Apra il link della password** che riceve e
-imposti la password.
+**Studente 1**, incognito nuovo: apra `/join?code=LIC-…`, si registri con
+`lei+studente1@` e una password, apra il link di conferma che riceve. In "My
+space" trova **Join your school** con il codice gia inserito e il nome della
+scuola, e il suo nome senza doverlo riscrivere: classe `4A`, la casella,
+**Join your school**.
 
-**Studente 2**, altra finestra, `lei+studente2@`: si iscriva allo stesso modo,
-ma **non apra il link**. Serve apposta: e il caso dello studente che risulta
-iscritto e non entrera mai nel corso.
+**Studente 2**, altra finestra: stesso link, ma **Continue with Google** con un
+altro account. Torna direttamente al passo, con il codice.
+
+Un terzo giro senza codice: si registri da `/auth/sign-up` e scelga "I do not
+have a code, skip this step". Non deve comparire nell'elenco del docente.
 
 ### Passo 6. La professoressa conferma (incognito della prof)
 
 Ricarichi la console.
 
-**Cosa deve vedere:** due studenti in elenco, i contatori aggiornati, e sulla
-riga dello **studente 2** il badge rosso **Mai entrato** con accanto il
+**Cosa deve vedere:** due studenti in elenco e i contatori aggiornati. Chi si
+iscrive ora e gia entrato, quindi nessuno dei due ha il badge "Mai entrato".
+
+**Le prove sul badge e su "Rimanda il link", qui sotto e nei passi seguenti,**
+valgono per le iscrizioni fatte con il vecchio modulo, quando l'account lo
+creava il sito: per rifarle serve una di quelle righe al posto dello studente
+2. Sulla riga di chi non e mai entrato c'e il badge rosso **Mai entrato** con accanto il
 bottone **Rimanda il link**. Sullo studente 1 il badge non c'e, perche e
 entrato.
 
@@ -263,10 +274,9 @@ account in Authentication, Users:
 - `lei+prof2@` una seconda volta: rifiutata, e gia invitato;
 - **Rimanda invito** subito dopo l'invito: il bottone e spento per 10 minuti.
 
-**Uno studente con l'email del collega.** In una finestra in incognito provi
-a iscriversi come studente, con il codice dell'istituto, usando `lei+prof2@`:
-rifiutata con "Con questa email non è possibile iscriversi come studente.
-...", e in `licei_iscrizioni` non compare nessuna riga nuova.
+**Il collega apre il link degli studenti.** Dopo il suo primo accesso (passo
+12), con l'account `lei+prof2@` apra `/join?code=LIC-…`: la pagina dice "This
+page is for students" e non mostra il modulo, e in `licei_iscrizioni` non compare nessuna riga nuova.
 
 ### Passo 12. Il collega entra (incognito di prof2)
 

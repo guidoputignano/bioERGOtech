@@ -48,7 +48,7 @@ export const LICEI_ADMIN_PATH = `/eventi/${EVENT_SLUG}/licei/admin`;
  * risposta e che sta guardando con l'account sbagliato.
  */
 export const ACCESSI = {
-  pubblico: { label: "Pubblico", colore: "#0A7A66", desc: "Si apre senza account." },
+  pubblico: { label: "Pubblico", colore: "#1A9E92", desc: "Si apre senza account." },
   partecipante: {
     label: "Partecipante",
     colore: "#2B6CB0",
@@ -163,7 +163,7 @@ export const GRUPPI: Gruppo[] = [
         titolo: "Iscrizione dello studente",
         href: ISCRIZIONE_PATH,
         accesso: "pubblico",
-        desc: "Dove lo studente si iscrive con il codice della sua scuola. Accetta anche ?codice=LIC-XXXXXXXX, cosi il referente puo mettere in circolare un link gia compilato.",
+        desc: "Dove lo studente si registra, con Google o con la sua email, e poi aggiunge il codice della sua scuola. Con ?code=LIC-XXXXXXXX il codice e gia inserito: e il link che il referente mette in circolare. Il vecchio indirizzo licei/iscrizione?codice= continua a funzionare.",
       },
       {
         titolo: "Area del docente referente",

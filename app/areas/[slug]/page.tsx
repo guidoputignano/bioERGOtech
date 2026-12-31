@@ -103,7 +103,7 @@ export default async function AreaPage({
                     href={figure.creditHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold whitespace-nowrap"
+                    className="font-semibold [overflow-wrap:anywhere]"
                     style={{ color: "var(--primary)" }}
                   >
                     {figure.credit}{" "}&#8599;
@@ -157,7 +157,7 @@ export default async function AreaPage({
                     href={methodsFigure.creditHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold whitespace-nowrap"
+                    className="font-semibold [overflow-wrap:anywhere]"
                     style={{ color: "var(--primary)" }}
                   >
                     {methodsFigure.credit}{" "}&#8599;

@@ -20,7 +20,7 @@ import {
   GUIDA_PATH,
   INFORMATIVA_SCUOLE_PATH,
   INFORMATIVA_STUDENTI_PATH,
-  ISCRIZIONE_PATH,
+  linkIscrizioneScuola,
   ISTRUZIONI_DOCENTE_PATH,
   LICEI,
   LICEI_PATH,
@@ -74,13 +74,13 @@ export function liceiEmailHtml(input: LiceiEmailInput): string {
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
-    <div style="background:#0A1628;padding:32px 40px;border-radius:12px 12px 0 0;">
-      <h1 style="color:#00C896;font-size:22px;margin:0;font-weight:700;">Fondazione bioERGOtech</h1>
+    <div style="background:#1A2332;padding:32px 40px;border-radius:12px 12px 0 0;">
+      <h1 style="color:#2EC4B6;font-size:22px;margin:0;font-weight:700;">Fondazione bioERGOtech</h1>
       <p style="color:#94A3B8;font-size:13px;margin:4px 0 0;">${LICEI.titolo}</p>
     </div>
 
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">
         ${aggiornata ? `Adesione aggiornata` : `Grazie, l'adesione è arrivata.`}
       </h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
@@ -94,7 +94,7 @@ export function liceiEmailHtml(input: LiceiEmailInput): string {
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:24px;text-align:center;margin-bottom:24px;">
         <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 12px;">Codice del vostro istituto</p>
-        <p style="color:#0A1628;font-size:26px;font-weight:800;letter-spacing:0.12em;font-family:monospace;margin:0 0 12px;">${codice}</p>
+        <p style="color:#1A2332;font-size:26px;font-weight:800;letter-spacing:0.12em;font-family:monospace;margin:0 0 12px;">${codice}</p>
         <p style="color:#4A5568;font-size:13px;line-height:1.6;margin:0;">
           ${
             confermataSubito
@@ -107,23 +107,23 @@ export function liceiEmailHtml(input: LiceiEmailInput): string {
       <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 10px;">Che cosa succede adesso</p>
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:20px;margin-bottom:24px;">
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 12px;">
-          <strong style="color:#0A1628;">1.</strong> ${
+          <strong style="color:#1A2332;">1.</strong> ${
             confermataSubito
               ? "L'adesione dell'istituto è già confermata."
               : "Confermiamo l'adesione dell'istituto e le scriviamo."
           }
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 12px;">
-          <strong style="color:#0A1628;">2.</strong> Le comunichiamo i termini per la raccolta delle
+          <strong style="color:#1A2332;">2.</strong> Le comunichiamo i termini per la raccolta delle
           candidature, che il bando affida al referente del consorzio degli istituti superiori.
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 12px;">
-          <strong style="color:#0A1628;">3.</strong> Lei promuove il percorso fra gli studenti del
+          <strong style="color:#1A2332;">3.</strong> Lei promuove il percorso fra gli studenti del
           triennio e gli studenti si iscrivono da soli, con il codice qui sopra. Non dovrà trascrivere
           elenchi: le iscrizioni arrivano nella sua area riservata e lei le conferma una per una.
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0;">
-          <strong style="color:#0A1628;">4.</strong> Il percorso si chiude il ${LICEI.dataLabel.toLowerCase()}
+          <strong style="color:#1A2332;">4.</strong> Il percorso si chiude il ${LICEI.dataLabel.toLowerCase()}
           al ${LICEI.luogo}, dove i ${LICEI.progettiSulPalco} progetti migliori salgono sul palco.
         </p>
       </div>
@@ -140,28 +140,28 @@ export function liceiEmailHtml(input: LiceiEmailInput): string {
 
       ${
         setPasswordUrl
-          ? `<div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
+          ? `<div style="background:#f0fdf9;border-left:3px solid #2EC4B6;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
               <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">
                 Abbiamo creato il suo account, da cui potrà seguire le iscrizioni dei suoi studenti.
-                <a href="${setPasswordUrl}" style="color:#008F6B;font-weight:700;">Imposti la password</a>.
+                <a href="${setPasswordUrl}" style="color:#1A2332;font-weight:700;">Imposti la password</a>.
               </p>
             </div>`
           : ""
       }
 
       <p style="margin:0 0 24px;">
-        <a href="${bandoUrl}" style="color:#008F6B;font-size:14px;font-weight:600;text-decoration:none;">Rileggi il bando &rarr;</a>
+        <a href="${bandoUrl}" style="color:#1A2332;font-size:14px;font-weight:600;text-decoration:none;">Rileggi il bando &rarr;</a>
       </p>
 
       <hr style="border:none;border-top:1px solid #E2E8F0;margin:32px 0;" />
       <p style="color:#A0AEC0;font-size:12px;margin:0;line-height:1.6;">
         Per qualsiasi domanda scriva a
-        <a href="mailto:${CONTATTI_LICEI.fondazione.email}" style="color:#008F6B;">${CONTATTI_LICEI.fondazione.email}</a>
+        <a href="mailto:${CONTATTI_LICEI.fondazione.email}" style="color:#1A2332;">${CONTATTI_LICEI.fondazione.email}</a>
         oppure a
-        <a href="mailto:${CONTATTI_LICEI.organizzazione.email}" style="color:#008F6B;">${CONTATTI_LICEI.organizzazione.email}</a>.<br>
+        <a href="mailto:${CONTATTI_LICEI.organizzazione.email}" style="color:#1A2332;">${CONTATTI_LICEI.organizzazione.email}</a>.<br>
         Fondazione bioERGOtech e SafesPro .
-        <a href="${SITE_URL}${GUIDA_PATH}" style="color:#008F6B;">Chi fa cosa, passo per passo</a> .
-        <a href="${SITE_URL}" style="color:#008F6B;">www.bioergotech.org</a>
+        <a href="${SITE_URL}${GUIDA_PATH}" style="color:#1A2332;">Chi fa cosa, passo per passo</a> .
+        <a href="${SITE_URL}" style="color:#1A2332;">www.bioergotech.org</a>
       </p>
     </div>
   </div>`;
@@ -172,11 +172,6 @@ export function liceiEmailHtml(input: LiceiEmailInput): string {
 export type StudenteEmailInput = {
   nome: string;
   istituto: string;
-  /**
-   * Link per impostare la password: account appena creato, o gia esistente ma
-   * senza alcun accesso. Senza link, l'email spiega come accedere.
-   */
-  setPasswordUrl?: string;
 };
 
 export function studenteEmailSubject(): string {
@@ -189,17 +184,17 @@ export function studenteEmailSubject(): string {
  * deve riconoscere e che senza il modulo firmato non partecipa.
  */
 export function studenteEmailHtml(input: StudenteEmailInput): string {
-  const { nome, istituto, setPasswordUrl } = input;
+  const { nome, istituto } = input;
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
-    <div style="background:#0A1628;padding:32px 40px;border-radius:12px 12px 0 0;">
-      <h1 style="color:#00C896;font-size:22px;margin:0;font-weight:700;">Fondazione bioERGOtech</h1>
+    <div style="background:#1A2332;padding:32px 40px;border-radius:12px 12px 0 0;">
+      <h1 style="color:#2EC4B6;font-size:22px;margin:0;font-weight:700;">Fondazione bioERGOtech</h1>
       <p style="color:#94A3B8;font-size:13px;margin:4px 0 0;">${LICEI.titolo}</p>
     </div>
 
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Ciao ${esc(nome)}, ci sei.</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Ciao ${esc(nome)}, ci sei.</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Abbiamo ricevuto la tua iscrizione al percorso, tramite <strong>${esc(istituto)}</strong>.
       </p>
@@ -207,34 +202,26 @@ export function studenteEmailHtml(input: StudenteEmailInput): string {
       <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 10px;">Due cose da fare</p>
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:20px;margin-bottom:24px;">
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 14px;">
-          <strong style="color:#0A1628;">1. ${setPasswordUrl ? "Imposta la password." : "Accedi al tuo account."}</strong> Il tuo account è
+          <strong style="color:#1A2332;">1. Comincia le lezioni.</strong> Il tuo account è
           personale: non condividere password o credenziali con altre persone. Per assistenza o per
           chiudere l'account scrivi a info@bioergotech.org.
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0;">
-          <strong style="color:#0A1628;">2. Aspetta la conferma.</strong> Il tuo referente controlla
+          <strong style="color:#1A2332;">2. Aspetta la conferma.</strong> Il tuo referente controlla
           l'elenco e conferma le iscrizioni della vostra scuola. Ti scriviamo appena è fatto.
         </p>
       </div>
 
-      ${
-        setPasswordUrl
-          ? `<div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
-              <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">
-                Abbiamo creato il tuo account, che ti servirà per seguire le lezioni.
-                <a href="${setPasswordUrl}" style="color:#008F6B;font-weight:700;">Imposta la password</a>.
-              </p>
-            </div>`
-          : `<div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
-              <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">
-                Con questa email hai già un account sul sito: accedi con la tua password da
-                <a href="${SITE_URL}/auth/login" style="color:#008F6B;font-weight:700;">questa pagina</a>.
-                Se non hai mai impostato una password, o non la ricordi, usa
-                <a href="${SITE_URL}/auth/forgot-password" style="color:#008F6B;font-weight:700;">Password dimenticata</a>
-                e ti mandiamo un link.
-              </p>
-            </div>`
-      }
+      <div style="background:#f0fdf9;border-left:3px solid #2EC4B6;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
+        <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">
+          Per tornare nel corso accedi da
+          <a href="${SITE_URL}/auth/login" style="color:#1A2332;font-weight:700;">questa pagina</a>
+          con questa email, con Google o con la tua password, come ti sei registrato. Se non ricordi la
+          password, usa
+          <a href="${SITE_URL}/auth/forgot-password" style="color:#1A2332;font-weight:700;">Password dimenticata</a>
+          e ti mandiamo un link.
+        </p>
+      </div>
 
       <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:0 0 24px;">
         Il percorso è online e fuori dall'orario scolastico, quindi non ti toglie ore di lezione.
@@ -246,10 +233,10 @@ export function studenteEmailHtml(input: StudenteEmailInput): string {
       <hr style="border:none;border-top:1px solid #E2E8F0;margin:32px 0;" />
       <p style="color:#A0AEC0;font-size:12px;margin:0;line-height:1.6;">
         Per qualsiasi dubbio parlane prima con il tuo docente referente. Se serve, scrivi a
-        <a href="mailto:${CONTATTI_LICEI.fondazione.email}" style="color:#008F6B;">${CONTATTI_LICEI.fondazione.email}</a>.<br>
+        <a href="mailto:${CONTATTI_LICEI.fondazione.email}" style="color:#1A2332;">${CONTATTI_LICEI.fondazione.email}</a>.<br>
         Fondazione bioERGOtech e SafesPro .
-        <a href="${SITE_URL}${GUIDA_PATH}" style="color:#008F6B;">Chi fa cosa, passo per passo</a> .
-        <a href="${SITE_URL}${LICEI_PATH}" style="color:#008F6B;">Il bando</a>
+        <a href="${SITE_URL}${GUIDA_PATH}" style="color:#1A2332;">Chi fa cosa, passo per passo</a> .
+        <a href="${SITE_URL}${LICEI_PATH}" style="color:#1A2332;">Il bando</a>
       </p>
     </div>
   </div>`;
@@ -258,8 +245,8 @@ export function studenteEmailHtml(input: StudenteEmailInput): string {
 /* ── Fase 3. Consegna, Commissione, finalisti ─────────────────────────── */
 
 export const INTESTAZIONE = `
-    <div style="background:#0A1628;padding:32px 40px;border-radius:12px 12px 0 0;">
-      <h1 style="color:#00C896;font-size:22px;margin:0;font-weight:700;">Fondazione bioERGOtech</h1>
+    <div style="background:#1A2332;padding:32px 40px;border-radius:12px 12px 0 0;">
+      <h1 style="color:#2EC4B6;font-size:22px;margin:0;font-weight:700;">Fondazione bioERGOtech</h1>
       <p style="color:#94A3B8;font-size:13px;margin:4px 0 0;">${LICEI.titolo}</p>
     </div>`;
 
@@ -268,10 +255,10 @@ export const chiusura = (extra = ""): string => `
       <p style="color:#A0AEC0;font-size:12px;margin:0;line-height:1.6;">
         ${extra}
         Fondazione bioERGOtech e SafesPro .
-        <a href="${SITE_URL}${GUIDA_PATH}" style="color:#008F6B;">Chi fa cosa</a> .
-        <a href="${SITE_URL}${LICEI_PATH}" style="color:#008F6B;">Il bando</a> .
-        <a href="mailto:${CONTATTI_LICEI.fondazione.email}" style="color:#008F6B;">${CONTATTI_LICEI.fondazione.email}</a> .
-        <a href="${SOCIAL.instagram}" style="color:#008F6B;">Instagram</a>
+        <a href="${SITE_URL}${GUIDA_PATH}" style="color:#1A2332;">Chi fa cosa</a> .
+        <a href="${SITE_URL}${LICEI_PATH}" style="color:#1A2332;">Il bando</a> .
+        <a href="mailto:${CONTATTI_LICEI.fondazione.email}" style="color:#1A2332;">${CONTATTI_LICEI.fondazione.email}</a> .
+        <a href="${SOCIAL.instagram}" style="color:#1A2332;">Instagram</a>
       </p>`;
 
 export type ConsegnaEmailInput = {
@@ -299,7 +286,7 @@ export function consegnaEmailHtml(input: ConsegnaEmailInput): string {
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Consegnato, ${nome}.</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Consegnato, ${nome}.</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Il progetto della squadra <strong>${squadra}</strong>, per ${istituto}, è arrivato. Da questo
         momento non è più modificabile${tardiva ? "." : ": è la versione che la Commissione leggerà."}
@@ -307,7 +294,7 @@ export function consegnaEmailHtml(input: ConsegnaEmailInput): string {
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:24px;margin-bottom:24px;">
         <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px;">Il vostro progetto</p>
-        <p style="color:#0A1628;font-size:17px;font-weight:700;margin:0;line-height:1.5;">${titolo}</p>
+        <p style="color:#1A2332;font-size:17px;font-weight:700;margin:0;line-height:1.5;">${titolo}</p>
       </div>
 
       <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:0 0 24px;">
@@ -362,7 +349,7 @@ export function commissarioEmailHtml(input: CommissarioEmailInput): string {
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Gentile ${nome},</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Gentile ${nome},</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         ${
           promemoria
@@ -374,7 +361,7 @@ export function commissarioEmailHtml(input: CommissarioEmailInput): string {
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:22px;margin-bottom:24px;">
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 14px;">
-          <strong style="color:#0A1628;">Come funziona.</strong> Nella sua area trova i progetti
+          <strong style="color:#1A2332;">Come funziona.</strong> Nella sua area trova i progetti
           consegnati e una scheda per ciascuno, con i sei criteri dell'art. 7 e i rispettivi
           massimi, per un totale di ${LICEI.punteggioMassimo} punti. Vede solo le sue schede: il
           punteggio degli altri commissari non le compare, così il suo giudizio resta indipendente.
@@ -382,7 +369,7 @@ export function commissarioEmailHtml(input: CommissarioEmailInput): string {
         ${
           diritto_voto
             ? `<p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 14px;">
-          <strong style="color:#0A1628;">I suoi temi.</strong> Appena entra, scelga i temi in cui
+          <strong style="color:#1A2332;">I suoi temi.</strong> Appena entra, scelga i temi in cui
           si sente più competente: il 26 novembre, chiuse le consegne, i progetti vengono smistati
           e a lei arrivano soprattutto quelli su quei temi, al massimo ${PROGETTI_MAX_PER_GIUDICE}:
           circa due ore in tutto, da distribuire come preferisce fino al 3 dicembre.
@@ -390,7 +377,7 @@ export function commissarioEmailHtml(input: CommissarioEmailInput): string {
             : ""
         }
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0;">
-          <strong style="color:#0A1628;">${diritto_voto ? "Il suo voto conta nella media." : "Funzioni consultive."}</strong>
+          <strong style="color:#1A2332;">${diritto_voto ? "Il suo voto conta nella media." : "Funzioni consultive."}</strong>
           ${
             diritto_voto
               ? "Una scheda entra in classifica solo quando la chiude, quindi la compili per intero e la confermi."
@@ -401,18 +388,18 @@ export function commissarioEmailHtml(input: CommissarioEmailInput): string {
 
       ${
         giaEntrato
-          ? `<div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
+          ? `<div style="background:#f0fdf9;border-left:3px solid #2EC4B6;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
               <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0;">
                 Per entrare le bastano le credenziali che usa già sul sito${loginEmail ? `: l'indirizzo <strong>${esc(loginEmail)}</strong> e la sua password` : ""}.
                 ${
                   setPasswordUrl
-                    ? `Se non la ricorda, <a href="${setPasswordUrl}" style="color:#008F6B;font-weight:700;">ne scelga una nuova da qui</a>.`
-                    : `Se non ricorda la password, <a href="${SITE_URL}/auth/forgot-password" style="color:#008F6B;font-weight:700;">ne scelga una nuova da qui</a>: scriva il suo indirizzo email e le arriva un link.`
+                    ? `Se non la ricorda, <a href="${setPasswordUrl}" style="color:#1A2332;font-weight:700;">ne scelga una nuova da qui</a>.`
+                    : `Se non ricorda la password, <a href="${SITE_URL}/auth/forgot-password" style="color:#1A2332;font-weight:700;">ne scelga una nuova da qui</a>: scriva il suo indirizzo email e le arriva un link.`
                 }
               </p>
             </div>`
           : setPasswordUrl
-          ? `<div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
+          ? `<div style="background:#f0fdf9;border-left:3px solid #2EC4B6;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:24px;">
               <p style="color:#065f46;font-size:14px;line-height:1.6;margin:0 0 8px;">
                 ${
                   nuovo
@@ -421,7 +408,7 @@ export function commissarioEmailHtml(input: CommissarioEmailInput): string {
                 }
               </p>
               <p style="margin:0 0 8px;">
-                <a href="${setPasswordUrl}" style="display:inline-block;background:#0A1628;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;padding:10px 20px;border-radius:8px;">Imposti la password</a>
+                <a href="${setPasswordUrl}" style="display:inline-block;background:#1A2332;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;padding:10px 20px;border-radius:8px;">Imposti la password</a>
               </p>
               <p style="color:#065f46;font-size:12.5px;line-height:1.6;margin:0;">
                 Il link vale per poco tempo. Se è scaduto, <a href="${SITE_URL}/auth/forgot-password" style="color:#065f46;font-weight:700;">ne chieda uno nuovo da qui</a>: scriva il suo indirizzo email e le arriva subito.
@@ -431,15 +418,15 @@ export function commissarioEmailHtml(input: CommissarioEmailInput): string {
       }
 
       <div style="text-align:center;margin-bottom:8px;">
-        <a href="${giaEntrato ? loginUrl : areaUrl}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
+        <a href="${giaEntrato ? loginUrl : areaUrl}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
           ${giaEntrato ? "Accedi all'area della Commissione" : "Area della Commissione"}
         </a>
       </div>
       <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:16px 0 0;text-align:center;">
         Come si entra e come si valuta, in due minuti:
-        <a href="${areaUrl}/${VIDEO_GIUDICI_ANCORA}" style="color:#008F6B;font-weight:700;">il video</a>.
+        <a href="${areaUrl}/${VIDEO_GIUDICI_ANCORA}" style="color:#1A2332;font-weight:700;">il video</a>.
         Criteri e scadenze:
-        <a href="${areaUrl}/${GUIDA_COMMISSIONE_SLUG}" style="color:#008F6B;font-weight:700;">la guida per la Commissione</a>.
+        <a href="${areaUrl}/${GUIDA_COMMISSIONE_SLUG}" style="color:#1A2332;font-weight:700;">la guida per la Commissione</a>.
       </p>
       ${chiusura()}
     </div>
@@ -469,7 +456,7 @@ export function finalistaEmailHtml(input: FinalistaEmailInput): string {
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Ciao ${nome}, ce l'avete fatta.</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Ciao ${nome}, ce l'avete fatta.</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Il progetto <strong>${titolo}</strong>, della squadra ${squadra}, è fra i
         ${LICEI.progettiSulPalco} che salgono sul palco. Lo presenterete voi, il
@@ -478,7 +465,7 @@ export function finalistaEmailHtml(input: FinalistaEmailInput): string {
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:24px;text-align:center;margin-bottom:24px;">
         <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 12px;">Il tuo codice per l'evento</p>
-        <p style="color:#0A1628;font-size:26px;font-weight:800;letter-spacing:0.12em;font-family:monospace;margin:0 0 12px;">${codice}</p>
+        <p style="color:#1A2332;font-size:26px;font-weight:800;letter-spacing:0.12em;font-family:monospace;margin:0 0 12px;">${codice}</p>
         <p style="color:#4A5568;font-size:13px;line-height:1.6;margin:0;">
           All'evento ti abbiamo iscritto noi, non devi compilare niente. Porta questo codice il
           giorno stesso.
@@ -535,7 +522,7 @@ export function confermaEmailHtml(input: ConfermaEmailInput): string {
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Sei dentro, ${nome}.</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Sei dentro, ${nome}.</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Il docente referente di <strong>${istituto}</strong> ha confermato la tua iscrizione al
         percorso. ${squadre}
@@ -543,24 +530,24 @@ export function confermaEmailHtml(input: ConfermaEmailInput): string {
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:22px;margin-bottom:24px;">
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 12px;">
-          <strong style="color:#0A1628;">La squadra.</strong> Fino a ${SQUADRA_MAX} studenti della tua
+          <strong style="color:#1A2332;">La squadra.</strong> Fino a ${SQUADRA_MAX} studenti della tua
           stessa scuola, oppure da solo. ${tardiva ? "Chi la crea passa agli altri il codice." : `Chi la crea passa agli altri il codice: non serve deciderlo
           adesso, il lavoro in team è uno dei contenuti del corso.`}
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0;">
-          <strong style="color:#0A1628;">Il progetto.</strong> ${progetto}
+          <strong style="color:#1A2332;">Il progetto.</strong> ${progetto}
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:12px 0 0;">
-          <strong style="color:#0A1628;">I mentor.</strong> Ricercatori, docenti e professionisti a
+          <strong style="color:#1A2332;">I mentor.</strong> Ricercatori, docenti e professionisti a
           disposizione del percorso, a cui puoi chiedere un parere sul progetto. Li trovi in fondo
           alla tua area, non nella pagina del corso:
-          <a href="${areaUrl}#mentor" style="color:#008F6B;font-weight:700;">vai all'elenco dei mentor</a>.
+          <a href="${areaUrl}#mentor" style="color:#1A2332;font-weight:700;">vai all'elenco dei mentor</a>.
           Se sei minorenne, coinvolgi il tuo docente referente prima di scrivere.
         </p>
       </div>
 
       <div style="text-align:center;margin-bottom:8px;">
-        <a href="${areaUrl}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
+        <a href="${areaUrl}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
           La tua area
         </a>
       </div>
@@ -598,7 +585,7 @@ export function referenteConsegnaEmailHtml(input: ReferenteConsegnaEmailInput): 
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Una vostra squadra ha consegnato.</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Una vostra squadra ha consegnato.</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Gentile ${referente}, la squadra <strong>${squadra}</strong> di ${istituto} ha depositato il
         suo progetto. Da questo momento non è più modificabile${tardiva ? ", e vale per l'attestato di partecipazione dei suoi componenti." : ": è la versione che la Commissione leggerà."}
@@ -606,7 +593,7 @@ export function referenteConsegnaEmailHtml(input: ReferenteConsegnaEmailInput): 
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:22px;margin-bottom:24px;">
         <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 8px;">Il progetto</p>
-        <p style="color:#0A1628;font-size:16px;font-weight:700;margin:0 0 14px;line-height:1.5;">${titolo}</p>
+        <p style="color:#1A2332;font-size:16px;font-weight:700;margin:0 0 14px;line-height:1.5;">${titolo}</p>
         <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 6px;">Componenti</p>
         <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:0;">${componenti.join(" . ")}</p>
       </div>
@@ -618,7 +605,7 @@ export function referenteConsegnaEmailHtml(input: ReferenteConsegnaEmailInput): 
       </p>
 
       <div style="text-align:center;margin-bottom:8px;">
-        <a href="${SITE_URL}${REFERENTE_PATH}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
+        <a href="${SITE_URL}${REFERENTE_PATH}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
           La sua area
         </a>
       </div>
@@ -656,13 +643,13 @@ export function adesioneConfermataEmailSubject(): string {
 export function adesioneConfermataEmailHtml(input: AdesioneConfermataEmailInput): string {
   const { referente, istituto, codice, attiva } = input;
   const areaUrl = `${SITE_URL}${REFERENTE_PATH}`;
-  const iscrizioneUrl = `${SITE_URL}${ISCRIZIONE_PATH}?codice=${encodeURIComponent(codice)}`;
+  const iscrizioneUrl = linkIscrizioneScuola(codice);
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">
         L'adesione è confermata.
       </h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
@@ -673,27 +660,27 @@ export function adesioneConfermataEmailHtml(input: AdesioneConfermataEmailInput)
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:24px;text-align:center;margin-bottom:24px;">
         <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 12px;">Codice del vostro istituto</p>
-        <p style="color:#0A1628;font-size:26px;font-weight:800;letter-spacing:0.12em;font-family:monospace;margin:0 0 12px;">${codice}</p>
+        <p style="color:#1A2332;font-size:26px;font-weight:800;letter-spacing:0.12em;font-family:monospace;margin:0 0 12px;">${codice}</p>
         <p style="color:#718096;font-size:13px;line-height:1.6;margin:0;">
-          Lo metta in circolare insieme al link qui sotto: chi lo apre trova il campo del codice
-          già compilato.
+          Lo metta in circolare insieme al link qui sotto: chi lo apre si registra, con Google o con
+          la sua email, e trova il codice già inserito.
         </p>
       </div>
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:22px;margin-bottom:24px;">
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 12px;">
-          <strong style="color:#0A1628;">1. Diffonda il codice.</strong> Il link pronto da
-          incollare è <a href="${iscrizioneUrl}" style="color:#008F6B;word-break:break-all;">${iscrizioneUrl}</a>
+          <strong style="color:#1A2332;">1. Diffonda il codice.</strong> Il link pronto da
+          incollare è <a href="${iscrizioneUrl}" style="color:#1A2332;word-break:break-all;">${iscrizioneUrl}</a>
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0;">
-          <strong style="color:#0A1628;">2. Confermi gli studenti.</strong> Le iscrizioni arrivano
+          <strong style="color:#1A2332;">2. Confermi gli studenti.</strong> Le iscrizioni arrivano
           nella sua area riservata e le conferma una per una. Solo allora lo studente riceve la sua
           email e accede al corso.
         </p>
       </div>
 
       <div style="text-align:center;margin-bottom:8px;">
-        <a href="${areaUrl}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
+        <a href="${areaUrl}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
           La sua area riservata
         </a>
       </div>
@@ -757,7 +744,7 @@ export function accessoEmailHtml(input: AccessoEmailInput): string {
     ? `
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Per entrare usa sempre questa email, scritta esattamente così:
-        <strong style="color:#0A1628;">${esc(email)}</strong>
+        <strong style="color:#1A2332;">${esc(email)}</strong>
       </p>`
     : "";
 
@@ -765,7 +752,7 @@ export function accessoEmailHtml(input: AccessoEmailInput): string {
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">
         ${titolo}
       </h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
@@ -773,7 +760,7 @@ export function accessoEmailHtml(input: AccessoEmailInput): string {
       </p>
       ${indirizzo}
       <div style="text-align:center;margin-bottom:24px;">
-        <a href="${setPasswordUrl}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
+        <a href="${setPasswordUrl}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
           ${nuova ? "Scegli la nuova password" : "Imposta la password"}
         </a>
       </div>
@@ -847,7 +834,7 @@ export function docenteInvitoEmailHtml(input: DocenteInvitoEmailInput): string {
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Gentile ${esc(nome)} ${esc(cognome)},</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Gentile ${esc(nome)} ${esc(cognome)},</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         ${esc(referente)}, docente referente di <strong>${esc(istituto)}</strong>, l'ha indicata fra i
         docenti dell'istituto che seguono gli studenti nel percorso ${LICEI.titolo}. Per questo le
@@ -856,20 +843,20 @@ export function docenteInvitoEmailHtml(input: DocenteInvitoEmailInput): string {
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:22px;margin-bottom:24px;">
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 12px;">
-          <strong style="color:#0A1628;">Che cosa vede.</strong> Gli studenti del vostro istituto
+          <strong style="color:#1A2332;">Che cosa vede.</strong> Gli studenti del vostro istituto
           iscritti al percorso, con i dati indicati nell'informativa privacy per scuole e docenti
           referenti. Può confermare le iscrizioni e rimandare agli studenti il link di accesso. Gli
           elenchi da scaricare restano al docente referente.
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0;">
-          <strong style="color:#0A1628;">Al primo accesso.</strong> Le chiediamo di leggere e
+          <strong style="color:#1A2332;">Al primo accesso.</strong> Le chiediamo di leggere e
           accettare le istruzioni per i docenti. Finché non lo fa, l'area non mostra alcun dato degli
           studenti.
         </p>
         ${
           classi.length > 0
             ? `<p style="color:#4A5568;font-size:14px;line-height:1.75;margin:12px 0 0;">
-          <strong style="color:#0A1628;">Le sue classi.</strong> Il referente ha indicato
+          <strong style="color:#1A2332;">Le sue classi.</strong> Il referente ha indicato
           ${esc(classi.join(", "))}. Nell'area sono il filtro di partenza: può sempre passare a tutte
           le classi dell'istituto.
         </p>`
@@ -878,22 +865,22 @@ export function docenteInvitoEmailHtml(input: DocenteInvitoEmailInput): string {
       </div>
 
       <div style="text-align:center;margin-bottom:16px;">
-        <a href="${setPasswordUrl ?? loginUrl}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
+        <a href="${setPasswordUrl ?? loginUrl}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">
           ${setPasswordUrl ? "Imposti la password" : "Entri nell'area dei docenti"}
         </a>
       </div>
       <p style="color:#718096;font-size:13px;line-height:1.7;margin:0 0 24px;text-align:center;">
         ${
           setPasswordUrl
-            ? `Poi entri nell'area dei docenti da <a href="${SITE_URL}${REFERENTE_PATH}" style="color:#008F6B;">questa pagina</a>, con questa email e la password scelta. Il link per la password scade dopo un po': se lo trova scaduto, chieda al referente di rimandarle l'invito.`
+            ? `Poi entri nell'area dei docenti da <a href="${SITE_URL}${REFERENTE_PATH}" style="color:#1A2332;">questa pagina</a>, con questa email e la password scelta. Il link per la password scade dopo un po': se lo trova scaduto, chieda al referente di rimandarle l'invito.`
             : `Acceda con questa email e la sua password. Se non la ricorda, nella pagina di accesso usi &laquo;Password dimenticata&raquo;.`
         }
       </p>
 
       <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:0 0 24px;">
         Prima di accedere può leggere le
-        <a href="${istruzioniUrl}" style="color:#008F6B;font-weight:600;">istruzioni per i docenti</a>
-        e l'<a href="${informativaUrl}" style="color:#008F6B;font-weight:600;">informativa privacy per scuole e docenti referenti</a>.
+        <a href="${istruzioniUrl}" style="color:#1A2332;font-weight:600;">istruzioni per i docenti</a>
+        e l'<a href="${informativaUrl}" style="color:#1A2332;font-weight:600;">informativa privacy per scuole e docenti referenti</a>.
         Le credenziali sono personali e non vanno condivise.
       </p>
 
@@ -942,7 +929,7 @@ export function docenteAggiuntoIstitutoEmailHtml(input: DocenteAggiuntoIstitutoE
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Un nuovo docente del progetto</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Un nuovo docente del progetto</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 24px;">
         Vi informiamo che ${esc(referente)}, docente referente di <strong>${esc(istituto)}</strong> per
         il percorso ${LICEI.titolo}, ha indicato sulla piattaforma un altro docente dell'istituto fra
@@ -951,7 +938,7 @@ export function docenteAggiuntoIstitutoEmailHtml(input: DocenteAggiuntoIstitutoE
 
       <div style="background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:22px;margin-bottom:24px;">
         <p style="color:#718096;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 6px;">Docente indicato</p>
-        <p style="color:#0A1628;font-size:16px;font-weight:700;margin:0 0 4px;line-height:1.5;">${esc(docente)}</p>
+        <p style="color:#1A2332;font-size:16px;font-weight:700;margin:0 0 4px;line-height:1.5;">${esc(docente)}</p>
         <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:0;">
           ${esc(docenteEmail)}${classi.length > 0 ? ` . classi ${esc(classi.join(", "))}` : ""} . indicato il ${dataEstesa(quando)}
         </p>
@@ -960,10 +947,10 @@ export function docenteAggiuntoIstitutoEmailHtml(input: DocenteAggiuntoIstitutoE
       <p style="color:#4A5568;font-size:14px;line-height:1.7;margin:0 0 12px;">
         Il docente riceve un accesso personale. Dopo aver accettato le istruzioni per i docenti vede
         gli studenti del vostro istituto iscritti al percorso, nei limiti indicati
-        nell'<a href="${SITE_URL}${INFORMATIVA_SCUOLE_PATH}" style="color:#008F6B;">informativa privacy per scuole e docenti referenti</a>.
+        nell'<a href="${SITE_URL}${INFORMATIVA_SCUOLE_PATH}" style="color:#1A2332;">informativa privacy per scuole e docenti referenti</a>.
         Nell'indicarlo, il referente ha dichiarato:
       </p>
-      <p style="color:#0A1628;font-size:14px;line-height:1.7;margin:0 0 24px;padding:12px 16px;border-left:3px solid #E2E8F0;font-style:italic;">
+      <p style="color:#1A2332;font-size:14px;line-height:1.7;margin:0 0 24px;padding:12px 16px;border-left:3px solid #E2E8F0;font-style:italic;">
         &laquo;${DICHIARAZIONE_INVITO_DOCENTE_TESTO}&raquo;
       </p>
 
@@ -1014,13 +1001,13 @@ export function avvisoRiflessioniEmailHtml(input: AvvisoRiflessioniEmailInput): 
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${nome ? `Ciao ${esc(nome)},` : "Ciao,"}</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">${nome ? `Ciao ${esc(nome)},` : "Ciao,"}</h2>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 20px;">
         ${AVVISO_RIFLESSIONI_TESTO.apertura}
       </p>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 20px;">
         ${AVVISO_RIFLESSIONI_TESTO.informativa}
-        <a href="${informativaUrl}" style="color:#008F6B;font-weight:700;">${informativaUrl}</a>.
+        <a href="${informativaUrl}" style="color:#1A2332;font-weight:700;">${informativaUrl}</a>.
       </p>
       <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 8px;">
         ${AVVISO_RIFLESSIONI_TESTO.dubbi}
@@ -1060,7 +1047,7 @@ export function avvisoSquadreEmailHtml(input: AvvisoSquadreEmailInput): string {
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${nome ? `Gentile ${esc(nome)},` : "Gentile docente,"}</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">${nome ? `Gentile ${esc(nome)},` : "Gentile docente,"}</h2>
       ${p(AVVISO_SQUADRE_TESTO.apertura)}
       ${p(AVVISO_SQUADRE_TESTO.squadre)}
       ${p(AVVISO_SQUADRE_TESTO.correzioniIntro, "0 0 8px")}
@@ -1208,15 +1195,15 @@ export function avvisoTalkEmailHtml(a: AvvisoTalk, nome: string, chi: "docenti" 
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${saluto}</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">${saluto}</h2>
       ${p(esc(primo))}
-      <div style="background:#f0fdf9;border-left:3px solid #00C896;border-radius:0 6px 6px 0;padding:14px 18px;margin:0 0 20px;">
+      <div style="background:#f0fdf9;border-left:3px solid #2EC4B6;border-radius:0 6px 6px 0;padding:14px 18px;margin:0 0 20px;">
         <p style="color:#065f46;font-size:15px;line-height:1.7;margin:0;font-weight:600;">${esc(perche)}</p>
       </div>
       ${p(esc(resto[0]))}
       ${p(esc(resto[1]), "0 0 16px")}
       <div style="margin:0 0 24px;">
-        <a href="${a.url}" style="display:inline-block;background:#00C896;color:#0A1628;font-weight:700;font-size:15px;text-decoration:none;padding:13px 26px;border-radius:8px;">${esc(a.pulsante ?? (chi === "studenti" ? "Iscriviti al talk" : "La pagina del talk"))}</a>
+        <a href="${a.url}" style="display:inline-block;background:#2EC4B6;color:#1A2332;font-weight:700;font-size:15px;text-decoration:none;padding:13px 26px;border-radius:8px;">${esc(a.pulsante ?? (chi === "studenti" ? "Iscriviti al talk" : "La pagina del talk"))}</a>
       </div>
       ${resto.slice(2).map((x) => p(esc(x))).join("")}
       ${p(firma.join("<br />"), "0 0 8px")}
@@ -1271,9 +1258,9 @@ export function notizieStudentiEmailHtml(input: NotizieStudentiEmailInput): stri
   const nome = input.nome.trim();
   const testo = "color:#4A5568;font-size:15px;line-height:1.7;";
   const titolo = (t: string) =>
-    `<h3 style="color:#0A1628;font-size:17px;margin:0 0 8px;font-weight:700;">${t}</h3>`;
+    `<h3 style="color:#1A2332;font-size:17px;margin:0 0 8px;font-weight:700;">${t}</h3>`;
   const bottone = (href: string, etichetta: string, extra = "") =>
-    `<a href="${esc(href)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;${extra}">${etichetta}</a>`;
+    `<a href="${esc(href)}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;${extra}">${etichetta}</a>`;
 
   const talk = input.talk
     ? `
@@ -1284,8 +1271,8 @@ export function notizieStudentiEmailHtml(input: NotizieStudentiEmailInput): stri
             : ""
         }
         <div style="padding:20px 22px;">
-          <p style="color:#008F6B;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">${T.talkTitolo}</p>
-          <p style="color:#0A1628;font-size:17px;font-weight:700;line-height:1.4;margin:0 0 6px;">${esc(input.talk.titolo)}</p>
+          <p style="color:#1A2332;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">${T.talkTitolo}</p>
+          <p style="color:#1A2332;font-size:17px;font-weight:700;line-height:1.4;margin:0 0 6px;">${esc(input.talk.titolo)}</p>
           <p style="${testo}margin:0 0 4px;"><strong>${esc(input.talk.relatore)}</strong>, ${esc(input.talk.ruolo)}</p>
           <p style="${testo}margin:0 0 12px;">${esc(input.talk.quando)} . ${esc(input.talk.luogo)}</p>
           <p style="${testo}margin:0 0 16px;">${T.talkInvito}</p>
@@ -1316,8 +1303,8 @@ export function notizieStudentiEmailHtml(input: NotizieStudentiEmailInput): stri
     : "";
 
   const instagram = `
-      <div style="background:#0A1628;border-radius:10px;padding:24px 22px;margin:0 0 28px;">
-        <p style="color:#00C896;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">Instagram . ${esc(SOCIAL.instagramNome)}</p>
+      <div style="background:#1A2332;border-radius:10px;padding:24px 22px;margin:0 0 28px;">
+        <p style="color:#2EC4B6;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;">Instagram . ${esc(SOCIAL.instagramNome)}</p>
         <p style="color:#FFFFFF;font-size:19px;font-weight:700;line-height:1.35;margin:0 0 8px;">${T.instagramTitolo}</p>
         <p style="color:#CBD5E1;font-size:14.5px;line-height:1.7;margin:0 0 ${input.post.length ? "14px" : "18px"};">${T.instagram}</p>
         ${input.post.length ? `<p style="color:#94A3B8;font-size:12.5px;margin:0 0 8px;">${T.instagramPost}</p>` : ""}
@@ -1331,7 +1318,7 @@ export function notizieStudentiEmailHtml(input: NotizieStudentiEmailInput): stri
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${nome ? `Ciao ${esc(nome)},` : "Ciao,"}</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">${nome ? `Ciao ${esc(nome)},` : "Ciao,"}</h2>
       <p style="${testo}margin:0 0 24px;">${T.apertura}</p>
       ${talk}
       ${instagram}
@@ -1371,14 +1358,14 @@ export function ringraziamentoStudentiEmailHtml(input: RingraziamentoStudentiEma
   const testo = "color:#4A5568;font-size:15px;line-height:1.7;";
   const p = (t: string, margine = "0 0 20px") => `<p style="${testo}margin:${margine};">${t}</p>`;
   const titolo = (t: string) =>
-    `<h3 style="color:#0A1628;font-size:17px;margin:0 0 8px;font-weight:700;">${esc(t)}</h3>`;
+    `<h3 style="color:#1A2332;font-size:17px;margin:0 0 8px;font-weight:700;">${esc(t)}</h3>`;
   const scrivici = (prima: string, oggetto: string, dopo: string) =>
     p(
-      `${esc(prima)} <a href="${esc(mailtoConOggetto(info, oggetto))}" style="color:#008F6B;font-weight:700;">${esc(info)}</a> ${esc(dopo)}`,
+      `${esc(prima)} <a href="${esc(mailtoConOggetto(info, oggetto))}" style="color:#1A2332;font-weight:700;">${esc(info)}</a> ${esc(dopo)}`,
       "0 0 24px",
     );
   // Sotto la parte sui volontari, che arriva per una scelta facoltativa: perché, e come revocarla.
-  const revoca = `<p style="color:#718096;font-size:13px;line-height:1.6;margin:-12px 0 24px;">${esc(T.revoca)} <a href="${esc(mailtoConOggetto(info, T.revocaOggetto))}" style="color:#008F6B;">${esc(info)}</a>.</p>`;
+  const revoca = `<p style="color:#718096;font-size:13px;line-height:1.6;margin:-12px 0 24px;">${esc(T.revoca)} <a href="${esc(mailtoConOggetto(info, T.revocaOggetto))}" style="color:#1A2332;">${esc(info)}</a>.</p>`;
   const pdfUrl = `${SITE_URL}${RINGRAZIAMENTO_PDF_PATH}`;
   const punti = T.punti.map((x) => `<li style="margin:0 0 6px;">${esc(x)}</li>`).join("");
 
@@ -1387,7 +1374,7 @@ export function ringraziamentoStudentiEmailHtml(input: RingraziamentoStudentiEma
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${esc(T.saluto)}</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">${esc(T.saluto)}</h2>
       ${p(esc(T.grazie))}
       ${p(esc(T.contributo), "0 0 28px")}
       ${titolo(T.fotoTitolo)}
@@ -1400,7 +1387,7 @@ export function ringraziamentoStudentiEmailHtml(input: RingraziamentoStudentiEma
       <ul style="${testo}margin:0 0 20px;padding-left:22px;">${punti}</ul>
       ${p(esc(T.sintesi), "0 0 20px")}
       <p style="margin:0 0 28px;">
-        <a href="${esc(pdfUrl)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">${esc(T.pdfBottone)}</a>
+        <a href="${esc(pdfUrl)}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">${esc(T.pdfBottone)}</a>
       </p>
       ${p(`${esc(T.saluti)}<br />${esc(T.firma)}`, "0 0 8px")}
       ${chiusura()}
@@ -1433,11 +1420,11 @@ export function fotoEventoEmailHtml(input: FotoEventoEmailInput): string {
   const testo = "color:#4A5568;font-size:15px;line-height:1.7;";
   const p = (t: string, margine = "0 0 20px") => `<p style="${testo}margin:${margine};">${t}</p>`;
   const titolo = (t: string) =>
-    `<h3 style="color:#0A1628;font-size:17px;margin:0 0 8px;font-weight:700;">${esc(t)}</h3>`;
+    `<h3 style="color:#1A2332;font-size:17px;margin:0 0 8px;font-weight:700;">${esc(t)}</h3>`;
   // Come il pulsante del PDF nel ringraziamento.
   const bottone = (url: string, etichetta: string, margine: string) => `
       <p style="margin:${margine};">
-        <a href="${esc(url)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">${esc(etichetta)}</a>
+        <a href="${esc(url)}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:12px 24px;border-radius:8px;">${esc(etichetta)}</a>
       </p>`;
 
   return `
@@ -1445,7 +1432,7 @@ export function fotoEventoEmailHtml(input: FotoEventoEmailInput): string {
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${esc(T.saluto)}</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">${esc(T.saluto)}</h2>
       ${p(esc(T.intro), "0 0 24px")}
       ${bottone(input.dieci, T.bottoneDieci, "0 0 12px")}
       ${bottone(input.undici, T.bottoneUndici, "0 0 28px")}
@@ -1453,7 +1440,7 @@ export function fotoEventoEmailHtml(input: FotoEventoEmailInput): string {
       ${p(esc(T.richiesta), "0 0 24px")}
       ${titolo(T.rimozioneTitolo)}
       ${p(
-        `${esc(T.rimozione)} <a href="${esc(mailtoConOggetto(info, T.rimozioneOggetto))}" style="color:#008F6B;font-weight:700;">${esc(info)}</a> ${esc(T.rimozioneDopo)}`,
+        `${esc(T.rimozione)} <a href="${esc(mailtoConOggetto(info, T.rimozioneOggetto))}" style="color:#1A2332;font-weight:700;">${esc(info)}</a> ${esc(T.rimozioneDopo)}`,
         "0 0 24px",
       )}
       ${p(`${esc(T.saluti)}<br />${esc(T.firma)}`, "0 0 8px")}
@@ -1496,11 +1483,11 @@ export function attestatoDocenteEmailHtml(input: AttestatoDocenteEmailInput): st
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
     ${INTESTAZIONE}
     <div style="padding:36px 40px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">${nome ? `Gentile ${esc(nome)},` : "Gentile docente,"}</h2>
+      <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">${nome ? `Gentile ${esc(nome)},` : "Gentile docente,"}</h2>
       ${p(esc(T.grazie))}
       ${p(esc(T.rilascio(input.ruolo)), "0 0 24px")}
       <p style="margin:0 0 28px;">
-        <a href="${esc(input.url)}" style="display:inline-block;background:#00C896;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">${esc(T.bottone)}</a>
+        <a href="${esc(input.url)}" style="display:inline-block;background:#2EC4B6;color:#04231C;font-weight:700;font-size:15px;text-decoration:none;padding:13px 28px;border-radius:8px;">${esc(T.bottone)}</a>
       </p>
       ${p(esc(T.ore))}
       ${p(esc(input.areaAttiva ? `${T.area} ${T.link}` : T.link), "0 0 24px")}

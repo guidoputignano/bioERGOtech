@@ -66,7 +66,7 @@ export function TalkAreaCard({
           fontWeight: 700,
           letterSpacing: "0.1em",
           textTransform: "uppercase",
-          color: "#0A7A66",
+          color: "#1A2332",
           marginBottom: 12,
         }}
       >

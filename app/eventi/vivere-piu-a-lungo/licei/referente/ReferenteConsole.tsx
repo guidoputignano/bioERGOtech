@@ -35,9 +35,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   ANNI_CORSO,
-  ISCRIZIONE_PATH,
+  linkIscrizioneScuola,
   REFERENTE_PATH,
-  SITE_URL,
   STATI_ISCRIZIONE,
   statoAdesioneColore,
   statoAdesioneLabel,
@@ -498,7 +497,7 @@ export function ReferenteConsole({
     [righeFiltrate],
   );
 
-  const linkIscrizione = `${SITE_URL}${ISCRIZIONE_PATH}`;
+  const linkIscrizione = linkIscrizioneScuola(adesione?.codice ?? "");
   const principale = ruolo === "referente";
   const nomeReferente = `${adesione?.referente_nome ?? ""} ${adesione?.referente_cognome ?? ""}`.trim();
   const area = principale
@@ -556,7 +555,7 @@ export function ReferenteConsole({
         <p className="text-sm text-gray-600">
           {principale ? `${area} . ${nomeReferente}` : area}
           {" . "}
-          <a href={GUIDA_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <a href={GUIDA_PATH} className="text-link" style={{ fontWeight: 600 }}>
             Chi fa cosa, passo per passo
           </a>
         </p>
@@ -606,7 +605,7 @@ export function ReferenteConsole({
             Il codice del vostro istituto
           </h2>
           <p className="text-sm text-gray-600 mb-3">
-            Lo mette in circolare. Gli studenti lo usano per iscriversi da soli.
+            Lo mette in circolare. Gli studenti lo usano per iscriversi da soli: il link lo porta già con sé.
           </p>
           <div
             style={{
@@ -649,7 +648,7 @@ export function ReferenteConsole({
             istituto, con le scelte A e B. Li stampa, li fa firmare e li conserva agli atti: non
             vanno inviati a noi. Per il corso non servono moduli: gli studenti di almeno 14 anni si
             iscrivono e acconsentono da sé. Prima di firmare, famiglie e studenti leggono l&apos;
-            <Link href={INFORMATIVA_IMMAGINI_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+            <Link href={INFORMATIVA_IMMAGINI_PATH} className="text-link" style={{ fontWeight: 600 }}>
               informativa su foto e video
             </Link>
             .
@@ -1432,15 +1431,15 @@ export function ReferenteConsole({
         </ul>
         <p className="mt-2">
           Dettagli nell&apos;
-          <Link href={INFORMATIVA_SCUOLE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <Link href={INFORMATIVA_SCUOLE_PATH} className="text-link" style={{ fontWeight: 600 }}>
             informativa per scuole e docenti referenti
           </Link>
           . Sono le regole che ogni docente accetta al primo accesso, e le trovi anche, da stampare, nelle{" "}
-          <Link href={ISTRUZIONI_DOCENTE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <Link href={ISTRUZIONI_DOCENTE_PATH} className="text-link" style={{ fontWeight: 600 }}>
             istruzioni per il docente referente e i docenti del progetto
           </Link>
           ; il modulo che firma il dirigente è l&apos;
-          <Link href={ADESIONE_SCUOLA_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+          <Link href={ADESIONE_SCUOLA_PATH} className="text-link" style={{ fontWeight: 600 }}>
             adesione della scuola
           </Link>
           .

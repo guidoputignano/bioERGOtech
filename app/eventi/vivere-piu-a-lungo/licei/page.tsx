@@ -3,14 +3,14 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
+import { RegolamentoDetails } from "../RegolamentoDetails";
 import { SOCIAL } from "@/lib/social";
 import { AdesioneForm } from "./AdesioneForm";
-import { LiceiIndice } from "./LiceiIndice";
 import { EVENT } from "../content";
+import { EDIZIONE_CONCLUSA_LABEL } from "../archivio";
 import { leggiConfigLicei } from "@/lib/eventi/licei-server";
 import { MENTOR_PATH } from "../universita/content";
 import { LINEE_GUIDA_MENTOR_PATH } from "../linee-guida-mentor/content";
-import { luogoTalk, prossimoTalk, talkPath } from "../talk/content";
 import {
   SCADENZA_CONSEGNA_LABEL,
   ANNI_CORSO,
@@ -19,7 +19,6 @@ import {
   COSA_OFFRE_SCUOLE,
   CRITERI_LICEI,
   CRITERIO_DIRIMENTE_LICEI,
-  EVENT_SLUG,
   DOCUMENTI_PATH,
   FAQ_LICEI,
   IMPEGNI_ISTITUTO,
@@ -29,7 +28,6 @@ import {
   MODALITA,
   PREMI_LICEI,
   PROVINCIA,
-  GUIDA_PATH,
   REFERENTE_PATH,
   SITE_URL,
   adesioniAperte,
@@ -42,7 +40,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: `${LICEI.titolo} . Percorso per gli istituti superiori . Fondazione bioERGOtech`,
   description:
-    "Percorso formativo gratuito su biotecnologie e intelligenza artificiale per gli studenti del triennio degli istituti superiori di Taranto e provincia. Online, fuori orario scolastico, con mentor dalla ricerca e dall'impresa. I dieci progetti migliori sul palco del PalaMazzola il 10 dicembre 2026.",
+    "Percorso formativo gratuito su biotecnologie e intelligenza artificiale per gli studenti del triennio degli istituti superiori di Taranto e provincia. Online, fuori orario scolastico, con mentor dalla ricerca e dall'impresa. Edizione 2026 conclusa, prossima edizione in arrivo.",
   alternates: { canonical: LICEI_PATH },
   openGraph: {
     title: `${LICEI.titolo} . Fondazione bioERGOtech`,
@@ -64,19 +62,24 @@ const PUNTI_MAX = Math.max(...CRITERI_LICEI.map((c) => c.punti));
  */
 const STILE = `
 .licei-page {
-  --primary-dark: #0A7A66;
+  --primary-dark: #1A9E92;
   --primary-light: #E1F5EE;
   --text-light: #64748B;
 }
 .licei-page .section { padding: 76px 0; overflow: visible; }
 .licei-page section[id] { scroll-margin-top: 138px; }
+.licei-regolamento > summary { list-style: none; background: #F7FAFC; border-block: 1px solid var(--border-color); }
+.licei-regolamento[open] > summary { border-bottom-color: #CFE9E4; }
+.licei-regolamento > summary::-webkit-details-marker { display: none; }
+.licei-regolamento > summary i { color: #1A9E92; font-size: 13px; flex-shrink: 0; transition: transform .25s ease; }
+.licei-regolamento[open] > summary i { transform: rotate(180deg); }
 
 .licei-page .section-title {
   display: block; font-size: 2rem; line-height: 1.25;
-  color: var(--text-dark); padding-bottom: 20px; margin: 0 0 20px;
+  color: var(--text-dark); padding-bottom: 0; margin: 0 0 20px;
 }
-.licei-page .section-title::after { width: 56px; height: 3px; }
-.licei-page .section-title:hover::after { width: 56px; }
+.licei-page .section-title::after,
+.licei-page .section-title:hover::after { width: 0; height: 0; }
 
 .licei-page .card {
   margin: 0; background: #fff; border: 1px solid var(--border-color);
@@ -84,8 +87,8 @@ const STILE = `
 }
 .licei-page .card::before { display: none; }
 .licei-page .card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 34px rgba(26, 35, 50, .10);
+  transform: none;
+  box-shadow: none;
   border-color: #CFE9E4;
 }
 
@@ -95,10 +98,10 @@ const STILE = `
 .lc-num {
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; border-radius: 9px;
-  background: var(--primary-light); color: var(--primary-dark);
+  background: var(--primary-light); color: var(--text-dark);
   font-size: 12px; font-weight: 800;
 }
-.lc-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary-dark); }
+.lc-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dark); }
 .lc-art {
   font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   color: var(--text-light); background: #fff;
@@ -113,16 +116,16 @@ const STILE = `
 /* ── Hero ──────────────────────────────────────────────────────────────── */
 .licei-page .hero {
   min-height: auto; display: block;
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 55%, #EEF3FF 100%);
+  background: #E1F5EE;
 }
-.licei-page .hero .container { padding-top: 26px; padding-bottom: 64px; }
+.licei-page .hero .container { padding-top: 14px; padding-bottom: 24px; }
 .lc-fatti { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .lc-fatto {
   display: inline-flex; align-items: center; gap: 8px;
   background: #fff; border: 1px solid var(--border-color); border-radius: 999px;
   padding: 7px 15px; font-size: 12.5px; font-weight: 600; color: var(--text-dark);
 }
-.lc-fatto i { color: var(--primary-dark); font-size: 12px; }
+.lc-fatto i { color: var(--dark); font-size: 12px; }
 
 .lc-stato {
   display: flex; align-items: flex-start; gap: 11px;
@@ -154,17 +157,16 @@ const STILE = `
   padding: 7px 12px; border-radius: 8px; transition: background .2s ease, color .2s ease;
 }
 .lc-voce:hover { background: var(--bg-light); color: var(--text-dark); }
-.lc-voce-attiva, .lc-voce-attiva:hover { background: var(--primary-light); color: var(--primary-dark); }
+.lc-voce-attiva, .lc-voce-attiva:hover { background: var(--primary-light); color: var(--text-dark); }
 .lc-indice-cta { display: none; }
 @media (min-width: 1040px) {
   .lc-indice-cta {
     display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
-    background: var(--primary); color: #fff; font-size: 13px; font-weight: 700;
+    background: var(--text-dark); color: #fff; font-size: 13px; font-weight: 700;
     padding: 10px 20px; border-radius: 8px;
-    box-shadow: 0 4px 14px rgba(19, 214, 176, .3);
     transition: background .2s ease, transform .2s ease;
   }
-  .lc-indice-cta:hover { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
+  .lc-indice-cta:hover { background: var(--primary); color: var(--text-dark); transform: none; }
 }
 
 /* ── Numeri ────────────────────────────────────────────────────────────── */
@@ -173,7 +175,7 @@ const STILE = `
   margin-top: 46px; padding-top: 36px; border-top: 1px solid var(--border-color);
 }
 @media (min-width: 780px) { .lc-numeri { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.lc-numero { font-size: 2.4rem; font-weight: 800; color: var(--primary-dark); line-height: 1; }
+.lc-numero { font-size: 2.4rem; font-weight: 800; color: var(--dark); line-height: 1; }
 .lc-numero-et { font-size: 13px; color: var(--text-mid); margin-top: 9px; line-height: 1.45; }
 
 /* ── Griglie di schede ─────────────────────────────────────────────────── */
@@ -190,7 +192,7 @@ const STILE = `
 .lc-scheda-icona {
   display: inline-flex; align-items: center; justify-content: center;
   width: 46px; height: 46px; border-radius: 13px;
-  background: var(--primary-light); color: var(--primary-dark); font-size: 18px;
+  background: var(--primary-light); color: var(--dark); font-size: 18px;
 }
 .lc-scheda h3 { font-size: 16px; margin: 16px 0 6px; color: var(--text-dark); line-height: 1.35; }
 .lc-scheda p { font-size: 14px; line-height: 1.65; color: var(--text-mid); margin: 0; }
@@ -206,7 +208,7 @@ const STILE = `
 .lc-anno span { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
 .lc-badge-prio {
   display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--primary-dark); background: var(--primary-light);
+  text-transform: uppercase; color: var(--dark); background: var(--primary-light);
   border-radius: 999px; padding: 3px 9px; margin-bottom: 9px;
 }
 
@@ -215,11 +217,11 @@ const STILE = `
 .lc-premio-pos {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 46px; height: 46px; border-radius: 14px;
-  background: var(--primary-light); color: var(--primary-dark); font-size: 18px; font-weight: 800;
+  background: var(--primary-light); color: var(--dark); font-size: 18px; font-weight: 800;
 }
 .lc-premio-rap {
   display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 600;
-  color: var(--primary-dark); background: var(--primary-light);
+  color: var(--dark); background: var(--primary-light);
   border-radius: 999px; padding: 4px 11px;
 }
 
@@ -229,7 +231,7 @@ const STILE = `
 .lc-criterio:last-child { border-bottom: none; }
 .lc-criterio-riga { display: flex; align-items: baseline; gap: 14px; margin-bottom: 7px; }
 .lc-criterio-riga b { font-size: 15px; color: var(--text-dark); flex: 1; }
-.lc-criterio-punti { font-size: 15px; font-weight: 800; color: var(--primary-dark); flex-shrink: 0; }
+.lc-criterio-punti { font-size: 15px; font-weight: 800; color: var(--dark); flex-shrink: 0; }
 .lc-barra { height: 6px; border-radius: 99px; background: var(--border-color); overflow: hidden; margin-bottom: 8px; max-width: 420px; }
 .lc-barra span { display: block; height: 100%; border-radius: 99px; background: var(--primary); }
 .lc-criterio p { font-size: 13.5px; line-height: 1.6; color: var(--text-mid); margin: 0; }
@@ -241,7 +243,7 @@ const STILE = `
   display: flex; gap: 12px; align-items: flex-start;
   background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 18px;
 }
-.lc-impegno i { color: var(--primary-dark); margin-top: 3px; flex-shrink: 0; }
+.lc-impegno i { color: var(--dark); margin-top: 3px; flex-shrink: 0; }
 .lc-impegno b { display: block; font-size: 14.5px; color: var(--text-dark); margin-bottom: 4px; }
 .lc-impegno span { font-size: 13.5px; line-height: 1.65; color: var(--text-mid); }
 
@@ -256,7 +258,7 @@ const STILE = `
 .lc-contatto { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px; }
 .lc-contatto-et { font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--text-light); }
 .lc-contatto h3 { font-size: 16px; margin: 7px 0 4px; color: var(--text-dark); }
-.lc-contatto a { color: var(--primary-dark); font-weight: 600; font-size: 14px; }
+.lc-contatto a { color: var(--dark); font-weight: 600; font-size: 14px; text-decoration: underline; text-decoration-color: #2EC4B6; text-underline-offset: 3px; }
 .lc-contatto p { font-size: 13px; line-height: 1.65; color: var(--text-mid); margin: 8px 0 0; }
 
 /* ── Adesione ──────────────────────────────────────────────────────────── */
@@ -306,7 +308,17 @@ function FaqJsonLd() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />;
 }
 
-export default async function LiceiPage() {
+export default async function LiceiPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ code?: string | string[]; codice?: string | string[] }>;
+}) {
+  const incoming = (await searchParams) ?? {};
+  const incomingCode = incoming.code ?? incoming.codice;
+  const schoolCode = Array.isArray(incomingCode) ? incomingCode[0] : incomingCode;
+  const iscrizioneHref = schoolCode
+    ? `${ISCRIZIONE_PATH}?code=${encodeURIComponent(schoolCode)}`
+    : ISCRIZIONE_PATH;
   const config = await leggiConfigLicei();
   const aperte = adesioniAperte(config.stato_adesioni);
 
@@ -324,10 +336,6 @@ export default async function LiceiPage() {
       .maybeSingle();
     staff = profile?.partnership_level === "admin";
   }
-
-  // La pagina e dinamica, quindi "prossimo" vale per oggi e non per il
-  // giorno del deploy.
-  const talk = prossimoTalk();
 
   const formVisibile = aperte || staff;
   const anteprimaStaff = staff && !aperte;
@@ -347,7 +355,7 @@ export default async function LiceiPage() {
 
       <div className="licei-page">
         {/* ── Hero ── */}
-        <section className="hero" style={{ paddingTop: 120 }}>
+        <section className="hero" style={{ paddingTop: 75 }}>
           <div className="container mx-auto px-6">
             <div style={{ maxWidth: 820 }}>
               <div className="lc-kicker" style={{ marginBottom: 16 }}>
@@ -356,22 +364,22 @@ export default async function LiceiPage() {
               <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-5 text-gray-800">
                 {LICEI.titolo}
               </h1>
-              <p className="text-xl text-gray-700 mb-7">{LICEI.sottotitolo}</p>
-
+              <p className="text-xl text-gray-700 mb-6">{LICEI.sottotitolo}</p>
               <div className="lc-fatti">
                 <span className="lc-fatto">
-                  <i className="fas fa-laptop" aria-hidden="true" /> Interamente online
+                  <i className="fas fa-users" aria-hidden="true" /> Triennio, {PROVINCIA} e provincia
                 </span>
                 <span className="lc-fatto">
-                  <i className="fas fa-euro-sign" aria-hidden="true" /> Gratuito
+                  <i className="fas fa-laptop" aria-hidden="true" /> Online, gratuito, fuori orario
                 </span>
                 <span className="lc-fatto">
-                  <i className="fas fa-clock" aria-hidden="true" /> Fuori orario scolastico
-                </span>
-                <span className="lc-fatto">
-                  <i className="fas fa-location-dot" aria-hidden="true" /> {LICEI.dataLabel}, {LICEI.luogo}
+                  <i className="fas fa-flag-checkered" aria-hidden="true" /> {EDIZIONE_CONCLUSA_LABEL}
                 </span>
               </div>
+              <p className="lc-nota" style={{ marginBottom: 24 }}>
+                Il 10 dicembre 2026 i {LICEI.progettiSulPalco} progetti finalisti sono saliti sul palco del{" "}
+                {LICEI.luogo}.
+              </p>
 
               {config.avviso ? (
                 <div className="lc-stato lc-stato-attesa">
@@ -397,61 +405,36 @@ export default async function LiceiPage() {
                 <div className="lc-stato lc-stato-attesa">
                   <i className="fas fa-clock" aria-hidden="true" />
                   <span>
-                    Il bando non fissa un termine: i tempi per la trasmissione delle adesioni saranno
-                    comunicati dal referente del consorzio degli istituti superiori. Il modulo è già aperto, e
-                    aderire adesso vi porta avanti.
+                    Adesioni degli istituti aperte. Il referente del consorzio comunicherà i tempi.
                   </span>
                 </div>
               )}
 
               <div className="lc-azioni">
-                <Link href="#adesione" className="btn-primary text-center">
-                  Aderisci con il tuo istituto
+                <Link href={iscrizioneHref} className="btn-primary text-center">
+                  Iscriviti al percorso
                 </Link>
-                <Link href={GUIDA_PATH} className="btn-outline text-center">
-                  Chi fa cosa, passo per passo
-                </Link>
-                <Link href={`/eventi/${EVENT_SLUG}`} className="btn-outline text-center">
-                  L&apos;evento del 10 dicembre
-                </Link>
+                <a href="#adesione" className="text-link" style={{ alignSelf: "center", fontWeight: 700, padding: "10px 4px" }}>
+                  Sei docente? Adesione dell&apos;istituto
+                </a>
               </div>
 
-              {/* I talk con gli esperti, accanto alla guida: una riga, non una
-                  sezione. Il dettaglio e l'iscrizione stanno nella pagina del talk. */}
-              {talk && (
-                <p
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 10,
-                    margin: "22px 0 0",
-                    maxWidth: 660,
-                    fontSize: 14,
-                    lineHeight: 1.65,
-                    color: "var(--text-mid)",
-                  }}
-                >
-                  <i
-                    className="fas fa-microphone"
-                    aria-hidden="true"
-                    style={{ color: "var(--primary)", marginTop: 4, flexShrink: 0 }}
-                  />
-                  <span>
-                    <strong style={{ color: "var(--text-dark)" }}>Talk con gli esperti.</strong>{" "}
-                    {talk.dataLabel}, {talk.orarioLabel}, {luogoTalk(talk).toLowerCase()}: &laquo;
-                    {talk.titolo}&raquo;, con {talk.relatore.nome}.{" "}
-                    <Link href={talkPath(talk.slug)} style={{ color: "var(--primary-dark)", fontWeight: 700 }}>
-                      Scopri il talk e iscriviti
-                    </Link>
-                  </span>
-                </p>
-              )}
             </div>
           </div>
         </section>
 
-        <LiceiIndice ctaLabel="Aderisci" />
-
+        <RegolamentoDetails id="regolamento-completo" className="licei-regolamento">
+          <summary className="py-6 cursor-pointer font-semibold text-gray-800">
+            <span className="container mx-auto flex items-center gap-3">
+              <i className="fas fa-chevron-down" aria-hidden="true" />
+              Regolamento completo, adesione dell&apos;istituto e domande frequenti
+            </span>
+          </summary>
+          <p className="container mx-auto px-6 pb-2 text-sm text-gray-600">
+            Il regolamento, le informative e i moduli sono disponibili anche nella pagina{" "}
+            <Link href={DOCUMENTI_PATH} className="text-link">Documenti del percorso</Link>. Le date
+            dell&apos;evento finale sono quelle dell&apos;edizione 2026.
+          </p>
         {/* ── Premessa ── */}
         <section className="section" id="premessa">
           <div className="container mx-auto px-6">
@@ -521,7 +504,7 @@ export default async function LiceiPage() {
           <div className="container mx-auto px-6">
             <Testata n={3} kicker="Svolgimento" articolo="Art. 3" titolo="Come funziona il percorso">
               Un corso online, fuori dall&apos;orario scolastico, con il supporto di{" "}
-              <Link href={MENTOR_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={MENTOR_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 mentor
               </Link>{" "}
               provenienti dal mondo della ricerca e dell&apos;impresa, gli stessi del percorso
@@ -705,7 +688,7 @@ export default async function LiceiPage() {
                       sviluppano il progetto, seguiti dai{" "}
                       <Link
                         href={MENTOR_PATH}
-                        style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                        className="text-link" style={{ fontWeight: 600 }}
                       >
                         mentor
                       </Link>
@@ -713,7 +696,7 @@ export default async function LiceiPage() {
                       usare di propria iniziativa, secondo le{" "}
                       <Link
                         href={LINEE_GUIDA_MENTOR_PATH}
-                        style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                        className="text-link" style={{ fontWeight: 600 }}
                       >
                         linee guida per i mentor
                       </Link>
@@ -723,8 +706,8 @@ export default async function LiceiPage() {
                   <li>
                     <i className="fas fa-circle" aria-hidden="true" />
                     <span>
-                      <strong>Il 10 dicembre.</strong> I {LICEI.progettiSulPalco} progetti migliori
-                      salgono sul palco del {LICEI.luogo}.
+                      <strong>Alla fine.</strong> I {LICEI.progettiSulPalco} progetti migliori
+                      salgono sul palco dell&apos;evento finale.
                     </span>
                   </li>
                 </ul>
@@ -752,7 +735,7 @@ export default async function LiceiPage() {
                 >
                   <strong>Sei uno studente?</strong> Questo modulo è del tuo docente. Tu ti iscrivi{" "}
                   <Link
-                    href={ISCRIZIONE_PATH}
+                    href={iscrizioneHref}
                     style={{ color: "#1D4E89", fontWeight: 700, textDecoration: "underline" }}
                   >
                     da questa pagina
@@ -764,7 +747,7 @@ export default async function LiceiPage() {
                     i moduli su foto e video: entrambi sono nella sua area. */}
                 <p className="lc-nota" style={{ marginTop: 18 }}>
                   Ha già aderito?{" "}
-                  <Link href={REFERENTE_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+                  <Link href={REFERENTE_PATH} className="text-link" style={{ fontWeight: 600 }}>
                     La sua area riservata è qui
                   </Link>
                   : ci trova il codice dell&apos;istituto, i moduli su foto e video da far firmare
@@ -880,7 +863,7 @@ export default async function LiceiPage() {
                 href={SOCIAL.instagram}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: "var(--primary-dark)", fontWeight: 600 }}
+                className="text-link" style={{ fontWeight: 600 }}
               >
                 {SOCIAL.instagramNome}
               </a>
@@ -894,13 +877,14 @@ export default async function LiceiPage() {
             </p>
             <p className="lc-nota" style={{ marginTop: 12 }}>
               Informative privacy, regolamento e moduli da firmare sono raccolti nella pagina{" "}
-              <Link href={DOCUMENTI_PATH} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+              <Link href={DOCUMENTI_PATH} className="text-link" style={{ fontWeight: 600 }}>
                 Documenti del percorso
               </Link>
               .
             </p>
           </div>
         </section>
+        </RegolamentoDetails>
       </div>
 
       <SiteFooter />

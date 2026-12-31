@@ -57,12 +57,12 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-sans), var(--font-poppins), 'Poppins', sans-serif;
+    font-family: var(--font-sans), sans-serif;
     margin: 0;
     padding: 0;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-sans), var(--font-poppins), 'Poppins', sans-serif;
+    font-family: var(--font-sans), sans-serif;
     font-weight: 700;
     line-height: 1.2;
     margin: 0 0 1rem;
@@ -156,6 +156,19 @@
   line-height: 1.7;
 }
 
+/* Links inside running text: slate for contrast, underlined so they read as links. */
+.text-link {
+  color: var(--text-dark);
+  text-decoration: underline;
+  text-decoration-color: #2EC4B6;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
 /* ─── Buttons ─── */
 .btn-primary {
   display: inline-flex;
@@ -163,23 +176,24 @@
   justify-content: center;
   gap: 8px;
   padding: 14px 32px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  background: #1A2332;
   color: #fff;
   font-weight: 700;
   font-size: 0.9rem;
-  border-radius: 50px;
+  border-radius: 6px;
   border: none;
   cursor: pointer;
   transition: var(--transition);
   text-decoration: none;
   letter-spacing: 0.02em;
-  box-shadow: 0 4px 16px rgba(46, 196, 182, 0.35);
+  box-shadow: none;
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(46, 196, 182, 0.45);
-  color: #fff;
+  transform: none;
+  box-shadow: none;
+  background: #2EC4B6;
+  color: #1A2332;
 }
 
 .btn-outline {
@@ -189,11 +203,11 @@
   gap: 8px;
   padding: 13px 32px;
   background: transparent;
-  color: var(--primary);
+  color: #1A2332;
   font-weight: 700;
   font-size: 0.9rem;
-  border-radius: 50px;
-  border: 2px solid var(--primary);
+  border-radius: 6px;
+  border: 1px solid #E8EDF3;
   cursor: pointer;
   transition: var(--transition);
   text-decoration: none;
@@ -201,10 +215,10 @@
 }
 
 .btn-outline:hover {
-  background: var(--primary);
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(46, 196, 182, 0.35);
+  background: #E1F5EE;
+  color: #1A2332;
+  transform: none;
+  box-shadow: none;
 }
 
 .btn-secondary {
@@ -217,7 +231,7 @@
   color: var(--text-dark);
   font-weight: 700;
   font-size: 0.9rem;
-  border-radius: 50px;
+  border-radius: 6px;
   border: 2px solid var(--border-color);
   cursor: pointer;
   transition: var(--transition);
@@ -225,25 +239,25 @@
 }
 
 .btn-secondary:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  transform: translateY(-2px);
+  border-color: #2EC4B6;
+  color: #1A2332;
+  transform: none;
 }
 
 /* ─── Cards ─── */
 .card {
   background: var(--white);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 32px;
   border: 1px solid var(--border-color);
-  box-shadow: var(--shadow);
-  transition: var(--transition);
+  box-shadow: none;
+  transition: border-color .2s ease;
 }
 
 .card:hover {
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-4px);
-  border-color: var(--primary);
+  box-shadow: none;
+  transform: none;
+  border-color: #CFE9E4;
 }
 
 .card-sm {
@@ -257,13 +271,11 @@
 
 /* ─── Hero Section ─── */
 .hero {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  min-height: auto;
+  display: block;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #F7F9FC 0%, #E8F8F6 50%, #F0EDFF 100%);
+  background: #E1F5EE;
 }
 
 .hero-content {
@@ -333,7 +345,7 @@
 
 .badge-primary {
   background: var(--primary-light);
-  color: var(--primary-dark);
+  color: var(--text-dark);
 }
 
 .badge-outline {

@@ -90,11 +90,11 @@ export async function notifyStaffOfSubmission(
 <body style="margin:0;padding:0;background:#F5F8F6;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#F5F8F6;padding:32px 16px;"><tr><td align="center">
 <table width="600" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:12px;overflow:hidden;max-width:600px;">
-  <tr><td style="background:#0A1628;padding:18px 32px;">
-    <p style="margin:0;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#00C896;font-weight:700;">Agentic AI course · New student ${kind}</p>
+  <tr><td style="background:#1A2332;padding:18px 32px;">
+    <p style="margin:0;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#2EC4B6;font-weight:700;">Agentic AI course · New student ${kind}</p>
   </td></tr>
   <tr><td style="padding:24px 32px 12px;">
-    <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:#0A1628;">${esc(who)}</p>
+    <p style="margin:0 0 4px;font-size:18px;font-weight:700;color:#1A2332;">${esc(who)}</p>
     <p style="margin:0;font-size:13px;color:#6B7B8D;">${profile?.email ? `${esc(profile.email)} · ` : ""}Lesson ${esc(lessonLabel)}</p>
   </td></tr>
   ${alreadyAnswered ? `<tr><td style="padding:0 32px 16px;"><p style="margin:0;padding:10px 14px;background:#FFF8E6;border-radius:8px;font-size:13px;color:#7D5A00;">This lesson already has a reply from the team. The student changed their text after it, so it is listed under <strong>Answered</strong> in the Course Monitor.</p></td></tr>` : ""}
@@ -102,7 +102,7 @@ export async function notifyStaffOfSubmission(
   ${input.after.comment ? block("Comment", "#9B59B6", input.after.comment, changed.comment) : ""}
   ${block("Reflection (for context)", "#00A87D", reflection, true)}
   <tr><td style="padding:8px 32px 28px;">
-    <a href="${siteOrigin()}/member-portal" style="display:inline-block;background:#00C896;color:#0A1628;font-size:14px;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:8px;">Reply in the Course Monitor</a>
+    <a href="${siteOrigin()}/member-portal" style="display:inline-block;background:#2EC4B6;color:#1A2332;font-size:14px;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:8px;">Reply in the Course Monitor</a>
     <p style="margin:12px 0 0;font-size:12px;color:#6B7B8D;line-height:1.6;">Admin Panel, Course Monitor, Questions. "Draft with Claude" suggests a reply. Answer there, not by replying to this email: the student sees replies on their lesson page.</p>
   </td></tr>
 </table>

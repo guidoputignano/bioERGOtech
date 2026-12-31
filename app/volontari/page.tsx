@@ -68,7 +68,7 @@ export default async function VolontariPage({
                   fontWeight: 700,
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
-                  color: "var(--primary-dark)",
+                  color: "var(--text-dark)",
                 }}
               >
                 Fondazione bioERGOtech . Volontari

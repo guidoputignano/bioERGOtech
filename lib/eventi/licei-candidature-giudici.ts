@@ -189,7 +189,7 @@ export async function inviaCandidatura(
         replyTo: RISPOSTE_AVVISI,
         subject: "Commissione di valutazione: candidatura ricevuta",
         html: cornice(`
-          <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Gentile ${esc(`${nome} ${cognome}`)},</h2>
+          <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Gentile ${esc(`${nome} ${cognome}`)},</h2>
           <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 16px;">grazie: abbiamo ricevuto la sua disponibilità a far parte della Commissione di valutazione dei progetti delle scuole superiori.</p>
           <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 16px;">La Fondazione la conferma a breve. Con la conferma le arriva un'email con l'accesso all'area della Commissione, il video di due minuti e la guida.</p>`),
       });
@@ -198,7 +198,7 @@ export async function inviaCandidatura(
         to: RISPOSTE_AVVISI,
         subject: `[Commissione licei] Nuova candidatura: ${nome} ${cognome}`,
         html: cornice(`
-          <h2 style="color:#0A1628;font-size:20px;margin:0 0 12px;font-weight:700;">Nuova candidatura a giudice</h2>
+          <h2 style="color:#1A2332;font-size:20px;margin:0 0 12px;font-weight:700;">Nuova candidatura a giudice</h2>
           <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 6px;"><strong>${esc(`${nome} ${cognome}`)}</strong>, ${esc(email)}</p>
           <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 6px;">Ruolo: ${esc(ruoloLabel)}</p>
           <p style="color:#4A5568;font-size:15px;line-height:1.7;margin:0 0 16px;">Organizzazione: ${esc(organizzazione || "non indicata")}</p>

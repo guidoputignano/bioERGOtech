@@ -31,16 +31,16 @@ function cornice(o: { subject: string; anteprima: string; titolo: string; corpo:
 <body style="margin:0;padding:16px 8px;background:#ffffff;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;">${escapeHtml(o.anteprima)}</div>
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
-    <div style="background:#0A1628;padding:28px 36px;border-radius:12px 12px 0 0;">
-      <p style="color:#00C896;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin:0;">Fondazione bioERGOtech</p>
+    <div style="background:#1A2332;padding:28px 36px;border-radius:12px 12px 0 0;">
+      <p style="color:#2EC4B6;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin:0;">Fondazione bioERGOtech</p>
       <p style="color:#ffffff;font-size:20px;font-weight:700;margin:6px 0 0;">Costruisci con noi</p>
     </div>
     <div style="padding:32px 36px;background:#F8FAFB;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 12px 12px;">
-      <h1 style="color:#0A1628;font-size:20px;line-height:1.4;margin:0 0 14px;font-weight:700;">${o.titolo}</h1>
+      <h1 style="color:#1A2332;font-size:20px;line-height:1.4;margin:0 0 14px;font-weight:700;">${o.titolo}</h1>
       ${o.corpo}
       <hr style="border:none;border-top:1px solid #E2E8F0;margin:28px 0 20px;" />
       <p style="color:#718096;font-size:12px;margin:0;line-height:1.6;">
-        Per qualsiasi domanda rispondi a questa email o scrivi a <a href="mailto:${EMAIL_RISPOSTE}" style="color:#008F6B;">${EMAIL_RISPOSTE}</a>.<br>
+        Per qualsiasi domanda rispondi a questa email o scrivi a <a href="mailto:${EMAIL_RISPOSTE}" style="color:#1A2332;">${EMAIL_RISPOSTE}</a>.<br>
         Fondazione bioERGOtech ETS, Taranto
       </p>
     </div>
@@ -87,7 +87,7 @@ export const avvisoStaffVolontarioSubject = (d: Pick<CandidaturaVolontario, "nom
 
 export function avvisoStaffVolontarioHtml(d: CandidaturaVolontario, origine: string, confermaInviata = true): string {
   const riga = (k: string, v: string) =>
-    `<tr><td style="padding:6px 12px 6px 0;color:#718096;font-size:13px;vertical-align:top;white-space:nowrap;">${k}</td><td style="padding:6px 0;color:#0A1628;font-size:14px;line-height:1.6;">${v}</td></tr>`;
+    `<tr><td style="padding:6px 12px 6px 0;color:#718096;font-size:13px;vertical-align:top;white-space:nowrap;">${k}</td><td style="padding:6px 0;color:#1A2332;font-size:14px;line-height:1.6;">${v}</td></tr>`;
   const aree = d.aree.map((a) => escapeHtml(etichetta(AREE_VOLONTARIO, a))).join(", ");
   return cornice({
     subject: avvisoStaffVolontarioSubject(d),
@@ -96,7 +96,7 @@ export function avvisoStaffVolontarioHtml(d: CandidaturaVolontario, origine: str
     corpo: `
       <table style="border-collapse:collapse;width:100%;">
         ${riga("Nome", `${escapeHtml(d.nome)} ${escapeHtml(d.cognome)}`)}
-        ${riga("Email", `<a href="mailto:${escapeHtml(d.email)}" style="color:#008F6B;">${escapeHtml(d.email)}</a>${confermaInviata ? "" : " (la conferma non è partita: l'indirizzo potrebbe essere sbagliato)"}`)}
+        ${riga("Email", `<a href="mailto:${escapeHtml(d.email)}" style="color:#1A2332;">${escapeHtml(d.email)}</a>${confermaInviata ? "" : " (la conferma non è partita: l'indirizzo potrebbe essere sbagliato)"}`)}
         ${riga("Telefono", d.telefono ? escapeHtml(d.telefono) : "non indicato")}
         ${riga("Chi è", escapeHtml(etichetta(PROFILI_VOLONTARIO, d.profilo)))}
         ${riga("Scuola o organizzazione", d.organizzazione ? escapeHtml(d.organizzazione) : "non indicata")}
@@ -105,7 +105,7 @@ export function avvisoStaffVolontarioHtml(d: CandidaturaVolontario, origine: str
         ${riga("Arriva da", escapeHtml(origine))}
       </table>
       <p style="color:#718096;font-size:13px;margin:18px 0 6px;">Perché vorrebbe unirsi</p>
-      <p style="color:#0A1628;font-size:14px;line-height:1.7;margin:0;white-space:pre-wrap;">${escapeHtml(d.motivazione)}</p>
-      <p style="color:#718096;font-size:12px;line-height:1.6;margin:18px 0 0;">${confermaInviata ? "Rispondendo a questa email si scrive a chi si è candidato. " : ""}L'elenco completo, in CSV, si scarica con l'accesso da staff: <a href="${VOLONTARI_EXPORT_URL}" style="color:#008F6B;">scarica le candidature</a>.</p>`,
+      <p style="color:#1A2332;font-size:14px;line-height:1.7;margin:0;white-space:pre-wrap;">${escapeHtml(d.motivazione)}</p>
+      <p style="color:#718096;font-size:12px;line-height:1.6;margin:18px 0 0;">${confermaInviata ? "Rispondendo a questa email si scrive a chi si è candidato. " : ""}L'elenco completo, in CSV, si scarica con l'accesso da staff: <a href="${VOLONTARI_EXPORT_URL}" style="color:#1A2332;">scarica le candidature</a>.</p>`,
   });
 }
