@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
+import { RegolamentoDetails } from "../RegolamentoDetails";
 import { BandoForm } from "./BandoForm";
-import { BandoIndice } from "./BandoIndice";
 import { EVENT } from "../content";
 import {
   ALLEGATI,
@@ -21,7 +20,6 @@ import {
   COSA_OFFRE,
   CRITERI,
   CRITERIO_DIRIMENTE,
-  EVENT_SLUG,
   FAQ_BANDO,
   MAX_FILE_LABEL,
   PREMI,
@@ -81,6 +79,9 @@ const STILE = `
   --text-light: #64748B;
 }
 .bando-page .section { padding: 76px 0; overflow: visible; }
+.bando-regolamento > summary { background: #F7FAFC; border-block: 1px solid var(--border-color); }
+.bando-regolamento[open] > summary { border-bottom-color: #CFE9E4; }
+.bando-regolamento > summary::marker { color: #1A9E92; }
 /* 71px di menu più 58 di indice: le ancore devono atterrare sotto entrambi. */
 .bando-page section[id] { scroll-margin-top: 138px; }
 
@@ -140,7 +141,7 @@ const STILE = `
 /* La regola .container di globals.css imposta "padding: 0 24px" dopo le
    utility di Tailwind, quindi qui pt-* e pb-* non attaccherebbero: lo spazio
    del hero lo diamo per nome. */
-.bando-page .hero .container { padding-top: 26px; padding-bottom: 72px; }
+.bando-page .hero .container { padding-top: 14px; padding-bottom: 24px; }
 .bd-hero-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
 @media (min-width: 940px) { .bd-hero-grid { grid-template-columns: 1.08fr .92fr; gap: 56px; } }
 .bd-hero-img { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(26, 35, 50, .18); }
@@ -548,27 +549,32 @@ export default async function BandoPage() {
 
       <div className="bando-page">
         {/* ── Hero ── */}
-        <section className="hero" style={{ paddingTop: 120 }}>
+        <section className="hero" style={{ paddingTop: 75 }}>
           <div className="container mx-auto px-6 pt-6 pb-20 relative z-10">
             <div className="bd-hero-grid">
               <div>
                 <div className="bd-kicker" style={{ marginBottom: 18, letterSpacing: "0.14em", fontSize: 12 }}>
                   {BANDO.occhiello} . Bando di partecipazione
                 </div>
-                <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-gray-800">
-                  {BANDO.titolo}
+                <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-5 text-gray-800">
+                  Showcase di Innovazione
                 </h1>
-                <p className="text-lg md:text-xl text-gray-700 mb-7">{BANDO.sottotitolo}</p>
+                <p className="text-lg md:text-xl text-gray-700 mb-6">
+                  Bando per startup, spin-off, team di ricerca e imprese innovative.
+                </p>
 
                 <div className="bd-fatti">
                   <span className="bd-fatto">
-                    <i className="fas fa-circle-check" aria-hidden="true" /> Candidatura gratuita
+                    <i className="fas fa-users" aria-hidden="true" /> Startup, spin-off, ricerca e imprese
                   </span>
                   <span className="bd-fatto">
-                    <i className="fas fa-layer-group" aria-hidden="true" /> Tre categorie
+                    <i className="fas fa-layer-group" aria-hidden="true" /> Tre categorie e tre premi
                   </span>
                   <span className="bd-fatto">
-                    <i className="fas fa-globe" aria-hidden="true" /> Nessun limite geografico
+                    <i className="fas fa-euro-sign" aria-hidden="true" /> Candidatura gratuita
+                  </span>
+                  <span className="bd-fatto">
+                    <i className="fas fa-calendar" aria-hidden="true" /> 11 dicembre 2026, Teatro Fusco
                   </span>
                 </div>
 
@@ -627,49 +633,21 @@ export default async function BandoPage() {
                         : "Candidature chiuse"}
                     </span>
                   )}
-                  <Link href={`/eventi/${EVENT_SLUG}`} className="btn-outline text-center">
-                    Torna all&apos;evento
-                  </Link>
                 </div>
               </div>
 
-              <div className="bd-hero-img">
-                <Image
-                  src="/assets/images/eventi/vivere-piu-a-lungo/hero.webp"
-                  alt="Il pubblico di una giornata della Fondazione bioERGOtech a Taranto"
-                  width={1200}
-                  height={800}
-                  priority
-                  sizes="(max-width: 940px) 100vw, 520px"
-                />
-                <span className="bd-hero-tag">
-                  <i className="fas fa-microphone-lines" aria-hidden="true" />
-                  Fino a {BANDO.postiTotali} progetti sul palco
-                </span>
-              </div>
             </div>
 
-            <div className="bd-meta">
-              {[
-                { icon: "fa-calendar", label: "Showcase", value: BANDO.dataLabel },
-                { icon: "fa-clock", label: "Orario", value: BANDO.orarioLabel },
-                { icon: "fa-location-dot", label: "Luogo", value: BANDO.luogo },
-                { icon: "fa-hourglass-half", label: "Scadenza", value: CANDIDATURE_SCADENZA_LABEL },
-              ].map((box) => (
-                <div key={box.label} className="bd-meta-box">
-                  <div className="bd-meta-et">
-                    <i className={`fas ${box.icon}`} aria-hidden="true" />
-                    {box.label}
-                  </div>
-                  <div className="bd-meta-val">{box.value}</div>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 
-        {/* ── Indice ── */}
-        <BandoIndice ctaLabel={stato === "aperto" ? "Candidati" : "Vai al modulo"} />
+        <RegolamentoDetails id="regolamento-completo" className="bando-regolamento">
+          <summary className="container mx-auto px-6 py-6 cursor-pointer font-semibold text-gray-800">
+            Regolamento completo, requisiti, documenti e domande frequenti
+          </summary>
+          <p className="container mx-auto px-6 pb-2 text-sm text-gray-600">
+            Qui trovi il testo completo del bando, inclusi criteri, commissione, calendario e tutela della proprietà intellettuale.
+          </p>
 
         {/* ── Premessa ── */}
         <section className="section" id="premessa">
@@ -1251,6 +1229,7 @@ export default async function BandoPage() {
             </p>
           </div>
         </section>
+        </RegolamentoDetails>
       </div>
 
       <SiteFooter />

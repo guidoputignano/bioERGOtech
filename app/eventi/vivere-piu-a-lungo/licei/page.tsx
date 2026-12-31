@@ -3,14 +3,13 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
+import { RegolamentoDetails } from "../RegolamentoDetails";
 import { SOCIAL } from "@/lib/social";
 import { AdesioneForm } from "./AdesioneForm";
-import { LiceiIndice } from "./LiceiIndice";
 import { EVENT } from "../content";
 import { leggiConfigLicei } from "@/lib/eventi/licei-server";
 import { MENTOR_PATH } from "../universita/content";
 import { LINEE_GUIDA_MENTOR_PATH } from "../linee-guida-mentor/content";
-import { luogoTalk, prossimoTalk, talkPath } from "../talk/content";
 import {
   SCADENZA_CONSEGNA_LABEL,
   ANNI_CORSO,
@@ -19,7 +18,6 @@ import {
   COSA_OFFRE_SCUOLE,
   CRITERI_LICEI,
   CRITERIO_DIRIMENTE_LICEI,
-  EVENT_SLUG,
   DOCUMENTI_PATH,
   FAQ_LICEI,
   IMPEGNI_ISTITUTO,
@@ -29,7 +27,6 @@ import {
   MODALITA,
   PREMI_LICEI,
   PROVINCIA,
-  GUIDA_PATH,
   REFERENTE_PATH,
   SITE_URL,
   adesioniAperte,
@@ -70,6 +67,9 @@ const STILE = `
 }
 .licei-page .section { padding: 76px 0; overflow: visible; }
 .licei-page section[id] { scroll-margin-top: 138px; }
+.licei-regolamento > summary { background: #F7FAFC; border-block: 1px solid var(--border-color); }
+.licei-regolamento[open] > summary { border-bottom-color: #CFE9E4; }
+.licei-regolamento > summary::marker { color: #1A9E92; }
 
 .licei-page .section-title {
   display: block; font-size: 2rem; line-height: 1.25;
@@ -115,7 +115,7 @@ const STILE = `
   min-height: auto; display: block;
   background: #E1F5EE;
 }
-.licei-page .hero .container { padding-top: 26px; padding-bottom: 64px; }
+.licei-page .hero .container { padding-top: 14px; padding-bottom: 24px; }
 .lc-fatti { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .lc-fatto {
   display: inline-flex; align-items: center; gap: 8px;
@@ -305,7 +305,17 @@ function FaqJsonLd() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />;
 }
 
-export default async function LiceiPage() {
+export default async function LiceiPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ code?: string | string[]; codice?: string | string[] }>;
+}) {
+  const incoming = (await searchParams) ?? {};
+  const incomingCode = incoming.code ?? incoming.codice;
+  const schoolCode = Array.isArray(incomingCode) ? incomingCode[0] : incomingCode;
+  const iscrizioneHref = schoolCode
+    ? `${ISCRIZIONE_PATH}?code=${encodeURIComponent(schoolCode)}`
+    : ISCRIZIONE_PATH;
   const config = await leggiConfigLicei();
   const aperte = adesioniAperte(config.stato_adesioni);
 
@@ -323,10 +333,6 @@ export default async function LiceiPage() {
       .maybeSingle();
     staff = profile?.partnership_level === "admin";
   }
-
-  // La pagina e dinamica, quindi "prossimo" vale per oggi e non per il
-  // giorno del deploy.
-  const talk = prossimoTalk();
 
   const formVisibile = aperte || staff;
   const anteprimaStaff = staff && !aperte;
@@ -346,29 +352,24 @@ export default async function LiceiPage() {
 
       <div className="licei-page">
         {/* ── Hero ── */}
-        <section className="hero" style={{ paddingTop: 120 }}>
+        <section className="hero" style={{ paddingTop: 75 }}>
           <div className="container mx-auto px-6">
             <div style={{ maxWidth: 820 }}>
               <div className="lc-kicker" style={{ marginBottom: 16 }}>
                 {LICEI.occhiello} . Bando per gli istituti superiori
               </div>
               <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-5 text-gray-800">
-                {LICEI.titolo}
+                Bando per gli istituti superiori
               </h1>
-              <p className="text-xl text-gray-700 mb-7">{LICEI.sottotitolo}</p>
-
               <div className="lc-fatti">
                 <span className="lc-fatto">
-                  <i className="fas fa-laptop" aria-hidden="true" /> Interamente online
+                  <i className="fas fa-users" aria-hidden="true" /> Triennio, {PROVINCIA} e provincia
                 </span>
                 <span className="lc-fatto">
-                  <i className="fas fa-euro-sign" aria-hidden="true" /> Gratuito
+                  <i className="fas fa-laptop" aria-hidden="true" /> Online, gratuito, fuori orario
                 </span>
                 <span className="lc-fatto">
-                  <i className="fas fa-clock" aria-hidden="true" /> Fuori orario scolastico
-                </span>
-                <span className="lc-fatto">
-                  <i className="fas fa-location-dot" aria-hidden="true" /> {LICEI.dataLabel}, {LICEI.luogo}
+                  <i className="fas fa-location-dot" aria-hidden="true" /> {LICEI.progettiSulPalco} progetti il {LICEI.dataLabel.toLowerCase()}
                 </span>
               </div>
 
@@ -396,61 +397,32 @@ export default async function LiceiPage() {
                 <div className="lc-stato lc-stato-attesa">
                   <i className="fas fa-clock" aria-hidden="true" />
                   <span>
-                    Il bando non fissa un termine: i tempi per la trasmissione delle adesioni saranno
-                    comunicati dal referente del consorzio degli istituti superiori. Il modulo è già aperto, e
-                    aderire adesso vi porta avanti.
+                    Adesioni degli istituti aperte. Il referente del consorzio comunicherà i tempi.
                   </span>
                 </div>
               )}
 
               <div className="lc-azioni">
-                <Link href="#adesione" className="btn-primary text-center">
-                  Aderisci con il tuo istituto
+                <Link href={iscrizioneHref} className="btn-primary text-center">
+                  Iscriviti al percorso
                 </Link>
-                <Link href={GUIDA_PATH} className="btn-outline text-center">
-                  Chi fa cosa, passo per passo
-                </Link>
-                <Link href={`/eventi/${EVENT_SLUG}`} className="btn-outline text-center">
-                  L&apos;evento del 10 dicembre
+                <Link href="#adesione" className="text-link" style={{ alignSelf: "center", fontWeight: 700, padding: "10px 4px" }}>
+                  Sei docente? Adesione dell&apos;istituto
                 </Link>
               </div>
 
-              {/* I talk con gli esperti, accanto alla guida: una riga, non una
-                  sezione. Il dettaglio e l'iscrizione stanno nella pagina del talk. */}
-              {talk && (
-                <p
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: 10,
-                    margin: "22px 0 0",
-                    maxWidth: 660,
-                    fontSize: 14,
-                    lineHeight: 1.65,
-                    color: "var(--text-mid)",
-                  }}
-                >
-                  <i
-                    className="fas fa-microphone"
-                    aria-hidden="true"
-                    style={{ color: "var(--primary)", marginTop: 4, flexShrink: 0 }}
-                  />
-                  <span>
-                    <strong style={{ color: "var(--text-dark)" }}>Talk con gli esperti.</strong>{" "}
-                    {talk.dataLabel}, {talk.orarioLabel}, {luogoTalk(talk).toLowerCase()}: &laquo;
-                    {talk.titolo}&raquo;, con {talk.relatore.nome}.{" "}
-                    <Link href={talkPath(talk.slug)} className="text-link" style={{ fontWeight: 700 }}>
-                      Scopri il talk e iscriviti
-                    </Link>
-                  </span>
-                </p>
-              )}
             </div>
           </div>
         </section>
 
-        <LiceiIndice ctaLabel="Aderisci" />
-
+        <RegolamentoDetails id="regolamento-completo" className="licei-regolamento">
+          <summary className="container mx-auto px-6 py-6 cursor-pointer font-semibold text-gray-800">
+            Regolamento completo, adesione dell&apos;istituto e domande frequenti
+          </summary>
+          <p className="container mx-auto px-6 pb-2 text-sm text-gray-600">
+            Il regolamento, le informative e i moduli sono disponibili anche nella pagina{" "}
+            <Link href={DOCUMENTI_PATH} className="text-link">Documenti del percorso</Link>.
+          </p>
         {/* ── Premessa ── */}
         <section className="section" id="premessa">
           <div className="container mx-auto px-6">
@@ -751,7 +723,7 @@ export default async function LiceiPage() {
                 >
                   <strong>Sei uno studente?</strong> Questo modulo è del tuo docente. Tu ti iscrivi{" "}
                   <Link
-                    href={ISCRIZIONE_PATH}
+                    href={iscrizioneHref}
                     style={{ color: "#1D4E89", fontWeight: 700, textDecoration: "underline" }}
                   >
                     da questa pagina
@@ -900,6 +872,7 @@ export default async function LiceiPage() {
             </p>
           </div>
         </section>
+        </RegolamentoDetails>
       </div>
 
       <SiteFooter />
