@@ -538,6 +538,8 @@ export const REGOLAMENTO_PATH = `${LICEI_PATH}/regolamento`;
 export const ISTRUZIONI_DOCENTE_PATH = `${LICEI_PATH}/istruzioni-docente`;
 export const ADESIONE_SCUOLA_PATH = `${LICEI_PATH}/adesione-scuola`;
 export const DOCUMENTI_PATH = `${LICEI_PATH}/documenti`;
+/** I testi accettati dagli studenti dell'edizione 2026. */
+export const ARCHIVIO_DOCUMENTI_PATH = `${DOCUMENTI_PATH}/archivio`;
 
 /* ── Dichiarazioni dello studente ─────────────────────────────────────── */
 

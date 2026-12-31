@@ -12,7 +12,6 @@ const ROOT = new URL("../", import.meta.url);
 
 const { accountName, afterSignUp, joinPath, schoolCodeIn } = await import("../lib/auth/join.ts");
 const { annoDaClasse } = await import("../lib/eventi/licei-iscrizioni.ts");
-const { INFORMATIVA_STUDENTI, REGOLAMENTO } = await import("../app/eventi/vivere-piu-a-lungo/licei/documenti.ts");
 
 /* ── Where people go ── */
 
@@ -153,7 +152,7 @@ test("the one declaration is saved in full, with what it covers and the versions
     newsletter: null,
   });
   assert.equal(ts, rows()[0].consenso_privacy_ts);
-  assert.deepEqual(versioni, { informativa_studenti: INFORMATIVA_STUDENTI.aggiornato, regolamento: REGOLAMENTO.aggiornato });
+  assert.deepEqual(versioni, { informativa_studenti: "2026-12-31-nuova-edizione", regolamento: "2026-12-31-nuova-edizione" });
 });
 
 test("the email is the one of the account, whatever is sent", async () => {

@@ -8,7 +8,7 @@ import { validateIscrizione, type IscrizioneInput } from "@/lib/eventi/licei-isc
 import { scuolaDaCodice, type ScuolaDaCodice } from "@/lib/eventi/licei-scuola";
 import { studenteEmailHtml, studenteEmailSubject } from "@/lib/eventi/licei-email";
 import { DICHIARAZIONE_STUDENTE_TESTO } from "@/app/eventi/vivere-piu-a-lungo/licei/content";
-import { INFORMATIVA_STUDENTI, REGOLAMENTO } from "@/app/eventi/vivere-piu-a-lungo/licei/documenti";
+import { versioniInVigore } from "@/app/eventi/vivere-piu-a-lungo/licei/versioni";
 
 /**
  * L'iscrizione di uno studente alla sua scuola, dal passo "Join your school"
@@ -217,10 +217,7 @@ export async function POST(request: Request) {
         // Il passo non la chiede piu: la newsletter si sceglie altrove.
         newsletter: null,
         // Quale versione dei documenti era in vigore quando si è iscritto.
-        versioni: {
-          informativa_studenti: INFORMATIVA_STUDENTI.aggiornato,
-          regolamento: REGOLAMENTO.aggiornato,
-        },
+        versioni: versioniInVigore(),
         ts: adesso,
       },
     });

@@ -231,6 +231,16 @@ iscrizione: cosi si sa quale testo ha accettato ciascuno. **Chi cambia un
 testo cambia anche la sua data, nello stesso commit.** Le firme autografe non
 vanno pubblicate sulle pagine: gli originali firmati restano agli atti.
 
+Informativa per gli studenti e regolamento hanno anche una `versione`, ed e
+quella che si salva con l'iscrizione. I testi dell'edizione 2026 stanno in
+`documenti-2026.ts`, uno per ogni versione uscita sul sito, e si leggono da
+`/licei/documenti/archivio` (noindex). Non si modificano.
+`versioneAccettata(documento, versione, ts)` in `versioni.ts` ritrova il testo
+accettato da un'iscrizione: il 13 ottobre 2026 l'informativa e cambiata piu
+volte con la stessa data, quindi serve anche l'ora. Se si cambia un testo in
+vigore, prima si archivia quello di adesso e poi si cambia la `versione`: lo
+controlla `tests/licei-testi-studenti.test.mjs`.
+
 Per le istruzioni dei docenti la data e anche la versione che si accetta
 (`VERSIONE_ISTRUZIONI_DOCENTE = ISTRUZIONI_DOCENTE.aggiornato`, salvata in
 `licei_accettazioni.versione` insieme al testo intero). Cambiarla vuol dire
