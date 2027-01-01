@@ -125,7 +125,7 @@ const ALTRI_MODI = [
     icona: "fa-school",
     etichetta: "Scuole superiori",
     titolo: "I dieci progetti in gara",
-    testo: `Un percorso formativo gratuito su biotecnologie e intelligenza artificiale per il triennio degli istituti superiori di Taranto e provincia. Dieci gruppi presentano il loro progetto sul palco del ${G10.etichetta}.`,
+    testo: `Un percorso formativo gratuito su biotecnologie e intelligenza artificiale per il triennio degli istituti superiori di tutta Italia. Nell'edizione 2026 dieci gruppi hanno presentato il loro progetto sul palco del ${G10.etichetta}.`,
     cta: "Scopri il percorso",
     contesto: "per le scuole superiori",
     href: LICEI_PATH,

@@ -116,7 +116,7 @@ export function liceiEmailHtml(input: LiceiEmailInput): string {
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 12px;">
           <strong style="color:#1A2332;">2.</strong> Le comunichiamo i termini per la raccolta delle
-          candidature, che il bando affida al referente del consorzio degli istituti superiori.
+          candidature.
         </p>
         <p style="color:#4A5568;font-size:14px;line-height:1.75;margin:0 0 12px;">
           <strong style="color:#1A2332;">3.</strong> Lei promuove il percorso fra gli studenti del

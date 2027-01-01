@@ -105,7 +105,7 @@ test("contact: once the staff have it, a failed auto-reply is not an error", asy
 /* ── The saved forms: always a success, and true about the email ── */
 
 const SCHOOL_FORM = {
-  istituto_denominazione: "Liceo di prova", codice_meccanografico: "TAPS01000B", istituto_comune: "Taranto", istituto_email: "scuola@example.com",
+  istituto_denominazione: "Liceo di prova", codice_meccanografico: "TAPS01000B", istituto_comune: "Taranto", istituto_provincia: "TA", istituto_email: "scuola@example.com",
   referente_nome: "Ada", referente_cognome: "Neri", referente_email: "ada@example.com", referente_telefono: "099123456", studenti_quarta: 20,
   impegno_referente: true, impegno_promozione: true, impegno_evento: true, impegno_consensi: true, dichiarazione_poteri: true, accetta_bando: true, consenso_privacy: true,
 };

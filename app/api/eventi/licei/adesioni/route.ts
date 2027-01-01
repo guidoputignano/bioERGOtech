@@ -12,6 +12,7 @@ import { EDIZIONE_IN_CORSO } from "@/lib/eventi/licei-edizione";
 import {
   generateCodiceAdesione,
   normalizzaMeccanografico,
+  normalizzaProvincia,
   totaleStudenti,
   validateAdesione,
   type AdesioneInput,
@@ -193,7 +194,7 @@ export async function POST(request: Request) {
       istituto_denominazione: istituto,
       codice_meccanografico: meccanografico,
       istituto_comune: input.istituto_comune.trim(),
-      istituto_provincia: str(input.istituto_provincia) ?? "TA",
+      istituto_provincia: normalizzaProvincia(input.istituto_provincia),
       istituto_email: input.istituto_email.toLowerCase().trim(),
       istituto_sito: str(input.istituto_sito),
       dirigente_nome: str(input.dirigente_nome),

@@ -3,9 +3,11 @@
  * Intelligenza Artificiale".
  *
  * Percorso formativo gratuito per gli studenti del triennio delle scuole
- * secondarie di secondo grado di Taranto e provincia, che si chiude con la
- * presentazione dei dieci progetti migliori il 10 dicembre 2026 al
- * PalaMazzola, nella prima giornata dell'evento "Vivere più a lungo".
+ * secondarie di secondo grado, che si chiude con la presentazione dei dieci
+ * progetti migliori. L'edizione 2026 era per le scuole di Taranto e provincia,
+ * con la finale del 10 dicembre 2026 al PalaMazzola, nella prima giornata
+ * dell'evento "Vivere più a lungo". La nuova edizione è aperta alle scuole di
+ * tutta Italia; data e luogo dell'evento finale saranno comunicati.
  *
  * Differenza di fondo rispetto al bando startup, che vive nella cartella
  * accanto: qui chi aderisce è l'ISTITUTO, tramite un docente referente
@@ -70,8 +72,6 @@ export const ANNI_CORSO = [
   { anno: 5, label: "Classi quinte", priorita: true },
   { anno: 3, label: "Classi terze", priorita: false },
 ] as const;
-
-export const PROVINCIA = "Taranto";
 
 /* ── Art. 3. Come si svolge il percorso ───────────────────────────────── */
 
