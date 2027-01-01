@@ -14,7 +14,7 @@ export type AdesioneInput = {
   istituto_denominazione: string;
   codice_meccanografico: string;
   istituto_comune: string;
-  istituto_provincia?: string;
+  istituto_provincia: string;
   istituto_email: string;
   istituto_sito?: string;
   dirigente_nome?: string;
@@ -78,6 +78,16 @@ const MECCANOGRAFICO_RE = /^[A-Z0-9]{6,12}$/i;
 export const normalizzaMeccanografico = (v: string): string =>
   v.trim().toUpperCase().replace(/\s+/g, "");
 
+/**
+ * La sigla della provincia, obbligatoria: il percorso e aperto alle scuole di
+ * tutta Italia, quindi non si puo dare per scontata. Come per il codice
+ * meccanografico si controlla solo la forma.
+ */
+export const PROVINCIA_RE = /^[A-Z]{2}$/;
+export const ERRORE_PROVINCIA = "Indica la provincia dell'istituto con la sigla di due lettere.";
+
+export const normalizzaProvincia = (v: string): string => v.trim().toUpperCase();
+
 /** Totale degli studenti previsti, usato in validazione e nel pannello. */
 export const totaleStudenti = (i: Partial<AdesioneInput>): number =>
   (numero(i.studenti_terza) ?? 0) +
@@ -99,9 +109,10 @@ export function validateAdesione(input: Partial<AdesioneInput>): string | null {
   const mecc = normalizzaMeccanografico(testo(input.codice_meccanografico));
   if (!mecc) return "Indica il codice meccanografico dell'istituto.";
   if (!MECCANOGRAFICO_RE.test(mecc))
-    return "Il codice meccanografico non sembra valido: sono 10 caratteri fra lettere e numeri, per esempio TAPS01000B.";
+    return "Il codice meccanografico non sembra valido: sono 10 caratteri fra lettere e numeri.";
 
   if (!testo(input.istituto_comune)) return "Indica il comune dell'istituto.";
+  if (!PROVINCIA_RE.test(normalizzaProvincia(testo(input.istituto_provincia)))) return ERRORE_PROVINCIA;
   if (!isEmail(testo(input.istituto_email)))
     return "Inserisci un indirizzo email valido dell'istituto.";
 

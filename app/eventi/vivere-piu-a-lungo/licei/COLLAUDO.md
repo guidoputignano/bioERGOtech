@@ -62,7 +62,7 @@ bene: il collaudo si blocca al passo 3 e non capisce perche.
 | Campo | Valore che passa | Perche |
 | --- | --- | --- |
 | Codice meccanografico | `TATEST001X` | Devono essere 10 caratteri fra lettere e numeri. Se lo cambia, resti su 10. |
-| Provincia | Taranto | |
+| Provincia | `RM` | La sigla, due lettere. Obbligatoria. |
 | Classe | `4A` | Testo libero, massimo 40 caratteri |
 | Anno di corso | 3, 4 o 5 | Sono i soli valori previsti |
 

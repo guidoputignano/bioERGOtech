@@ -1,9 +1,11 @@
 # Bando licei . Biotecnologie e Intelligenza Artificiale
 
 Percorso formativo gratuito per gli studenti del triennio delle scuole
-secondarie di secondo grado di Taranto e provincia, che si chiude con la
-presentazione dei dieci progetti migliori il 10 dicembre 2026 al PalaMazzola,
-nella prima giornata dell'evento "Vivere piu a lungo".
+secondarie di secondo grado, che si chiude con la presentazione dei dieci
+progetti migliori. L'edizione 2026 era per le scuole di Taranto e provincia, con
+la finale del 10 dicembre 2026 al PalaMazzola, nella prima giornata dell'evento
+"Vivere piu a lungo". La nuova edizione e aperta alle scuole di tutta Italia:
+data e luogo dell'evento finale saranno comunicati.
 
 Sotto modulo del modulo evento, accanto al bando startup. Stessa impostazione:
 configurazione in un file, una migrazione, niente logica sparsa nel markup.

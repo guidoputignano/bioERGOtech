@@ -98,7 +98,7 @@ export function FascicoloDocumento({
                 <p>
                   Questo fascicolo raccoglie {progetti.length}{" "}
                   {progetti.length === 1 ? "progetto scritto" : "progetti scritti"} da squadre di studenti del triennio
-                  delle scuole superiori di Taranto e provincia. Ogni squadra ha da {SQUADRA_MIN} a {SQUADRA_MAX}{" "}
+                  delle scuole superiori. Ogni squadra ha da {SQUADRA_MIN} a {SQUADRA_MAX}{" "}
                   componenti, e ogni progetto risponde alle stesse domande, nello stesso ordine.
                 </p>
                 <p>

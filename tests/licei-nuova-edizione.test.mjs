@@ -62,6 +62,7 @@ const modulo = (email, altro = {}) => ({
   istituto_denominazione: "Liceo Archita",
   codice_meccanografico: MECC,
   istituto_comune: "Taranto",
+  istituto_provincia: "TA",
   istituto_email: "segreteria@archita.it",
   referente_nome: "Anna",
   referente_cognome: "Bianchi",
@@ -115,6 +116,20 @@ test("il modulo di adesione non ha date del 2026, in nessun passo", () => {
   assert.doesNotMatch(sorgente, DATE_2026);
   assert.doesNotMatch(sorgente, /dataLabel|LICEI\.luogo/);
   assert.match(sorgente, /EVENTO_FINALE_DA_COMUNICARE/);
+});
+
+test("aderiscono scuole di tutta Italia, e la provincia non si da per scontata", async () => {
+  const milano = { codice_meccanografico: "MIPS01000X", istituto_comune: "Milano", istituto_email: "segreteria@liceo.it" };
+  for (const istituto_provincia of [undefined, "", "M", "M1", "Milano"]) {
+    const r = await json(post(aderisci, modulo("prof@liceo.it", { ...milano, istituto_provincia })));
+    assert.equal(r.status, 400, String(istituto_provincia));
+    assert.match(r.error, /provincia/);
+  }
+  assert.equal(t().licei_adesioni.length, 1);
+  const r = await json(post(aderisci, modulo("prof@liceo.it", { ...milano, istituto_provincia: " mi " })));
+  assert.equal(r.status, 200);
+  const nuova = t().licei_adesioni.find((a) => a.codice_meccanografico === "MIPS01000X");
+  assert.deepEqual([nuova.istituto_provincia, nuova.stato], ["MI", "confermata"]);
 });
 
 test("gli impegni e le FAQ sull'evento non impegnano la scuola a una data", () => {

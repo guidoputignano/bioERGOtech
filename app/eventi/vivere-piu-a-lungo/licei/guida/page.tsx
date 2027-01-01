@@ -552,7 +552,7 @@ export default async function GuidaPage() {
               </h1>
               <p style={{ fontSize: 18, lineHeight: 1.7, color: "var(--text-mid)", margin: 0 }}>
                 {LICEI.titolo}, il percorso gratuito per il triennio degli istituti superiori di
-                Taranto e provincia. Qui c&apos;è, per ciascuno, che cosa fare e su quale link
+                tutta Italia. Qui c&apos;è, per ciascuno, che cosa fare e su quale link
                 cliccare.
               </p>
               <ul className="gd-catena">

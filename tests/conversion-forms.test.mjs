@@ -122,7 +122,7 @@ test("licei_student_joined", () =>
 
 const adhere = async () => {
   await show(h(AdesioneForm));
-  await fill({ "#denominazione": "Liceo di prova", "#meccanografico": "TAPS01000B", "#comune": "Taranto", "#email_istituto": "scuola@example.com" });
+  await fill({ "#denominazione": "Liceo di prova", "#meccanografico": "TAPS01000B", "#comune": "Milano", "#provincia": "mi", "#email_istituto": "scuola@example.com" });
   await click(button("Avanti"));
   await fill({ "#ref_nome": "Ada", "#ref_cognome": "Neri", "#ref_email": "ada@example.com", "#ref_telefono": "099123456", "#anno_4": "20" });
   await click(button("Avanti"));

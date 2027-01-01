@@ -27,7 +27,6 @@ import {
   LICEI_PATH,
   MODALITA,
   PREMI_LICEI,
-  PROVINCIA,
   REFERENTE_PATH,
   SITE_URL,
   adesioniAperte,
@@ -40,7 +39,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: `${LICEI.titolo} . Percorso per gli istituti superiori . Fondazione bioERGOtech`,
   description:
-    "Percorso formativo gratuito su biotecnologie e intelligenza artificiale per gli studenti del triennio degli istituti superiori di Taranto e provincia. Online, fuori orario scolastico, con mentor dalla ricerca e dall'impresa. Edizione 2026 conclusa, prossima edizione in arrivo.",
+    "Percorso formativo gratuito su biotecnologie e intelligenza artificiale per gli studenti del triennio degli istituti superiori di tutta Italia. Online, fuori orario scolastico, con mentor dalla ricerca e dall'impresa. Edizione 2026 conclusa, prossima edizione in arrivo.",
   alternates: { canonical: LICEI_PATH },
   openGraph: {
     title: `${LICEI.titolo} . Fondazione bioERGOtech`,
@@ -367,7 +366,7 @@ export default async function LiceiPage({
               <p className="text-xl text-gray-700 mb-6">{LICEI.sottotitolo}</p>
               <div className="lc-fatti">
                 <span className="lc-fatto">
-                  <i className="fas fa-users" aria-hidden="true" /> Triennio, {PROVINCIA} e provincia
+                  <i className="fas fa-users" aria-hidden="true" /> Triennio, tutta Italia
                 </span>
                 <span className="lc-fatto">
                   <i className="fas fa-laptop" aria-hidden="true" /> Online, gratuito, fuori orario
@@ -405,7 +404,7 @@ export default async function LiceiPage({
                 <div className="lc-stato lc-stato-attesa">
                   <i className="fas fa-clock" aria-hidden="true" />
                   <span>
-                    Adesioni degli istituti aperte. Il referente del consorzio comunicherà i tempi.
+                    Adesioni degli istituti aperte. I tempi saranno comunicati su questa pagina.
                   </span>
                 </div>
               )}
@@ -443,8 +442,8 @@ export default async function LiceiPage({
             <div className="lc-testo">
               <p>
                 Fondazione bioERGOtech, con la direzione scientifica, e SafesPro, in qualità di ente
-                organizzatore, aprono agli istituti di istruzione secondaria di secondo grado della
-                provincia di {PROVINCIA} un percorso formativo gratuito su biotecnologie e
+                organizzatore, aprono agli istituti di istruzione secondaria di secondo grado di
+                tutta Italia un percorso formativo gratuito su biotecnologie e
                 intelligenza artificiale, rivolto agli studenti del triennio.
               </p>
               <p>
@@ -478,8 +477,8 @@ export default async function LiceiPage({
         <section className="section bg-light-gray" id="destinatari">
           <div className="container mx-auto px-6">
             <Testata n={2} kicker="Destinatari" articolo="Art. 2" titolo="Chi può partecipare">
-              Gli studenti del triennio delle scuole secondarie di secondo grado di {PROVINCIA} e
-              provincia. Le classi quarte e quinte hanno la priorità, per la maggiore vicinanza alla
+              Gli studenti del triennio delle scuole secondarie di secondo grado di tutta
+              Italia. Le classi quarte e quinte hanno la priorità, per la maggiore vicinanza alla
               scelta universitaria e perché il percorso si valorizza anche come orientamento in
               uscita. Le terze concorrono ai posti eventualmente residui.
             </Testata>

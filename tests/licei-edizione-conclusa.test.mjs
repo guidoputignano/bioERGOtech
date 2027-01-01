@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { open, words } from "./support/pages.mjs";
 
 const { default: Bando } = await import("../app/eventi/vivere-piu-a-lungo/bando/page.tsx");
-const { default: Licei } = await import("../app/eventi/vivere-piu-a-lungo/licei/page.tsx");
+const { default: Licei, metadata: metaLicei } = await import("../app/eventi/vivere-piu-a-lungo/licei/page.tsx");
 const { CALENDARIO, FORZA_APERTURA, statoCandidature } = await import("../app/eventi/vivere-piu-a-lungo/bando/content.ts");
 const { LICEI, SCADENZA_CONSEGNA_LABEL } = await import("../app/eventi/vivere-piu-a-lungo/licei/content.ts");
 const { verificaFinestra } = await import("../lib/eventi/bando-server.ts");
@@ -64,6 +64,15 @@ test("la pagina dei licei racconta il 10 dicembre al passato", async () => {
   assert.ok(testo.includes(CONCLUSA));
   assert.ok(testo.includes("Il 10 dicembre 2026 i 10 progetti finalisti sono saliti sul palco del PalaMazzola, Taranto."));
   assert.equal(testo.split("dicembre").length - 1, 1);
+});
+
+test("la nuova edizione e aperta a tutta Italia, non solo a Taranto", async () => {
+  const { html, testo } = await vista(Licei);
+  assert.ok(testo.includes("Triennio, tutta Italia"));
+  const tutto = words(html);
+  assert.ok(tutto.includes("scuole secondarie di secondo grado di tutta Italia"));
+  assert.doesNotMatch(tutto, /Taranto e provincia|secondo grado della provincia/);
+  assert.match(metaLicei.description, /di tutta Italia/);
 });
 
 test("ci si iscrive ancora, e il codice della scuola resta nel link", async () => {

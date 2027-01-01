@@ -39,7 +39,7 @@ import {
   INFORMATIVA_SCUOLE_PATH,
 } from "./content";
 import { EVENTO_FINALE_DA_COMUNICARE } from "@/lib/eventi/licei-edizione";
-import { validateAdesione, type AdesioneInput } from "@/lib/eventi/licei";
+import { ERRORE_PROVINCIA, PROVINCIA_RE, validateAdesione, type AdesioneInput } from "@/lib/eventi/licei";
 
 const boxStyle: React.CSSProperties = {
   borderRadius: 8,
@@ -147,7 +147,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
   const [denominazione, setDenominazione] = useState("");
   const [meccanografico, setMeccanografico] = useState("");
   const [comune, setComune] = useState("");
-  const [provincia, setProvincia] = useState("TA");
+  const [provincia, setProvincia] = useState("");
   const [emailIstituto, setEmailIstituto] = useState("");
   const [sito, setSito] = useState("");
   const [dirigente, setDirigente] = useState("");
@@ -252,6 +252,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
       if (!denominazione.trim()) return "Indica la denominazione dell'istituto.";
       if (!meccanografico.trim()) return "Indica il codice meccanografico dell'istituto.";
       if (!comune.trim()) return "Indica il comune dell'istituto.";
+      if (!PROVINCIA_RE.test(provincia)) return ERRORE_PROVINCIA;
       if (!emailIstituto.trim()) return "Indica l'email dell'istituto.";
       return null;
     }
@@ -491,7 +492,7 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="grid gap-2">
-              <FieldLabel htmlFor="meccanografico" hint="Dieci caratteri, per esempio TAPS01000B.">
+              <FieldLabel htmlFor="meccanografico" hint="Dieci caratteri, lettere e numeri.">
                 Codice meccanografico *
               </FieldLabel>
               <Input
@@ -506,12 +507,14 @@ export function AdesioneForm({ anteprimaStaff = false }: { anteprimaStaff?: bool
               <Input id="comune" value={comune} onChange={(e) => setComune(e.target.value)} />
             </div>
             <div className="grid gap-2">
-              <FieldLabel htmlFor="provincia">Provincia</FieldLabel>
+              <FieldLabel htmlFor="provincia" hint="La sigla, due lettere.">
+                Provincia *
+              </FieldLabel>
               <Input
                 id="provincia"
                 value={provincia}
                 maxLength={2}
-                onChange={(e) => setProvincia(e.target.value.toUpperCase())}
+                onChange={(e) => setProvincia(e.target.value.trim().toUpperCase())}
               />
             </div>
           </div>
